@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- svguest v1.12.0 © 2026 Jieqiang He, GPL-3.0-or-later -->
+<!-- svguest v1.13.0 © 2026 Jieqiang He, GPL-3.0-or-later -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -40,9 +40,10 @@ input,select{font:inherit}
 #mBar button,#mSt button,#mHelp header button,#mKept header button,#mLay header button,#mPh button{border-color:transparent;background:transparent}#mBar button:hover,#mSt button:hover,#mHelp header button:hover,#mKept header button:hover,#mLay header button:hover,#mPh button:hover{background:var(--btnh)}#mBar button.on{background:var(--on);color:var(--onfg)}#mSt button{flex:none;padding:0 8px;line-height:16px}
 /* ══ 33 Document tabs ══ */
 #mTabs{flex:1 1 0;min-width:0;display:flex;align-items:center;gap:2px;height:28px;margin:0 8px 0 0;overflow-x:auto;scrollbar-width:none}#mTabs::-webkit-scrollbar{display:none}
-#mTabs .tab{position:relative;flex:0 1 auto;display:flex;align-items:center;gap:4px;max-width:200px;min-width:92px;height:26px;padding:0 4px 0 10px;border-radius:6px;color:var(--h4);cursor:default;user-select:none}#mTabs .tab:hover{background:var(--btnh);color:var(--fg)}
+#mTabs .tab{position:relative;flex:0 1 auto;display:flex;align-items:center;gap:4px;max-width:216px;min-width:92px;height:26px;padding:0 4px 0 10px;border-radius:6px;color:var(--h4);cursor:default;user-select:none}#mTabs .tab:hover{background:var(--btnh);color:var(--fg)}
 #mTabs .tab.on{background:var(--btn);color:var(--fg);box-shadow:var(--sh),inset 0 0 0 1px var(--btnb)}
 #mTabs .tab span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:26px}#mTabs .tab i{flex:none;width:6px;height:6px;border-radius:50%;background:var(--onb);margin-right:1px}
+#mTabs .tab em{flex:none;padding:0 4px;border-radius:4px;background:var(--btnh);color:var(--t3);font:500 10px/16px "UI Sans","UI SC",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}#mTabs .tab.on em{color:var(--h4)}
 #mBar #mTabs .tab button{flex:none;display:grid;place-items:center;width:18px;height:18px;min-height:0;padding:0;border:0;border-radius:4px;background:none;color:var(--t3);visibility:hidden}#mBar #mTabs .tab button svg{width:10px;height:10px;stroke:currentColor;stroke-width:1.6;fill:none}#mBar #mTabs .tab:hover button,#mBar #mTabs .tab.on button{visibility:visible}#mBar #mTabs .tab button:hover{background:var(--btnh);color:var(--fg)}
 #mTabs .mem{flex:none;margin-left:auto;padding:0 8px;border-radius:10px;font-size:11px;line-height:18px;color:var(--wa);background:var(--wab);white-space:nowrap}#mTabs .mem.hi{color:var(--er);background:var(--erb)}
 #mBar #mTabs .nt{position:sticky;right:0;background:var(--bar);flex:none;display:grid;place-items:center;width:26px;height:26px;min-height:0;padding:0;border:0;border-radius:6px;background:none;color:var(--h4)}#mBar #mTabs .nt svg{width:12px;height:12px;stroke:currentColor;stroke-width:1.6;fill:none}#mBar #mTabs .nt:hover{background:linear-gradient(var(--btnh),var(--btnh)),var(--bar);color:var(--fg)}#mBar #mTabs .nt:disabled{opacity:.35}
@@ -72,75 +73,78 @@ input,select{font:inherit}
 /* ══ 05c PDF sources ══ */
 #mWork{display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);min-width:0;min-height:0;overflow:hidden}
 #mWork>#mView{grid-area:1/1;min-width:0;min-height:0}
-#mPs [hidden],#mPsPreview [hidden],#mPsMore[hidden]{display:none!important}
+#mPs [hidden],#mPsPreview [hidden],#mPsMore[hidden],#mPsCardMenu[hidden]{display:none!important}
 #mPs{position:relative;inset:auto;display:none;flex-direction:column;min-width:0;min-height:0;width:auto;height:auto;margin:0;padding:0;overflow:hidden;border:0;border-radius:0;background:var(--side);color:var(--fg);box-shadow:none;font-size:12px;container-type:inline-size}
 #mPs:not([hidden]){display:flex}
-#mPsHead{position:relative;display:flex;align-items:flex-start;flex:none;gap:4px;padding:7px 6px 6px 2px;border-bottom:1px solid var(--line);user-select:none}
+#mPsHead{position:relative;display:flex;align-items:center;flex:none;gap:4px;height:36px;padding:0 6px 0 2px;border-bottom:1px solid var(--line);user-select:none}
 #mPsHead>.grip{height:22px;margin-top:0}
 #mPs.bkl{border-right:1px solid var(--line)}
 #mPs:not(.bkl){border-left:1px solid var(--line)}
 #mPs.flt{min-width:min(220px,calc(100vw - 16px));min-height:min(260px,calc(100dvh - 16px));max-width:calc(100vw - 16px);max-height:calc(100dvh - 16px);border:0}
-#mPsTitle{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-#mPsSource{display:flex;flex-direction:column;align-items:flex-start;flex:1;min-width:0;padding-right:2px}
-#mPsFiles{display:block;width:100%;min-width:0;height:24px;color:var(--fg);font-size:12px;touch-action:auto}
-#mPsInfo{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;margin-top:2px;color:var(--t3);font-size:10px;line-height:16px}
+#mPsHeading{display:flex;align-items:baseline;gap:6px;flex:1;min-width:0;padding-right:2px}
+#mPsTitle{flex:none;font-size:12px;font-weight:600;color:var(--fg);white-space:nowrap}
+#mPsInfo{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:var(--t3);font-size:10.5px;font-variant-numeric:tabular-nums}
 #mPs .psHeadActions{display:flex;align-items:center;gap:2px;flex:none}
 #mPs .psHeadActions>button{display:grid;place-items:center;height:22px;width:22px;min-width:22px;padding:0;border-color:transparent;background:transparent;color:var(--h4);line-height:1;cursor:default;touch-action:auto}
 #mPs .psHeadActions>button:hover{background:var(--btnh)}
 #mPsX>svg{width:10px;height:10px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round}
 #mPsMoreBtn>svg{width:14px;height:14px;fill:currentColor}
-#mPsMore{position:fixed;inset:auto;z-index:38;width:230px;max-width:calc(100vw - 16px);max-height:calc(100dvh - 16px);overflow:auto;margin:0;padding:5px;border:1px solid var(--btnb);border-radius:7px;background:var(--btn);color:var(--fg);box-shadow:var(--shm);font-size:11px}
-#mPsMore>p{margin:2px 6px 5px;color:var(--t3);font-size:10px}
-#mPsMore button{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:28px;padding:5px 8px;border-color:transparent;background:transparent;text-align:left}
-#mPsMore button:hover{background:var(--btnh)}
-#mPsMore button.on::after{content:'✓';color:var(--onfg)}
-#mPsCopies{margin-top:5px;border-top:1px solid var(--line)!important;border-radius:0}
-#mPsSession{margin:5px 0 0!important;padding:8px 6px;border-top:1px solid var(--line);line-height:1.5}
-#mPsTools{display:flex;align-items:center;justify-content:space-between;gap:8px;flex:none;min-height:34px;padding:8px 10px;color:var(--h4);font-size:10px}
-#mPsTools>label,#mPsZoom>label{display:flex;align-items:center;gap:6px;white-space:nowrap}
-#mPsTools input,#mPsZoom input{flex:none;width:14px;height:14px;margin:0}
-#mPsOrder{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-variant-numeric:tabular-nums}
+#mPsMore,#mPsCardMenu{position:fixed;inset:auto;z-index:38;width:224px;max-width:calc(100vw - 16px);max-height:calc(100dvh - 16px);overflow:auto;margin:0;padding:4px;border:1px solid var(--btnb);border-radius:7px;background:var(--btn);color:var(--fg);box-shadow:var(--shm);font-size:11.5px}
+#mPsMore>p{margin:5px 0 0;padding:7px 7px 4px;border-top:1px solid var(--line);color:var(--t3);font-size:10px;line-height:1.45}
+#mPsMore button,#mPsCardMenu button{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:27px;padding:4px 8px;border-color:transparent;background:transparent;border-radius:5px;text-align:left;color:var(--fg)}
+#mPsMore button:hover:not(:disabled),#mPsCardMenu button:hover:not(:disabled){background:var(--btnh)}
+#mPsMore button:disabled,#mPsCardMenu button:disabled{opacity:.42;cursor:default}
+#mPsMore hr,#mPsCardMenu hr{margin:4px 2px;border:0;border-top:1px solid var(--line)}
 #mPsScroll{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--sbt) transparent}
-#mPsGrid{display:grid;grid-template-columns:minmax(0,1fr);align-items:start;gap:12px;padding:2px 11px 12px}
+#mPsGrid{display:grid;grid-template-columns:minmax(0,1fr);align-items:start;gap:12px;padding:10px 11px 12px}
 #mPs .psPage{min-width:0}
-#mPs .psThumb{position:relative;display:flex;align-items:center;justify-content:center;min-height:90px;aspect-ratio:1/1.05;padding:25px 11px 10px;overflow:hidden;border:1px solid var(--btnb);border-radius:5px;background:var(--view)}
+#mPs .psThumb{position:relative;display:flex;align-items:center;justify-content:center;min-height:84px;aspect-ratio:1/1.02;padding:8px;overflow:hidden;border:1px solid var(--btnb);border-radius:6px;background:var(--view);transition:border-color .12s,box-shadow .12s}
 /* An absolute image has a definite preview box; intrinsic bitmap dimensions cannot expand an auto-height flex item. */
-#mPs .psThumb>img{position:absolute;top:25px;left:11px;display:block;width:calc(100% - 22px);height:calc(100% - 35px);max-width:calc(100% - 22px);max-height:calc(100% - 35px);min-width:0;min-height:0;object-fit:contain;pointer-events:none}
-#mPs .psPage.on .psThumb{background:var(--btnh)}
+#mPs .psThumb>img{position:absolute;inset:8px;display:block;width:calc(100% - 16px);height:calc(100% - 16px);max-width:calc(100% - 16px);max-height:calc(100% - 16px);min-width:0;min-height:0;object-fit:contain;pointer-events:none}
 #mPs .psPage.current .psThumb{border-color:var(--onb);box-shadow:0 0 0 1px var(--onb)}
 #mPs .psPage.current .psPageName{color:var(--fg);font-weight:500}
 #mPs .psHint{max-width:100%;color:var(--h4);font-size:10px;line-height:1.4;text-align:center;pointer-events:none}
 #mPs .psPage.err .psHint{color:var(--er)}
-#mPs .psHit{position:absolute;inset:0;display:block;width:100%;height:100%;padding:0;border:0;border-radius:5px;background:transparent;touch-action:manipulation}
-#mPs .psHit:hover{background:#8888880b}
-#mPs .psHit:focus-visible{outline:2px solid var(--onb);outline-offset:3px}
-#mPs .psChoose{position:absolute;z-index:1;top:6px;left:6px;display:flex;align-items:center;gap:4px;height:18px;cursor:pointer}
-#mPs .psChoose>input{position:relative;flex:none;width:14px;height:14px;margin:0}
-#mPs .psChoose>i{display:grid;place-items:center;min-width:15px;height:17px;padding:0 3px;border-radius:3px;background:var(--side);color:var(--h4);font-style:normal;font-size:10px;font-variant-numeric:tabular-nums}
-#mPs .psZoom{position:absolute;z-index:1;top:3px;right:3px;display:grid;place-items:center;width:23px;height:23px;padding:0;border-color:transparent;background:var(--side);color:var(--h4)}
-#mPs .psZoom>svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round}
-#mPs .psCaption{display:flex;align-items:center;justify-content:space-between;gap:5px;min-height:20px;margin-top:4px;color:var(--h4);font-size:10px}
+#mPs .psHit{position:absolute;inset:0;display:block;width:100%;height:100%;padding:0;border:0;border-radius:6px;background:transparent;touch-action:manipulation}
+#mPs .psHit:hover{background:#8888880d}
+#mPs .psHit:focus-visible{outline:2px solid var(--onb);outline-offset:2px}
+#mPs .psMenuBtn{position:absolute;z-index:2;top:5px;right:5px;display:grid;place-items:center;width:22px;height:22px;padding:0;border:1px solid var(--btnb);border-radius:5px;background:var(--side);color:var(--h4);opacity:0;transition:opacity .12s;cursor:pointer}
+#mPs .psPage:hover .psMenuBtn,#mPs .psPage:focus-within .psMenuBtn,#mPs .psPage.menuOpen .psMenuBtn{opacity:1}
+#mPs .psMenuBtn:hover{background:var(--btnh);color:var(--fg)}
+#mPs .psMenuBtn>svg{width:13px;height:13px;fill:currentColor}
+@media(hover:none){#mPs .psMenuBtn{opacity:.92}}
+#mPs .psCaption{display:flex;align-items:center;justify-content:space-between;gap:5px;min-height:18px;margin-top:4px;color:var(--h4);font-size:10.5px}
 #mPs .psPageName{flex:none;font-variant-numeric:tabular-nums}
 #mPs .psState{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--t3);font-size:10px}
 #mPs .psPage.current .psState{color:var(--fg)}
 #mPs .psPage.dirty .psPageName::after{content:'•';margin-left:5px;color:var(--onb)}
 #mPsEmpty{margin:0;padding:25px 15px;color:var(--h4);text-align:center}
-#mPsNotice{flex:none;max-height:64px;overflow:auto;margin:0;padding:7px 10px;border-top:1px solid var(--line);color:var(--h4);font-size:10px}
+#mPsNotice{flex:none;max-height:64px;overflow:auto;margin:0;padding:7px 10px;border-top:1px solid var(--line);color:var(--h4);font-size:10.5px}
 #mPsNotice.err{color:var(--er)}
 #mPsNotice.busy{background:#e8457a14;border-top-color:transparent;color:#b3124b;font-size:11px;font-weight:500}
 [data-theme=dark] #mPsNotice.busy{background:#e8457a24;color:#ff97b2}
 #mPs>footer{display:flex;flex-direction:column;align-items:stretch;gap:6px;flex:none;padding:8px 10px 10px;border-top:1px solid var(--line)}
-#mPsCount{min-width:0;color:var(--t3);font-size:10px;font-variant-numeric:tabular-nums}
 #mPs>footer>button{min-height:27px;padding:3px 9px;white-space:nowrap}
 #mPs>footer>button.busy{background:#e8457a14;border-color:transparent;color:#b3124b}
 [data-theme=dark] #mPs>footer>button.busy{background:#e8457a24;color:#ff97b2}
 #mPs>footer>button.busy:disabled{opacity:1}
+#mPgBar{position:absolute;left:26px;bottom:20px;z-index:3;display:flex;align-items:center;gap:2px;height:26px;padding:2px 4px;border:1px solid var(--btnb);border-radius:13px;background:var(--btn);color:var(--bfg);font-size:11px;box-shadow:var(--shm);user-select:none}
+.noR #mPgBar{left:10px}
+#mPgBar[hidden]{display:none}
+#mPgBar button{display:inline-flex;align-items:center;justify-content:center;gap:4px;height:20px;min-width:20px;padding:0 6px;border:0;border-radius:10px;background:transparent;color:inherit;font-size:11px;line-height:1}
+#mPgBar button:hover:not(:disabled){background:var(--btnh);color:var(--fg)}
+#mPgBar button:disabled{opacity:.35}
+#mPgBar svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+#mPgBar i{width:1px;height:12px;margin:0 2px;background:var(--line)}
+#mPgBarNum{padding:0 4px;color:var(--h4);font-variant-numeric:tabular-nums;white-space:nowrap}
 #mPsPreview{width:min(820px,calc(100vw - 24px));height:min(740px,calc(100dvh - 24px));max-width:none;max-height:none;padding:0;overflow:hidden;font-size:12px}
 #mPsPreview[open]{display:flex;flex-direction:column}
-#mPsPreview>header{display:flex;align-items:center;gap:10px;flex:none;padding:11px 13px;border-bottom:1px solid var(--line)}
+#mPsPreview>header{display:flex;align-items:center;gap:8px;flex:none;padding:10px 13px;border-bottom:1px solid var(--line)}
 #mPsPreviewTitle{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
-#mPsBack{height:25px;min-width:26px;padding:0 5px;font-size:18px;border-color:transparent;background:transparent}
-#mPsZoom{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;flex:none;padding:9px 13px;color:var(--h4);font-size:11px}
+#mPsPreviewGo{flex:none;height:25px;padding:0 10px;font-size:11.5px}
+#mPsBack{flex:none;height:25px;min-width:26px;padding:0 5px;font-size:18px;border-color:transparent;background:transparent}
+#mPsZoom{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;flex:none;padding:8px 13px;color:var(--h4);font-size:11px}
+#mPsPreviewState{color:var(--t3)}
 #mPsPaging{display:flex;align-items:center;gap:8px}
 #mPsPaging>button{width:28px;height:25px;padding:0}
 #mPsLargePage{font-weight:400;font-variant-numeric:tabular-nums}
@@ -157,7 +161,10 @@ input,select{font:inherit}
 #mPdfExportName{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--t3);font-size:11px}
 .pdfExportBody{display:flex;flex-direction:column;gap:12px;padding:17px 18px 12px}
 .pdfExportRow{display:grid;grid-template-columns:100px minmax(0,1fr);gap:12px;align-items:center}
-.pdfExportRow select{width:100%;min-width:0;height:30px;padding:4px 8px;border:1px solid var(--btnb);border-radius:5px;background:var(--btn);color:var(--fg)}
+.pdfExportRow select,.pdfExportRow input{width:100%;min-width:0;height:30px;padding:4px 8px;border:1px solid var(--btnb);border-radius:5px;background:var(--btn);color:var(--fg);box-sizing:border-box}
+.pdfExportCustomWrap{display:flex;flex-direction:column;gap:4px;min-width:0}
+#mPdfExportCustomHint{font-size:10.5px;color:var(--t3);line-height:1.35}
+#mPdfExportCustomHint.err{color:var(--er)}
 #mPdfExport p{margin:0;line-height:1.55;color:var(--t3);font-size:11px}
 #mPdfExport #mPdfExportStatus{min-height:34px;overflow-wrap:anywhere;color:var(--fg)}
 #mPdfExport footer{display:flex;justify-content:flex-end;gap:8px;padding:12px 18px;border-top:1px solid var(--line)}
@@ -462,6 +469,54 @@ body.bkDr,body.bkMv{user-select:none;-webkit-user-select:none}body.bkDr *{cursor
 @keyframes wnU3{0%,32%,94%,100%{opacity:.2;transform:scale(.88)}40%,86%{opacity:1;transform:scale(1)}}
 @keyframes wnU4{0%,40%,94%,100%{opacity:.2;transform:scale(.88)}48%,86%{opacity:1;transform:scale(1)}}
 @media (prefers-reduced-motion:reduce){#mWn[open] #mWnG.pf,#mWn[open] #mWnG.pf .r:nth-child(n) .tb i,#mWn[open] #mWnG.pf .r:nth-child(n) .tv u{animation:none}#mWnG.pf .r:nth-child(1) .tb i{transform:scaleX(.075);background:var(--wpf-o)}#mWnG.pf .r:nth-child(2) .tb i{transform:scaleX(.085);background:var(--wpf-o)}#mWnG.pf .r:nth-child(3) .tb i{transform:scaleX(.09);background:var(--wpf-a)}#mWnG.pf .r:nth-child(4) .tb i{transform:scaleX(.10);background:var(--wpf-a)}}
+/* v1.13 flagship multi-page hero (WN.multipage): 1 file = 1 tab, 4-page horizontal filmstrip, live edit, clean SVG extract & custom range export (8.0 s loop) */
+#mWn{--wmp-a:#2563eb;--wmp-as:#2563eb14;--wmp-ar:#2563eb40;--wmp-at:#1d4ed8;--wmp-g:#059669;--wmp-gs:#05966916;--wmp-gr:#05966945;--wmp-gt:#047857}
+:root[data-theme=dark] #mWn{--wmp-a:#4c8df6;--wmp-as:#4c8df61c;--wmp-ar:#4c8df64c;--wmp-at:#8ab8ff;--wmp-g:#34d399;--wmp-gs:#34d3991c;--wmp-gr:#34d39952;--wmp-gt:#6ee7b7}
+.wnh.mp{height:204px}.wnp.mp{width:306px;max-width:calc(100% - 28px);margin-bottom:12px;padding:9px 10px;background:linear-gradient(180deg,var(--wmp-as),transparent 62%),var(--btn);box-shadow:0 0 0 1px var(--wmp-ar),0 12px 30px -10px #0006}.wnp.mp>i{display:none}
+#mWnG.mp{display:flex;flex-direction:column;gap:8px;color:var(--fg)}
+#mWnG.mp .mt{display:flex;align-items:center;gap:5px;height:24px;padding:2px 3px;border-radius:7px;background:var(--side);box-shadow:inset 0 0 0 1px var(--line);font-size:9.5px;overflow:hidden}
+#mWnG.mp .mt1,#mWnG.mp .mt2{display:inline-flex;align-items:center;gap:4px;height:18px;padding:0 6px;border-radius:5px;font-weight:600;white-space:nowrap}
+#mWnG.mp .mt1{background:var(--btn);box-shadow:inset 0 0 0 1px var(--wmp-ar);color:var(--fg)}
+#mWnG.mp .mdot{width:5px;height:5px;border-radius:50%;background:var(--wmp-a);flex:none;opacity:0}
+#mWnG.mp .mpg{position:relative;width:21px;height:13px;border-radius:3px;background:var(--wmp-as);color:var(--wmp-at);font-style:normal;font-size:8.5px;font-weight:700;font-variant-numeric:tabular-nums;overflow:hidden}
+#mWnG.mp .mpg>span{position:absolute;inset:0;display:grid;place-items:center;opacity:0}
+#mWnG.mp .mt2{background:var(--wmp-gs);box-shadow:inset 0 0 0 1px var(--wmp-gr);color:var(--wmp-gt);opacity:0}
+#mWnG.mp .mt2>i{width:5px;height:5px;border-radius:50%;background:var(--wmp-g);flex:none}
+#mWnG.mp .mf{position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;height:54px}
+#mWnG.mp .mc{position:relative;min-height:0;border-radius:6px;background:#fff;box-shadow:inset 0 0 0 1px #00000020;overflow:hidden}
+#mWnG.mp .mc>svg{display:block;width:100%;height:100%}
+#mWnG.mp .mc>em{position:absolute;left:3.5px;bottom:2.5px;font-style:normal;font-size:7.5px;font-weight:700;line-height:1;padding:1.5px 3px;border-radius:3px;background:#0f172a14;color:#475569;font-variant-numeric:tabular-nums}
+#mWnG.mp .mc .cd{position:absolute;top:3px;right:3px;width:5.5px;height:5.5px;border-radius:50%;background:#2563eb;box-shadow:0 0 0 1.4px #fff;opacity:0}
+#mWnG.mp .mEd{fill:#94a3b8}
+#mWnG.mp .mxt{position:absolute;left:calc(37.5% - 3px);bottom:-4px;transform:translateX(-50%);padding:2px 7px;border-radius:999px;font-size:8.5px;font-weight:700;white-space:nowrap;color:#fff;background:var(--wmp-g);box-shadow:0 3px 10px -2px #0007,0 0 0 1.5px var(--btn);opacity:0;z-index:2}
+#mWnG.mp .mft{display:flex;align-items:center;justify-content:space-between;gap:6px;height:20px;font-size:9px;font-variant-numeric:tabular-nums}
+#mWnG.mp .mpgr{display:inline-flex;align-items:center;gap:4px;height:18px;padding:0 6px;border-radius:999px;background:var(--side);box-shadow:inset 0 0 0 1px var(--line);color:var(--h4);font-weight:600}
+#mWnG.mp .mpgr>b{position:relative;display:inline-block;width:18px;height:12px;font-weight:600;color:var(--fg)}
+#mWnG.mp .mpgr>b>span{position:absolute;inset:0;display:grid;place-items:center;opacity:0}
+#mWnG.mp .mexp{display:inline-flex;align-items:center;gap:4px;height:18px;padding:0 7px;border-radius:999px;background:var(--side);box-shadow:inset 0 0 0 1px var(--line);color:var(--h4);font-weight:600}
+#mWnG.mp .mexp::before{content:"";width:5px;height:5px;border-radius:1.5px;background:var(--wmp-a);opacity:.55}
+#mWn[open] #mWnG.mp{animation:wnT .4s both cubic-bezier(.2,.8,.2,1)}
+#mWn[open] #mWnG.mp .mpg>span:nth-child(1),#mWn[open] #mWnG.mp .mpgr>b>span:nth-child(1){animation:wnMpP1 8s infinite}
+#mWn[open] #mWnG.mp .mpg>span:nth-child(2),#mWn[open] #mWnG.mp .mpgr>b>span:nth-child(2){animation:wnMpP2 8s infinite}
+#mWn[open] #mWnG.mp .mc:nth-child(1){animation:wnMpC1 8s infinite}
+#mWn[open] #mWnG.mp .mc:nth-child(2){animation:wnMpC2 8s infinite}
+#mWn[open] #mWnG.mp .mc:nth-child(3),#mWn[open] #mWnG.mp .mc:nth-child(4){animation:wnMpCR 8s infinite}
+#mWn[open] #mWnG.mp .mdot,#mWn[open] #mWnG.mp .mc .cd{animation:wnMpDot 8s infinite}
+#mWn[open] #mWnG.mp .mEd{animation:wnMpEd 8s infinite}
+#mWn[open] #mWnG.mp .mxt{animation:wnMpXt 8s infinite}
+#mWn[open] #mWnG.mp .mt2{animation:wnMpT2 8s infinite}
+#mWn[open] #mWnG.mp .mexp{animation:wnMpEx 8s infinite}
+@keyframes wnMpP1{0%,20%,96%,100%{opacity:1}23%,93%{opacity:0}}
+@keyframes wnMpP2{0%,21%,96%,100%{opacity:0}24%,93%{opacity:1}}
+@keyframes wnMpC1{0%,20%,96%,100%{box-shadow:0 0 0 1.8px var(--wmp-a),0 4px 10px -4px var(--wmp-ar);transform:translateY(-1px)}23%,73%{box-shadow:inset 0 0 0 1px #00000020;transform:none}76%,93%{box-shadow:0 0 0 1.6px var(--wmp-a);transform:translateY(-1px)}}
+@keyframes wnMpC2{0%,21%,75%,100%{box-shadow:inset 0 0 0 1px #00000020;transform:none}24%,72%{box-shadow:0 0 0 1.8px var(--wmp-a),0 4px 10px -4px var(--wmp-ar);transform:translateY(-1px)}}
+@keyframes wnMpCR{0%,73%,96%,100%{box-shadow:inset 0 0 0 1px #00000020;transform:none}76%,93%{box-shadow:0 0 0 1.6px var(--wmp-a);transform:translateY(-1px)}}
+@keyframes wnMpDot{0%,33%,96%,100%{opacity:0}37%,93%{opacity:1}}
+@keyframes wnMpEd{0%,29%,96%,100%{fill:#94a3b8;transform:translateX(0)}36%,93%{fill:#2563eb;transform:translateX(14px)}}
+@keyframes wnMpXt{0%,45%,74%,100%{opacity:0;transform:translate(-50%,5px) scale(.9)}49%,52%{opacity:1;transform:translate(-50%,0) scale(1)}55%{opacity:1;transform:translate(-50%,0) scale(.92)}58%,70%{opacity:1;transform:translate(-50%,0) scale(1)}}
+@keyframes wnMpT2{0%,55%,96%,100%{opacity:0;transform:translateX(-12px) scale(.92)}61%,93%{opacity:1;transform:none}}
+@keyframes wnMpEx{0%,73%,96%,100%{background:var(--side);color:var(--h4);box-shadow:inset 0 0 0 1px var(--line)}76%,93%{background:var(--wmp-as);color:var(--wmp-at);box-shadow:inset 0 0 0 1px var(--wmp-ar)}}
+@media (prefers-reduced-motion:reduce){#mWn[open] #mWnG.mp,#mWn[open] #mWnG.mp .mpg>span:nth-child(n),#mWn[open] #mWnG.mp .mpgr>b>span:nth-child(n),#mWn[open] #mWnG.mp .mc:nth-child(n),#mWn[open] #mWnG.mp .mdot,#mWn[open] #mWnG.mp .mc .cd,#mWn[open] #mWnG.mp .mEd,#mWn[open] #mWnG.mp .mxt,#mWn[open] #mWnG.mp .mt2,#mWn[open] #mWnG.mp .mexp{animation:none}#mWnG.mp .mpg>span:nth-child(2),#mWnG.mp .mpgr>b>span:nth-child(2),#mWnG.mp .mdot,#mWnG.mp .mc .cd,#mWnG.mp .mxt,#mWnG.mp .mt2{opacity:1;transform:none}#mWnG.mp .mxt{transform:translateX(-50%)}#mWnG.mp .mc:nth-child(2){box-shadow:0 0 0 1.8px var(--wmp-a);transform:translateY(-1px)}#mWnG.mp .mEd{fill:#2563eb;transform:translateX(14px)}#mWnG.mp .mexp{background:var(--wmp-as);color:var(--wmp-at);box-shadow:inset 0 0 0 1px var(--wmp-ar)}}
 /* ══ 53 Layers ══ */
 #mLay{display:none;flex-direction:column;min-height:0;background:var(--side);border-left:1px solid var(--line)}.lay #mLay{display:flex}#mLay header{display:flex;align-items:center;gap:6px;padding:4px 4px 4px 8px;border-bottom:1px solid var(--h4b)}#mLay header b{color:var(--h4)}#mLf{flex:1;min-width:0}#mLay header button{padding:0 6px;font-size:15px;line-height:18px}
 #mLm{display:flex;align-items:center;gap:6px;padding:2px 4px 2px 8px;background:#ffd60026;border-bottom:1px solid var(--h4b);color:var(--h4);font-size:11.5px}#mLm[hidden]{display:none}#mLm span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#mLm button{border-color:transparent;background:transparent;padding:0 5px;font-size:14px;line-height:18px}#mLm button:hover{background:var(--btnh)}#mLl mark{background:#ffd60073;color:inherit;border-radius:2px}
@@ -581,8 +636,8 @@ body.bkDr,body.bkMv{user-select:none;-webkit-user-select:none}body.bkDr *{cursor
 <body>
 <!-- ══ 55 Menus ══ -->
 <div id="mBar">
-<span id="mBrand" title="svguest v1.12.0"><svg viewBox="11 21 863 195" role="img" aria-label="svguest"><g fill="none" stroke="currentColor"><path d="M29 85.86L113 36.14M127 36.14L211 85.86" stroke-width="12"/><path d="M15 83h14v14H15zM113 25h14v14h-14zM211 83h14v14h-14z" stroke-width="9"/><path d="M98 111V101Q98 95 104 95H136Q142 95 142 101V111" stroke-width="10.5"/><rect x="44" y="111" width="152" height="100" rx="5" stroke-width="10.5"/></g><path fill="currentColor" d="M367.9 151.9Q367.9 164.4 357.7 171.5Q347.5 178.6 329.4 178.6Q311.7 178.6 302.3 173Q292.8 167.4 289.7 155.5L309.4 152.6Q311 158.7 315.1 161.3Q319.2 163.8 329.4 163.8Q338.8 163.8 343.1 161.4Q347.4 159 347.4 153.9Q347.4 149.8 343.9 147.4Q340.5 144.9 332.2 143.3Q313.3 139.5 306.7 136.3Q300.1 133.1 296.6 128Q293.1 122.8 293.1 115.4Q293.1 103 302.7 96.1Q312.2 89.3 329.6 89.3Q344.9 89.3 354.3 95.2Q363.6 101.2 365.9 112.5L346.1 114.6Q345.2 109.3 341.4 106.7Q337.7 104.1 329.6 104.1Q321.6 104.1 317.6 106.2Q313.7 108.2 313.7 113Q313.7 116.7 316.7 118.9Q319.8 121.1 327 122.5Q337.1 124.6 345 126.8Q352.8 129 357.5 132Q362.3 135 365.1 139.7Q367.9 144.5 367.9 151.9ZM428.7 177H401.9L371.2 90.9H394.8L409.8 139.1Q411 143 415.5 158.9Q416.3 155.7 418.7 147.5Q421.2 139.3 437 90.9H460.4ZM504.5 211.5Q488.7 211.5 479.1 205.5Q469.5 199.5 467.3 188.4L489.7 185.7Q490.9 190.9 494.8 193.9Q498.7 196.8 505.1 196.8Q514.4 196.8 518.7 191.1Q523 185.4 523 174.1V169.5L523.1 161H523Q515.6 176.8 495.3 176.8Q480.3 176.8 472 165.5Q463.7 154.3 463.7 133.3Q463.7 112.2 472.2 100.7Q480.8 89.3 497 89.3Q515.8 89.3 523 104.8H523.4Q523.4 102 523.7 97.2Q524.1 92.4 524.5 90.9H545.7Q545.2 99.5 545.2 110.8V174.4Q545.2 192.7 534.8 202.1Q524.3 211.5 504.5 211.5ZM523.1 132.8Q523.1 119.5 518.4 112.1Q513.7 104.6 504.9 104.6Q487 104.6 487 133.3Q487 161.3 504.8 161.3Q513.7 161.3 518.4 153.9Q523.1 146.5 523.1 132.8ZM584.9 90.9V139.2Q584.9 161.9 600.2 161.9Q608.3 161.9 613.3 154.9Q618.3 148 618.3 137.1V90.9H640.6V157.8Q640.6 168.7 641.3 177H619.9Q619 165.5 619 159.9H618.6Q614.1 169.7 607.2 174.1Q600.4 178.6 590.9 178.6Q577.2 178.6 569.9 170.2Q562.6 161.8 562.6 145.6V90.9ZM694.5 178.6Q675.1 178.6 664.7 167.1Q654.3 155.6 654.3 133.6Q654.3 112.3 664.9 100.8Q675.4 89.3 694.8 89.3Q713.4 89.3 723.2 101.6Q732.9 113.9 732.9 137.6V138.3H677.7Q677.7 150.8 682.4 157.2Q687.1 163.6 695.6 163.6Q707.5 163.6 710.6 153.4L731.7 155.2Q722.5 178.6 694.5 178.6ZM694.5 103.4Q686.7 103.4 682.4 108.9Q678.1 114.4 677.9 124.3H711.3Q710.7 113.8 706.3 108.6Q701.9 103.4 694.5 103.4ZM818.4 151.9Q818.4 164.4 808.1 171.5Q797.9 178.6 779.9 178.6Q762.1 178.6 752.7 173Q743.3 167.4 740.2 155.5L759.8 152.6Q761.5 158.7 765.6 161.3Q769.7 163.8 779.9 163.8Q789.2 163.8 793.5 161.4Q797.8 159 797.8 153.9Q797.8 149.8 794.4 147.4Q790.9 144.9 782.6 143.3Q763.7 139.5 757.1 136.3Q750.5 133.1 747 128Q743.6 122.8 743.6 115.4Q743.6 103 753.1 96.1Q762.6 89.3 780 89.3Q795.4 89.3 804.7 95.2Q814.1 101.2 816.4 112.5L796.6 114.6Q795.6 109.3 791.9 106.7Q788.1 104.1 780 104.1Q772.1 104.1 768.1 106.2Q764.1 108.2 764.1 113Q764.1 116.7 767.2 118.9Q770.2 121.1 777.5 122.5Q787.6 124.6 795.4 126.8Q803.2 129 808 132Q812.7 135 815.5 139.7Q818.4 144.5 818.4 151.9ZM854.4 178.4Q844.5 178.4 839.2 173.1Q833.9 167.7 833.9 156.8V106H823V90.9H835L842 70.7H856V90.9H872.3V106H856V150.8Q856 157 858.3 160Q860.7 163 865.7 163Q868.4 163 873.2 161.9V175.7Q865 178.4 854.4 178.4Z"/></svg></span><i></i>
-<div class="dd"><button class="ddb">File<i class="ca"></i></button><div class="menu"><button data-a="new" title="New canvas">New</button><button data-a="open" title="Open an SVG, or a page of a PDF or an Illustrator .ai as editable paths, text and pictures; a PNG or JPG is placed on the canvas">Open<kbd>Ctrl+O</kbd></button><div class="sub" id="mRc"><button class="sb" title="The last 10 files, as you left them: copies, unsaved changes included, are kept in this browser">Open recent<i>›</i></button><div class="menu" id="mRm"></div></div><button data-a="auto" title="Copy the open file into this browser as you work, for Open recent. Your file on disk changes only when you export (Ctrl+S)">Auto-save</button><button data-a="autoDir" title="Chrome, Edge and other Chromium-based browsers only: also write the open file into a folder you pick as you work, as name_YYMMDD_HHMMSS.svg (from when it was first opened), so your original is never overwritten; click again to stop">Auto-save to a folder…<small>Chrome/Edge only</small></button><button data-a="imp" title="Place an SVG, a page of a PDF or .ai, a PNG or a JPG into this canvas (also Ctrl+I)">Import<kbd>Ctrl+Shift+P</kbd></button><hr><button data-a="pdfDocument" title="Export the source document as a multi-page PDF or SVG pages in a ZIP">Export document…<kbd hidden>Ctrl+S</kbd></button><button data-a="svg" title="Inkscape-compatible SVG named name_YYMMDD_HHMMSS.svg">Export SVG<kbd>Ctrl+S</kbd></button><button data-a="svgAs" title="Export SVG to a new file">Export SVG as…<kbd>Ctrl+Shift+S</kbd></button><div class="sub"><button class="sb" title="PNG on white, with the dpi stored">Export PNG<i>›</i></button><div class="menu"><button data-a="p300">300 dpi</button><button data-a="p600">600 dpi</button></div></div><div class="sub"><button class="sb" title="White background, highest quality">Export JPG<i>›</i></button><div class="menu"><button data-a="j300">300 dpi</button><button data-a="j600">600 dpi</button></div></div><button data-a="pdf" title="Save as vector PDF via the print dialog (best in Chrome/Edge)">Print current page as PDF<kbd>Ctrl+P</kbd></button></div></div>
+<span id="mBrand" title="svguest v1.13.0"><svg viewBox="11 21 863 195" role="img" aria-label="svguest"><g fill="none" stroke="currentColor"><path d="M29 85.86L113 36.14M127 36.14L211 85.86" stroke-width="12"/><path d="M15 83h14v14H15zM113 25h14v14h-14zM211 83h14v14h-14z" stroke-width="9"/><path d="M98 111V101Q98 95 104 95H136Q142 95 142 101V111" stroke-width="10.5"/><rect x="44" y="111" width="152" height="100" rx="5" stroke-width="10.5"/></g><path fill="currentColor" d="M367.9 151.9Q367.9 164.4 357.7 171.5Q347.5 178.6 329.4 178.6Q311.7 178.6 302.3 173Q292.8 167.4 289.7 155.5L309.4 152.6Q311 158.7 315.1 161.3Q319.2 163.8 329.4 163.8Q338.8 163.8 343.1 161.4Q347.4 159 347.4 153.9Q347.4 149.8 343.9 147.4Q340.5 144.9 332.2 143.3Q313.3 139.5 306.7 136.3Q300.1 133.1 296.6 128Q293.1 122.8 293.1 115.4Q293.1 103 302.7 96.1Q312.2 89.3 329.6 89.3Q344.9 89.3 354.3 95.2Q363.6 101.2 365.9 112.5L346.1 114.6Q345.2 109.3 341.4 106.7Q337.7 104.1 329.6 104.1Q321.6 104.1 317.6 106.2Q313.7 108.2 313.7 113Q313.7 116.7 316.7 118.9Q319.8 121.1 327 122.5Q337.1 124.6 345 126.8Q352.8 129 357.5 132Q362.3 135 365.1 139.7Q367.9 144.5 367.9 151.9ZM428.7 177H401.9L371.2 90.9H394.8L409.8 139.1Q411 143 415.5 158.9Q416.3 155.7 418.7 147.5Q421.2 139.3 437 90.9H460.4ZM504.5 211.5Q488.7 211.5 479.1 205.5Q469.5 199.5 467.3 188.4L489.7 185.7Q490.9 190.9 494.8 193.9Q498.7 196.8 505.1 196.8Q514.4 196.8 518.7 191.1Q523 185.4 523 174.1V169.5L523.1 161H523Q515.6 176.8 495.3 176.8Q480.3 176.8 472 165.5Q463.7 154.3 463.7 133.3Q463.7 112.2 472.2 100.7Q480.8 89.3 497 89.3Q515.8 89.3 523 104.8H523.4Q523.4 102 523.7 97.2Q524.1 92.4 524.5 90.9H545.7Q545.2 99.5 545.2 110.8V174.4Q545.2 192.7 534.8 202.1Q524.3 211.5 504.5 211.5ZM523.1 132.8Q523.1 119.5 518.4 112.1Q513.7 104.6 504.9 104.6Q487 104.6 487 133.3Q487 161.3 504.8 161.3Q513.7 161.3 518.4 153.9Q523.1 146.5 523.1 132.8ZM584.9 90.9V139.2Q584.9 161.9 600.2 161.9Q608.3 161.9 613.3 154.9Q618.3 148 618.3 137.1V90.9H640.6V157.8Q640.6 168.7 641.3 177H619.9Q619 165.5 619 159.9H618.6Q614.1 169.7 607.2 174.1Q600.4 178.6 590.9 178.6Q577.2 178.6 569.9 170.2Q562.6 161.8 562.6 145.6V90.9ZM694.5 178.6Q675.1 178.6 664.7 167.1Q654.3 155.6 654.3 133.6Q654.3 112.3 664.9 100.8Q675.4 89.3 694.8 89.3Q713.4 89.3 723.2 101.6Q732.9 113.9 732.9 137.6V138.3H677.7Q677.7 150.8 682.4 157.2Q687.1 163.6 695.6 163.6Q707.5 163.6 710.6 153.4L731.7 155.2Q722.5 178.6 694.5 178.6ZM694.5 103.4Q686.7 103.4 682.4 108.9Q678.1 114.4 677.9 124.3H711.3Q710.7 113.8 706.3 108.6Q701.9 103.4 694.5 103.4ZM818.4 151.9Q818.4 164.4 808.1 171.5Q797.9 178.6 779.9 178.6Q762.1 178.6 752.7 173Q743.3 167.4 740.2 155.5L759.8 152.6Q761.5 158.7 765.6 161.3Q769.7 163.8 779.9 163.8Q789.2 163.8 793.5 161.4Q797.8 159 797.8 153.9Q797.8 149.8 794.4 147.4Q790.9 144.9 782.6 143.3Q763.7 139.5 757.1 136.3Q750.5 133.1 747 128Q743.6 122.8 743.6 115.4Q743.6 103 753.1 96.1Q762.6 89.3 780 89.3Q795.4 89.3 804.7 95.2Q814.1 101.2 816.4 112.5L796.6 114.6Q795.6 109.3 791.9 106.7Q788.1 104.1 780 104.1Q772.1 104.1 768.1 106.2Q764.1 108.2 764.1 113Q764.1 116.7 767.2 118.9Q770.2 121.1 777.5 122.5Q787.6 124.6 795.4 126.8Q803.2 129 808 132Q812.7 135 815.5 139.7Q818.4 144.5 818.4 151.9ZM854.4 178.4Q844.5 178.4 839.2 173.1Q833.9 167.7 833.9 156.8V106H823V90.9H835L842 70.7H856V90.9H872.3V106H856V150.8Q856 157 858.3 160Q860.7 163 865.7 163Q868.4 163 873.2 161.9V175.7Q865 178.4 854.4 178.4Z"/></svg></span><i></i>
+<div class="dd"><button class="ddb">File<i class="ca"></i></button><div class="menu"><button data-a="new" title="New canvas">New</button><button data-a="open" title="Open an SVG, or a page of a PDF or an Illustrator .ai as editable paths, text and pictures; a PNG or JPG is placed on the canvas">Open<kbd>Ctrl+O</kbd></button><div class="sub" id="mRc"><button class="sb" title="The last 10 files, as you left them: copies, unsaved changes included, are kept in this browser">Open recent<i>›</i></button><div class="menu" id="mRm"></div></div><button data-a="auto" title="Copy the open file into this browser as you work, for Open recent. Your file on disk changes only when you export (Ctrl+S)">Auto-save</button><button data-a="autoDir" title="Chrome, Edge and other Chromium-based browsers only: also write the open file into a folder you pick as you work, as name_YYMMDD_HHMMSS.svg (from when it was first opened), so your original is never overwritten; click again to stop">Auto-save to a folder…<small>Chrome/Edge only</small></button><button data-a="imp" title="Place an SVG, a page of a PDF or .ai, a PNG or a JPG into this canvas (also Ctrl+I)">Import<kbd>Ctrl+Shift+P</kbd></button><hr><button data-a="pdfDocument" hidden title="Export the multi-page document as one PDF or SVG pages in a ZIP">Export document…<kbd>Ctrl+S</kbd></button><button data-a="pdfPageSvg" hidden title="Export only the current page as an editable SVG">Export current page as SVG</button><button data-a="svg" title="Inkscape-compatible SVG named name_YYMMDD_HHMMSS.svg">Export SVG<kbd>Ctrl+S</kbd></button><button data-a="svgAs" title="Export SVG to a new file">Export SVG as…<kbd>Ctrl+Shift+S</kbd></button><div class="sub"><button class="sb" title="PNG on white, with the dpi stored">Export PNG<i>›</i></button><div class="menu"><button data-a="p300">300 dpi</button><button data-a="p600">600 dpi</button></div></div><div class="sub"><button class="sb" title="White background, highest quality">Export JPG<i>›</i></button><div class="menu"><button data-a="j300">300 dpi</button><button data-a="j600">600 dpi</button></div></div><button data-a="pdf" title="Save as vector PDF via the print dialog (best in Chrome/Edge)">Print current page as PDF<kbd>Ctrl+P</kbd></button></div></div>
 <div class="dd"><button class="ddb">Edit<i class="ca"></i></button><div class="menu"><button data-a="undo">Undo<kbd>Ctrl+Z</kbd></button><button data-a="redo">Redo<kbd>Ctrl+Shift+Z</kbd></button><div class="sub" id="mHi"><button class="sb" title="Every step you can undo or redo; pick one to go back or forward to it">History<i>›</i></button><div class="menu" id="mHm"></div></div><hr><button data-a="copy">Copy<kbd>Ctrl+C</kbd></button><button data-a="paste" title="Paste copied objects at the cursor (Ctrl+V also pastes images)">Paste<kbd>Ctrl+V</kbd></button><button data-a="pfront" title="Paste where it was copied, just in front of the selection">Paste in front<kbd>Ctrl+F</kbd></button><button data-a="pback" title="Paste where it was copied, just behind the selection">Paste in back<kbd>Ctrl+B</kbd></button><button data-a="pplace" title="Paste where it was copied, on top">Paste in place<kbd>Ctrl+Shift+V</kbd></button><button data-a="del">Delete<kbd>Del</kbd></button><hr><button data-a="again" title="Repeat the last move, scale or rotation (with its copy, after an Alt+drag)">Transform again<kbd>Ctrl+D</kbd></button><hr><button data-a="find" title="Find text in the figure and replace it">Find and replace…<kbd>Ctrl+H</kbd></button></div></div>
 <div class="dd"><button class="ddb">Select<i class="ca"></i></button><div class="menu"><button data-a="all" title="Everything in the current group">All<kbd>Ctrl+A</kbd></button><button data-a="none">Deselect<kbd>Ctrl+Shift+A</kbd></button><button data-a="allText" title="Every text in the document">All text</button><hr><button data-a="sf" title="Every shape (or every text) with the fill of the selected one">Same fill</button><button data-a="ss" title="Every shape (or every text) with the stroke of the selected one">Same stroke</button><hr><button data-a="lock" title="Locked objects can't be clicked or box-selected, so a box can be dragged over them; Inkscape keeps the lock">Lock<kbd>Ctrl+2</kbd></button><button data-a="unlock" title="Unlock every locked object and select them">Unlock all<kbd>Ctrl+Alt+2</kbd></button></div></div>
 <div class="dd"><button class="ddb">View<i class="ca"></i></button><div class="menu"><button data-a="rulers" title="Click a ruler to pin a guide; click the guide's mark to remove it, drag it to move it">Rulers<kbd>Ctrl+R</kbd></button><button data-a="grid" title="Page grid; spacing follows zoom; not exported">Grid<kbd>Ctrl+'</kbd></button><button data-a="touch" title="On (as in Illustrator): a drag box-selects everything the box touches and Alt+drag only what is fully inside; off: the other way round">Box select touches</button><button data-a="gclr" title="Remove every guide pinned from the rulers; guides are not exported">Clear guides</button><button data-a="layers" title="Every object, front to back: select ones that are hard to click, hide or lock them (also F7)">Layers<kbd>Ctrl+Shift+L</kbd></button><button data-a="props" title="The side panel; the Properties tab at the canvas's right edge also hides or shows it">Properties</button><div class="sub" id="mBkM"><button class="sb" title="Arrange the panels: presets, the sections shown, lock, export">Layout<i>›</i></button><div class="menu"><button data-a="bkMy" title="The last arrangement you made by hand">My layout</button><button data-a="bkDf" title="The usual panel: every section in the right column">Default</button><button data-a="bkTx" title="Text floats beside the figure; the other sections stay on the right">Text</button><button data-a="bkAi" title="SVG Chat on the right, the main sections on the left">AI drawing</button><button data-a="bkSm" title="Used by itself below 1100 px">Small screen</button><hr><div class="sub"><button class="sb" title="Show or hide each section, Layers and SVG Chat">Blocks<i>›</i></button><div class="menu" id="mBkB"></div></div><hr><button data-a="bkLock" title="Stop sections from being moved, floated or hidden">Lock layout</button><hr><button data-a="bkExp" title="Save the arrangement as a JSON file">Export layout…</button><button data-a="bkImp" title="Load an arrangement saved with Export layout">Import layout…</button></div></div><button data-a="bkReset" title="Every section back to its place, sizes too">Reset layout</button><hr><button data-a="fit">Fit to window<kbd>Ctrl+0</kbd></button><button data-a="z100" title="Real size on a 96 dpi screen">Actual size<kbd>Ctrl+1</kbd></button><button data-a="zin">Zoom in<kbd>Ctrl+=</kbd></button><button data-a="zout">Zoom out<kbd>Ctrl+-</kbd></button><hr><div class="sub"><button class="sb" title="The language of menus, buttons and tips; drawings and files are never translated">Language<i>›</i></button><div class="menu"><button data-a="lgEn" title="The main language, the most tested">English</button><button data-a="lgZh" title="Menus, buttons and tips in Chinese (beta): some messages stay in English; everything works as in English">中文（测试版）</button></div></div></div></div>
@@ -603,7 +658,7 @@ body.bkDr,body.bkMv{user-select:none;-webkit-user-select:none}body.bkDr *{cursor
 <a href="https://www.svguest.online/" target="_blank" rel="noopener" title="svguest website: www.svguest.online" class="sg"><svg viewBox="6 4.75 228 228" style="fill:none;stroke:currentColor"><path d="M29 85.86L113 36.14M127 36.14L211 85.86" stroke-width="16"/><path d="M15 83h14v14H15zM113 25h14v14h-14zM211 83h14v14h-14z" stroke-width="12"/><path d="M98 111V101Q98 95 104 95H136Q142 95 142 101V111" stroke-width="15"/><rect x="44" y="111" width="152" height="100" rx="5" stroke-width="15"/></svg></a>
 </div>
 <!-- ══ 07 View ══ -->
-<div id="mWork"><div id="mView"><div id="mStage"><div id="mPage"></div><svg id="mGrid" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none"><path class="mi"/><path class="ma"/></svg><div id="mGW"><svg id="mGhost" xmlns="http://www.w3.org/2000/svg"></svg></div><svg id="mGF" xmlns="http://www.w3.org/2000/svg"></svg></div><div id="mCap"></div><svg id="mHud" xmlns="http://www.w3.org/2000/svg"></svg><svg id="mCrS" xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true"><mask id="mCrM" maskUnits="userSpaceOnUse"><rect id="mCrO" fill="#6b6b6b"/><rect id="mCrI" fill="#fff"/></mask></svg><canvas id="mRx"></canvas><canvas id="mRy"></canvas><div id="mSx"><i></i></div><div id="mSy"><i></i></div><button id="mBk" hidden title="Centre the page in the window (Ctrl+0 fits it)"><svg viewBox="0 0 16 16"><path d="M2.5 3.5h11v9h-11zM8 6v4M6 8h4"/></svg>Back to page</button><div id="mQb" hidden><button data-a="qbPlain" data-q="ln" title="Plain line: no heads"><svg viewBox="0 0 16 16"><path d="M2.5 8h11"/></svg></button><button data-a="qbArrow" data-q="ln" title="Arrow: a head at the end"><svg viewBox="0 0 16 16"><path d="M2.5 8h10.5M9.5 4.5 13 8l-3.5 3.5"/></svg></button><button data-a="qbInh" data-q="ln" title="Inhibition: a blunt end"><svg viewBox="0 0 16 16"><path d="M2.5 8h10.5M13 4v8"/></svg></button><button data-a="qbText" data-q="sh" title="Type inside the shape"><svg viewBox="0 0 16 16"><path d="M4 4.5V3h8v1.5M8 3v10M6.5 13h3"/></svg></button><button data-a="cropI" data-q="im" title="Crop image"><svg viewBox="0 0 16 16"><path d="M4 1.5v10.5h10.5M1.5 4h10.5v10.5"/></svg></button><button data-a="qbDash" data-q="ds" title="Dashed or solid line"><svg viewBox="0 0 16 16"><path d="M1.5 8h3M6.5 8h3M11.5 8h3"/></svg></button></div><button id="mGc" hidden title="Remove every guide (also View › Clear guides)"></button><div id="mCr" hidden><button id="mCrA" title="Apply the crop (Enter or double-click)">Apply crop</button><button id="mCrX" title="Cancel (Esc)">Cancel</button></div><div id="mBz" role="status" aria-live="polite" hidden><i></i><button id="mBzCancel" type="button" title="Cancel reading file" hidden>Cancel</button><span></span></div><div id="mQ" hidden><div><span class="qi"><input id="mQf" placeholder="Find" spellcheck="false" autocomplete="off"><button id="mQc" title="Match case">Aa</button><button id="mQw" title="Whole word"><u>ab</u></button></span><span id="mQn"></span><button id="mQp" title="Previous (Shift+Enter)">↑</button><button id="mQx" title="Next (Enter)">↓</button><button id="mQl" title="List the matches in Layers"><svg viewBox="0 0 16 16"><path d="M8 2 1.5 5.5 8 9l6.5-3.5zM1.5 8.5 8 12l6.5-3.5"/></svg></button><button id="mQz" title="Close (Esc)">×</button></div><div><input id="mQr" placeholder="Replace" spellcheck="false" autocomplete="off"><button id="mQo" title="Replace this one and go to the next (Enter)">Replace</button><button id="mQa" title="Replace every match">All</button></div></div><div id="mDk"><button id="mPb" data-a="props" title="Properties: hide or show the side panel"><svg viewBox="0 0 16 16"><path d="M1.5 4.5h3M7.5 4.5h7M4.5 3h3v3h-3zM1.5 11.5h7M11.5 11.5h3M8.5 10h3v3h-3z"/></svg><span>Properties</span></button><button id="mLb" data-a="layers" title="Layers (Ctrl+Shift+L)"><svg viewBox="0 0 16 16"><path d="M8 2 1.5 5.5 8 9l6.5-3.5zM1.5 8.5 8 12l6.5-3.5"/></svg><span>Layers</span></button></div></div></div>
+<div id="mWork"><div id="mView"><div id="mStage"><div id="mPage"></div><svg id="mGrid" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none"><path class="mi"/><path class="ma"/></svg><div id="mGW"><svg id="mGhost" xmlns="http://www.w3.org/2000/svg"></svg></div><svg id="mGF" xmlns="http://www.w3.org/2000/svg"></svg></div><div id="mCap"></div><svg id="mHud" xmlns="http://www.w3.org/2000/svg"></svg><svg id="mCrS" xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true"><mask id="mCrM" maskUnits="userSpaceOnUse"><rect id="mCrO" fill="#6b6b6b"/><rect id="mCrI" fill="#fff"/></mask></svg><canvas id="mRx"></canvas><canvas id="mRy"></canvas><div id="mSx"><i></i></div><div id="mSy"><i></i></div><button id="mBk" hidden title="Centre the page in the window (Ctrl+0 fits it)"><svg viewBox="0 0 16 16"><path d="M2.5 3.5h11v9h-11zM8 6v4M6 8h4"/></svg>Back to page</button><div id="mPgBar" hidden><button id="mPgBarOpen" type="button" title="Show Pages"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="2" width="10" height="12" rx="1.5"/><path d="M5.5 5.5h5M5.5 8.5h5M5.5 11h3"/></svg><span data-ps-label="Pages">Pages</span></button><i></i><button id="mPgBarPrev" type="button" title="Previous page" aria-label="Previous page"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3.5 5.5 8 10 12.5"/></svg></button><span id="mPgBarNum"></span><button id="mPgBarNext" type="button" title="Next page" aria-label="Next page"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg></button></div><div id="mQb" hidden><button data-a="qbPlain" data-q="ln" title="Plain line: no heads"><svg viewBox="0 0 16 16"><path d="M2.5 8h11"/></svg></button><button data-a="qbArrow" data-q="ln" title="Arrow: a head at the end"><svg viewBox="0 0 16 16"><path d="M2.5 8h10.5M9.5 4.5 13 8l-3.5 3.5"/></svg></button><button data-a="qbInh" data-q="ln" title="Inhibition: a blunt end"><svg viewBox="0 0 16 16"><path d="M2.5 8h10.5M13 4v8"/></svg></button><button data-a="qbText" data-q="sh" title="Type inside the shape"><svg viewBox="0 0 16 16"><path d="M4 4.5V3h8v1.5M8 3v10M6.5 13h3"/></svg></button><button data-a="cropI" data-q="im" title="Crop image"><svg viewBox="0 0 16 16"><path d="M4 1.5v10.5h10.5M1.5 4h10.5v10.5"/></svg></button><button data-a="qbDash" data-q="ds" title="Dashed or solid line"><svg viewBox="0 0 16 16"><path d="M1.5 8h3M6.5 8h3M11.5 8h3"/></svg></button></div><button id="mGc" hidden title="Remove every guide (also View › Clear guides)"></button><div id="mCr" hidden><button id="mCrA" title="Apply the crop (Enter or double-click)">Apply crop</button><button id="mCrX" title="Cancel (Esc)">Cancel</button></div><div id="mBz" role="status" aria-live="polite" hidden><i></i><button id="mBzCancel" type="button" title="Cancel reading file" hidden>Cancel</button><span></span></div><div id="mQ" hidden><div><span class="qi"><input id="mQf" placeholder="Find" spellcheck="false" autocomplete="off"><button id="mQc" title="Match case">Aa</button><button id="mQw" title="Whole word"><u>ab</u></button></span><span id="mQn"></span><button id="mQp" title="Previous (Shift+Enter)">↑</button><button id="mQx" title="Next (Enter)">↓</button><button id="mQl" title="List the matches in Layers"><svg viewBox="0 0 16 16"><path d="M8 2 1.5 5.5 8 9l6.5-3.5zM1.5 8.5 8 12l6.5-3.5"/></svg></button><button id="mQz" title="Close (Esc)">×</button></div><div><input id="mQr" placeholder="Replace" spellcheck="false" autocomplete="off"><button id="mQo" title="Replace this one and go to the next (Enter)">Replace</button><button id="mQa" title="Replace every match">All</button></div></div><div id="mDk"><button id="mPb" data-a="props" title="Properties: hide or show the side panel"><svg viewBox="0 0 16 16"><path d="M1.5 4.5h3M7.5 4.5h7M4.5 3h3v3h-3zM1.5 11.5h7M11.5 11.5h3M8.5 10h3v3h-3z"/></svg><span>Properties</span></button><button id="mLb" data-a="layers" title="Layers (Ctrl+Shift+L)"><svg viewBox="0 0 16 16"><path d="M8 2 1.5 5.5 8 9l6.5-3.5zM1.5 8.5 8 12l6.5-3.5"/></svg><span>Layers</span></button></div></div></div>
 <!-- ══ 53 Layers ══ -->
 <div id="mLay"><header><b title="The top of the list is in front">Layers</b><input id="mLf" type="search" placeholder="Find" spellcheck="false" autocomplete="off" title="Find by text, name, type or id; Enter selects every match, Esc clears"><button data-a="layers" title="Close" aria-label="Close">×</button></header><div id="mLm" hidden><span></span><button title="Back to every object (closes Find and replace)">×</button></div><div id="mLl"><div></div></div></div>
 <!-- ══ 45b Layout ══ -->
@@ -838,7 +893,7 @@ body.bkDr,body.bkMv{user-select:none;-webkit-user-select:none}body.bkDr *{cursor
 <section><h4>SVG Chat</h4><dl><dt>Model</dt><dd>Beside Send: the model that draws, its thinking, and which model reads images (Auto: the drawing model when it can, else one that can)</dd><dt>Models and keys</dt><dd>Your DeepSeek API key, tested when entered; TBtools' model needs none</dd><dt><kbd>Enter</kbd></dt><dd>Send; <kbd>Shift+Enter</kbd> new line</dd><dt>Chats</dt><dd>svguest opens on a new chat; the title switches to an earlier one, renames or deletes it; each is kept in this browser (Kept in this browser… saves them as files) and the AI reads only the current one; near the model's context limit a chat is summarised and continues in a new one</dd><dt>Attach</dt><dd>An image to redraw or a text file to draw from (or paste, drop)</dd><dt>Selection</dt><dd>Select objects first to ask about them or have them changed in place</dd><dt>Retry</dt><dd>Under the latest drawing: ask again, with this model or another</dd><dt>Long replies</dt><dd>Cut off at the token limit, they continue automatically, up to 3 times</dd><dt>Waiting</dt><dd>A seconds counter shows it is working; Stop cancels</dd></dl></section>
 </div>
 <div>
-<section><h4>File</h4><dl><dt>Tabs</dt><dd>Each file opens in its own tab at the top, with its own undo history; <b>+</b> starts a new canvas, × or a middle-click closes a tab</dd><dt><kbd>Ctrl+O</kbd></dt><dd>Open an SVG; a PNG or JPG is placed</dd><dt>PDF and .ai</dt><dd>Open or drop a PDF or PDF-compatible .ai. Click pages in Pages to edit within one document; switching keeps each page and its last three undo steps for this session. Open selected in tabs creates linked page tabs. Export document saves a multi-page PDF or one SVG per page in a ZIP. Import places one page into the current canvas. CMYK becomes sRGB through the file's colour profile, or Coated FOGRA39 when none is present</dd><dt>CorelDRAW</dt><dd>A .cdr can't be read: export a PDF or SVG from CorelDRAW first, or open it in Inkscape and save it as SVG</dd><dt>Open recent</dt><dd>The last 10 files as you left them, copied into this browser as you work (File › Auto-save turns it off; Auto-save to a folder, in Chrome or Edge, also writes them into a folder you pick); Kept in this browser… saves the copies as files</dd><dt><kbd>Ctrl+Shift+P</kbd></dt><dd>Import into this canvas (also <kbd>Ctrl+I</kbd>)</dd><dt><kbd>Ctrl+S</kbd></dt><dd>Export SVG, later to the same file; <kbd>Ctrl+Shift+S</kbd> to a new one. In a PDF/AI document, open Export document instead</dd><dt><kbd>Ctrl+P</kbd></dt><dd>Vector PDF through the print dialog (best in Chrome or Edge)</dd><dt>Drop a file</dt><dd>An SVG opens or is imported; an image is placed</dd><dt>File menu</dt><dd>New; PNG or JPG at 300 or 600 dpi on white, with the dpi stored (JPG at top quality)</dd></dl></section>
+<section><h4>File</h4><dl><dt>Tabs</dt><dd>Each file opens in its own tab at the top, with its own undo history; <b>+</b> starts a new canvas, × or a middle-click closes a tab</dd><dt><kbd>Ctrl+O</kbd></dt><dd>Open an SVG; a PNG or JPG is placed</dd><dt>PDF and .ai</dt><dd>Open or drop a PDF or PDF-compatible .ai. A single-page file opens as a regular SVG. A multi-page file opens in one tab with its own Pages panel; click pages (or press PgUp/PgDn with nothing selected, or Alt+PgUp/PgDn) to switch pages. Right-click a page to extract it as an independent SVG tab, export it as SVG, import it into the current page, preview it larger, or revert it. Export document saves a multi-page PDF or a ZIP of SVG pages. CMYK becomes sRGB through the file's colour profile, or Coated FOGRA39 when none is present</dd><dt>CorelDRAW</dt><dd>A .cdr can't be read: export a PDF or SVG from CorelDRAW first, or open it in Inkscape and save it as SVG</dd><dt>Open recent</dt><dd>The last 10 files as you left them, copied into this browser as you work (File › Auto-save turns it off; Auto-save to a folder, in Chrome or Edge, also writes them into a folder you pick); Kept in this browser… saves the copies as files</dd><dt><kbd>Ctrl+Shift+P</kbd></dt><dd>Import into this canvas (also <kbd>Ctrl+I</kbd>)</dd><dt><kbd>Ctrl+S</kbd></dt><dd>Export SVG, later to the same file; <kbd>Ctrl+Shift+S</kbd> to a new one. In a multi-page PDF/AI tab, opens Export document instead (use File › Export current page as SVG for one page)</dd><dt><kbd>Ctrl+P</kbd></dt><dd>Vector PDF through the print dialog (best in Chrome or Edge)</dd><dt>Drop a file</dt><dd>An SVG opens or is imported; an image is placed</dd><dt>File menu</dt><dd>New; PNG or JPG at 300 or 600 dpi on white, with the dpi stored (JPG at top quality)</dd></dl></section>
 <section><h4>Edit</h4><dl><dt><kbd>Ctrl+Z</kbd></dt><dd>Undo; <kbd>Ctrl+Shift+Z</kbd> or <kbd>Ctrl+Y</kbd> redo; Edit › History lists the steps</dd><dt><kbd>Ctrl+C</kbd> <kbd>X</kbd> <kbd>V</kbd></dt><dd>Copy, cut, paste (also images and SVG text)</dd><dt><kbd>Ctrl+F</kbd> <kbd>B</kbd></dt><dd>Paste in front of or behind the selection; <kbd>Ctrl+Shift+V</kbd> in place on top</dd><dt><kbd>Ctrl+D</kbd></dt><dd>Repeat the last move, scale or rotation</dd><dt><kbd>Ctrl+H</kbd></dt><dd>Find and replace text in the figure (not in pictures)</dd><dt><kbd>Delete</kbd></dt><dd>Delete</dd><dt>Select menu</dt><dd>All text, or all with the same fill or stroke</dd></dl></section>
 <section><h4>Arrange</h4><dl><dt><kbd>Ctrl+G</kbd></dt><dd>Group; <kbd>Ctrl+Shift+G</kbd> ungroups one level, <kbd>Ctrl+Alt+Shift+G</kbd> (or <kbd>Alt</kbd>+click Ungroup) all</dd><dt><kbd>Ctrl+Shift+]</kbd></dt><dd>Bring to front; <kbd>Ctrl+Shift+[</kbd> send to back</dd><dt><kbd>Ctrl+]</kbd></dt><dd>Forward; <kbd>Ctrl+[</kbd> backward</dd><dt><kbd>Home</kbd> <kbd>End</kbd></dt><dd>Front, back; <kbd>PgUp</kbd> <kbd>PgDn</kbd> one step</dd><dt><kbd>Shift+H</kbd> <kbd>V</kbd></dt><dd>Flip horizontal, vertical (also in Transform and the right-click menu)</dd><dt><kbd>Ctrl+2</kbd></dt><dd>Lock: clicks and boxes pass through; <kbd>Ctrl+Alt+2</kbd> unlocks all</dd></dl></section>
 <section><h4>FigKit</h4><dl><dt>Size each</dt><dd>Give every selected object the same width or height, in proportion or stretched</dd><dt>Grid, align, space</dt><dd>Columns and gaps; edges or centres; the same gap, equal gaps or a total length; outlined before anything moves</dd><dt>Positions</dt><dd>Record where objects sit and put others there; swap two</dd><dt>Labels, frames</dt><dd>A, B, C… and rectangles that follow their panels; run again to update them</dd><dt>Scale bar</dt><dd>From the pixel size you enter; redrawn when the picture changes</dd><dt>Zoom inset</dt><dd>A box on a picture and its region enlarged; drag the box to change it</dd><dt>Batch crop</dt><dd>Crop one picture, select the others of the same size: Crop all gives each the same pixels</dd><dt>Adjust picture</dt><dd>Levels, gamma, brightness, contrast and curves over the picture's histogram, previewed until Apply; the pixels are unchanged</dd><dt>Pseudocolor</dt><dd>Tint grayscale pictures (Min and Max are Adjust's Black and White); merge 2 to 7 channels</dd><dt>Colour blindness</dt><dd>Colours that run together for colour-blind readers, the canvas as they see it, and a remap to a safe palette</dd></dl></section>
@@ -868,19 +923,19 @@ body.bkDr,body.bkMv{user-select:none;-webkit-user-select:none}body.bkDr *{cursor
 <dialog id="mCf"><p></p><p><button value="ok"></button> <button></button></p></dialog><dialog id="mPdP"><p><b></b></p><p><label>Page <select></select></label> <span></span></p><p><button value="ok">Open page</button> <button>Cancel</button></p></dialog>
 <!-- ══ 05c PDF sources ══ -->
 <div id="mPs" data-b="pages" role="region" aria-labelledby="mPsTitle" aria-describedby="mPsInfo" hidden>
- <header id="mPsHead"><span id="mPsTitle" data-ps-label="Choose pages">Choose pages</span><div id="mPsSource"><select id="mPsFiles" aria-label="Source file"></select><span id="mPsInfo"></span></div><div class="psHeadActions"><button id="mPsMoreBtn" type="button" title="More options" aria-label="More options" aria-expanded="false" aria-controls="mPsMore"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="3.6" cy="8" r="1.25"/><circle cx="8" cy="8" r="1.25"/><circle cx="12.4" cy="8" r="1.25"/></svg></button><button id="mPsX" type="button" title="Close page chooser" aria-label="Close page chooser"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2 2l6 6M8 2L2 8"/></svg></button></div></header>
- <div id="mPsTools"><label><input id="mPsAll" type="checkbox"><span data-ps-label="Select all">Select all</span></label><span id="mPsOrder"></span></div>
+ <header id="mPsHead"><div id="mPsHeading"><b id="mPsTitle" data-ps-label="Pages">Pages</b><span id="mPsInfo"></span></div><div class="psHeadActions"><button id="mPsMoreBtn" type="button" title="More options" aria-label="More options" aria-expanded="false" aria-controls="mPsMore"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="3.6" cy="8" r="1.25"/><circle cx="8" cy="8" r="1.25"/><circle cx="12.4" cy="8" r="1.25"/></svg></button><button id="mPsX" type="button" title="Hide Pages" aria-label="Hide Pages"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2 2l6 6M8 2L2 8"/></svg></button></div></header>
  <div id="mPsScroll"><div id="mPsGrid"></div><p id="mPsEmpty" hidden></p></div>
  <p id="mPsNotice" role="status" aria-live="polite" hidden></p>
- <footer><span id="mPsCount" aria-live="polite"></span><button id="mPsCancel" type="button" data-ps-label="Cancel" hidden>Cancel</button><button id="mPsOpen" type="button" data-ps-label="Open selected in tabs">Open selected in tabs</button></footer>
+ <footer><button id="mPsCancel" type="button" data-ps-label="Cancel" hidden>Cancel</button><button id="mPsFooterExport" type="button" data-ps-label="Export document…">Export document…</button></footer>
 </div>
-<div id="mPsMore" role="group" aria-label="More options" hidden><button id="mPsExport" type="button">Export document…</button><button id="mPsCopies" type="button" title="Create independent tabs and keep edited pages" data-ps-label="Open original copies">Open original copies</button><p id="mPsSession" data-ps-label="Original files and editing drafts stay in this session. Refreshing clears them.">Original files and editing drafts stay in this session. Refreshing clears them.</p></div>
+<div id="mPsMore" role="menu" aria-label="More options" hidden><button id="mPsExport" type="button" role="menuitem" data-ps-label="Export document…">Export document…</button><button id="mPsMoreSvg" type="button" role="menuitem" data-ps-label="Export current page as SVG">Export current page as SVG</button><button id="mPsMoreExtract" type="button" role="menuitem" data-ps-label="Extract current page as SVG tab">Extract current page as SVG tab</button><hr><button id="mPsMoreRevert" type="button" role="menuitem" data-ps-label="Revert current page to original">Revert current page to original</button><p id="mPsSession" data-ps-label="Multi-page drafts stay in this session. Export before closing or refreshing.">Multi-page drafts stay in this session. Export before closing or refreshing.</p></div>
+<div id="mPsCardMenu" role="menu" aria-label="Page actions" hidden><button id="mPsActExtract" type="button" role="menuitem" data-ps-label="Extract as standalone SVG tab">Extract as standalone SVG tab</button><button id="mPsActSvg" type="button" role="menuitem" data-ps-label="Export page as SVG">Export page as SVG</button><button id="mPsActImport" type="button" role="menuitem" data-ps-label="Import into current page">Import into current page</button><button id="mPsActPreview" type="button" role="menuitem" data-ps-label="Preview larger">Preview larger</button><hr><button id="mPsActRevert" type="button" role="menuitem" data-ps-label="Revert to original">Revert to original</button></div>
 
-<dialog id="mPsPreview" aria-labelledby="mPsPreviewTitle"><header><span id="mPsPreviewTitle"></span><button id="mPsBack" type="button" title="Back to pages" aria-label="Back to pages">×</button></header><div id="mPsZoom"><label><input id="mPsLargeSelect" type="checkbox"><span data-ps-label="Select this page">Select this page</span></label><div id="mPsPaging"><button id="mPsPrev" type="button" title="Previous page" aria-label="Previous page">‹</button><b id="mPsLargePage"></b><button id="mPsNext" type="button" title="Next page" aria-label="Next page">›</button></div></div><div id="mPsLarge"><img id="mPsLargeImage" alt="" hidden><p id="mPsLargeHint" hidden></p></div></dialog>
+<dialog id="mPsPreview" aria-labelledby="mPsPreviewTitle"><header><span id="mPsPreviewTitle"></span><button id="mPsPreviewGo" type="button" data-ps-label="Edit this page">Edit this page</button><button id="mPsBack" type="button" title="Close preview" aria-label="Close preview">×</button></header><div id="mPsZoom"><span id="mPsPreviewState"></span><div id="mPsPaging"><button id="mPsPrev" type="button" title="Previous page" aria-label="Previous page">‹</button><b id="mPsLargePage"></b><button id="mPsNext" type="button" title="Next page" aria-label="Next page">›</button></div></div><div id="mPsLarge"><img id="mPsLargeImage" alt="" hidden><p id="mPsLargeHint" hidden></p></div></dialog>
 <!-- ══ 05f Document exports ══ -->
-<dialog id="mPdfExport" aria-labelledby="mPdfExportTitle"><header><b id="mPdfExportTitle">Export document</b><span id="mPdfExportName"></span></header><div class="pdfExportBody"><label class="pdfExportRow"><span>Format</span><select id="mPdfExportFormat"><option value="pdf">Multi-page PDF</option><option value="svg">SVG pages (.zip)</option></select></label><label class="pdfExportRow" id="mPdfExportRangeRow" hidden><span>Pages</span><select id="mPdfExportRange"><option value="all">All pages</option><option value="current">Current page</option><option value="selected">Selected pages</option></select></label><label class="pdfExportRow" id="mPdfExportDpiRow"><span>Edited pages</span><select id="mPdfExportDpi"><option value="300">300 dpi</option><option value="600">600 dpi</option></select></label><p id="mPdfExportPdfNote">Unchanged pages keep their original PDF content. Edited pages become high-resolution images; their text is no longer searchable and original annotations are omitted. Use SVG ZIP to keep editable vectors.</p><p id="mPdfExportSvgNote" hidden>One editable SVG per page, with page-numbered filenames. Original PDF annotations and unsupported PDF features are not included.</p><p id="mPdfExportStatus" role="status" aria-live="polite"></p></div><footer><button id="mPdfExportCancel" type="button">Close</button><button id="mPdfExportStart" type="button">Export</button></footer></dialog>
+<dialog id="mPdfExport" aria-labelledby="mPdfExportTitle"><header><b id="mPdfExportTitle">Export document</b><span id="mPdfExportName"></span></header><div class="pdfExportBody"><label class="pdfExportRow"><span>Format</span><select id="mPdfExportFormat"><option value="pdf">Multi-page PDF</option><option value="svg">SVG pages (.zip)</option></select></label><label class="pdfExportRow" id="mPdfExportRangeRow" hidden><span>Pages</span><select id="mPdfExportRange"><option value="all">All pages</option><option value="current">Current page</option><option value="custom">Page range…</option></select></label><label class="pdfExportRow" id="mPdfExportCustomRow" hidden><span>Page range</span><div class="pdfExportCustomWrap"><input id="mPdfExportCustom" type="text" placeholder="e.g. 1, 3, 5-8" spellcheck="false" autocomplete="off"><span id="mPdfExportCustomHint"></span></div></label><label class="pdfExportRow" id="mPdfExportDpiRow"><span>Edited pages</span><select id="mPdfExportDpi"><option value="300">300 dpi</option><option value="600">600 dpi</option></select></label><p id="mPdfExportPdfNote">Unchanged pages keep their original PDF content. Edited pages become high-resolution images; their text is no longer searchable and original annotations are omitted. Use SVG ZIP to keep editable vectors.</p><p id="mPdfExportSvgNote" hidden>One editable SVG per page, with page-numbered filenames. Original PDF annotations and unsupported PDF features are not included.</p><p id="mPdfExportStatus" role="status" aria-live="polite"></p></div><footer><button id="mPdfExportCancel" type="button">Close</button><button id="mPdfExportStart" type="button">Export</button></footer></dialog>
 
-<template id="mPsPageT"><div class="psPage"><div class="psThumb"><img alt="" hidden><span class="psHint"></span><button class="psHit" type="button" aria-label="Open page" title="Open or switch to this page"></button><label class="psChoose"><input type="checkbox" aria-label="Select page"><i hidden></i></label><button class="psZoom" type="button" title="Preview original page" aria-label="Preview original page"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.1"/><path d="m9.5 9.5 4 4M4.6 6.5h3.8M6.5 4.6v3.8"/></svg></button></div><div class="psCaption"><span class="psPageName"></span><span class="psState"></span></div></div></template>
+<template id="mPsPageT"><div class="psPage"><div class="psThumb"><img alt="" hidden><span class="psHint"></span><button class="psHit" type="button" aria-label="Go to page" title="Switch to this page"></button><button class="psMenuBtn" type="button" title="Page actions" aria-label="Page actions"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="3.6" cy="8" r="1.25"/><circle cx="8" cy="8" r="1.25"/><circle cx="12.4" cy="8" r="1.25"/></svg></button></div><div class="psCaption"><span class="psPageName"></span><span class="psState"></span></div></div></template>
 
 <!-- ══ 38 SVG Chat panel ══ -->
 <template id="mCardT"><section class="card"><header><b></b><small></small><span class="st"></span></header></section></template>
@@ -1130,11 +1185,44 @@ const CM=[['cut','Cut','Ctrl+X'],['copy','Copy','Ctrl+C'],['pasteHere','Paste he
 // release check's count of "vX.Y.Z" stays at the head comment and #mBrand). The card shows the newest entry not newer
 // than the app's own version, so an entry can land before its release and lights up when #mBrand is bumped.
 // The card's entry has a hero (a small picture of the main new feature: tiles [colour, shape r/c/l, m: l mirrored],
-// fields, files, shapes, glyphs [character, m|s: the two embedded interface fonts], pages, paper, layout, aidev, or perf),
+// fields, files, shapes, glyphs [character, m|s: the two embedded interface fonts], pages, paper, layout, aidev, perf, or multipage),
 // its one-line lead, four more rows [icon path, title, line], and optionally a note (where to find it, a link) and
 // also [icon path, title, line] (the version's other changes, smaller). t and x are its title and line in the folded
 // list of earlier versions once a newer card replaces it; t, x and v are all an older entry needs.
-const WNS=[{v:'1.12',chip:'New · Faster large figures',t:'Faster large figures',
+const WNS=[{v:'1.13',chip:'New · One tab per PDF',t:'One tab per multi-page file',
+  x:'One tab per PDF or .ai, a scoped Pages panel with live thumbnails, standalone SVG extraction and custom page ranges.',
+  // multipage (v1.13): 1 file = 1 tab, 4-page filmstrip flipping 1/4 -> 2/4, live edit, Extract SVG -> standalone tab, Export 1, 3-4 (wnMp*, 8.0 s loop)
+  multipage:{file:'deck.pdf',extracted:'page-2.svg',extract:'Extract SVG',range:'Export 1, 3-4',pages:[
+    '<svg viewBox="0 0 120 90" preserveAspectRatio="xMidYMid meet" aria-hidden="true">'+
+      '<rect x="10" y="10" width="40" height="5" rx="2.5" fill="#334155" opacity=".45"/>'+
+      '<path d="M14 26h92M14 44h92M14 62h92" stroke="#e2e8f0" stroke-width="1.2"/>'+
+      '<rect x="20" y="34" width="14" height="36" rx="2" fill="#f8766d"/><rect x="38" y="45" width="14" height="25" rx="2" fill="#00ba38"/><rect x="56" y="25" width="14" height="45" rx="2" fill="#619cff"/>'+
+      '<rect x="78" y="38" width="14" height="32" rx="2" fill="#f8766d"/><rect x="95" y="28" width="14" height="42" rx="2" fill="#00ba38"/></svg>',
+    '<svg viewBox="0 0 120 90" preserveAspectRatio="xMidYMid meet" aria-hidden="true">'+
+      '<rect x="10" y="10" width="44" height="5" rx="2.5" fill="#334155" opacity=".45"/>'+
+      '<path d="M14 28h92M14 46h92M14 64h92" stroke="#e2e8f0" stroke-width="1.2"/>'+
+      '<path d="M16 62l22-18 22 9 22-22 24 12" fill="none" stroke="#00ba38" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>'+
+      '<path d="M16 68l22-10 22-14 22 6 24-15" fill="none" stroke="#f8766d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>'+
+      '<rect class="mEd" x="52" y="19" width="38" height="12" rx="3.5"/></svg>',
+    '<svg viewBox="0 0 120 90" preserveAspectRatio="xMidYMid meet" aria-hidden="true">'+
+      '<rect x="10" y="10" width="36" height="5" rx="2.5" fill="#334155" opacity=".45"/>'+
+      '<path d="M14 28h92M14 48h92M14 68h92" stroke="#e2e8f0" stroke-width="1.2"/>'+
+      '<g fill="#00bfc4"><circle cx="28" cy="58" r="5"/><circle cx="39" cy="49" r="5"/><circle cx="45" cy="61" r="5"/></g>'+
+      '<g fill="#e69f00"><circle cx="62" cy="40" r="5"/><circle cx="72" cy="31" r="5"/><circle cx="77" cy="44" r="5"/></g>'+
+      '<g fill="#c77cff"><circle cx="91" cy="29" r="5"/><circle cx="101" cy="36" r="5"/><circle cx="105" cy="23" r="5"/></g></svg>',
+    '<svg viewBox="0 0 120 90" preserveAspectRatio="xMidYMid meet" aria-hidden="true">'+
+      '<rect x="10" y="10" width="42" height="5" rx="2.5" fill="#334155" opacity=".45"/>'+
+      '<path d="M22 24v48" stroke="#cbd5e1" stroke-width="1.5"/>'+
+      '<path d="M22 30h72M22 44h56M22 58h42M22 70h28" stroke="#94a3b8" stroke-width="2.4" stroke-linecap="round"/>'+
+      '<circle cx="94" cy="30" r="5.5" fill="#f8766d"/><circle cx="78" cy="44" r="5" fill="#e69f00"/><circle cx="64" cy="58" r="4.5" fill="#00ba38"/><circle cx="50" cy="70" r="4" fill="#619cff"/></svg>'
+  ]},
+  tiles:[],
+  lead:'Every multi-page PDF or .ai now opens as one tab with its own Pages panel. Flip pages in place with full undo history, see live thumbnails, and extract or export any page cleanly.',
+  items:[['M2 4.5h5l1.5 2h5.5v7h-12zM5.5 9.5h5','One file, one tab','Single-page files open as regular SVGs. Multi-page files stay in one tab with a page badge and a Pages panel that follows it.'],
+    ['M2.5 4h11v8h-11zM6 6.5 4.5 8 6 9.5M10 6.5 11.5 8 10 9.5','Quick page switching','Click thumbnails, use PageUp/PageDown (or Alt+PgUp/PgDn), or use the compact bottom bar when Pages is hidden. Visited pages keep full undo.'],
+    ['M3 2.5h10v11h-10zM5.5 6h5M5.5 8.5h3.5M10.5 10.5h.5','Live page thumbnails','Thumbnails update after edits. Right-click any page to extract an independent SVG tab, export it, import it here, preview larger, or revert.'],
+    ['M3.5 2.5h6l3 3v8h-9zM9.5 2.5v3h3M6.2 9.2l1.8 1.8 1.8-1.8M8 11V6.6','Flexible document export','Export the whole document as PDF or a ZIP of SVGs with custom page ranges (1, 3, 5-8), or export the current page directly as SVG.']]},
+  {v:'1.12',chip:'New · Faster large figures',t:'Faster large figures',
   x:'Smooth panning, zooming, picking and dragging on 30,000+ element figures, and faster multi-page PDF switching.',
   // perf (v1.12): 100k benchmark bars shrinking from the baseline to v1.12 times in a staggered loop (wnB*/wnU*, 7.2 s cycle)
   perf:{title:'100,000 points',badge:'Benchmark',rows:[['Drag all','2.2 s','17×'],['Click pick','104 ms','14×'],['Zoom frame','25 ms','13×'],['Pan frame','17 ms','11×']]},
@@ -1285,6 +1373,20 @@ const ZH={
  "SVG writes it as the page’s backdrop, and PNG, JPG, print and PDF document exports paint it behind the drawing.":"SVG 会把它写成页面的衬底，PNG、JPG、打印和 PDF 文档导出都会把它画在图形后面。",
  "Old files unchanged":"旧文件保持原样",
  "Nothing is added until you pick a colour: files saved earlier keep exporting exactly as they did.":"不选颜色就不写入任何内容：之前保存的文件导出结果和从前完全一样。",
+ "New · One tab per PDF":"新功能 · 一文件一标签",
+ "Extract SVG":"提取 SVG",
+ "Export 1, 3-4":"导出 1, 3-4",
+ "One tab per multi-page file":"多页文档单标签工作流",
+ "One tab per PDF or .ai, a scoped Pages panel with live thumbnails, standalone SVG extraction and custom page ranges.":"每个多页 PDF 或 .ai 固定占一个标签页，侧栏按文档跟随、页预览实时更新，支持独立提取单页与按页码范围导出。",
+ "Every multi-page PDF or .ai now opens as one tab with its own Pages panel. Flip pages in place with full undo history, see live thumbnails, and extract or export any page cleanly.":"多页 PDF 与 .ai 现以单标签打开，页面栏自动跟随当前文档。页内切换保留完整撤销记录，页预览实时更新，单页提取与整份导出清晰分明。",
+ "One file, one tab":"一文件一标签",
+ "Single-page files open as regular SVGs. Multi-page files stay in one tab with a page badge and a Pages panel that follows it.":"单页文件直接按普通 SVG 打开；多页文件始终只占一个标签页，附带页码提示与自动跟随的页面栏。",
+ "Quick page switching":"快捷翻页与历史",
+ "Click thumbnails, use PageUp/PageDown (or Alt+PgUp/PgDn), or use the compact bottom bar when Pages is hidden. Visited pages keep full undo.":"可点页面预览、按 PageUp/PageDown（或 Alt 组合键）或用收起后的底部翻页条切换；已访问页保留完整撤销。",
+ "Live page thumbnails":"实时预览与页操作",
+ "Thumbnails update after edits. Right-click any page to extract an independent SVG tab, export it, import it here, preview larger, or revert.":"修改后页面预览自动更新；右键或点页卡片菜单可提取为独立 SVG 标签页、导出、导入当前页、放大预览或恢复原页。",
+ "Flexible document export":"按需导出整份或单页",
+ "Export the whole document as PDF or a ZIP of SVGs with custom page ranges (1, 3, 5-8), or export the current page directly as SVG.":"支持整份导出为多页 PDF、按自定义页码范围（如 1, 3, 5-8）打包 SVG，也可直接导出当前页为 SVG。",
  "New · Faster large figures":"新功能 · 大图加速",
  "Faster large figures":"大图加速",
  "100,000 points":"10 万散点实测",
@@ -1363,50 +1465,50 @@ const ZH={
  "Cancel reading file":"取消读取文件",
  "File reading cancelled":"已取消读取文件",
  "Position":"位置",
- "Open or switch to this page":"打开或切换到此页",
- "Open page {n}":"打开第 {n} 页",
- "Click a page to edit":"单击页面开始编辑",
+ "Switch to this page":"切换到此页",
+ "Go to page":"切换到此页",
+ "Go to page {n}":"切换到第 {n} 页",
+ "Page actions":"页面操作",
+ "Page {n} actions":"第 {n} 页操作",
  "Unsaved changes":"有未保存的修改",
- "Select all":"全选",
- "Choose pages":"选择页面",
- "Pin":"固定",
- "Close page chooser":"收起选页器",
- "Create independent tabs and keep edited pages":"新建独立编辑标签，保留已有编辑稿",
- "Original files and editing drafts stay in this session. Refreshing clears them.":"原文件与编辑稿保留在本次使用中；刷新后需重新读入文件。",
- "Back to pages":"返回页网格",
+ "Hide Pages":"收起页面",
+ "Show Pages":"显示页面",
+ "Multi-page drafts stay in this session. Export before closing or refreshing.":"多页文档草稿仅保留在本次使用中，关闭或刷新前请先导出。",
+ "Close preview":"关闭预览",
+ "Edit this page":"编辑此页",
  "Editing":"编辑中",
- "{pages} pages · Original previews":"{pages} 页 · 原页预览",
- "{selected} pages selected":"已选 {selected} 页",
-
- "Source file":"源文件",
- "Original previews":"原页预览",
- "Original preview":"原页预览",
+ "Edited":"已修改",
+ "Original":"原页",
+ "Preview":"预览",
  "Pages":"页面",
- "Select this page":"选择此页",
  "Previous page":"上一页",
  "Next page":"下一页",
- "Open original copies":"从原页新建副本",
- "Open selected":"打开所选页",
- "Open selected in tabs":"在标签页中打开所选页",
+ "Export current page as SVG":"导出当前页为 SVG",
+ "Export only the current page as an editable SVG":"仅将当前页导出为可编辑 SVG",
+ "Extract current page as SVG tab":"将当前页提取为独立 SVG 标签页",
+ "Extract as standalone SVG tab":"提取为独立 SVG 标签页",
+ "Export page as SVG":"导出此页为 SVG",
+ "Import into current page":"导入此页到当前画布",
+ "Preview larger":"放大预览",
+ "Revert to original":"恢复为原页",
+ "Revert current page to original":"将当前页恢复为原页",
+ "Revert":"恢复",
  "Editing page {n} of {total}":"正在编辑第 {n} 页，共 {total} 页",
- "Its page edits stay in Pages for this session.":"页面修改会保留在本次使用的页面区中。",
- "Preview original page":"放大预览原页",
- "Preview original page {n}":"放大预览原页第 {n} 页",
+ "Page {n} of {total}":"第 {n} 页，共 {total} 页",
+ "Page {n}/{total}":"第 {n}/{total} 页",
+ "{current}/{total} · {edited} edited":"{current}/{total} · {edited} 页已改",
  "Page {n}":"第 {n} 页",
- "Select page {n}":"选择第 {n} 页",
- "Original preview, page {n}":"原页预览，第 {n} 页",
- "Edited draft":"有编辑稿",
- "Already open":"已打开",
+ "Preview, page {n}":"第 {n} 页预览",
  "Waiting for preview…":"等待预览…",
- "Preparing original preview…":"正在准备原页预览…",
+ "Preparing preview…":"正在准备预览…",
  "Preview unavailable":"预览不可用",
  "This file has no pages.":"此文件没有页面。",
- "Opening pages…":"正在打开页面…",
- "{needed} new tabs needed; {available} available.":"需要 {needed} 个新标签，可用 {available} 个。",
- "Order: {pages}":"打开顺序：{pages}",
- "{selected} selected · {needed} new tabs · {available} available":"已选 {selected} 页 · 新增 {needed} 个标签 · 可用 {available} 个",
- "{pages} pages · {size}":"{pages} 页 · {size}",
- "Pages were not opened. Your selection is unchanged.":"页面未打开，所选页面保持不变。",
+ "Switching to page {n}…":"正在切换到第 {n} 页…",
+ "Revert page {n} to the original PDF? Unexported edits on this page will be lost.":"要将第 {n} 页恢复为原 PDF？此页未导出的修改将被清除。",
+ "Reverted page {n} to original":"已将第 {n} 页恢复为原页",
+ "Extracted page {n} as a standalone SVG tab":"已将第 {n} 页提取为独立 SVG 标签页",
+ "Imported page {n} into the current page":"已将第 {n} 页导入当前画布",
+ "All unexported edits in this multi-page document will be lost.":"此多页文档中未导出的修改将被清除。",
 
 
  "Show the colour as RGB, HSB or HSL":"以 RGB、HSB 或 HSL 显示颜色",
@@ -1448,18 +1550,25 @@ const ZH={
  "Import":"导入",
  "Export document":"导出整份文档",
  "Export document…":"导出整份文档…",
- "Export the source document as a multi-page PDF or SVG pages in a ZIP":"将源文档导出为多页 PDF 或每页一个 SVG 的 ZIP",
+ "Export the multi-page document as one PDF or SVG pages in a ZIP":"将多页文档导出为一个 PDF 或每页一个 SVG 的 ZIP",
  "Print current page as PDF":"将当前页打印为 PDF",
  "Multi-page PDF":"多页 PDF",
  "SVG pages (.zip)":"SVG 分页（.zip）",
  "Format":"格式",
  "All pages":"全部页面",
  "Current page":"当前页面",
- "Selected pages":"选中的页面",
+ "Page range…":"指定页码…",
+ "Page range":"页码范围",
+ "e.g. 1, 3, 5-8":"例如 1, 3, 5-8",
+ "Enter page numbers, e.g. 1, 3, 5-8":"请输入页码，例如 1, 3, 5-8",
+ "Invalid page range":"页码格式无效",
+ "Pages must be between 1 and {max}":"页码须在 1 到 {max} 之间",
+ "{n} page selected":"已选 {n} 页",
+ "{n} pages selected":"已选 {n} 页",
  "Edited pages":"修改页清晰度",
  "Unchanged pages keep their original PDF content. Edited pages become high-resolution images; their text is no longer searchable and original annotations are omitted. Use SVG ZIP to keep editable vectors.":"未修改页保留原 PDF 内容。修改页将输出为高分辨率图片，文字不再可搜索且不含原批注。如需保留可编辑矢量，请导出 SVG ZIP。",
  "One editable SVG per page, with page-numbered filenames. Original PDF annotations and unsupported PDF features are not included.":"每页保存为一个可编辑 SVG，文件名包含页码。不包含原 PDF 批注和不支持的 PDF 特性。",
- "Open a PDF or PDF-compatible Illustrator file first.":"请先打开 PDF 或 PDF 兼容的 Illustrator 文件。",
+ "Open a multi-page PDF or PDF-compatible Illustrator file first.":"请先打开多页 PDF 或 PDF 兼容的 Illustrator 文件。",
  "{n} pages":"{n} 页",
  "Cancelling export…":"正在取消导出…",
  "Cancel export":"取消导出",
@@ -1477,8 +1586,8 @@ const ZH={
  "Exported {name}":"已导出 {name}",
  "Export cancelled. Your edits are kept.":"已取消导出，修改已保留。",
  "Export failed: {reason}":"导出失败：{reason}",
- "Open or drop a PDF or PDF-compatible .ai. Click pages in Pages to edit within one document; switching keeps each page and its last three undo steps for this session. Open selected in tabs creates linked page tabs. Export document saves a multi-page PDF or one SVG per page in a ZIP. Import places one page into the current canvas. CMYK becomes sRGB through the file's colour profile, or Coated FOGRA39 when none is present":"打开或拖入 PDF 或 PDF 兼容的 .ai，在“页面”中点击页面即可在同一文档内编辑；切页会为本次使用保留每页内容及最近三步撤销。“在标签页中打开所选页”创建关联的页面标签。“导出整份文档”保存多页 PDF 或每页一个 SVG 的 ZIP。导入将一页放入当前画布。CMYK 按文件色彩配置转换为 sRGB，缺少配置时使用 Coated FOGRA39",
- "to a new one. In a PDF/AI document, open Export document instead":"另存为新文件。在 PDF/AI 文档中，此快捷键打开“导出整份文档”",
+ "Open or drop a PDF or PDF-compatible .ai. A single-page file opens as a regular SVG. A multi-page file opens in one tab with its own Pages panel; click pages (or press PgUp/PgDn with nothing selected, or Alt+PgUp/PgDn) to switch pages. Right-click a page to extract it as an independent SVG tab, export it as SVG, import it into the current page, preview it larger, or revert it. Export document saves a multi-page PDF or a ZIP of SVG pages. CMYK becomes sRGB through the file's colour profile, or Coated FOGRA39 when none is present":"打开或拖入 PDF 或 PDF 兼容的 .ai。单页文件会直接作为普通 SVG 打开；多页文件只占一个标签页并附带对应的“页面”栏，点击页面预览（或在未选中对象时按 PgUp/PgDn，或随时按 Alt+PgUp/PgDn）即可切页。右键页面预览可提取为独立 SVG 标签页、导出此页 SVG、导入当前画布、放大预览或恢复原页。“导出整份文档”可保存多页 PDF 或每页一个 SVG 的 ZIP。CMYK 按文件色彩配置转换为 sRGB，缺少配置时使用 Coated FOGRA39",
+ "to a new one. In a multi-page PDF/AI tab, opens Export document instead (use File › Export current page as SVG for one page)":"另存为新文件。在多页 PDF/AI 标签页中，此快捷键打开“导出整份文档”（单页请用 文件 › 导出当前页为 SVG）",
  "Export SVG":"导出 SVG",
  "Export SVG as…":"导出 SVG 为…",
  "Export PNG":"导出 PNG",
@@ -2330,7 +2439,7 @@ const ZH={
 };
 let LNG='en';
 const LGA=['title','placeholder','aria-label','data-ph'],
-  LGX='#mPdfExportName,#mPdfExportStatus,#mPs,#mStage,#mCrS,.wbl,#mLog,#mTx,#mLl,#mLm,#mTabs,#mLbC,#mLbG,#mLbR>span,#mDoc,#mMsg,#mPos,[contenteditable],textarea,script,style';
+  LGX='#mPdfExportName,#mPdfExportStatus,#mPdfExportCustomHint,#mPs,#mPsMore,#mPsCardMenu,#mPgBar,#mStage,#mCrS,.wbl,#mLog,#mTx,#mLl,#mLm,#mTabs,#mLbC,#mLbG,#mLbR>span,#mDoc,#mMsg,#mPos,[contenteditable],textarea,script,style';
 function lgZ(k,o){
   return ZH[o?k+'@'+o:k]||ZH[k]
 }
@@ -2395,6 +2504,7 @@ function lgSet(l){
   lgDom()
   lgBtn()
   pdfBrowserUpdate();
+  if(root)doc();
   if(HL){
     HL=null
     hlpInit()
@@ -2669,7 +2779,8 @@ function load(txt,nm){if(CPK?.t===F.paper)cpkClose();asNow();const d=typeof txt=
   ghostSync();
   sel=[];ctx=root;undos=[];redos=[];pend=[];psHistoryLimited=false;dirty=false;svd=null;dv++;fh=null;gl=[];gp=gq=null;FQ.b=new Map;FQ.m=[];DI=null;asV=dv;
   mo=new MutationObserver(r=>add(pend,r));mo.observe(root,MOO);
-  sizes();refresh();cmykChk(root);fgChk()}
+  sizes();refresh();cmykChk(root);fgChk();
+  if(!PDFS.opening&&typeof pdfBrowserFollow==='function')pdfBrowserFollow()}
 const MOO={subtree:true,childList:true,attributes:true,attributeOldValue:true,characterData:true,characterDataOldValue:true};
 // The drag ghost copies the document's root attributes (styles, classes) so moved objects look the same.
 function ghostSync(){for(const a of[...ghost.attributes])a.name!=='id'&&ghost.removeAttribute(a.name);
@@ -5123,15 +5234,15 @@ let PDFSOURCE=null; // the source pinned against cache trimming while its parser
 let PDFTURN=0; // the last cooperative yield, shared by nested form interpreters
 
 
-// A source is session-only; each chosen page is still an ordinary SVG document.
-// Prepare every requested page before touching tabs, so cancellation or a bad page cannot replace an editing document.
-const PDFS={sources:[],active:null,next:0,copy:0,ticket:0,opening:null,loading:null}; // sources retain Files, small previews and closed-page drafts
-let pdfLink=null; // active document's {sid,page,copy}; tabGet/tabShow carry it for background documents
+// Each open multi-page PDF/AI owns one source and one document tab; closing that tab disposes its source.
+// Single-page PDF/AI files open as ordinary SVG tabs with no retained source.
+const PDFS={sources:[],active:null,next:0,ticket:0,opening:null,loading:null,exporting:null};
+let pdfLink=null; // active multi-page document's {sid,page,workspace:true}; null for ordinary SVG tabs
 
 
-// The browser holds original-page previews only. Opening restores drafts through the document manager.
+// The Pages panel strictly follows the active multi-page tab; thumbnails reflect the latest edited state.
 // Visible cards queue one raster at a time; aborting invalidates late results before another PDF job starts.
-const PSUI={position:'left',docked:true,shown:false,scrolls:new Map,resizeObserver:null,resizeTimer:0,source:null,selected:[],orders:new Map,cards:[],visible:new Set,states:new Map,queue:[],queued:new Set,observer:null,epoch:0,controller:null,work:null,runningThumb:-1,large:-1,largeCache:new Map,previewEpoch:0,previewController:null,previewWork:null,previewKey:'',busy:false,bound:false,filesKey:'',lang:'',clock:0}; // page content state; native v1.8 BL/BF own placement and window rectangles
+const PSUI={position:'left',docked:true,shown:false,scrolls:new Map,resizeObserver:null,resizeTimer:0,source:null,cards:[],visible:new Set,queue:[],queued:new Set,observer:null,epoch:0,controller:null,work:null,runningThumb:-1,large:-1,largeCache:new Map,previewEpoch:0,previewController:null,previewWork:null,previewKey:'',menuPage:-1,thumbTimer:0,busy:false,bound:false,lang:'',clock:0}; // page content state; native v1.8 BL/BF own placement and window rectangles
 
 // pdfAbort/pdfTick: keep cancellation out of the reader's recoverable-damage fallbacks; give long pages time to paint.
 function pdfAbort(signal=PDFSIGNAL){
@@ -5500,10 +5611,62 @@ async function pdfRead(file){
   }
 }
 
+function pdfActiveMultiSource(){
+  const s=pdfDocumentSource();
+  return s&&s.count>1?s:null;
+}
+function pdfSourceClearRendered(source){
+  if(!source?.rendered)return;
+  for(const record of [...source.rendered.values()])pdfPageDrop(record);
+  source.rendered.clear();
+}
+function pdfSourceDispose(source){
+  if(!source)return;
+  const idx=PDFS.sources.indexOf(source);
+  if(idx>=0)PDFS.sources.splice(idx,1);
+  if(PSUI.source===source){
+    clearTimeout(PSUI.thumbTimer);
+    PSUI.thumbTimer=0;
+    psUiGridView();
+    psUiStop();
+    psUiMore(false);
+    psUiCardMenuClose();
+    PSUI.source=null;
+    PSUI.cards=[];
+    $('mPsGrid').replaceChildren();
+  }
+  if(PDFS.active===source)PDFS.active=null;
+  if(PSUI.scrolls)PSUI.scrolls.delete(source.id);
+  if(source.thumbs){
+    for(const rec of source.thumbs.values()){
+      if(rec?.url)URL.revokeObjectURL(rec.url);
+    }
+    source.thumbs.clear();
+  }
+  const prefix=source.id+':';
+  for(const [key,rec] of [...PSUI.largeCache.entries()]){
+    if(key.startsWith(prefix)){
+      if(rec?.url)URL.revokeObjectURL(rec.url);
+      PSUI.largeCache.delete(key);
+    }
+  }
+  pdfSourceClearRendered(source);
+  if(source.pageStates){
+    for(const record of source.pageStates.values()){
+      if(record?.state?.root&&record.state.root!==root)psSleepReleaseCaches(record.state.root);
+    }
+    source.pageStates.clear();
+  }
+  source.pf=null;
+  source.pages=null;
+  source.file=null;
+}
+
 // pdfManage is the Open/drop entry. Import keeps pdfRead's single-page chooser.
+// Single-page PDF/AI files open as ordinary SVG tabs; multi-page files open as one document tab with Pages.
 async function pdfManage(file){
   if(PDFS.opening){
-    msg('Finish or cancel opening the selected pages first');
+    msg('Finish or cancel switching pages first');
     return;
   }
   if(PDFS.loading)PDFS.loading.abort();
@@ -5524,32 +5687,73 @@ async function pdfManage(file){
       PDFS.loading.abort();
     },true);
   }
-  let source=PDFS.sources.find(s=>s.file===file);
+  let source=null,registered=false;
+  const t0=performance.now();
   try{
-    if(!source){
-      $('mBz').lastChild.textContent=psUiText('Reading {name}…',{name:file.name});
-      cancel.hidden=false;
-      $('mBz').hidden=false;
-      await new Promise(resolve=>requestAnimationFrame(()=>setTimeout(resolve)));
-      source=await pdfSource(file,controller.signal,stage=>{
-        if(ticket===PDFS.ticket)$('mBz').lastChild.textContent=psUiText(stage);
-      });
-      pdfAbort(controller.signal);
-      source.id='pdf'+(++PDFS.next);
-      source.drafts=new Map();
-      source.thumbs=new Map();
-      PDFS.sources.push(source);
-    }
+    $('mBz').lastChild.textContent=psUiText('Reading {name}…',{name:file.name});
+    cancel.hidden=false;
+    $('mBz').hidden=false;
+    await new Promise(resolve=>requestAnimationFrame(()=>setTimeout(resolve)));
+    source=await pdfSource(file,controller.signal,stage=>{
+      if(ticket===PDFS.ticket)$('mBz').lastChild.textContent=psUiText(stage);
+    });
     pdfAbort(controller.signal);
-    pdfTrim(PDFS.sources,ticket===PDFS.ticket?source:PDFS.active);
-    pdfBrowserUpdate();
-    if(ticket!==PDFS.ticket)return;
+    if(ticket!==PDFS.ticket){
+      pdfSourceClearRendered(source);
+      return;
+    }
+    if(source.count===1){
+      $('mBz').lastChild.textContent=psUiText('Reading {name}…',{name:file.name});
+      const converted=await pdfDocumentOriginal(source,0,controller.signal);
+      pdfAbort(controller.signal);
+      if(ticket!==PDFS.ticket){
+        pdfSourceClearRendered(source);
+        return;
+      }
+      if(!tabFresh()){
+        pdfSourceClearRendered(source);
+        return;
+      }
+      const fn=pdfPageName(source,0);
+      try{
+        load(converted.svg,fn);
+        DI=(RL.find(m=>m.n===name&&!m.u)||{}).id||null;
+        setTimeout(()=>asNow(1),300);
+      }catch(error){
+        tabBack();
+        throw error;
+      }finally{
+        pdfSourceClearRendered(source);
+        source.pf=null;
+        source.pages=null;
+      }
+      PDFS.loading=null;
+      cancel.hidden=true;
+      pdfBrowserFollow();
+      const ne=root.getElementsByTagName('*').length,ms=round(performance.now()-t0);
+      requestAnimationFrame(()=>setTimeout(()=>msg(`Opened ${file.name} · ${(file.size/1048576).toFixed(1)} MB · ${ne} elements · ${ms} ms${converted.note||''}`)));
+      return;
+    }
+    source.id='pdf'+(++PDFS.next);
+    source.thumbs=new Map();
+    source.pageStates=new Map();
+    source.paneOpen=true;
+    PDFS.sources.push(source);
+    registered=true;
+    pdfTrim(PDFS.sources,source);
     PDFS.loading=null;
     cancel.hidden=true;
     PDFS.active=source;
-    await pdfDocumentNavigate(source,0,controller.signal);
-    if(source.count>1)pdfBrowser(source);
+    const ok=await pdfDocumentNavigate(source,0,controller.signal);
+    if(!ok){
+      pdfSourceDispose(source);
+      pdfBrowserFollow();
+      return;
+    }
+    pdfBrowser(source);
   }catch(e){
+    if(registered&&!TABS.some((_,i)=>pdfTabLink(i)?.sid===source?.id))pdfSourceDispose(source);
+    else if(source&&!registered)pdfSourceClearRendered(source);
     if(e.name==='AbortError'){
       if(ticket===PDFS.ticket)msg(psUiText('File reading cancelled'));
     }else msg('Cannot read '+file.name+': '+e.message);
@@ -5562,32 +5766,13 @@ async function pdfManage(file){
   }
 }
 
-// The number of additional tabs, allowing an untouched blank canvas to be reused once.
-function pdfNewTabs(source,indices,copies=false){
-  const pages=[...new Set(indices)];
-  let count=0;
-  for(const page of pages){
-    if(copies||pdfFindTab(source,page)<0)count++;
-  }
-  if(count&&tabBlank())count--;
-  return count;
-}
-
-function pdfPageStatus(source,page){
-  const index=pdfFindTab(source,page);
-  if(index>=0)return psTabSleeping(index)?'Asleep':'Open';
-  if(source.pageStates?.has(page)||source.drafts.has(page))return pdfSourcePageEdited(source,page)?'Edited draft':'';
-  return '';
-}
-
 function pdfCancelOpen(){
   if(PDFS.opening)PDFS.opening.abort();
 }
 
-function pdfPageName(source,page,copy=false){
+function pdfPageName(source,page){
   let base=source.name.replace(/\.(pdf|ai)$/i,'');
   if(source.count>1)base+='_page-'+String(page+1).padStart(3,'0');
-  if(copy)base+='_copy-'+String(++PDFS.copy).padStart(3,'0');
   return base+'.svg';
 }
 
@@ -5604,129 +5789,11 @@ function pdfRollback(tabs,index){
   tabShow(index);
 }
 
-async function pdfOpenCopies(source,indices,copies=false){
-  if(PDFS.opening)return false;
-  const pages=[...new Set(indices)].filter(page=>Number.isInteger(page)&&page>=0&&page<source.count);
-  if(!pages.length)return false;
-  if(pdfNewTabs(source,pages,copies)>TMAX-TABS.length){
-    msg('Not enough available tabs; close a page before opening more');
-    return false;
-  }
-  const controller=new AbortController();
-  PDFS.opening=controller;
-  const signal=controller.signal,prepared=[];
-  let originalTabs=null,originalIndex=TI;
-  try{
-    for(let position=0;position<pages.length;position++){
-      const page=pages[position];
-      pdfAbort(signal);
-      if(!$('mPs').hidden)psUiNotice(psUiText('Opening page {n} of {total}…',{n:position+1,total:pages.length}));
-      if(!copies&&pdfFindTab(source,page)>=0){
-        prepared.push({page,existing:true});
-        continue;
-      }
-      const draft=copies?null:source.drafts.get(page);
-      if(draft?.sleep){
-        const restored=await psSleepDecode(draft.sleep);
-        pdfAbort(signal);
-        prepared.push({page,draft,restored,note:''});
-        continue;
-      }
-      let text,note='';
-      if(draft)text=await draft.blob.text();
-      else{
-        const result=await pdfConvert(source,page,signal);
-        text=result.svg;
-        note=result.note;
-      }
-      pdfAbort(signal);
-      parse(text);
-      // UTF-8 preparation releases each large JS string before the next conversion and keeps publication synchronous.
-      // Awaiting Blob.text() after publishing a tab would let another editor action observe a half-open batch.
-      prepared.push({page,data:new TextEncoder().encode(text),draft,note});
-      text=null;
-      pdfTrim(PDFS.sources,source);
-    }
-    pdfAbort(signal);
-    if(pdfNewTabs(source,pages,copies)>TMAX-TABS.length)return false;
-    const firstExisting=copies?-1:pdfFindTab(source,pages[0]);
-    if(firstExisting>=0&&TABS[firstExisting].sleep){
-      if(!await psWakeTab(firstExisting))throw Error('The sleeping page could not be restored');
-      pdfAbort(signal);
-    }
-    pdfEndTransient();
-    originalIndex=TI;
-    originalTabs=TABS.map((tab,i)=>{
-      if(i!==TI)return tab;
-      const saved=tabGet();
-      saved.n=root.getElementsByTagName('*').length;
-      return saved;
-    });
-    let firstIndex=-1;
-    for(const item of prepared){
-      const existing=copies?-1:pdfFindTab(source,item.page);
-      if(existing>=0){
-        if(firstIndex<0)firstIndex=existing;
-        continue;
-      }
-      if(!tabFresh())throw Error('not enough available tabs');
-      if(item.restored){
-        const state=item.restored,draft=item.draft;
-        if(root)root.remove();
-        if(mo)mo.disconnect();
-        TABS[TI]={...draft,...state,pdfLink:{sid:source.id,page:item.page,copy:false},n:state.root.getElementsByTagName('*').length};
-        delete TABS[TI].sleep;
-        tabShow(TI);
-      }else{
-        if(!item.data)throw Error('An existing page changed while this batch was being prepared');
-        load(new TextDecoder().decode(item.data),item.draft?item.draft.name:pdfPageName(source,item.page,copies));
-        item.data=null;
-        pdfLink={sid:source.id,page:item.page,copy:!!copies};
-        if(item.draft)pdfRestoreDraft(item.draft);
-      }
-      if(firstIndex<0)firstIndex=TI;
-    }
-    if(firstIndex>=0&&firstIndex!==TI){
-      tabHold();
-      tabShow(firstIndex);
-    }
-    PDFS.active=source;
-    asNow(1);
-    bar();
-    pdfBrowserUpdate();
-    if(typeof pdfBrowserFollow==='function')pdfBrowserFollow();
-    const notes=[...new Set(prepared.map(item=>item.note).filter(Boolean))].join('');
-    const count=pages.length;
-    msg('Opened '+count+' page'+(count===1?'':'s')+' from '+source.name+notes);
-    for(const item of prepared)if(item.draft)source.drafts.delete(item.page);
-    return true;
-  }catch(e){
-    if(originalTabs)pdfRollback(originalTabs,originalIndex);
-    if(e.name==='AbortError')return false;
-    throw e;
-  }finally{
-    if(PDFS.opening===controller)PDFS.opening=null;
-    pdfTrim(PDFS.sources,source);
-    psSleepSchedule();
-  }
-}
-
-// The source keeps closed pages as SVG blobs; open tabs keep their usual live DOM and undo history.
 // pdfTabLink(i) reads provenance without making a background document active.
 function pdfTabLink(i){
   if(i<0||i>=TABS.length)return null;
   if(i===TI)return root?pdfLink:null;
   return TABS[i].pdfLink||null;
-}
-
-// pdfFindTab(source,page) finds the page's main editing tab; copies have independent lives.
-function pdfFindTab(source,page){
-  const sid=typeof source==='object'?source?.id:source;
-  for(let i=0;i<TABS.length;i++){
-    const link=pdfTabLink(i);
-    if(link&&link.sid===sid&&link.page===page&&!link.copy&&!link.workspace)return i;
-  }
-  return -1;
 }
 
 // Finish edits and remove display-only states before a source page is detached or serialised.
@@ -5742,41 +5809,6 @@ function pdfEndTransient(){
   if(pend.length)commit();
 }
 
-// Closing a linked view keeps its canonical page archive for the rest of this session.
-async function pdfStashTab(i){
-  const link=pdfTabLink(i),source=pdfDocumentSource(link);
-  if(!link||link.copy)return true;
-  if(!source||D)return false;
-  try{
-    if(i===TI)pdfEndTransient();
-    const t=i===TI?tabGet():TABS[i];
-    if(t.pdfAlias)return true;
-    pdfDocumentRemember(t);
-    const archive=await pdfDocumentArchive(t);
-    const record=pdfDocumentRecord(source,link.page);
-    record.state=archive;
-    source.drafts.set(link.page,archive);
-    return true;
-  }catch(error){
-    msg('Cannot keep this page; its editing tab is still open: '+error.message);
-    return false;
-  }
-}
-
-// A reopened draft starts a new undo history while retaining its exported/unsaved state.
-function pdfRestoreDraft(snapshot){
-  dirty=!!snapshot.dirty;
-  // An unsaved baseline is not the new empty undo stack's saved point.
-  svd=dirty?[]:null;
-  DI=snapshot.DI||null;
-  fh=snapshot.fh||null;
-  gl=(snapshot.gl||[]).map(g=>({...g}));
-  asV=dv;
-  vwSet(snapshot.view);
-  bar();
-  hud();
-}
-
 function psUiText(k,v){
   let s=LNG==='zh'?(lgZ(k)||k):k;
   if(v){
@@ -5784,7 +5816,7 @@ function psUiText(k,v){
   }
   return s;
 }
-function psUiSet(e,s){if(e.textContent!==s)e.textContent=s;}
+function psUiSet(e,s){if(e&&e.textContent!==s)e.textContent=s;}
 function psUiCount(s){return s?Math.max(0,Number(s.count)||s.pages?.length||0):0;}
 function psUiNotice(s,error=false){
   const e=$('mPsNotice');
@@ -5793,15 +5825,15 @@ function psUiNotice(s,error=false){
   e.classList.toggle('err',error);
 }
 function psUiWords(){
-  for(const id of ['mPs','mPsMore','mPsPreview']){
+  for(const id of ['mPs','mPsMore','mPsCardMenu','mPsPreview','mPgBar']){
     for(const e of $(id).querySelectorAll('[data-ps-label]'))psUiSet(e,psUiText(e.dataset.psLabel));
   }
-  for(const [id,k] of [['mPsX','Close page chooser'],['mPsFiles','Source file'],['mPsPrev','Previous page'],['mPsNext','Next page'],['mPsMoreBtn','More options'],['mPsBack','Back to pages']]){
+  for(const [id,k] of [['mPsX','Hide Pages'],['mPsPrev','Previous page'],['mPsNext','Next page'],['mPsMoreBtn','More options'],['mPsBack','Close preview'],['mPgBarOpen','Show Pages'],['mPgBarPrev','Previous page'],['mPgBarNext','Next page']]){
     const e=$(id);
+    if(!e)continue;
     e.setAttribute('aria-label',psUiText(k));
     e.title=psUiText(k);
   }
-
 }
 function psUiStop(){
   PSUI.epoch++;
@@ -5835,9 +5867,21 @@ function psUiRestoreView(v){
   }
   place();
 }
+function psUiPagerSync(){
+  const bar=$('mPgBar');
+  if(!bar)return;
+  const source=pdfActiveMultiSource(),show=!!source&&!PSUI.shown;
+  bar.hidden=!show;
+  if(!show)return;
+  const page=pdfLink.page,total=source.count;
+  psUiSet($('mPgBarNum'),`${page+1} / ${total}`);
+  $('mPgBarPrev').disabled=PSUI.busy||page<=0;
+  $('mPgBarNext').disabled=PSUI.busy||page>=total-1;
+  $('mPgBarOpen').disabled=PSUI.busy;
+}
 // Placement is delegated to the same v1.8 block/window functions as Layers and SVG Chat.
 function psUiNativeSync(){
-  const d=$('mPs'),visible=!!PDFS.sources.length&&PSUI.shown,floating=bkFloats().includes('pages');
+  const d=$('mPs'),source=pdfActiveMultiSource(),visible=!!source&&PSUI.shown,floating=bkFloats().includes('pages');
   d.hidden=!visible;
   d.classList.toggle('flt',floating);
   d.classList.toggle('bkl',bkLay().side.pages==='l');
@@ -5849,64 +5893,146 @@ function psUiNativeSync(){
     d.classList.remove('zm');
     for(const key of ['left','top','width','height'])d.style[key]='';
   }
-  if(!visible)psUiMore(false);
+  if(!visible){
+    psUiMore(false);
+    psUiCardMenuClose();
+  }
+  psUiPagerSync();
+}
+function psUiPlaceMenu(menu,left,top){
+  menu.style.left=Math.max(8,Math.min(innerWidth-menu.offsetWidth-8,left))+'px';
+  menu.style.top=Math.max(8,Math.min(innerHeight-menu.offsetHeight-8,top))+'px';
 }
 function psUiMore(show){
   const menu=$('mPsMore');
+  if(show)psUiCardMenuClose();
   menu.hidden=!show;
   $('mPsMoreBtn').setAttribute('aria-expanded',String(show));
   if(!show)return;
+  const source=pdfActiveMultiSource(),edited=source&&pdfLink?pdfSourcePageEdited(source,pdfLink.page):false;
+  $('mPsMoreRevert').disabled=!edited||PSUI.busy;
+  $('mPsExport').disabled=!source||PSUI.busy;
+  $('mPsMoreSvg').disabled=!source||PSUI.busy;
+  $('mPsMoreExtract').disabled=!source||PSUI.busy;
   const r=$('mPsMoreBtn').getBoundingClientRect();
-  menu.style.left=Math.max(8,Math.min(innerWidth-menu.offsetWidth-8,r.right-menu.offsetWidth))+'px';
-  menu.style.top=(r.bottom+menu.offsetHeight+6<=innerHeight-8?r.bottom+5:Math.max(8,r.top-menu.offsetHeight-5))+'px';
+  const top=r.bottom+menu.offsetHeight+6<=innerHeight-8?r.bottom+5:r.top-menu.offsetHeight-5;
+  psUiPlaceMenu(menu,r.right-menu.offsetWidth,top);
+}
+function psUiCardMenuClose(){
+  const menu=$('mPsCardMenu');
+  if(!menu.hidden)menu.hidden=true;
+  if(PSUI.menuPage>=0){
+    PSUI.cards[PSUI.menuPage]?.classList.remove('menuOpen');
+    PSUI.menuPage=-1;
+  }
+}
+function psUiCardMenuOpen(page,x,y,anchor){
+  const source=pdfActiveMultiSource();
+  if(!source||PSUI.busy||page<0||page>=source.count)return;
+  psUiMore(false);
+  psUiCardMenuClose();
+  PSUI.menuPage=page;
+  PSUI.cards[page]?.classList.add('menuOpen');
+  const menu=$('mPsCardMenu');
+  const isCurrent=pdfLink?.sid===source.id&&pdfLink.page===page;
+  const isEdited=pdfSourcePageEdited(source,page);
+  $('mPsActImport').disabled=isCurrent;
+  $('mPsActRevert').disabled=!isEdited;
+  menu.hidden=false;
+  let left=x,top=y;
+  if(anchor){
+    const r=anchor.getBoundingClientRect();
+    left=r.right-menu.offsetWidth;
+    top=r.bottom+4+menu.offsetHeight<=innerHeight-8?r.bottom+4:r.top-menu.offsetHeight-4;
+  }
+  psUiPlaceMenu(menu,left,top);
 }
 function pdfBrowserClose(){
-  const pageView=psUiView();
+  const source=pdfActiveMultiSource(),pageView=psUiView();
   psUiSaveScroll();
   if(PSUI.busy)pdfCancelOpen();
   psUiGridView();
+  if(source)source.paneOpen=false;
   PSUI.shown=false;
   psUiStop();
   psUiMore(false);
+  psUiCardMenuClose();
   bkApply();
   psUiRestoreView(pageView);
+  pdfBrowserUpdate();
 }
 function psUiBind(){
   if(PSUI.bound)return;
   PSUI.bound=true;
   const d=$('mPs'),preview=$('mPsPreview');
   Object.defineProperty(d,'open',{get:()=>!d.hidden,configurable:true});
-  document.body.append($('mPsMore'),preview);
+  document.body.append($('mPsMore'),$('mPsCardMenu'),preview);
   d.addEventListener('keydown',psUiKey);
   $('mPsMore').addEventListener('keydown',psUiKey);
+  $('mPsCardMenu').addEventListener('keydown',psUiKey);
   preview.addEventListener('keydown',psUiKey);
   preview.addEventListener('cancel',e=>{e.preventDefault();psUiGridView();});
   preview.addEventListener('close',()=>{if(!preview.open&&PSUI.large>=0)psUiGridView();});
   $('mPsX').onclick=pdfBrowserClose;
   $('mPsCancel').onclick=pdfCancelOpen;
+  $('mPsFooterExport').onclick=()=>pdfExportOpen('pdf',pdfActiveMultiSource());
   $('mPsMoreBtn').onclick=()=>psUiMore($('mPsMore').hidden);
+  $('mPsMoreSvg').onclick=()=>{
+    psUiMore(false);
+    const s=pdfActiveMultiSource();
+    if(s&&pdfLink)pdfExportSinglePage(s,pdfLink.page);
+  };
+  $('mPsMoreExtract').onclick=()=>{
+    psUiMore(false);
+    const s=pdfActiveMultiSource();
+    if(s&&pdfLink)pdfExtractPage(s,pdfLink.page);
+  };
+  $('mPsMoreRevert').onclick=()=>{
+    psUiMore(false);
+    const s=pdfActiveMultiSource();
+    if(s&&pdfLink)pdfRevertPage(s,pdfLink.page);
+  };
+  $('mPsActExtract').onclick=()=>{
+    const page=PSUI.menuPage,s=pdfActiveMultiSource();
+    psUiCardMenuClose();
+    if(s&&page>=0)pdfExtractPage(s,page);
+  };
+  $('mPsActSvg').onclick=()=>{
+    const page=PSUI.menuPage,s=pdfActiveMultiSource();
+    psUiCardMenuClose();
+    if(s&&page>=0)pdfExportSinglePage(s,page);
+  };
+  $('mPsActImport').onclick=()=>{
+    const page=PSUI.menuPage,s=pdfActiveMultiSource();
+    psUiCardMenuClose();
+    if(s&&page>=0)pdfImportPage(s,page);
+  };
+  $('mPsActPreview').onclick=()=>{
+    const page=PSUI.menuPage;
+    psUiCardMenuClose();
+    if(page>=0)psUiPreview(page);
+  };
+  $('mPsActRevert').onclick=()=>{
+    const page=PSUI.menuPage,s=pdfActiveMultiSource();
+    psUiCardMenuClose();
+    if(s&&page>=0)pdfRevertPage(s,page);
+  };
+  $('mPgBarOpen').onclick=()=>pdfBrowser();
+  $('mPgBarPrev').onclick=()=>pdfStepPage(-1);
+  $('mPgBarNext').onclick=()=>pdfStepPage(1);
   document.addEventListener('pointerdown',e=>{
     if(!e.target.closest('#mPsMore,#mPsMoreBtn'))psUiMore(false);
+    if(!e.target.closest('#mPsCardMenu,.psMenuBtn'))psUiCardMenuClose();
   });
-  $('mPsFiles').onchange=()=>{
-    const source=PDFS.sources.find(x=>String(x.id)===$('mPsFiles').value);
-    if(source)psUiSource(source);
-  };
-  $('mPsAll').onchange=()=>{
-    if(PSUI.busy)return;
-    if($('mPsAll').checked){
-      const seen=new Set(PSUI.selected);
-      for(let i=0;i<psUiCount(PSUI.source);i++)if(!seen.has(i))PSUI.selected.push(i);
-    }else PSUI.selected=[];
-    psUiSelection();
-  };
   $('mPsBack').onclick=psUiGridView;
+  $('mPsPreviewGo').onclick=()=>{
+    const page=PSUI.large;
+    psUiGridView();
+    if(page>=0)psUiGoPage(page);
+  };
   $('mPsPrev').onclick=()=>psUiPreview(PSUI.large-1);
   $('mPsNext').onclick=()=>psUiPreview(PSUI.large+1);
-  $('mPsLargeSelect').onchange=()=>psUiChoose(PSUI.large,$('mPsLargeSelect').checked);
-  $('mPsOpen').onclick=()=>psUiOpen(false);
-  $('mPsCopies').onclick=()=>psUiOpen(true);
-  for(const id of ['mPs','mPsMore','mPsPreview']){
+  for(const id of ['mPs','mPsMore','mPsCardMenu','mPsPreview']){
     $(id).addEventListener('dragover',e=>{e.preventDefault();e.stopPropagation();});
     $(id).addEventListener('drop',e=>{
       e.preventDefault();
@@ -5923,31 +6049,34 @@ function psUiBind(){
     },140);
   });
   PSUI.resizeObserver.observe(d);
+  psUiWords();
 }
 function psUiKey(e){
   if(e.key==='Escape'){
     e.preventDefault();
-    if(!$('mPsMore').hidden)psUiMore(false);
+    if(!$('mPsCardMenu').hidden)psUiCardMenuClose();
+    else if(!$('mPsMore').hidden)psUiMore(false);
     else if($('mPsPreview').open)psUiGridView();
     else pdfBrowserClose();
   }else if(e.key==='Enter'&&e.target.closest('.psHit')){
     e.preventDefault();
-    psUiOpen(false,[Number(e.target.closest('.psPage').dataset.page)]);
+    psUiGoPage(Number(e.target.closest('.psPage').dataset.page));
   }else if($('mPsPreview').open&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){
     e.preventDefault();
     psUiPreview(PSUI.large+(e.key==='ArrowLeft'?-1:1));
+  }else if(!$('mPsPreview').open&&$('mPsCardMenu').hidden&&$('mPsMore').hidden&&(e.key==='ArrowUp'||e.key==='ArrowDown')){
+    e.preventDefault();
+    pdfStepPage(e.key==='ArrowUp'?-1:1);
   }
   e.stopPropagation();
 }
 function pdfBrowser(source){
-  if(!PDFS.sources.length)return;
+  const s=typeof source==='object'&&source?source:pdfActiveMultiSource();
+  if(!s||s.count<2)return;
   psUiBind();
   if(PSUI.busy)return;
-  let s=source;
-  if(typeof s==='string')s=PDFS.sources.find(x=>String(x.id)===s);
-  if(!s&&pdfLink)s=PDFS.sources.find(x=>x.id===pdfLink.sid);
-  if(!s)s=PDFS.active||PDFS.sources[0];
-  if(s!==PSUI.source)psUiSource(s,true);
+  s.paneOpen=true;
+  if(s!==PSUI.source)psUiSource(s);
   const pageView=psUiView();
   PSUI.shown=true;
   bkApply();
@@ -5956,34 +6085,51 @@ function pdfBrowser(source){
   psUiObserve();
 }
 function pdfBrowserFollow(){
-  if($('mPs').hidden||PSUI.busy||BD||BM)return;
-  if(pdfLink){
-    const s=PDFS.sources.find(x=>x.id===pdfLink.sid);
-    if(s&&s!==PSUI.source)psUiSource(s);
+  psUiBind();
+  if(PSUI.busy||BD||BM)return;
+  const s=pdfActiveMultiSource();
+  if(!s){
+    psUiGridView();
+    psUiMore(false);
+    psUiCardMenuClose();
+    psUiStop();
+    if(PSUI.shown){
+      const pageView=psUiView();
+      PSUI.shown=false;
+      bkApply();
+      psUiRestoreView(pageView);
+    }else psUiPagerSync();
+    pdfBrowserUpdate();
+    return;
+  }
+  const wantShown=s.paneOpen!==false;
+  if(s!==PSUI.source)psUiSource(s);
+  if(PSUI.shown!==wantShown){
+    const pageView=psUiView();
+    PSUI.shown=wantShown;
+    bkApply();
+    psUiRestoreView(pageView);
   }
   pdfBrowserUpdate();
-  if(pdfLink?.sid===PSUI.source?.id){
+  if(PSUI.shown&&!$('mPs').hidden){
+    psUiObserve();
     const e=PSUI.cards[pdfLink.page],r=$('mPsScroll').getBoundingClientRect(),q=e?.getBoundingClientRect();
     if(q&&(q.top<r.top||q.bottom>r.bottom||q.left<r.left||q.right>r.right))e.scrollIntoView({block:'nearest',inline:'nearest'});
   }
 }
-function psUiSource(s,fresh=false){
+function psUiSource(s){
   psUiSaveScroll();
   psUiGridView();
   psUiStop();
+  psUiMore(false);
+  psUiCardMenuClose();
   PSUI.source=s;
   PDFS.active=s;
-  PSUI.states.clear();
-  const n=psUiCount(s),known=s&&PSUI.orders.has(s.id);
-  let order=known?PSUI.orders.get(s.id).filter(i=>i>=0&&i<n):[];
-  if(!known&&n)order=[fresh&&pdfLink?.sid===s.id?pdfLink.page:0];
-  PSUI.selected=order.slice();
   psUiNotice('');
-  psUiMore(false);
   psUiBuild();
   pdfBrowserUpdate();
   psUiRestoreScroll();
-  psUiObserve();
+  if(PSUI.shown&&!$('mPs').hidden)psUiObserve();
 }
 function psUiBuild(){
   const s=PSUI.source,n=psUiCount(s),grid=$('mPsGrid'),f=document.createDocumentFragment();
@@ -5991,9 +6137,16 @@ function psUiBuild(){
   for(let i=0;i<n;i++){
     const e=$('mPsPageT').content.firstElementChild.cloneNode(true);
     e.dataset.page=i;
-    e.querySelector('input').onchange=v=>psUiChoose(i,v.target.checked);
-    e.querySelector('.psHit').onclick=()=>psUiOpen(false,[i]);
-    e.querySelector('.psZoom').onclick=()=>psUiPreview(i);
+    e.querySelector('.psHit').onclick=()=>psUiGoPage(i);
+    e.querySelector('.psMenuBtn').onclick=ev=>{
+      ev.stopPropagation();
+      psUiCardMenuOpen(i,0,0,ev.currentTarget);
+    };
+    e.addEventListener('contextmenu',ev=>{
+      ev.preventDefault();
+      ev.stopPropagation();
+      psUiCardMenuOpen(i,ev.clientX,ev.clientY);
+    });
     f.append(e);
     PSUI.cards.push(e);
     psUiCardWords(i);
@@ -6004,142 +6157,95 @@ function psUiBuild(){
   $('mPsEmpty').hidden=!!n;
   grid.hidden=!n;
   psUiSet($('mPsEmpty'),psUiText('This file has no pages.'));
-  $('mPsTools').hidden=!n;
-  $('mPsSource').hidden=!s;
-  psUiSelection();
 }
 function psUiCardWords(i){
   const e=PSUI.cards[i];
   if(!e)return;
   const page=psUiText('Page {n}',{n:i+1});
   psUiSet(e.querySelector('.psPageName'),page);
-  e.querySelector('input').setAttribute('aria-label',psUiText('Select page {n}',{n:i+1}));
   const hit=e.querySelector('.psHit');
-  hit.setAttribute('aria-label',psUiText('Open page {n}',{n:i+1}));
-  hit.title=psUiText('Open or switch to this page');
-  const b=e.querySelector('.psZoom');
-  b.title=psUiText('Preview original page');
-  b.setAttribute('aria-label',psUiText('Preview original page {n}',{n:i+1}));
+  hit.setAttribute('aria-label',psUiText('Go to page {n}',{n:i+1}));
+  hit.title=psUiText('Switch to this page');
+  const menuBtn=e.querySelector('.psMenuBtn');
+  menuBtn.title=psUiText('Page actions');
+  menuBtn.setAttribute('aria-label',psUiText('Page {n} actions',{n:i+1}));
   if(!e.querySelector('img').hasAttribute('src'))psUiSet(e.querySelector('.psHint'),psUiText(e.classList.contains('err')?'Preview unavailable':'Waiting for preview…'));
 }
-function psUiChoose(i,on){
-  if(PSUI.busy||i<0)return;
-  const at=PSUI.selected.indexOf(i);
-  if(on&&at<0)PSUI.selected.push(i);
-  if(!on&&at>=0)PSUI.selected.splice(at,1);
-  psUiNotice('');
-  psUiSelection();
-}
-function psUiSelection(){
-  if(PSUI.source)PSUI.orders.set(PSUI.source.id,PSUI.selected.slice());
-  const pos=new Map(PSUI.selected.map((p,i)=>[p,i+1]));
-  for(let i=0;i<PSUI.cards.length;i++){
-    const e=PSUI.cards[i],p=pos.get(i),check=e.querySelector('input'),badge=e.querySelector('i');
-    e.classList.toggle('on',!!p);
-    check.checked=!!p;
-    badge.hidden=!p;
-    psUiSet(badge,p?String(p):'');
-  }
-  const n=psUiCount(PSUI.source),all=$('mPsAll');
-  all.checked=!!n&&PSUI.selected.length===n;
-  all.indeterminate=!!PSUI.selected.length&&PSUI.selected.length<n;
-  if(PSUI.large>=0)$('mPsLargeSelect').checked=pos.has(PSUI.large);
-  psUiButtons();
-}
 function psUiButtons(){
-  const s=PSUI.source,n=PSUI.selected.length,room=Math.max(0,TMAX-TABS.length);
-  const need=s&&n?pdfNewTabs(s,PSUI.selected,false):0,copies=s&&n?pdfNewTabs(s,PSUI.selected,true):0;
-  const normal=$('mPsOpen'),copy=$('mPsCopies');
-  normal.disabled=PSUI.busy||!n||need>room;
-  copy.disabled=PSUI.busy||!n||copies>room;
-  let text=psUiText(PSUI.busy?'Opening pages…':'Open selected in tabs');
-  if(!PSUI.busy&&n>1)text+=' ('+n+')';
-  psUiSet(normal,text);
-  normal.classList.toggle('busy',!!PSUI.busy);
-  normal.title=need>room?psUiText('{needed} new tabs needed; {available} available.',{needed:need,available:room}):'';
-  copy.title=copies>room?psUiText('{needed} new tabs needed; {available} available.',{needed:copies,available:room}):psUiText('Create independent tabs and keep edited pages');
-  $('mPsFiles').disabled=PSUI.busy;
-  $('mPsAll').disabled=PSUI.busy||!psUiCount(s);
-  $('mPsLargeSelect').disabled=PSUI.busy;
-  $('mPsPrev').disabled=PSUI.busy||PSUI.large<=0;
-  $('mPsNext').disabled=PSUI.busy||PSUI.large>=psUiCount(s)-1;
-  $('mPsBack').disabled=PSUI.busy;
-  $('mPsMoreBtn').disabled=PSUI.busy;
-  $('mPsCancel').hidden=!PSUI.busy;
-  const busy=String(PSUI.busy);
-  if($('mPs').dataset.psBusy!==busy){
-    $('mPs').dataset.psBusy=busy;
+  const busy=PSUI.busy;
+  $('mPsFooterExport').disabled=busy||!pdfActiveMultiSource();
+  $('mPsFooterExport').classList.toggle('busy',!!busy);
+  $('mPsMoreBtn').disabled=busy;
+  $('mPsCancel').hidden=!busy;
+  $('mPsPrev').disabled=busy||PSUI.large<=0;
+  $('mPsNext').disabled=busy||PSUI.large>=psUiCount(PSUI.source)-1;
+  $('mPsPreviewGo').disabled=busy||PSUI.large<0||PSUI.large===pdfLink?.page;
+  $('mPsBack').disabled=busy;
+  const busyFlag=String(busy);
+  if($('mPs').dataset.psBusy!==busyFlag){
+    $('mPs').dataset.psBusy=busyFlag;
     for(const card of PSUI.cards){
-      card.querySelector('input').disabled=PSUI.busy;
-      card.querySelector('.psZoom').disabled=PSUI.busy;
-      card.querySelector('.psHit').disabled=PSUI.busy;
+      card.querySelector('.psHit').disabled=busy;
+      card.querySelector('.psMenuBtn').disabled=busy;
     }
   }
-  const list=PSUI.selected.map(i=>i+1),order=list.length>12?list.slice(0,12).join(' → ')+' …':list.join(' → ');
-  psUiSet($('mPsOrder'),order?psUiText('Order: {pages}',{pages:order}):'');
-  $('mPsOrder').title=list.join(' → ');
-  const count=n===1?psUiText('Page {n}',{n:list[0]}):n?psUiText('{selected} pages selected',{selected:n}):psUiText('Click a page to edit');
-  psUiSet($('mPsCount'),count);
-  $('mPsCount').title=psUiText('{selected} selected · {needed} new tabs · {available} available',{selected:n,needed:need,available:room});
-  if(need>room&&!PSUI.busy)psUiNotice(psUiText('{needed} new tabs needed; {available} available.',{needed:need,available:room}),true);
-  else if($('mPsNotice').dataset.quota==='1')psUiNotice('');
-  $('mPsNotice').dataset.quota=need>room?'1':'0';
+  psUiPagerSync();
 }
 function pdfBrowserUpdate(){
   if(typeof pdfExportActions==='function')pdfExportActions();
+  const activeSource=pdfActiveMultiSource();
   const entry=qa('bkVpages');
   if(entry){
-    entry.hidden=!PDFS.sources.length;
-    entry.classList.toggle('on',PSUI.shown);
+    entry.hidden=!activeSource;
+    entry.classList.toggle('on',!!activeSource&&PSUI.shown);
   }
-  const d=$('mPs');
-  if(!d||!d.open)return;
-  const key=PDFS.sources.map(s=>String(s.id)+'\n'+s.name).join('\n\n');
-  if(key!==PSUI.filesKey){
-    PSUI.filesKey=key;
-    const f=document.createDocumentFragment();
-    for(const s of PDFS.sources){
-      const option=document.createElement('option');
-      option.value=String(s.id);
-      option.textContent=s.name;
-      f.append(option);
-    }
-    $('mPsFiles').replaceChildren(f);
-  }
-  if(PSUI.source)$('mPsFiles').value=String(PSUI.source.id);
-  const s=PSUI.source;
-  if(s){
-    psUiSet($('mPsInfo'),psUiText('{pages} pages · Original previews',{pages:psUiCount(s)}));
-    $('mPsInfo').title=psUiText('Original files and editing drafts stay in this session. Refreshing clears them.');
-  }
+  psUiPagerSync();
   if(PSUI.lang!==LNG){
     PSUI.lang=LNG;
     psUiWords();
     for(let i=0;i<PSUI.cards.length;i++)psUiCardWords(i);
   }
-  const indices=new Set([...PSUI.visible,...PSUI.selected]);
-  for(let i=0;i<PSUI.cards.length;i++){
-    if(PSUI.cards[i].classList.contains('current'))indices.add(i);
+  const d=$('mPs');
+  if(!d||!d.open||!activeSource)return;
+  const s=PSUI.source;
+  if(s!==activeSource)return;
+  const total=psUiCount(s),cur=(pdfLink?.page??0)+1;
+  let editedCount=0;
+  for(const rec of s.pageStates?.values()||[]){
+    if(rec?.edited)editedCount++;
   }
-  if(pdfLink?.sid===s?.id)indices.add(pdfLink.page);
+  const infoText=editedCount?psUiText('{current}/{total} · {edited} edited',{current:cur,total,edited:editedCount}):`${cur}/${total}`;
+  psUiSet($('mPsInfo'),infoText);
+  $('mPsInfo').title=s.name;
+  const indices=new Set([...PSUI.visible]);
+  for(let i=0;i<PSUI.cards.length;i++){
+    if(PSUI.cards[i].classList.contains('current')||PSUI.cards[i].classList.contains('dirty'))indices.add(i);
+  }
+  if(pdfLink?.sid===s.id)indices.add(pdfLink.page);
   for(const i of indices){
     const e=PSUI.cards[i];
     if(!e)continue;
-    const status=pdfPageStatus(s,i),editing=!!pdfLink&&pdfLink.sid===s?.id&&pdfLink.page===i;
-    const dirtyPage=!!s.pageStates?.get(i)?.unsaved;
-    PSUI.states.set(i,status);
+    const rec=s.pageStates?.get(i);
+    const editing=pdfLink?.sid===s.id&&pdfLink.page===i;
+    const edited=!!rec?.edited;
+    const unsaved=!!rec?.unsaved;
+    const asleep=!editing&&!!rec?.state?.sleep;
     e.classList.toggle('current',editing);
-    e.classList.toggle('dirty',dirtyPage);
-    const label=editing?'Editing':status==='Open'?'Already open':status||'';
-    psUiSet(e.querySelector('.psState'),psUiText(label));
-    e.querySelector('.psCaption').title=dirtyPage?psUiText('Unsaved changes'):psUiText(label);
+    e.classList.toggle('dirty',unsaved);
+    const label=editing?'Editing':edited?'Edited':asleep?'Asleep':'';
+    psUiSet(e.querySelector('.psState'),label?psUiText(label):'');
+    e.querySelector('.psCaption').title=unsaved?psUiText('Unsaved changes'):label?psUiText(label):'';
     e.querySelector('.psHit').setAttribute('aria-current',editing?'page':'false');
   }
   psUiButtons();
   $('mPsNotice').classList.toggle('busy',!!PSUI.busy);
   if(PSUI.large>=0){
-    psUiSet($('mPsLargePage'),psUiText('Page {n}',{n:PSUI.large+1}));
-    $('mPsPreviewTitle').textContent=s.name+' · '+psUiText('Original preview');
+    const isCur=pdfLink?.sid===s.id&&pdfLink.page===PSUI.large;
+    const isEd=pdfSourcePageEdited(s,PSUI.large);
+    psUiSet($('mPsLargePage'),`${PSUI.large+1} / ${total}`);
+    $('mPsPreviewTitle').textContent=s.name+' · '+psUiText('Page {n}',{n:PSUI.large+1});
+    psUiSet($('mPsPreviewState'),psUiText(isCur?'Current page':isEd?'Edited':'Original'));
+    $('mPsPreviewGo').hidden=isCur;
   }
 }
 function psUiObserve(){
@@ -6162,7 +6268,7 @@ function psUiObserve(){
       }
     }
     pdfBrowserUpdate();
-  },{root:$('mPsScroll'),rootMargin:PSUI.position==='top'||PSUI.position==='bottom'?'0px 140px':'140px 0px'});
+  },{root:$('mPsScroll'),rootMargin:'140px 0px'});
   for(const e of PSUI.cards)PSUI.observer.observe(e);
 }
 function psUiThumbLimit(){
@@ -6171,12 +6277,108 @@ function psUiThumbLimit(){
   const n=Math.ceil(Math.max(e.clientWidth,e.clientHeight)*Math.min(devicePixelRatio||1,2)/180)*180;
   return Math.max(360,Math.min(720,n));
 }
+async function psUiSvgThumb(svgText,limit=360,bgColor='#ffffff',signal=null){
+  pdfAbort(signal);
+  const box=/\bviewBox="([^"]+)"/.exec(svgText.slice(0,1200));
+  const dims=box?box[1].trim().split(/[\s,]+/).map(Number):[0,0,612,792];
+  const w0=dims[2]>0?dims[2]:612,h0=dims[3]>0?dims[3]:792;
+  const bound=Math.min(1200,Math.max(64,Number(limit)||360));
+  const scale=bound/Math.max(w0,h0);
+  const width=Math.max(1,Math.round(w0*scale));
+  const height=Math.max(1,Math.round(h0*scale));
+  const blob=new Blob([svgText],{type:'image/svg+xml'});
+  const image=new Image();
+  const url=URL.createObjectURL(blob);
+  const canvas=cv(width,height);
+  try{
+    await pdfDecodeImage(image,url,signal);
+    pdfAbort(signal);
+    const g=canvas.getContext('2d');
+    g.fillStyle=bgColor||'#ffffff';
+    g.fillRect(0,0,width,height);
+    g.drawImage(image,0,0,width,height);
+    const png=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
+    pdfAbort(signal);
+    if(!png)throw Error('could not render this page preview');
+    return {blob:png,width,height};
+  }finally{
+    image.src='';
+    URL.revokeObjectURL(url);
+    canvas.width=1;
+    canvas.height=1;
+  }
+}
+function psUiThumbDebounce(source,page){
+  clearTimeout(PSUI.thumbTimer);
+  if(!source||source!==PSUI.source||$('mPs').hidden)return;
+  PSUI.thumbTimer=setTimeout(()=>{
+    PSUI.thumbTimer=0;
+    if(D||G||ed||CR||AD||PDFS.opening||PDFS.exporting)return;
+    psUiRefreshEditedThumb(source,page,true);
+  },900);
+}
+async function psUiRefreshEditedThumb(source,page,live=false){
+  if(!source||!PDFS.sources.includes(source))return;
+  const rec=source.pageStates?.get(page);
+  const edited=!!rec?.edited;
+  const oldThumb=source.thumbs?.get(page);
+  if(!edited){
+    if(oldThumb?.editedVersion){
+      if(oldThumb.url)URL.revokeObjectURL(oldThumb.url);
+      source.thumbs.delete(page);
+      if(PSUI.source===source&&!$('mPs').hidden)psUiQueue(page);
+    }
+    return;
+  }
+  const editVer=rec.editVersion||1;
+  const limit=psUiThumbLimit();
+  if(oldThumb&&oldThumb.editedVersion===editVer&&oldThumb.limit>=limit)return;
+  let svgText='',bg='#ffffff';
+  if(pdfLink?.sid===source.id&&pdfLink.page===page&&root){
+    const count=tabEls(TI);
+    if(live&&count>60000)return;
+    if(count>120000)return;
+    svgText=paperSvg(root);
+    bg=paperColour(root)||'#ffffff';
+  }else if(rec.state?.root){
+    if((rec.state.n||0)>120000)return;
+    svgText=paperSvg(rec.state.root);
+    bg=paperColour(rec.state.root)||'#ffffff';
+  }else if(rec.state?.sleep){
+    try{
+      const pageData=await pdfDocumentPage(source,page);
+      svgText=await pageData.blob.text();
+    }catch(_){return;}
+  }else return;
+  try{
+    const r=await psUiSvgThumb(svgText,limit,bg);
+    if(!PDFS.sources.includes(source))return;
+    const latest=source.pageStates?.get(page);
+    if(!latest?.edited||(latest.editVersion||1)!==editVer)return;
+    const next={url:URL.createObjectURL(r.blob),width:r.width,height:r.height,bytes:r.blob.size+r.width*r.height*4,limit,note:'',editedVersion:editVer,used:++PSUI.clock};
+    const prev=source.thumbs.get(page);
+    source.thumbs.set(page,next);
+    if(PSUI.source===source)psUiThumb(page,next);
+    if(prev?.url)URL.revokeObjectURL(prev.url);
+    psUiTrim();
+  }catch(_){}
+}
 function psUiQueue(i,large=false){
   if(large)return psUiPreviewQueue(i);
   const s=PSUI.source;
   if(!s||PSUI.busy||$('mPs').hidden||PSUI.drag)return;
+  const recState=s.pageStates?.get(i),isEdited=!!recState?.edited,editVer=isEdited?(recState.editVersion||1):0;
   const key='thumb:'+i,limit=psUiThumbLimit(),r=s.thumbs.get(i);
-  if(r){
+  if(isEdited){
+    if(r&&r.editedVersion===editVer&&r.limit>=limit){
+      r.used=++PSUI.clock;
+      psUiThumb(i,r);
+      return;
+    }
+    psUiRefreshEditedThumb(s,i,false);
+    return;
+  }
+  if(r&&!r.editedVersion){
     r.used=++PSUI.clock;
     psUiThumb(i,r);
     if(r.error||r.limit>=limit)return;
@@ -6197,13 +6399,19 @@ function psUiPump(){
         PSUI.queued.delete(job.key);
         continue;
       }
+      if(pdfSourcePageEdited(job.source,job.index)){
+        PSUI.queued.delete(job.key);
+        psUiRefreshEditedThumb(job.source,job.index,false);
+        continue;
+      }
       const ac=new AbortController();
       PSUI.controller=ac;
       PSUI.runningThumb=job.index;
       try{
         const r=await pdfThumb(job.source,job.index,ac.signal,job.limit);
-        if(ac.signal.aborted||epoch!==PSUI.epoch||$('mPs').hidden)continue;
-        const rec={url:URL.createObjectURL(r.blob),width:r.width,height:r.height,bytes:r.blob.size+r.width*r.height*4,limit:job.limit,note:r.note||'',used:++PSUI.clock};
+        if(ac.signal.aborted||epoch!==PSUI.epoch||$('mPs').hidden||!PDFS.sources.includes(job.source))continue;
+        if(pdfSourcePageEdited(job.source,job.index))continue;
+        const rec={url:URL.createObjectURL(r.blob),width:r.width,height:r.height,bytes:r.blob.size+r.width*r.height*4,limit:job.limit,note:r.note||'',editedVersion:0,used:++PSUI.clock};
         const old=job.source.thumbs.get(job.index);
         job.source.thumbs.set(job.index,rec);
         psUiThumb(job.index,rec);
@@ -6217,7 +6425,7 @@ function psUiPump(){
           },60);
           continue;
         }
-        const rec={error:String(error?.message||error),used:++PSUI.clock};
+        const rec={error:String(error?.message||error),editedVersion:0,used:++PSUI.clock};
         job.source.thumbs.set(job.index,rec);
         psUiThumb(job.index,rec);
       }finally{
@@ -6248,7 +6456,7 @@ function psUiThumb(i,r){
     hint.title=String(r.error);
   }else{
     img.src=r.url;
-    img.alt=psUiText('Original preview, page {n}',{n:i+1});
+    img.alt=psUiText('Preview, page {n}',{n:i+1});
     e.querySelector('.psThumb').title=r.note||'';
   }
 }
@@ -6296,8 +6504,9 @@ function psUiPreviewTrim(){
   }
 }
 function psUiPreviewQueue(i){
-  if(PSUI.busy||!$('mPsPreview').open||i!==PSUI.large)return;
-  const s=PSUI.source,key=s.id+':'+i,old=PSUI.largeCache.get(key);
+  if(PSUI.busy||!$('mPsPreview').open||i!==PSUI.large||!PSUI.source)return;
+  const s=PSUI.source,recState=s.pageStates?.get(i),isEdited=!!recState?.edited,editVer=isEdited?(recState.editVersion||1):0;
+  const key=s.id+':'+i+':'+editVer,old=PSUI.largeCache.get(key);
   PSUI.previewKey=key;
   if(old){
     old.used=++PSUI.clock;
@@ -6309,7 +6518,15 @@ function psUiPreviewQueue(i){
   const epoch=++PSUI.previewEpoch,ac=new AbortController();
   if(PSUI.previewController)PSUI.previewController.abort();
   PSUI.previewController=ac;
-  const job=pdfThumb(s,i,ac.signal,Math.min(1200,Math.max(1000,$('mPsLarge').clientWidth*Math.min(devicePixelRatio||1,2))));
+  const bound=Math.min(1200,Math.max(1000,$('mPsLarge').clientWidth*Math.min(devicePixelRatio||1,2)));
+  const job=(async()=>{
+    if(isEdited){
+      const pageData=await pdfDocumentPage(s,i,ac.signal);
+      const svgText=await pageData.blob.text();
+      return psUiSvgThumb(svgText,bound,'#ffffff',ac.signal);
+    }
+    return pdfThumb(s,i,ac.signal,bound);
+  })();
   PSUI.previewWork=job;
   job.then(r=>{
     if(ac.signal.aborted||epoch!==PSUI.previewEpoch||!$('mPsPreview').open)return;
@@ -6337,7 +6554,7 @@ function psUiPreviewQueue(i){
   });
 }
 function psUiPreview(i){
-  if(PSUI.busy||i<0||i>=psUiCount(PSUI.source))return;
+  if(PSUI.busy||!PSUI.source||i<0||i>=psUiCount(PSUI.source))return;
   psUiStop();
   if(PSUI.previewController)PSUI.previewController.abort();
   PSUI.previewEpoch++;
@@ -6351,8 +6568,7 @@ function psUiPreview(i){
   }
   hint.hidden=false;
   hint.classList.remove('err');
-  psUiSet(hint,psUiText('Preparing original preview…'));
-  $('mPsLargeSelect').checked=PSUI.selected.includes(i);
+  psUiSet(hint,psUiText('Preparing preview…'));
   if(!modal.open)modal.showModal();
   pdfBrowserUpdate();
   psUiPreviewQueue(i);
@@ -6367,41 +6583,32 @@ function psUiGridView(){
   $('mPsLargeImage').removeAttribute('src');
   $('mPsLargeImage').hidden=true;
   if(previous>=0&&!$('mPs').hidden){
-    PSUI.cards[previous]?.querySelector('.psZoom').focus({preventScroll:true});
+    PSUI.cards[previous]?.querySelector('.psHit')?.focus({preventScroll:true});
     psUiObserve();
   }
   psUiPreviewTrim();
 }
-async function psUiOpen(copies,only){
-  if(PSUI.busy||!PSUI.source)return;
-  const s=PSUI.source,indices=only?only.slice():PSUI.selected.slice();
-  if(!indices.length)return;
-  const room=Math.max(0,TMAX-TABS.length);
-  if(!only&&pdfNewTabs(s,indices,copies)>room){
-    psUiNotice(psUiText('{needed} new tabs needed; {available} available.',{needed:pdfNewTabs(s,indices,copies),available:room}),true);
-    return;
-  }
+async function psUiGoPage(page){
+  const s=pdfActiveMultiSource();
+  if(PSUI.busy||!s||page<0||page>=s.count)return;
+  if(pdfLink?.sid===s.id&&pdfLink.page===page)return;
   psUiMore(false);
+  psUiCardMenuClose();
   psUiSaveScroll();
   psUiStop();
   if(PSUI.previewController)PSUI.previewController.abort();
   const epoch=PSUI.epoch;
   PSUI.busy=true;
-  psUiNotice(psUiText('Opening pages…'));
+  if(!$('mPs').hidden)psUiNotice(psUiText('Switching to page {n}…',{n:page+1}));
   pdfBrowserUpdate();
   try{
     if(PSUI.work)await PSUI.work;
-    if(epoch!==PSUI.epoch||$('mPs').hidden)return;
-    const ok=only&&!copies?await pdfDocumentNavigate(s,indices[0]):await pdfOpenPages(s,indices,copies);
-    if(ok){
-      if(!only){
-        PSUI.selected=[];
-        psUiSelection();
-      }
-      psUiNotice('');
-    }else if(!$('mPs').hidden)psUiNotice(psUiText('Pages were not opened. Your selection is unchanged.'));
+    if(epoch!==PSUI.epoch)return;
+    const ok=await pdfDocumentNavigate(s,page);
+    if(ok)psUiNotice('');
   }catch(error){
     if(!$('mPs').hidden)psUiNotice(String(error?.message||error),true);
+    else msg(String(error?.message||error));
   }finally{
     PSUI.busy=false;
     pdfBrowserUpdate();
@@ -6519,29 +6726,59 @@ function psTabEstimate(t){
   return bytes;
 }
 function psSleepEstimate(){
-  let bytes=root?psTabEstimate({root,undos,redos}):0;
+  const seenRoots=new Set();
+  let bytes=0;
+  if(root){
+    seenRoots.add(root);
+    bytes+=psTabEstimate({root,undos,redos});
+  }
   bytes+=PDFPAGES.bytes;
   for(const record of PSUI.largeCache.values())bytes+=record.bytes||0;
-  for(let i=0;i<TABS.length;i++)if(i!==TI)bytes+=psTabEstimate(TABS[i]);
+  for(let i=0;i<TABS.length;i++){
+    if(i===TI)continue;
+    if(TABS[i].root)seenRoots.add(TABS[i].root);
+    bytes+=psTabEstimate(TABS[i]);
+  }
   for(const source of PDFS.sources){
     bytes+=pdfEstimate(source);
     for(const record of source.thumbs?.values()||[]){
       bytes+=(record.width||0)*(record.height||0)*4;
     }
-    const archived=new Set();
     for(const record of source.pageStates?.values()||[]){
-      if(record.initial)bytes+=record.initial.size;
-      if(record.state?.sleep){
-        archived.add(record.state.sleep.blob);
-        bytes+=record.state.sleep.blob.size;
+      const st=record.state;
+      if(!st)continue;
+      if(st.root&&!seenRoots.has(st.root)){
+        seenRoots.add(st.root);
+        bytes+=psTabEstimate(st);
+      }else if(st.sleep){
+        bytes+=st.sleep.blob.size;
       }
-    }
-    for(const draft of source.drafts?.values()||[]){
-      if(draft.sleep&&archived.has(draft.sleep.blob))continue;
-      bytes+=draft.sleep?.blob.size||draft.blob?.size||0;
     }
   }
   return bytes;
+}
+async function psSleepPageRecord(source,page,record){
+  const st=record?.state;
+  if(!st||!st.root||st.sleep||st.sleeping)return false;
+  if(st.root===root)return false;
+  if(TABS.some((t,i)=>i!==TI&&t.root===st.root))return false;
+  st.sleeping=true;
+  try{
+    const sleep=await psSleepEncode(st);
+    if(!PDFS.sources.includes(source)||record.state!==st)return false;
+    const oldRoot=st.root;
+    const step=pdfDocumentStep(st,record);
+    const compact={...st,sleep,pdfStep:step,root:null,undos:[],redos:[],sel:[],ctx:null,svd:null,estimateBytes:0};
+    delete compact.sleeping;
+    psSleepReleaseCaches(oldRoot);
+    record.state=compact;
+    return true;
+  }catch(error){
+    st.sleepError=String(error?.message||error);
+    return false;
+  }finally{
+    delete st.sleeping;
+  }
 }
 async function psSleepTrim(){
   if(PSTABS.busy)return false;
@@ -6553,12 +6790,28 @@ async function psSleepTrim(){
   PSTABS.busy=true;
   let changed=false;
   try{
-    const candidates=TABS.map((tab,index)=>({tab,index})).filter(x=>x.index!==TI&&x.tab.pdfLink&&x.tab.root&&!x.tab.sleep);
-    candidates.sort((a,b)=>(a.tab.psUsed||0)-(b.tab.psUsed||0));
+    const displayed=new Set();
+    if(root)displayed.add(root);
+    const candidates=[];
+    for(let i=0;i<TABS.length;i++){
+      if(i===TI)continue;
+      const tab=TABS[i];
+      if(tab.root)displayed.add(tab.root);
+      if(tab.pdfLink&&tab.root&&!tab.sleep)candidates.push({kind:'tab',tab,used:tab.psUsed||0});
+    }
+    for(const source of PDFS.sources){
+      for(const [page,record]of source.pageStates||[]){
+        const st=record.state;
+        if(st?.root&&!st.sleep&&!displayed.has(st.root))candidates.push({kind:'page',source,page,record,used:st.psUsed||0});
+      }
+    }
+    candidates.sort((a,b)=>a.used-b.used);
     for(const item of candidates){
       if(psSleepEstimate()<=PSTABS.budget||psSleepBlocked())break;
-      const i=TABS.indexOf(item.tab);
-      if(i>=0&&i!==TI&&await psSleepTab(i))changed=true;
+      if(item.kind==='tab'){
+        const i=TABS.indexOf(item.tab);
+        if(i>=0&&i!==TI&&await psSleepTab(i))changed=true;
+      }else if(await psSleepPageRecord(item.source,item.page,item.record))changed=true;
     }
   }finally{
     PSTABS.busy=false;
@@ -6693,6 +6946,7 @@ async function psSleepDecode(sleep){
   });
   const undos=steps(archive.undos),redos=steps(archive.redos),root=nodes[0];
   if(root.nodeType!==1||root.localName!=='svg')throw Error('The sleeping page is not an SVG document');
+  document.adoptNode(root);
   return{root,undos,redos,svd:archive.saved===-1?null:archive.saved>=0?undos[archive.saved]:archive.savedFuture?{psStep:archive.savedFuture}:[],
     sel:archive.selected.map(ref).filter(node=>node&&root.contains(node)),ctx:ref(archive.context)||root,psHistoryLimited:!!archive.limited};
 }
@@ -6754,7 +7008,6 @@ async function psSleepTab(i){
 async function psWakeTab(i){
   const t=TABS[i];
   if(!t)return false;
-  if(t.pdfAlias)return pdfDocumentPrepareTab(i);
   if(t.root||i===TI)return true;
   if(!t.sleep)return false;
   if(t.waking)return t.waking;
@@ -6774,17 +7027,17 @@ async function psWakeTab(i){
 }
 
 // ══ 05e PDF document workspaces ════
-// A source owns each page's state. Document and individual tabs are views of that state; only one view owns
-// its DOM at a time. Leaving a document page archives its latest tree and three complete undo/redo steps.
+// Each multi-page PDF/AI owns one document tab. Visited pages stay warm with full undo history while total
+// session memory stays within PSTABS.budget, sleeping LRU pages (last 3 undo/redo steps) only when over budget.
 function pdfDocumentSource(link=pdfLink){
-  return link&&!link.copy?PDFS.sources.find(source=>source.id===link.sid):null;
+  return link&&link.workspace?PDFS.sources.find(source=>source.id===link.sid):null;
 }
 function pdfIsDocumentTab(i=TI){
   return !!pdfTabLink(i)?.workspace;
 }
 function pdfDocumentRecord(source,page){
   if(!source.pageStates)source.pageStates=new Map();
-  if(!source.pageStates.has(page))source.pageStates.set(page,{state:null,edited:false,unsaved:false,savedStep:0,boundaryStep:0});
+  if(!source.pageStates.has(page))source.pageStates.set(page,{state:null,edited:false,unsaved:false,savedStep:0,boundaryStep:0,editVersion:0});
   return source.pageStates.get(page);
 }
 function pdfSourcePageEdited(source,page){
@@ -6810,13 +7063,26 @@ function pdfDocumentTrim(step){
   record.boundaryStep=step.psStep;
   record.originalLost=true;
 }
+function pdfDropLargePreview(source,page){
+  const prefix=source.id+':'+page+':';
+  for(const [key,rec] of [...PSUI.largeCache.entries()]){
+    if(key.startsWith(prefix)){
+      if(rec?.url)URL.revokeObjectURL(rec.url);
+      PSUI.largeCache.delete(key);
+    }
+  }
+}
 function pdfDocumentChanged(){
   const source=pdfDocumentSource();
   if(!source)return;
-  const record=pdfDocumentRecord(source,pdfLink.page),step=pdfDocumentStep({undos,psHistoryLimited},record);
+  const page=pdfLink.page;
+  const record=pdfDocumentRecord(source,page),step=pdfDocumentStep({undos,psHistoryLimited},record);
   record.currentStep=step;
   record.edited=step!==0;
   record.unsaved=step!==(record.savedStep??0);
+  record.editVersion=(record.editVersion||0)+1;
+  pdfDropLargePreview(source,page);
+  psUiThumbDebounce(source,page);
 }
 async function pdfDocumentMarkSaved(source,indices){
   const selected=indices?new Set(indices):null;
@@ -6835,20 +7101,16 @@ async function pdfDocumentMarkSaved(source,indices){
       state.dirty=false;
       state.svd=state.undos?.at(-1)||null;
     }
-    record.savedStep=pdfDocumentStep(state||{},record);
+    const step=pdfLink?.sid===source.id&&pdfLink.page===page?pdfDocumentStep({undos,psHistoryLimited},record):pdfDocumentStep(state||{},record);
+    record.savedStep=step;
     record.unsaved=false;
-    const draft=source.drafts.get(page);
-    if(draft){
-      draft.dirty=false;
-      if(state?.sleep)draft.sleep=state.sleep;
-    }
-    if(pdfLink?.sid===source.id&&pdfLink.page===page&&!pdfLink.copy){
+    if(pdfLink?.sid===source.id&&pdfLink.page===page){
       dirty=false;
       svd=undos.at(-1)||null;
     }
     for(let i=0;i<TABS.length;i++){
       const link=pdfTabLink(i);
-      if(i!==TI&&link?.sid===source.id&&link.page===page&&!link.copy)TABS[i].dirty=false;
+      if(i!==TI&&link?.sid===source.id&&link.page===page)TABS[i].dirty=false;
     }
   }
   tabUI();
@@ -6856,17 +7118,16 @@ async function pdfDocumentMarkSaved(source,indices){
 }
 function pdfDocumentRemember(t){
   const source=pdfDocumentSource(t?.pdfLink);
-  if(!source||t.pdfAlias||!t.root&&!t.sleep)return;
+  if(!source||(!t.root&&!t.sleep))return;
   const record=pdfDocumentRecord(source,t.pdfLink.page);
   record.state=t;
-  if(!t.pdfLink.workspace)record.pageName=t.name;
   const step=pdfDocumentStep(t,record);
   record.currentStep=step;
   record.edited=step!==0;
   record.unsaved=step!==(record.savedStep??0);
 }
 function pdfDocumentState(source,page){
-  if(pdfLink?.sid===source.id&&pdfLink.page===page&&!pdfLink.copy){
+  if(pdfLink?.sid===source.id&&pdfLink.page===page){
     const current=tabGet();
     pdfDocumentRemember(current);
     return current;
@@ -6874,29 +7135,15 @@ function pdfDocumentState(source,page){
   for(let i=0;i<TABS.length;i++){
     if(i===TI)continue;
     const t=TABS[i],link=t.pdfLink;
-    if(link?.sid===source.id&&link.page===page&&!link.copy&&!t.pdfAlias&&(t.root||t.sleep)){
+    if(link?.sid===source.id&&link.page===page&&(t.root||t.sleep)){
       pdfDocumentRemember(t);
       return t;
     }
   }
-  return pdfDocumentRecord(source,page).state||source.drafts.get(page)||null;
+  return pdfDocumentRecord(source,page).state||null;
 }
-function pdfDocumentAlias(t){
-  return {name:t.name,pdfLink:{...t.pdfLink},pdfAlias:true,dirty:!!t.dirty,root:null,n:0,undos:[],redos:[],sel:[],ctx:null};
-}
-function pdfDocumentTabState(source,page,state,workspace){
-  const record=pdfDocumentRecord(source,page);
-  return {...state,name:workspace?source.name:record.pageName||pdfPageName(source,page),pdfLink:{sid:source.id,page,copy:false,workspace:!!workspace},pdfAlias:false};
-}
-function pdfDocumentRelease(i){
-  const target=TABS[i],link=target?.pdfLink;
-  if(!link||link.copy)return;
-  for(let j=0;j<TABS.length;j++){
-    if(i===j)continue;
-    const t=TABS[j],other=t.pdfLink;
-    if(other?.sid===link.sid&&other.page===link.page&&!other.copy)TABS[j]=pdfDocumentAlias(t);
-  }
-  pdfDocumentRemember(target);
+function pdfDocumentTabState(source,page,state){
+  return {...state,name:source.name,pdfLink:{sid:source.id,page,workspace:true}};
 }
 async function pdfDocumentOriginal(source,page,signal){
   try{
@@ -6922,18 +7169,9 @@ async function pdfDocumentPrepare(source,page,signal){
   if(state?.sleep){
     const restored=await psSleepDecode(state.sleep);
     pdfAbort(signal);
-    return {state:{...state,...restored,sleep:null}};
-  }
-  if(state?.blob){
-    const text=await state.blob.text();
-    pdfAbort(signal);
-    return {doc:parse(text),text,draft:state};
-  }
-  const record=pdfDocumentRecord(source,page);
-  if(record.initial){
-    const text=await record.initial.text();
-    pdfAbort(signal);
-    return {doc:parse(text),text};
+    const warm={...state,...restored,psUsed:++PSTABS.clock,estimateBytes:0};
+    delete warm.sleep;
+    return {state:warm};
   }
   const converted=await pdfDocumentOriginal(source,page,signal);
   pdfAbort(signal);
@@ -6950,50 +7188,30 @@ function pdfDocumentBeforeArchive(t,start){
     record.boundaryStep=boundary.psStep;
   }
 }
-async function pdfDocumentArchive(t,signal){
-  pdfAbort(signal);
-  if(t.sleep)return t;
-  if(!t.root)throw Error('The editing page is no longer available');
-  const record=pdfDocumentRecord(pdfDocumentSource(t.pdfLink),t.pdfLink.page),step=pdfDocumentStep(t,record);
-  const sleep=await psSleepEncode(t);
-  pdfAbort(signal);
-  return {...t,sleep,pdfStep:step,root:null,undos:[],redos:[],sel:[],ctx:null,svd:null,estimateBytes:0};
-}
-function pdfDocumentPublish(i,source,page,prepared,workspace){
-  const link={sid:source.id,page,copy:false,workspace:!!workspace};
-  if(i!==TI||root){
-    if(root)tabHold();
+function pdfDocumentPublish(i,source,page,prepared,replaceCurrent){
+  const link={sid:source.id,page,workspace:true};
+  if(replaceCurrent){
+    if(mo)mo.disconnect();
+    if(root)root.remove();
+  }else if(i!==TI&&root){
+    tabHold();
+  }else if(i===TI&&root){
+    if(mo)mo.disconnect();
+    root.remove();
   }
   if(prepared.state){
-    TABS[i]=pdfDocumentTabState(source,page,prepared.state,workspace);
-    pdfDocumentRelease(i);
+    TABS[i]=pdfDocumentTabState(source,page,prepared.state);
     tabShow(i);
   }else{
     TI=i;
     TABS[i]={};
     root=null;
-    load(prepared.doc||prepared.text,workspace?source.name:pdfDocumentRecord(source,page).pageName||pdfPageName(source,page));
+    load(prepared.doc||prepared.text,source.name);
     prepared.doc=null;
     pdfLink=link;
-    if(prepared.draft)pdfRestoreDraft(prepared.draft);
-    TABS[i]=tabGet();
-    pdfDocumentRelease(i);
-    TABS[i]={};
   }
-  const record=pdfDocumentRecord(source,page);
-  record.initial=null;
   pdfDocumentRemember(tabGet());
-  source.drafts.delete(page);
   PDFS.active=source;
-}
-async function pdfDocumentPrepareTab(i,signal){
-  const target=TABS[i],link=target?.pdfLink,source=pdfDocumentSource(link);
-  if(!target?.pdfAlias||!source)return !!target?.root;
-  const prepared=await pdfDocumentPrepare(source,link.page,signal);
-  // A fresh alias needs load()'s sizing and initialisation, so publication is left to its caller.
-  target.pdfPrepared=prepared;
-  if(prepared.state)Object.assign(target,pdfDocumentTabState(source,link.page,prepared.state,link.workspace));
-  return true;
 }
 async function pdfDocumentNavigate(source,page,signal){
   if(PDFS.opening||PDFS.exporting||D||tabGo.b||tabClose.busy)return false;
@@ -7015,36 +7233,39 @@ async function pdfDocumentNavigate(source,page,signal){
   if(signal?.aborted)controller.abort();
   PDFS.opening=controller;
   const initialIndex=TI,initialRoot=root;
-  let rollback=null,oldState=null,oldArchive=null;
+  let rollback=null,oldPage=-1;
   try{
     const prepared=await pdfDocumentPrepare(source,page,controller.signal);
     pdfAbort(controller.signal);
     if(TI!==initialIndex||root!==initialRoot)throw Error('The active document changed while the page was opening');
     pdfEndTransient();
-    const old=index<0?null:index===TI?tabGet():TABS[index];
-    if(old?.root&&!old.pdfAlias){
-      const version=dv;
-      oldState=old;
-      oldArchive=await pdfDocumentArchive(old,controller.signal);
-      if(index===TI&&dv!==version)throw Error('The page changed while opening; select the next page again');
-    }
-    pdfAbort(controller.signal);
-    if(TI!==initialIndex||root!==initialRoot)throw Error('The active document changed while the page was opening');
     rollback=TABS.map((t,i)=>i===TI?tabGet():t);
-    if(index<0){
+    const sameActiveTab=index>=0&&index===TI;
+    if(sameActiveTab){
+      oldPage=pdfLink.page;
+      const warm=tabGet();
+      warm.n=root.getElementsByTagName('*').length;
+      warm.psUsed=++PSTABS.clock;
+      warm.estimateBytes=0;
+      pdfDocumentRemember(warm);
+    }else if(index>=0){
+      const bg=TABS[index];
+      if(bg?.pdfLink){
+        oldPage=bg.pdfLink.page;
+        pdfDocumentRemember(bg);
+      }
+    }else{
       if(tabBlank())index=TI;
       else{
+        tabHold();
         TABS.push({});
         index=TABS.length-1;
+        TI=index;
+        root=null;
       }
     }
-    pdfDocumentPublish(index,source,page,prepared,true);
-    if(oldArchive){
-      const record=pdfDocumentRecord(source,oldState.pdfLink.page);
-      record.state=oldArchive;
-      source.drafts.set(oldState.pdfLink.page,oldArchive);
-      psSleepReleaseCaches(oldState.root);
-    }
+    pdfDocumentPublish(index,source,page,prepared,sameActiveTab);
+    if(oldPage>=0&&oldPage!==page)psUiRefreshEditedThumb(source,oldPage,false);
     bar();
     pdfBrowserFollow();
     msg(psUiText('Editing page {n} of {total}',{n:page+1,total:source.count}));
@@ -7060,64 +7281,16 @@ async function pdfDocumentNavigate(source,page,signal){
     psSleepSchedule();
   }
 }
-async function pdfOpenPages(source,indices,copies=false){
-  if(copies)return pdfOpenCopies(source,indices,true);
-  if(PDFS.opening||PDFS.exporting||D||tabGo.b||tabClose.busy)return false;
-  const pages=[...new Set(indices)].filter(page=>Number.isInteger(page)&&page>=0&&page<source.count);
-  if(!pages.length)return false;
-  if(pdfNewTabs(source,pages,false)>TMAX-TABS.length){
-    msg('Not enough available tabs; close a page before opening more');
-    return false;
-  }
-  const controller=new AbortController(),prepared=[];
-  PDFS.opening=controller;
-  const initialIndex=TI,initialRoot=root;
-  let rollback=null;
-  try{
-    for(const page of pages){
-      const item=await pdfDocumentPrepare(source,page,controller.signal);
-      // Only the first view opens now; validated background aliases can reuse the bounded source cache later.
-      prepared.push(prepared.length?{page}:{page,...item});
-    }
-    pdfAbort(controller.signal);
-    if(TI!==initialIndex||root!==initialRoot)throw Error('The active document changed while the pages were opening');
-    pdfEndTransient();
-    rollback=TABS.map((t,i)=>i===TI?tabGet():t);
-    let first=-1;
-    for(const item of prepared){
-      let i=pdfFindTab(source,item.page);
-      if(i<0){
-        const record=pdfDocumentRecord(source,item.page);
-        if(!record.state&&item.text)record.initial=new Blob([item.text],{type:'image/svg+xml'});
-        if(tabBlank()&&first<0)i=TI;
-        else{
-          i=TABS.length;
-          TABS.push({});
-        }
-        TABS[i]={name:record.pageName||pdfPageName(source,item.page),pdfLink:{sid:source.id,page:item.page,copy:false,workspace:false},pdfAlias:true,root:null,dirty:!!record.state?.dirty};
-      }
-      if(first<0)first=i;
-    }
-    if(first!==TI||pdfTabLink(first)?.workspace){
-      pdfDocumentPublish(first,source,pages[0],prepared[0],false);
-    }else if(!pdfLink||pdfLink.sid!==source.id||pdfLink.page!==pages[0]){
-      pdfDocumentPublish(first,source,pages[0],prepared[0],false);
-    }
-    bar();
-    pdfBrowserFollow();
-    return true;
-  }catch(error){
-    if(rollback)pdfRollback(rollback,initialIndex);
-    if(error.name==='AbortError')return false;
-    throw error;
-  }finally{
-    if(PDFS.opening===controller)PDFS.opening=null;
-    psSleepSchedule();
-  }
+function pdfStepPage(delta){
+  const source=pdfActiveMultiSource();
+  if(!source||!pdfLink||PSUI.busy||PDFS.opening||PDFS.exporting)return;
+  const next=pdfLink.page+delta;
+  if(next<0||next>=source.count)return;
+  psUiGoPage(next);
 }
 async function pdfDocumentFlush(source,signal){
   pdfAbort(signal);
-  if(pdfLink&&!pdfLink.copy&&(!source||pdfLink.sid===source.id))pdfEndTransient();
+  if(pdfLink?.workspace&&(!source||pdfLink.sid===source.id))pdfEndTransient();
   for(let i=0;i<TABS.length;i++){
     const t=i===TI?tabGet():TABS[i];
     if(!source||t.pdfLink?.sid===source.id)pdfDocumentRemember(t);
@@ -7134,6 +7307,163 @@ async function pdfDocumentPage(source,page,signal){
   const text=state?'<?xml version="1.0" encoding="UTF-8" standalone="no"?>\n'+(state.prolog||'')+paperSvg(state.root)+'\n':prepared.text;
   return {blob:new Blob([text],{type:'image/svg+xml'}),edited:pdfSourcePageEdited(source,page),name:pdfPageName(source,page),archive:pdfDocumentRecord(source,page).state?.sleep||null};
 }
+async function pdfExtractPage(source,page){
+  if(!source||PDFS.opening||PDFS.exporting||D||tabGo.b||tabClose.busy)return false;
+  if(!Number.isInteger(page)||page<0||page>=source.count)return false;
+  if(TABS.length>=TMAX&&!tabBlank()){
+    msg(`${TMAX} tabs are open, the most svguest keeps; close one to open another`);
+    return false;
+  }
+  const controller=new AbortController();
+  PDFS.opening=controller;
+  PSUI.busy=true;
+  pdfBrowserUpdate();
+  try{
+    await pdfDocumentFlush(source,controller.signal);
+    const pageData=await pdfDocumentPage(source,page,controller.signal);
+    const text=await pageData.blob.text();
+    pdfAbort(controller.signal);
+    if(!tabFresh())return false;
+    try{
+      load(text,pageData.name);
+      dirty=false;
+      svd=null;
+      setTimeout(()=>asNow(1),300);
+    }catch(error){
+      tabBack();
+      throw error;
+    }
+    bar();
+    msg(psUiText('Extracted page {n} as a standalone SVG tab',{n:page+1}));
+    return true;
+  }catch(error){
+    if(error?.name!=='AbortError')msg(String(error?.message||error));
+    return false;
+  }finally{
+    if(PDFS.opening===controller)PDFS.opening=null;
+    PSUI.busy=false;
+    pdfBrowserFollow();
+    psSleepSchedule();
+  }
+}
+async function pdfExportSinglePage(source,page){
+  if(!source||PDFS.opening||PDFS.exporting||D||tabGo.b||tabClose.busy)return false;
+  if(!Number.isInteger(page)||page<0||page>=source.count)return false;
+  const controller=new AbortController();
+  PDFS.exporting=controller;
+  try{
+    await pdfDocumentFlush(source,controller.signal);
+    const pageData=await pdfDocumentPage(source,page,controller.signal);
+    const base=pageData.name.replace(/\.svg$/i,'').replace(/[\\/:*?"<>|\x00-\x1f]+/g,'_').replace(/(_\d{6}){1,2}$/,'').trim()||'page';
+    const filename=base+'_'+stamp()+'.svg';
+    let handle=null;
+    try{
+      handle=await showSaveFilePicker({suggestedName:filename});
+      const w=await handle.createWritable();
+      await w.write(pageData.blob);
+      await w.close();
+    }catch(e){
+      if(e.name==='AbortError')return false;
+      dl(pageData.blob,filename);
+    }
+    await pdfDocumentMarkSaved(source,[page]);
+    bar();
+    msg(psUiText('Exported {name}',{name:filename}));
+    return true;
+  }catch(error){
+    if(error?.name!=='AbortError')msg(psUiText('Export failed: {reason}',{reason:String(error?.message||error)}));
+    return false;
+  }finally{
+    if(PDFS.exporting===controller)PDFS.exporting=null;
+    pdfBrowserUpdate();
+    psSleepSchedule();
+  }
+}
+async function pdfImportPage(source,page){
+  if(!source||PDFS.opening||PDFS.exporting||D||tabGo.b||tabClose.busy)return false;
+  if(!pdfLink||pdfLink.sid!==source.id||pdfLink.page===page)return false;
+  if(!Number.isInteger(page)||page<0||page>=source.count)return false;
+  const controller=new AbortController();
+  PDFS.opening=controller;
+  PSUI.busy=true;
+  pdfBrowserUpdate();
+  try{
+    await pdfDocumentFlush(source,controller.signal);
+    const pageData=await pdfDocumentPage(source,page,controller.signal);
+    const text=await pageData.blob.text();
+    pdfAbort(controller.signal);
+    stp('Import page');
+    doImport(text,pageData.name);
+    msg(psUiText('Imported page {n} into the current page',{n:page+1}));
+    return true;
+  }catch(error){
+    if(error?.name!=='AbortError')msg(String(error?.message||error));
+    return false;
+  }finally{
+    if(PDFS.opening===controller)PDFS.opening=null;
+    PSUI.busy=false;
+    pdfBrowserUpdate();
+    psSleepSchedule();
+  }
+}
+async function pdfRevertPage(source,page){
+  if(!source||PDFS.opening||PDFS.exporting||D||tabGo.b||tabClose.busy)return false;
+  if(!pdfSourcePageEdited(source,page))return false;
+  const q=psUiText('Revert page {n} to the original PDF? Unexported edits on this page will be lost.',{n:page+1});
+  if(!await cfm(q,psUiText('Revert')))return false;
+  const controller=new AbortController();
+  PDFS.opening=controller;
+  PSUI.busy=true;
+  pdfBrowserUpdate();
+  let reverted=false;
+  try{
+    const converted=await pdfDocumentOriginal(source,page,controller.signal);
+    pdfAbort(controller.signal);
+    const isCurrent=pdfLink?.sid===source.id&&pdfLink.page===page;
+    const oldRec=source.pageStates?.get(page);
+    if(isCurrent){
+      pdfEndTransient();
+      source.pageStates.delete(page);
+      load(converted.svg,source.name);
+      pdfLink={sid:source.id,page,workspace:true};
+      pdfDocumentRemember(tabGet());
+    }else{
+      if(oldRec?.state?.root)psSleepReleaseCaches(oldRec.state.root);
+      source.pageStates.delete(page);
+    }
+    const oldThumb=source.thumbs?.get(page);
+    if(oldThumb?.url)URL.revokeObjectURL(oldThumb.url);
+    source.thumbs?.delete(page);
+    const card=PSUI.source===source?PSUI.cards[page]:null;
+    if(card){
+      const img=card.querySelector('img');
+      const hint=card.querySelector('.psHint');
+      if(img){
+        img.removeAttribute('src');
+        img.hidden=true;
+      }
+      if(hint){
+        hint.hidden=false;
+        psUiSet(hint,psUiText('Waiting for preview…'));
+      }
+      card.classList.remove('err');
+    }
+    pdfDropLargePreview(source,page);
+    reverted=true;
+    bar();
+    msg(psUiText('Reverted page {n} to original',{n:page+1}));
+    return true;
+  }catch(error){
+    if(error?.name!=='AbortError')msg(String(error?.message||error));
+    return false;
+  }finally{
+    if(PDFS.opening===controller)PDFS.opening=null;
+    PSUI.busy=false;
+    pdfBrowserUpdate();
+    if(reverted&&PSUI.source===source&&!$('mPs').hidden)psUiQueue(page);
+    psSleepSchedule();
+  }
+}
 
 // ══ 05f Document exports ════
 // Export snapshots the document once. Original PDF pages never pass through the SVG reader; ZIP entries
@@ -7141,40 +7471,88 @@ async function pdfDocumentPage(source,page,signal){
 const PDEX={source:null,controller:null,busy:false}; // the modal's session source and cancellable export
 
 function pdfExportSource(){
-  const linked=pdfLink&&PDFS.sources.find(s=>s.id===pdfLink.sid);
-  return linked||PSUI.source||PDFS.active||null;
+  return pdfActiveMultiSource();
 }
 function pdfExportActions(){
-  const workspace=typeof pdfIsDocumentTab==='function'&&pdfIsDocumentTab();
-  for(const action of ['svg','svgAs'])qa(action).hidden=workspace;
+  const multi=!!pdfActiveMultiSource();
+  qa('pdfDocument').hidden=!multi;
+  qa('pdfPageSvg').hidden=!multi;
+  qa('svg').hidden=multi;
+  qa('svgAs').hidden=multi;
   for(const action of ['auto','autoDir']){
     const button=qa(action);
     if(!button._pdfTitle)button._pdfTitle=button._a?.title?.[0]||button.title;
-    button.disabled=workspace||action==='autoDir'&&typeof showDirectoryPicker!=='function';
-    button.title=workspace?psUiText('Original files and editing drafts stay in this session. Refreshing clears them.'):psUiText(button._pdfTitle);
+    button.disabled=multi||action==='autoDir'&&typeof showDirectoryPicker!=='function';
+    button.title=multi?psUiText('Multi-page drafts stay in this session. Export before closing or refreshing.'):psUiText(button._pdfTitle);
   }
-  const shortcut=qa('pdfDocument').querySelector('kbd');
-  shortcut.hidden=!workspace;
 }
 function pdfExportFilename(source,extension){
   const base=String(source.name||source.file.name||'document').replace(/\.(pdf|ai)$/i,'').replace(/[\\/:*?"<>|\x00-\x1f]+/g,'_').replace(/(_\d{6}){1,2}$/,'').trim()||'document';
   return base+'_'+stamp()+extension;
 }
 function pdfExportStatus(key,values){psUiSet($('mPdfExportStatus'),psUiText(key,values));}
+function pdfParsePageRange(raw,maxPage){
+  const text=String(raw||'').trim();
+  if(!text)return {pages:[],error:psUiText('Enter page numbers, e.g. 1, 3, 5-8')};
+  const parts=text.split(/[\s,，、;；]+/).filter(Boolean);
+  if(!parts.length)return {pages:[],error:psUiText('Enter page numbers, e.g. 1, 3, 5-8')};
+  const out=[],seen=new Set();
+  for(const part of parts){
+    const normalized=part.replace(/[–—~～]/g,'-');
+    const range=/^(\d+)-(\d+)$/.exec(normalized);
+    if(range){
+      const a=Number(range[1]),b=Number(range[2]);
+      if(a<1||b<1||a>maxPage||b>maxPage)return {pages:[],error:psUiText('Pages must be between 1 and {max}',{max:maxPage})};
+      if(a>b)return {pages:[],error:psUiText('Invalid page range')};
+      for(let p=a;p<=b;p++){
+        if(!seen.has(p-1)){
+          seen.add(p-1);
+          out.push(p-1);
+        }
+      }
+      continue;
+    }
+    if(/^\d+$/.test(normalized)){
+      const p=Number(normalized);
+      if(p<1||p>maxPage)return {pages:[],error:psUiText('Pages must be between 1 and {max}',{max:maxPage})};
+      if(!seen.has(p-1)){
+        seen.add(p-1);
+        out.push(p-1);
+      }
+      continue;
+    }
+    return {pages:[],error:psUiText('Invalid page range')};
+  }
+  return {pages:out,error:''};
+}
 function pdfExportOptions(){
   const svg=$('mPdfExportFormat').value==='svg',source=PDEX.source;
+  const range=$('mPdfExportRange').value;
   $('mPdfExportRangeRow').hidden=!svg;
+  $('mPdfExportCustomRow').hidden=!svg||range!=='custom';
   $('mPdfExportDpiRow').hidden=svg;
   $('mPdfExportPdfNote').hidden=svg;
   $('mPdfExportSvgNote').hidden=!svg;
-  const selected=source===PSUI.source?PSUI.selected.length:0;
   const current=pdfLink?.sid===source?.id;
-  $('mPdfExportRange').querySelector('[value=selected]').disabled=!selected;
   $('mPdfExportRange').querySelector('[value=current]').disabled=!current;
   if($('mPdfExportRange').selectedOptions[0]?.disabled)$('mPdfExportRange').value='all';
+  const showCustom=svg&&$('mPdfExportRange').value==='custom';
+  $('mPdfExportCustomRow').hidden=!showCustom;
+  let valid=true;
+  const hint=$('mPdfExportCustomHint');
+  if(showCustom&&source){
+    const parsed=pdfParsePageRange($('mPdfExportCustom').value,source.count);
+    valid=!parsed.error&&parsed.pages.length>0;
+    hint.classList.toggle('err',!valid);
+    psUiSet(hint,parsed.error||psUiText(parsed.pages.length===1?'{n} page selected':'{n} pages selected',{n:parsed.pages.length}));
+  }else{
+    hint.classList.remove('err');
+    psUiSet(hint,'');
+  }
+  if(!PDEX.busy)$('mPdfExportStart').disabled=!valid;
 }
 function pdfExportOpen(format='pdf',source=pdfExportSource()){
-  if(!source)return msg(psUiText('Open a PDF or PDF-compatible Illustrator file first.'));
+  if(!source)return msg(psUiText('Open a multi-page PDF or PDF-compatible Illustrator file first.'));
   if(PDEX.busy||PDFS.opening||PDFS.loading||PSUI.busy)return;
   finish(true);
   cpEnd();
@@ -7183,10 +7561,12 @@ function pdfExportOpen(format='pdf',source=pdfExportSource()){
   $('mPdfExportName').textContent=source.name;
   $('mPdfExportFormat').value=format==='svg'?'svg':'pdf';
   $('mPdfExportRange').value='all';
+  $('mPdfExportCustom').value='';
   pdfExportStatus('{n} pages',{n:source.count});
-  pdfExportOptions();
   psUiMore(false);
+  psUiCardMenuClose();
   lgDom();
+  pdfExportOptions();
   $('mPdfExport').showModal();
   $('mPdfExportStart').focus();
 }
@@ -7202,7 +7582,11 @@ function pdfExportClose(){
 function pdfExportIndices(source){
   const range=$('mPdfExportRange').value;
   if(range==='current'&&pdfLink?.sid===source.id)return [pdfLink.page];
-  if(range==='selected'&&source===PSUI.source)return [...PSUI.selected];
+  if(range==='custom'){
+    const parsed=pdfParsePageRange($('mPdfExportCustom').value,source.count);
+    if(parsed.error)throw Error(parsed.error);
+    return parsed.pages;
+  }
   return Array.from({length:source.count},(_,i)=>i);
 }
 async function pdfZipBlobs(files,{signal,onProgress}={}){
@@ -7279,12 +7663,19 @@ function pdfExportUiProgress(progress){
 }
 async function pdfExportStart(){
   if(PDEX.busy||!PDEX.source)return;
-  const source=PDEX.source,format=$('mPdfExportFormat').value,indices=pdfExportIndices(source),dpi=Number($('mPdfExportDpi').value);
+  const source=PDEX.source,format=$('mPdfExportFormat').value,dpi=Number($('mPdfExportDpi').value);
+  let indices;
+  try{
+    indices=pdfExportIndices(source);
+  }catch(error){
+    pdfExportStatus(String(error?.message||error));
+    return;
+  }
   const controller=new AbortController(),signal=controller.signal;
   PDEX.controller=controller;
   PDEX.busy=true;
   PDFS.exporting=controller;
-  for(const id of ['mPdfExportFormat','mPdfExportRange','mPdfExportDpi','mPdfExportStart'])$(id).disabled=true;
+  for(const id of ['mPdfExportFormat','mPdfExportRange','mPdfExportCustom','mPdfExportDpi','mPdfExportStart'])$(id).disabled=true;
   $('mPdfExport').setAttribute('aria-busy','true');
   psUiSet($('mPdfExportCancel'),psUiText('Cancel export'));
   pdfExportStatus('Collecting document…');
@@ -7306,16 +7697,22 @@ async function pdfExportStart(){
     if(PDFS.exporting===controller)PDFS.exporting=null;
     $('mPdfExport').setAttribute('aria-busy','false');
     psUiSet($('mPdfExportCancel'),psUiText('Close'));
-    for(const id of ['mPdfExportFormat','mPdfExportRange','mPdfExportDpi','mPdfExportStart'])$(id).disabled=false;
+    for(const id of ['mPdfExportFormat','mPdfExportRange','mPdfExportCustom','mPdfExportDpi'])$(id).disabled=false;
+    pdfExportOptions();
     psSleepSchedule();
     pdfBrowserUpdate();
   }
 }
 $('mPdfExportFormat').onchange=pdfExportOptions;
+$('mPdfExportRange').onchange=()=>{
+  pdfExportOptions();
+  if($('mPdfExportRange').value==='custom')$('mPdfExportCustom').focus();
+};
+$('mPdfExportCustom').oninput=pdfExportOptions;
 $('mPdfExportStart').onclick=()=>pdfExportStart();
 $('mPdfExportCancel').onclick=pdfExportClose;
 $('mPdfExport').addEventListener('cancel',event=>{event.preventDefault();pdfExportClose();});
-$('mPsExport').onclick=()=>pdfExportOpen('pdf',PSUI.source);
+$('mPsExport').onclick=()=>pdfExportOpen('pdf',pdfActiveMultiSource());
 
 // ══ 05g Whole-document PDF export ════
 // Edited pages alone are rendered at the chosen DPI; original PDF pages never enter this path.
@@ -9275,9 +9672,9 @@ let sb=null,sbs=[],cb=null; // the selection's box; each selected object's box (
 function setSel(a,q){CR&&!(a.length===1&&a[0]===CR.s)&&cropOK();const s=new Set(a);(s.size!==sel.length||sel.some(e=>!s.has(e)))&&(ped=null);sel=[...s].filter(e=>{for(let p=e.parentNode;p&&p!==root;p=p.parentNode)if(s.has(p))return false;return true});q||refresh()}
 // bar(): menu states, undo names, title and status for the current state
 function bar(){tabUI();const ns=!sel.length;for(const[a,off]of[['undo',!undos.length],['redo',!redos.length],['again',!again||ns],['fgSwap',sel.length!==2],['gclr',!gl.length],...['paste','pfront','pback','pplace'].map(a=>[a,!clip]),...['copy','del','none','tint','sf','ss','lock',...Object.keys(LUT).map(n=>'tint'+n)].map(a=>[a,ns])])qa(a).disabled=off;
-  document.title=(dirty?'• ':'')+name+' — svguest';doc();qa('undo').firstChild.data='Undo'+(undos.length?' '+undos.at(-1).n:'');qa('redo').firstChild.data='Redo'+(redos.length?' '+redos.at(-1).n:'');$('mGc').hidden=!gl.length;$('mGc').textContent=`Clear ${gl.length} guide${gl.length>1?'s':''}`}
+  document.title=(tabDt(TI)?'• ':'')+name+' — svguest';doc();qa('undo').firstChild.data='Undo'+(undos.length?' '+undos.at(-1).n:'');qa('redo').firstChild.data='Redo'+(redos.length?' '+redos.at(-1).n:'');$('mGc').hidden=!gl.length;$('mGc').textContent=`Clear ${gl.length} guide${gl.length>1?'s':''}`}
 let nOc=[];const nOb=()=>{if(nOc[0]===svn&&nOc[2]===root)return nOc[1];const t=(e,n)=>e.getElementsByTagName(n).length,c=e=>t(e,'*')-t(e,'tspan')-t(e,'g');let n=c(root);for(const x of root.children)isG(x)||(n-=c(x)+1);nOc=[svn,n=max(0,n),root];return n},
-  doc=()=>{const m=performance.memory,n=nOb();$('mDoc').textContent=[(dirty?'• ':'')+name,n?n.toLocaleString('en-US')+' object'+(n>1?'s':''):'empty page',m&&'Memory '+round(m.usedJSHeapSize/1048576)+' MB'].filter(Boolean).join(' · ')};
+  doc=()=>{const m=performance.memory,n=nOb(),ms=typeof pdfActiveMultiSource==='function'?pdfActiveMultiSource():null;$('mDoc').textContent=[(tabDt(TI)?'• ':'')+name,ms&&psUiText('Page {n}/{total}',{n:pdfLink.page+1,total:ms.count}),n?n.toLocaleString('en-US')+' object'+(n>1?'s':''):'empty page',m&&'Memory '+round(m.usedJSHeapSize/1048576)+' MB'].filter(Boolean).join(' · ')};
 setInterval(()=>root&&!document.hidden&&doc(),5e3);
 // refresh(): after any change: selection box, HUD, panel, status; ctx back to root if it left the document
 function refresh(){if(!root)return;dpFlush();root.contains(ctx)||(ctx=root);syncPage();bar();sb=null;sbs=[];const V=sel.length>300&&view.getBoundingClientRect();memoize(()=>{for(const e of sel){const b=V?fb(e,V):bbox(e);sb=un(sb,b);sel.length>1&&sel.length<=200&&b&&sbs.push(b)}});
@@ -11907,7 +12304,7 @@ let hov=null,hovL=null,hovB=null,hovE=null,hovQ=0,hovT=0,hovSlow=0,ctl=0,edgeR=0
 function hoverAt(e){hovE=e;ctl=cmd(e);if(hovSlow){clearTimeout(hovT);hovT=setTimeout(hovCalc,90)}else if(!hovQ){hovQ=1;requestAnimationFrame(()=>{hovQ=0;hovCalc()})}}
 function hovCalc(){const e=hovE,r=e&&e.target.closest?.('#mLl .r');let h=null;
   if(r){const x=Ly.rows[+r.dataset.i]?.[0];h=root&&x&&root.contains(x)?x:null}
-  else if(e&&root&&!D&&!ed&&!space&&/^(sel|drop|text)$/.test(tool)&&view.contains(e.target)&&!e.target.closest('#mHud [data-h],#mSx,#mSy,#mRx,#mRy,#mDk,#mGc,#mBk,#mCr,#mQ,.ed')){const t0=performance.now(),t=hit(e);hovSlow=performance.now()-t0>12;
+  else if(e&&root&&!D&&!ed&&!space&&/^(sel|drop|text)$/.test(tool)&&view.contains(e.target)&&!e.target.closest('#mHud [data-h],#mSx,#mSy,#mRx,#mRy,#mDk,#mGc,#mBk,#mPgBar,#mCr,#mQ,.ed')){const t0=performance.now(),t=hit(e);hovSlow=performance.now()-t0>12;
     if(t)h=tool==='text'?t.closest('text'):tool==='drop'?t.closest('text')||t:grab(t,ctl)[0]}
   if(h===hov)return;hov=h;hovL=hovB=null;if(h){hovL=LF.test(h.localName)&&h.localName!=='text'&&outl(h)||null;hovL||(hovB=memoize(()=>bbox(h)))}hud();lyHv()}
 function edgeTick(){edgeR=0;const d=D,e=edgeE;if(!d||d.t==='pan'||!d.on||!e)return;const r=view.getBoundingClientRect(),I=24,f=v=>-Math.sign(v)*min(24,abs(v)*.35),
@@ -11934,7 +12331,8 @@ function chooseFile(m){fileMode=m;$('mFile').value='';$('mFile').click()}
 const TABS=[{}];let TI=0;
 // tabGet(): a snapshot of the active document's globals; tabHold/tabShow swap them
 const tabGet=()=>({root,prolog,name,vb,U,Z,k,tx,ty,undos,redos,dirty,svd,fh,gl,DI,asV,pdfLink:pdfLink?{...pdfLink}:null,sel:sel.slice(),ctx,psHistoryLimited,psUsed:psTabUsed,sleepView:vwGet()}),
-  tabNm=i=>i===TI?name:TABS[i].name,tabDt=i=>{const link=pdfTabLink(i),source=pdfDocumentSource(link);if(link?.workspace&&source)return pdfDocumentUnsaved(source);if(i===TI)return dirty;if(TABS[i].pdfAlias&&source)return !!pdfDocumentState(source,link.page)?.dirty;return TABS[i].dirty;},
+  tabNm=i=>i===TI?name:TABS[i].name,tabDt=i=>{const link=pdfTabLink(i),source=pdfDocumentSource(link);if(link?.workspace&&source)return pdfDocumentUnsaved(source);return i===TI?dirty:TABS[i].dirty;},
+  tabPg=i=>{const link=pdfTabLink(i),source=pdfDocumentSource(link);return link?.workspace&&source&&source.count>1?`${link.page+1}/${source.count}`:'';},
   tabBlank=()=>!pdfLink&&!dirty&&!undos.length&&!redos.length&&/^untitled(\.svg)?$/i.test(name||'')&&!root?.querySelector('path,rect,circle,ellipse,line,polyline,polygon,text,image,use');
 function tabHold(){
   if(CPK?.t===F.paper)cpkClose();
@@ -12005,21 +12403,11 @@ async function tabGo(i){
       busy.hidden=false;
       await new Promise(resolve=>requestAnimationFrame(()=>setTimeout(resolve,0)));
     }
-    if(target.pdfAlias&&pdfLink)pdfEndTransient();
-    if(target.pdfAlias&&!await pdfDocumentPrepareTab(i))throw Error('The linked page could not be restored');
     if(wasAsleep&&!await psWakeTab(i))throw Error('The sleeping page could not be restored');
     i=TABS.indexOf(target);
     if(i<0||i===TI||D)return;
-    const prepared=target.pdfPrepared;
-    delete target.pdfPrepared;
-    if(prepared&&!prepared.state){
-      const source=pdfDocumentSource(target.pdfLink);
-      pdfDocumentPublish(i,source,target.pdfLink.page,prepared,target.pdfLink.workspace);
-    }else{
-      tabHold();
-      pdfDocumentRelease(i);
-      tabShow(i);
-    }
+    tabHold();
+    tabShow(i);
     if(typeof pdfBrowserFollow==='function')pdfBrowserFollow();
     if(wasAsleep&&psHistoryLimited)msg(psUiText('Restored {name}; recent history is available',{name}));
   }catch(error){
@@ -12033,16 +12421,15 @@ async function tabGo(i){
 async function tabClose(i){
   if(D||tabClose.busy||tabGo.b||PDFS.exporting||!TABS[i])return;
   if(PDFS.opening){
-    msg('Finish or cancel opening the selected pages first');
+    msg('Finish or cancel switching pages first');
     return;
   }
   tabClose.busy=true;
   const entry=i===TI?null:TABS[i],target=i===TI?root:entry.root;
   try{
-    const link=pdfTabLink(i);
+    const link=pdfTabLink(i),source=pdfDocumentSource(link);
     if(i===TI&&link)pdfEndTransient();
-    const kept=link&&!link.copy&&PDFS.sources.some(source=>source.id===link.sid);
-    const note=kept?'Its page edits stay in Pages for this session.':'Its last state stays in File › Open recent.';
+    const note=source?psUiText('All unexported edits in this multi-page document will be lost.'):'Its last state stays in File › Open recent.';
     if(tabDt(i)&&!await cfm(`Close ${tabNm(i)} without exporting it? ${note}`,'Close'))return;
     // A confirmation may yield, so locate the same live root or compact entry rather than reusing a stale index.
     if(entry)i=TABS.indexOf(entry);
@@ -12050,20 +12437,24 @@ async function tabClose(i){
     if(i<0||D)return;
     if(i===TI&&TABS.length>1){
       const next=min(i,TABS.length-2),actual=next>=i?next+1:next;
-      if((TABS[actual].sleep||TABS[actual].pdfAlias)&&!await psWakeTab(actual))throw Error('The next page could not be restored');
+      if(TABS[actual].sleep&&!await psWakeTab(actual))throw Error('The next page could not be restored');
     }
-    if(!await pdfStashTab(i))return;
     if(TABS.length<2){
       if(i===TI){
+        const oldRoot=root;
         load(blank(210,297),'untitled.svg');
+        if(oldRoot)psSleepReleaseCaches(oldRoot);
+        if(source)pdfSourceDispose(source);
         msg('Closed; a new blank page is open');
         if(typeof pdfBrowserFollow==='function')pdfBrowserFollow();
       }
       return;
     }
     if(i!==TI){
+      if(TABS[i].root)psSleepReleaseCaches(TABS[i].root);
       TABS.splice(i,1);
       if(i<TI)TI--;
+      if(source)pdfSourceDispose(source);
       tabUI();
       return;
     }
@@ -12073,19 +12464,17 @@ async function tabClose(i){
     flush();
     if(pend.length)commit();
     asNow();
+    const oldRoot=root;
     mo.disconnect();
     root.remove();
+    psSleepReleaseCaches(oldRoot);
     TABS.splice(i,1);
     TI=-1;
     root=null;
-    const next=min(i,TABS.length-1),prepared=TABS[next].pdfPrepared;
-    if(prepared&&!prepared.state){
-      const link=TABS[next].pdfLink,source=pdfDocumentSource(link);
-      pdfDocumentPublish(next,source,link.page,prepared,link.workspace);
-    }else{
-      pdfDocumentRelease(next);
-      tabShow(next);
-    }
+    pdfLink=null;
+    if(source)pdfSourceDispose(source);
+    const next=min(i,TABS.length-1);
+    tabShow(next);
     if(typeof pdfBrowserFollow==='function')pdfBrowserFollow();
   }catch(error){
     msg(psUiText('Cannot close this page: {reason}',{reason:String(error?.message||error)}));
@@ -12096,11 +12485,11 @@ async function tabClose(i){
 }
 // tabUI(): the tab strip, rebuilt only when what it shows changes: bar() calls it after every commit, and rebuilding
 // plus reading offsetLeft forced a layout of the whole drawing each time (~13 ms per commit at 100k elements)
-function tabUI(){if(typeof pdfBrowserUpdate==='function')pdfBrowserUpdate();const w=$('mTabs');if(!w)return;const n=TABS.length,b=[],tot=n>1?tabTot():0,key=[TI,n,tot>TWARN?tabMB(tot)+(tot>THIGH?'!':''):0,...TABS.map((_,i)=>tabNm(i)+(tabDt(i)?'*':'')+(TABS[i].sleep?'~':''))].join('\n');
+function tabUI(){if(typeof pdfBrowserUpdate==='function')pdfBrowserUpdate();const w=$('mTabs');if(!w)return;const n=TABS.length,b=[],tot=n>1?tabTot():0,key=[TI,n,tot>TWARN?tabMB(tot)+(tot>THIGH?'!':''):0,...TABS.map((_,i)=>tabNm(i)+'|'+tabPg(i)+(tabDt(i)?'*':'')+(TABS[i].sleep?'~':''))].join('\n');
   if(w._k===key)return;
   w._k=key;
-  for(let i=0;i<n;i++){const t=el('div','tab'+(i===TI?' on':'')+(TABS[i].sleep?' sleeping':'')),x=el('button');x.innerHTML='<svg viewBox="0 0 10 10"><path d="M2 2l6 6M8 2l-6 6"/></svg>';t.setAttribute('role','tab');t.setAttribute('aria-selected',i===TI);t.title=tabNm(i)+(tabDt(i)?' (not exported)':'')+(TABS[i].sleep?' · '+psUiText('Asleep; recent history retained'):'');
-    tabDt(i)&&t.append(el('i'));t.append(el('span',0,(tabNm(i)||'untitled').replace(/\.svg$/i,'')));x.title='Close';x.setAttribute('aria-label','Close '+tabNm(i));t.append(x);
+  for(let i=0;i<n;i++){const t=el('div','tab'+(i===TI?' on':'')+(TABS[i].sleep?' sleeping':'')),x=el('button'),pg=tabPg(i);x.innerHTML='<svg viewBox="0 0 10 10"><path d="M2 2l6 6M8 2l-6 6"/></svg>';t.setAttribute('role','tab');t.setAttribute('aria-selected',i===TI);t.title=tabNm(i)+(pg?' · '+psUiText('Page {n}/{total}',{n:pg.split('/')[0],total:pg.split('/')[1]}):'')+(tabDt(i)?' (not exported)':'')+(TABS[i].sleep?' · '+psUiText('Asleep; recent history retained'):'');
+    tabDt(i)&&t.append(el('i'));t.append(el('span',0,(tabNm(i)||'untitled').replace(/\.svg$/i,'')));if(pg)t.append(el('em','pg',pg));x.title='Close';x.setAttribute('aria-label','Close '+tabNm(i));t.append(x);
     t.onpointerdown=e=>{e.button===1&&e.preventDefault()};t.onclick=e=>{x.contains(e.target)?tabClose(i):tabGo(i)};t.onauxclick=e=>{e.button===1&&tabClose(i)};b.push(t)}
   if(tot>TWARN){const m=el('span','mem'+(tot>THIGH?' hi':''),`≈ ${tabMB(tot)} MB open`);m.title=`${n} tabs hold ${tot.toLocaleString()} elements. Each 100,000 elements take about 130 MB and a second to switch to; close tabs you are not using to keep svguest quick.`;b.push(m)}
   const nt=el('button','nt');nt.innerHTML='<svg viewBox="0 0 12 12"><path d="M6 1.5v9M1.5 6h9"/></svg>';nt.title=n>=TMAX?`${TMAX} tabs are open, the most svguest keeps`:'New canvas in a new tab';nt.disabled=n>=TMAX;nt.onclick=()=>A.new();b.push(nt);w.replaceChildren(...b);const o=w._ti!==TI&&w.querySelector('.on');w._ti=TI;if(o){const l=o.offsetLeft-w.offsetLeft,r=l+o.offsetWidth+30;l<w.scrollLeft?w.scrollLeft=l:r>w.scrollLeft+w.clientWidth&&(w.scrollLeft=r-w.clientWidth)}}
@@ -12704,7 +13093,7 @@ function bkLay(){
 // temporarily use its normal native floating rectangle without changing the preferred dock side.
 function bkFloats(){
   const ids=bkSmall?[]:BF.keys.slice();
-  if(!PSUI.shown||!PDFS.sources.length)return ids.filter(id=>id!=='pages');
+  if(!PSUI.shown||!pdfActiveMultiSource())return ids.filter(id=>id!=='pages');
   const E=bkLay(),b=document.body;
   let used=48;
   for(const side of ['l','r']){
@@ -12854,7 +13243,7 @@ function bkGrid(){
   const side=s=>{
     const a=[],c=$(s==='l'?'mSideL':'mSide'),n=E[s].some(id=>!E.hid.includes(id)||fk.includes(id));
     c.classList.toggle('e0',!E[s].some(id=>!E.hid.includes(id)));
-    if(PSUI.shown&&PDFS.sources.length&&!fk.includes('pages')&&E.side.pages===s)a.push([(E.w.pages||BW0)+'px',$('mPs')]);
+    if(PSUI.shown&&pdfActiveMultiSource()&&!fk.includes('pages')&&E.side.pages===s)a.push([(E.w.pages||BW0)+'px',$('mPs')]);
     if(on('lay')&&!fk.includes('layers')&&E.side.layers===s)a.push(['220px',$('mLay')]);
     if(n&&!on('noP')||s==='r'&&on('smc'))a.push([E.w[s]+'px',c]);
     if(on('chat')&&!fk.includes('chat')&&E.side.chat===s&&!bkSmall)a.push(['300px',$('mChat')]);
@@ -12966,7 +13355,7 @@ function bkApply(){
 }
 // bkVis(id): whether a block shows
 function bkVis(id){
-  return id==='pages'?!!PDFS.sources.length&&PSUI.shown:id==='layers'?lyOn():id==='chat'?document.body.classList.contains('chat'):!bkLay().hid.includes(id)}
+  return id==='pages'?!!pdfActiveMultiSource()&&PSUI.shown:id==='layers'?lyOn():id==='chat'?document.body.classList.contains('chat'):!bkLay().hid.includes(id)}
 // bkMenu(): ticks in View › Layout
 function bkMenu(){
   const P=bkSmall?'sm':BL.pre;
@@ -12975,7 +13364,7 @@ function bkMenu(){
   qa('bkLock').classList.toggle('on',!!BL.lock);
   for(const id of BX){
     const b=qa('bkV'+id);
-    if(id==='pages')b.hidden=!PDFS.sources.length;
+    if(id==='pages')b.hidden=!pdfActiveMultiSource();
     b.classList.toggle('on',bkVis(id));
     b.querySelector('small').hidden=!(BKW[id]&&BKW[id].classList.contains('na')&&!BKW[id].hidden);
   }
@@ -12995,7 +13384,7 @@ function bkAuto(){
 }
 // bkFloat(id,at): lifts a block into a window, 28 px right and down of where it was (plsig), or at the point it was dropped
 function bkFloat(id,at){
-  if(BF.keys.includes(id)||BL.lock||bkSmall&&id!=='pages'||id==='pages'&&!PDFS.sources.length)return;
+  if(BF.keys.includes(id)||BL.lock||bkSmall&&id!=='pages'||id==='pages'&&!pdfActiveMultiSource())return;
   const pageView=id==='pages'?psUiView():null;
   const sec=BK.includes(id),src=sec?BKS[id]:bkEl(id),r=src.getBoundingClientRect(),o=BF.rect[id]||{};
   if(sec){
@@ -13556,12 +13945,12 @@ function bkCmds(){
     o.push([b,n])};
   for(const a in BPRE)o.push([qa(a),bkT('Layout')+': '+qa(a).firstChild.data.trim()]);
   for(const id of BX){
-    if(id==='pages'&&!PDFS.sources.length)continue;
+    if(id==='pages'&&!pdfActiveMultiSource())continue;
     const fl=BF.keys.includes(id);
     f('bkF'+id,bkT(fl?'Dock':'Float')+' '+bkT(BN[id]),'bkFloat',()=>fl?bkBack(id):bkFloat(id),fl,BL.lock||bkSmall);
   }
   for(const id of BX){
-    if(id==='pages'&&!PDFS.sources.length)continue;
+    if(id==='pages'&&!pdfActiveMultiSource())continue;
     const v=bkVis(id);
     f('bkS'+id,bkT(v?'Hide':'Show')+' '+bkT(BN[id]),v?'bkHid':'bkShw',()=>bkShow(id),0,v&&BL.lock&&id!=='layers'&&id!=='chat');
   }
@@ -13578,11 +13967,12 @@ KI.bkShw=LI.eye;
 KI.bkHid=LI.off;
 KI.bkReset=KI.again;
 KI.bkDockAll=KI.bkFloat;
+KI.pdfPageSvg=KI.svg;
 // ══ 46 Actions ════
 // Buttons, menus, keys and the palette all call A[data-a]; AN (filled at startup) names undo steps after them.
 const A={
   new:newDoc,open:()=>chooseFile(0),imp:()=>chooseFile(1),lock,unlock,
-  pdfSources:()=>pdfBrowser(),pdfDocument:()=>pdfExportOpen(),
+  pdfSources:()=>pdfBrowser(),pdfDocument:()=>pdfExportOpen(),pdfPageSvg:()=>{const s=pdfActiveMultiSource();if(s&&pdfLink)pdfExportSinglePage(s,pdfLink.page)},
   svg:save,p300:()=>png(300),p600:()=>png(600),j300:()=>png(300,1),j600:()=>png(600,1),pdf,
   undo:()=>undo(0),redo:()=>undo(1),group,ungroup,copy:copyOut,paste:()=>paste(),del,fit,
   bold:()=>flip('font-weight','fontWeight','bold',c=>+c.fontWeight>=600),ital:()=>flip('font-style','fontStyle','italic',c=>c.fontStyle==='italic'),und:()=>flip('text-decoration','textDecoration','underline',c=>/underline/.test(c.textDecorationLine)),
@@ -13761,7 +14151,7 @@ function lyPick(x,e){if(lkd(x))return msg('Locked: click its lock in Layers to u
   if(cmd(e))a=sel.includes(x)?sel.filter(s=>s!==x):[...sel,...a];
   else if(e.shiftKey&&Ly.an&&root.contains(Ly.an)){const r=Ly.rows.map(r=>r[0]),i=r.indexOf(Ly.an),j=r.indexOf(x);i>=0&&j>=0&&(a=r.slice(min(i,j),max(i,j)+1).filter(y=>!lkd(y)&&!isLayer(y)))}
   e.shiftKey||(Ly.an=x);Ly.me=1;ctx=L?x:x.parentNode;setSel(a);L&&!a.length&&msg('Nothing in this layer')}
-$('mLl').onmousedown=e=>e.target.closest('.r')&&e.preventDefault();for(const b of[$('mLb'),$('mPb'),$('mGc'),$('mBk'),$('mCr')]){b.onpointerdown=b.ondblclick=e=>e.stopPropagation();b.oncontextmenu=e=>{e.preventDefault();e.stopPropagation()}}$('mGc').onclick=()=>A.gclr();$('mBk').onclick=()=>ctrPg();$('mCrA').onclick=()=>cropOK();$('mCrX').onclick=()=>cropX();
+$('mLl').onmousedown=e=>e.target.closest('.r')&&e.preventDefault();for(const b of[$('mLb'),$('mPb'),$('mGc'),$('mBk'),$('mPgBar'),$('mCr')]){b.onpointerdown=b.ondblclick=e=>e.stopPropagation();b.oncontextmenu=e=>{e.preventDefault();e.stopPropagation()}}$('mGc').onclick=()=>A.gclr();$('mBk').onclick=()=>ctrPg();$('mCrA').onclick=()=>cropOK();$('mCrX').onclick=()=>cropX();
 $('mLl').onclick=e=>{const x=lyX(e);if(!x)return;document.activeElement?.blur();const b=e.target.closest('[data-k],.c'),mi=Ly.rows[+e.target.closest('.r').dataset.i]?.[2];if(!b&&mi!=null&&!cmd(e)&&!e.shiftKey){FQ.i=mi;return fqGo(0)}
   if(!b){const w=sel.length===1&&sel[0]===x&&!cmd(e)&&!e.shiftKey&&!e.altKey,rr=e.target.closest('.r').getBoundingClientRect();clearTimeout(Ly.pt);w&&e.detail<2&&(Ly.pt=setTimeout(()=>popOpen(x,rr),isGrp(x)?260:0));return w||lyPick(x,e)}
   if(b.classList.contains('c')){const o=!Ly.open.has(x);for(const g of e.altKey?[x,...x.querySelectorAll('g,a,switch')]:[x])o?Ly.open.add(g):Ly.open.delete(g);return lyBuild()}
@@ -13784,7 +14174,7 @@ function kCol(){const o=[],tx=b=>[...b.childNodes].filter(n=>n.nodeType===3).map
   for(const[a,n]of[['help','Shortcuts and tips'],['chat','Show or hide SVG Chat'],['lib','Show or hide the Library'],['news',"What's new"],['libAdd','Add the selection to the Library'],['theme','Switch light or dark theme']])ad('General',qa(a),n,a==='help'?'?':'');
   {const dv=vOf(drawTo()),cb=(a,n,f,t)=>{const b=el('button');b.dataset.a=a;b.title=t||'';b.onclick=f;b.append(kIc('chat'));return ad('SVG Chat',b,n,''),b};
     for(const q of REG)for(const m of q.ms){const v=vOf({p:q.p,m:m.id}),h=hasP(q.p);cb('m:'+v,'Draw with '+m.n,()=>pickM(v,1),h?'':`${q.add||'Add a key'} under Models and keys first`).classList.toggle('on',h&&v===dv)}cb('mConn','Models and keys…',()=>openConn())}
-  for(const d of $('mBar').querySelectorAll('.dd')){const g=d.querySelector('.ddb').textContent.trim();for(const b of d.querySelectorAll('.menu button[data-a]:not([data-a^=bk])'))ad(g,b,(s=>s?tx(s.firstChild)+' ':'')(b.closest('.sub'))+tx(b),b.querySelector('kbd')?.textContent||'')}
+  for(const d of $('mBar').querySelectorAll('.dd')){const g=d.querySelector('.ddb').textContent.trim();for(const b of d.querySelectorAll('.menu button[data-a]:not([data-a^=bk])'))if(!b.hidden)ad(g,b,(s=>s?tx(s.firstChild)+' ':'')(b.closest('.sub'))+tx(b),b.querySelector('kbd')?.textContent||'')}
   for(const b of [...$('mTools').querySelectorAll('[data-t]:not(.ddb)'),...$('mFS').querySelectorAll('[data-a]')])ad('Tools',b,/^[^(:]*/.exec(b.title)[0].trim(),kt(b.title),'t');
   for(const c of BK.map(b=>BKS[b])){const g=c.querySelector('h4').firstChild.data.trim();
     for(const b of c.querySelectorAll('[data-a]')){if(b.closest('#mSizes'))continue;const x=b.textContent.trim();ad(g,b,x.length>2?x:b.title.split(':')[0],kt(b.title),'f')}}
@@ -13821,7 +14211,7 @@ addEventListener('keydown',e=>{const o=!$('mK').hidden,t=e.target,k=e.key.toLowe
 // a bridge (.aim), not CSS :hover.
 const bName=b=>{const t=[...b.childNodes].filter(n=>n.nodeType===3).map(n=>n.data).join('').trim();return t.length>2?t:(b.title||'').split(/[:(]/)[0].trim()||t},AN=new Map;
 document.body.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!root&&!/new|open/.test(b.dataset.a))return;b.dataset.a&&stp(bName(b));b.dataset.a&&A[b.dataset.a]?(b.dataset.a==='ungroup'&&e.altKey?ungroupAll:A[b.dataset.a])():b.dataset.t&&setTool(b.dataset.t)});
-document.body.addEventListener('mousedown',e=>e.target.closest('#mBar button,#mTools button,#mSide button,#mSideL button,.blkw button,#mPop button,#mFg button,#mLib header button,#mCM button,#mSt button,#mLay button,#mLb,#mPb,#mGc,#mBk')&&e.preventDefault());
+document.body.addEventListener('mousedown',e=>e.target.closest('#mBar button,#mTools button,#mSide button,#mSideL button,.blkw button,#mPop button,#mFg button,#mLib header button,#mCM button,#mSt button,#mLay button,#mLb,#mPb,#mGc,#mBk,#mPgBar button')&&e.preventDefault());
 // dOpen(): the open menu; menuOff(x): closes the menus but x; dlgOpen(): a modal dialog is open
 const MENUS=[...document.querySelectorAll('.dd,.sub')],SUBS=MENUS.filter(d=>d.classList.contains('sub')),dOpen=()=>MENUS.find(d=>d.classList.contains('open')&&d.classList.contains('dd')),dlgOpen=()=>$('mHelp').open||$('mNew').open||$('mKept').open||$('mCf').open||$('mWn').open||$('mPsPreview').open||$('mPdfExport').open,
   menuOff=x=>{MENUS.forEach(d=>d.classList.contains('open')&&d!==x&&!(x&&x.contains(d)&&d.classList.contains('sub'))&&d.classList.remove('open'));SUBS.forEach(s=>x&&x.contains(s)||s.classList.remove('hv'))};
@@ -14798,6 +15188,30 @@ if(WN.perf){ // v1.12: 100k benchmark bars shrinking from the baseline to v1.12 
   }
   $('mWnG').replaceChildren(hd,rs);
 }
+if(WN.multipage){ // v1.13: 1 file = 1 tab, 4-page horizontal filmstrip, live edit, clean SVG extract & custom range export
+  const m=WN.multipage,tb=el('div','mt'),t1=el('div','mt1'),t2=el('div','mt2'),pg=el('em','mpg'),fl=el('div','mf'),ft=el('div','mft'),pgr=el('span','mpgr'),pnum=el('b'),exp=el('span','mexp',m.range);
+  $('mWnG').classList.add('mp');
+  $('mWnG').parentNode.classList.add('mp');
+  $('mWnG').closest('.wnh').classList.add('mp');
+  pg.append(el('span',0,'1/'+m.pages.length),el('span',0,'2/'+m.pages.length));
+  t1.append(el('i','mdot'),el('span',0,m.file),pg);
+  t2.append(el('i'),el('span',0,m.extracted));
+  tb.append(t1,t2);
+  for(let i=0;i<m.pages.length;i++){
+    const card=el('div','mc');
+    card.innerHTML=m.pages[i];
+    card.append(el('em',0,String(i+1)));
+    if(i===1)card.append(el('i','cd'));
+    fl.append(card);
+  }
+  const xt=el('span','mxt');
+  xt.append('↗ ',el('span',0,m.extract));
+  fl.append(xt);
+  pnum.append(el('span',0,'1/'+m.pages.length),el('span',0,'2/'+m.pages.length));
+  pgr.append('‹',pnum,'›');
+  ft.append(pgr,exp);
+  $('mWnG').replaceChildren(tb,fl,ft);
+}
 if(WN.paper){ // v1.10: Properties › Page's Background row beside the page; the ring walks the swatches, the page takes each colour
   const pn=el('div','pn'),fw=el('div','fw'),sw=el('div','sw'),pg=el('div','pg');
   $('mWnG').classList.add('pp');
@@ -14917,7 +15331,7 @@ addEventListener('dragover',e=>e.preventDefault());
 addEventListener('drop',async e=>{e.preventDefault();if(lbDrop(e))return;const fs=[...e.dataTransfer.files],f=fs[0],r=view.getBoundingClientRect();
   if(f&&isPdf(f))return readFile(f,false);
   if(f&&isPic(f))return fs.filter(isPic).forEach((g,i)=>placeImg(g,toU([e.clientX-r.x+i*20,e.clientY-r.y+i*20])));if(f&&!isPdf(f)&&!isCdr(f)&&!/\.svg$/i.test(f.name)&&f.type!=='image/svg+xml')return attach(fs);f&&readFile(f,!!(root&&cands(root,1).length&&await cfm(`Import ${f.name} into the current canvas?`,'Import','Open as new','\n(Cancel = open it as a new file)')))});
-addEventListener('beforeunload',e=>{if(dirty||TABS.some((t,i)=>i!==TI&&t.dirty)||PDFS.sources.some(s=>pdfDocumentUnsaved(s)||[...s.drafts.values()].some(d=>d.dirty))){e.preventDefault();e.returnValue=''}});
+addEventListener('beforeunload',e=>{if(dirty||TABS.some((t,i)=>i!==TI&&t.dirty)||PDFS.sources.some(s=>pdfDocumentUnsaved(s))){e.preventDefault();e.returnValue=''}});
 addEventListener('keyup',e=>{if(e.key===' ')space=false});addEventListener('blur',()=>space=false);
 // ══ 62 Keyboard ════
 // Keys are read from e.key, which follows the keyboard layout (AZERTY and the like). When an input method is on, e.key
@@ -14936,6 +15350,7 @@ addEventListener('keydown',e=>{const tg=e.target;if(tg.isContentEditable||/^(SEL
     Period:e.shiftKey&&(()=>fsz(1)),Comma:e.shiftKey&&(()=>fsz(-1)),KeyG:e.shiftKey&&e.altKey&&ungroupAll,Digit2:e.altKey?A.unlock:A.lock}[e.code]||{z:()=>undo(e.shiftKey),y:()=>undo(1),c:copyOut,x:()=>{copyOut();del()},v:e.shiftKey?A.pplace:()=>{pv=1;setTimeout(()=>{pv&&paste();pv=0})},
     d:tAgain,h:A.find,f:A.pfront,b:A.pback,g:e.shiftKey?ungroup:group,l:e.shiftKey&&A.layers,a:e.shiftKey?A.none:A.all,s:e.shiftKey?A.svgAs:A.svg,i:A.imp,u:selTexts().length&&A.und,p:e.shiftKey?A.imp:A.pdf,r:A.rulers}[kl];
   else if(ar)f=sel.length&&(()=>once(()=>nudge(ar[0],ar[1],e.shiftKey),e.repeat));
+  else if((K==='PageUp'||K==='PageDown')&&(e.altKey||!sel.length)&&pdfActiveMultiSource())f=()=>pdfStepPage(K==='PageUp'?-1:1);
   else f={Enter:CR?cropOK:stEnter,Escape:esc,Delete:del,Backspace:del,Home:A.top,End:A.bot,PageUp:A.up,PageDown:A.dn,'?':A.help,X:swapFS,H:A.flipH,V:A.flipV,x:e.shiftKey&&swapFS,d:dflt,'/':fsNo,F7:A.layers}[K]||TK[kl]&&(()=>setTool(TK[kl]));
   if(f){c&&kl==='v'&&!e.shiftKey||e.preventDefault();stp(AN.get(f)||'');f()}});
 let pdn=0;addEventListener('pointerdown',()=>pdn=1,true);addEventListener('pointerup',()=>pdn=0,true);addEventListener('pointercancel',()=>pdn=0,true);

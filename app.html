@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- svguest v1.14.2 © 2026 Jieqiang He, GPL-3.0-or-later -->
+<!-- svguest v1.15.0 © 2026 Jieqiang He, GPL-3.0-or-later -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -364,6 +364,35 @@ kbd{font:11px ui-monospace,monospace;padding:0 4px;border:1px solid var(--line);
 .ic svg{width:16px;height:16px;fill:currentColor;stroke:currentColor}.fl svg{stroke-width:1.3;stroke-linejoin:round;stroke-linecap:round}.fl .ax,.fl .ho{fill:none}.ic rect{stroke:none}.seg.o rect{fill:none;stroke:currentColor;stroke-width:1.4}
 :is(#mSide,#mSideL,#mPop,#mFg,.blkw) .tgb{position:relative;display:flex;align-items:center;justify-content:center;gap:5px;height:24px;margin:0;border:1px solid var(--btnb);border-radius:6px;color:var(--h4);cursor:pointer;user-select:none}:is(#mSide,#mSideL,#mPop,#mFg,.blkw) .tgb input{position:absolute;opacity:0;pointer-events:none}:is(#mSide,#mSideL,#mPop,#mFg,.blkw) .tgb svg,:is(#mSide,#mSideL,#mPop,#mFg,.blkw) .ib svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round}:is(#mSide,#mSideL,#mPop,#mFg,.blkw) .tgb.ck{background:var(--on);border-color:transparent;color:var(--onb)}:is(#mSide,#mSideL,#mPop,#mFg,.blkw) .tgb.fv{outline:2px solid var(--onb)}
 .ap input[type=color].dim{opacity:.35}:is(#mSide,#mSideL,#mPop,#mFg,.blkw) .nn{position:relative;flex:none;width:24px;height:24px;margin:0;border:1px solid var(--btnb);border-radius:6px;background:var(--btn);cursor:pointer}:is(#mSide,#mSideL,#mPop,#mFg,.blkw) .nn input{position:absolute;inset:0;margin:0;opacity:0;cursor:pointer}:is(#mSide,#mSideL,#mPop,#mFg,.blkw) .nn i{position:absolute;inset:4px;pointer-events:none;background:linear-gradient(to top right,#0000 44%,var(--swb) 44%,var(--swb) 56%,#0000 56%);opacity:.45}:is(#mSide,#mSideL,#mPop,#mFg,.blkw) .nn input:checked+i{background-image:linear-gradient(to top right,#0000 42%,#e5534b 42%,#e5534b 58%,#0000 58%);opacity:1}:is(#mSide,#mSideL,#mPop,#mFg,.blkw) .nn:hover{border-color:var(--swb)}:is(#mSide,#mSideL,#mPop,#mFg,.blkw) .nn.ck{background:var(--on);border-color:transparent}:is(#mSide,#mSideL,#mPop,#mFg,.blkw) .ib{flex:none;width:22px;height:22px;padding:0;display:grid;place-items:center;border-color:transparent;background:none;color:var(--h4)}:is(#mSide,#mSideL,#mPop,#mFg,.blkw) .ib:hover{background:var(--btnh);color:var(--fg)}:is(#mSide,#mSideL,#mPop,#mFg,.blkw) input::-webkit-inner-spin-button{display:none}
+/* ══ 25b Select similar ══ */
+#mSimN{font-variant-numeric:tabular-nums}
+#mSimSc button{position:relative;font-size:11.5px;padding:0 2px;white-space:nowrap}
+#mSimSc button.pin::after{content:"";position:absolute;top:2px;right:3px;width:4px;height:4px;border-radius:50%;background:var(--onb)}
+#mSimBar{display:flex;align-items:center;gap:4px;min-height:22px;padding:2px 6px;border-radius:6px;background:var(--btnh);color:var(--h4);font-size:11px;line-height:1.3}
+#mSimBar[hidden]{display:none}
+#mSimBar.on{background:var(--on);color:var(--onfg)}
+#mSimBar.act{background:var(--wab);color:var(--wa)}
+#mSimBar>span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#mSimBar>button{flex:none;height:18px;padding:0 6px;font-size:11px;line-height:16px}
+#mSimQ button{height:24px;min-width:0;padding:0 5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mSimQ button.arm,#mSimGo.arm{background:var(--wab);border-color:var(--wa);color:var(--wa)}
+#mSimDet{margin-top:1px}
+#mSimDet>summary{display:flex;align-items:center;gap:4px;height:22px;padding:0 2px;color:var(--h4);font-size:11.5px;cursor:pointer;user-select:none;list-style:none}
+#mSimDet>summary::-webkit-details-marker{display:none}
+#mSimDet>summary::before{content:"";width:4.5px;height:4.5px;margin-right:2px;border:solid var(--t3);border-width:0 1.4px 1.4px 0;transform:rotate(-45deg);transition:transform .12s}
+#mSimDet[open]>summary::before{transform:translateY(-1px) rotate(45deg)}
+#mSimDet>summary:hover{color:var(--fg)}
+#mSimDet>.sim-b{display:flex;flex-direction:column;gap:5px;padding-top:4px}
+.sim-r{display:flex;align-items:center;gap:6px}
+.sim-r>span{flex:none;width:42px;color:var(--h4);font-size:11.5px}
+.sim-r>select{flex:1;min-width:0}
+.sim-g{display:grid;grid-template-columns:1fr 1fr;gap:3px 6px}
+.sim-g label{display:flex;align-items:center;gap:4px;min-width:0;margin:0;color:var(--fg);font-size:11.5px;cursor:pointer;user-select:none}
+.sim-g input{flex:none;margin:0;cursor:pointer}
+.sim-g span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#mSimTxt{padding-top:4px;border-top:1px solid var(--h4b)}
+#mSimTxt[hidden]{display:none}
+#mSimGo{width:100%;height:24px;font-variant-numeric:tabular-nums}
 /* ══ 07b Display proxy ══ */
 #mStage.dp>svg:not(#mGrid,#mGF){opacity:0}
 #mDisp{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
@@ -548,6 +577,38 @@ body.bkDr,body.bkMv{user-select:none;-webkit-user-select:none}body.bkDr *{cursor
 @keyframes wnCfSw{0%,54%,95%,100%{box-shadow:inset 0 0 0 1px #0004;transform:scale(1)}60%,92%{box-shadow:0 0 0 1.8px var(--onb);transform:scale(1.12)}}
 @keyframes wnCfGs{0%,56%,95%,100%{stop-color:#2c7bb6}62%,92%{stop-color:#10b981}}
 @media (prefers-reduced-motion:reduce){#mWn[open] #mWnG.cf,#mWn[open] #mWnG.cf .cfin,#mWn[open] #mWnG.cf .cfl1,#mWn[open] #mWnG.cf .cfl2,#mWn[open] #mWnG.cf .cfpl .pw,#mWn[open] #mWnG.cf .cfpl .po,#mWn[open] #mWnG.cf .cfb1,#mWn[open] #mWnG.cf .cfrg,#mWn[open] #mWnG.cf .cfsw2,#mWn[open] #mWnG.cf .cfgs0{animation:none}#mWnG.cf .cfl1,#mWnG.cf .cfpl .pw{opacity:0}#mWnG.cf .cfl2,#mWnG.cf .cfpl .po,#mWnG.cf .cfrg{opacity:1;transform:none}#mWnG.cf .cfb1{fill:#00a087}#mWnG.cf .cfsw2{box-shadow:0 0 0 1.8px var(--onb);transform:scale(1.12)}#mWnG.cf .cfgs0{stop-color:#10b981}}
+/* v1.15 Select similar hero (WN.similar): scatter plot beside Select similar cycling Identical -> Same shape -> Same fill -> Same stroke (wnSm*, 8.0 s loop) */
+#mWn{--wsm-b:#2563eb;--wsm-bs:#2563eb16;--wsm-br:#2563eb4a;--wsm-bt:#1d4ed8}
+:root[data-theme=dark] #mWn{--wsm-b:#4c8df6;--wsm-bs:#4c8df620;--wsm-br:#4c8df655;--wsm-bt:#8ab8ff}
+.wnh.sm{height:204px}.wnp.sm{width:316px;max-width:calc(100% - 28px);margin-bottom:12px;padding:8px;background:linear-gradient(180deg,var(--wsm-bs),transparent 65%),var(--btn);box-shadow:0 0 0 1px var(--wsm-br),0 12px 30px -10px #0006}.wnp.sm>i{display:none}
+#mWnG.sm{display:grid;grid-template-columns:126px 1fr;gap:8px;align-items:stretch;height:118px;color:var(--fg)}
+#mWnG.sm .smv{border-radius:7px;overflow:hidden;background:#f8fafc;box-shadow:inset 0 0 0 1px #00000018}#mWnG.sm .smv svg{display:block;width:100%;height:100%}
+#mWnG.sm .smp{display:flex;flex-direction:column;gap:5px;padding:6px 7px;border-radius:7px;background:var(--side);box-shadow:inset 0 0 0 1px var(--line);min-width:0}
+#mWnG.sm .smhd{display:flex;align-items:center;justify-content:space-between;gap:4px;font-size:9.5px}#mWnG.sm .smhd b{font-weight:600;color:var(--fg);white-space:nowrap}
+#mWnG.sm .smcnt{position:relative;flex:none;width:30px;height:15px;border-radius:999px;background:var(--wsm-bs);box-shadow:inset 0 0 0 1px var(--wsm-br);font-size:8.8px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--wsm-bt);overflow:hidden}
+#mWnG.sm .smcnt em{position:absolute;inset:0;display:grid;place-items:center;font-style:normal;opacity:0}
+#mWnG.sm .smsc{display:grid;grid-template-columns:repeat(4,1fr);gap:1.5px;padding:1.5px;border-radius:5px;background:var(--btnh);font-size:8px;color:var(--h4);text-align:center}
+#mWnG.sm .smsc i{font-style:normal;padding:1.5px 0;border-radius:3.5px;white-space:nowrap}#mWnG.sm .smsc i.on{background:var(--btn);color:var(--fg);font-weight:600;box-shadow:0 1px 1px #0003}
+#mWnG.sm .smb{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:4px}
+#mWnG.sm .smb u{display:grid;place-items:center;padding:0 3px;border-radius:5px;text-decoration:none;font-size:8.8px;font-weight:500;white-space:nowrap;background:var(--btn);color:var(--h4);box-shadow:inset 0 0 0 1px var(--btnb)}
+#mWnG.sm .r-id,#mWnG.sm .r-sh,#mWnG.sm .r-fl,#mWnG.sm .r-st{opacity:0}
+#mWn[open] #mWnG.sm{animation:wnT .4s both cubic-bezier(.2,.8,.2,1)}
+#mWn[open] #mWnG.sm .b1{animation:wnSmB1 8s infinite}#mWn[open] #mWnG.sm .b2{animation:wnSmB2 8s infinite}#mWn[open] #mWnG.sm .b3{animation:wnSmB3 8s infinite}#mWn[open] #mWnG.sm .b4{animation:wnSmB4 8s infinite}
+#mWn[open] #mWnG.sm .c1{animation:wnSmC1 8s infinite}#mWn[open] #mWnG.sm .c2{animation:wnSmC2 8s infinite}#mWn[open] #mWnG.sm .c3{animation:wnSmC3 8s infinite}#mWn[open] #mWnG.sm .c4{animation:wnSmC4 8s infinite}
+#mWn[open] #mWnG.sm .r-id{animation:wnSmRid 8s infinite}#mWn[open] #mWnG.sm .r-sh{animation:wnSmRsh 8s infinite}#mWn[open] #mWnG.sm .r-fl{animation:wnSmRfl 8s infinite}#mWn[open] #mWnG.sm .r-st{animation:wnSmRst 8s infinite}
+@keyframes wnSmB1{0%,22%,98%,100%{background:var(--on);color:var(--onfg);box-shadow:inset 0 0 0 1.2px var(--onb);font-weight:600}2%{transform:scale(.95)}5%,22%{transform:none}24%,97%{background:var(--btn);color:var(--h4);box-shadow:inset 0 0 0 1px var(--btnb);font-weight:500}}
+@keyframes wnSmB2{0%,23%,49%,100%{background:var(--btn);color:var(--h4);box-shadow:inset 0 0 0 1px var(--btnb);font-weight:500}25%,47%{background:var(--on);color:var(--onfg);box-shadow:inset 0 0 0 1.2px var(--onb);font-weight:600}27%{transform:scale(.95)}30%,47%{transform:none}}
+@keyframes wnSmB3{0%,48%,74%,100%{background:var(--btn);color:var(--h4);box-shadow:inset 0 0 0 1px var(--btnb);font-weight:500}50%,72%{background:var(--on);color:var(--onfg);box-shadow:inset 0 0 0 1.2px var(--onb);font-weight:600}52%{transform:scale(.95)}55%,72%{transform:none}}
+@keyframes wnSmB4{0%,73%,98%,100%{background:var(--btn);color:var(--h4);box-shadow:inset 0 0 0 1px var(--btnb);font-weight:500}75%,96%{background:var(--on);color:var(--onfg);box-shadow:inset 0 0 0 1.2px var(--onb);font-weight:600}77%{transform:scale(.95)}80%,96%{transform:none}}
+@keyframes wnSmC1{0%,22%,98%,100%{opacity:1}24%,97%{opacity:0}}
+@keyframes wnSmC2{0%,23%,49%,100%{opacity:0}25%,47%{opacity:1}}
+@keyframes wnSmC3{0%,48%,74%,100%{opacity:0}50%,72%{opacity:1}}
+@keyframes wnSmC4{0%,73%,98%,100%{opacity:0}75%,96%{opacity:1}}
+@keyframes wnSmRid{0%,1%{opacity:0}4%,21%{opacity:1}24%,100%{opacity:0}}
+@keyframes wnSmRsh{0%,24%{opacity:0}28%,46%{opacity:1}49%,100%{opacity:0}}
+@keyframes wnSmRfl{0%,49%{opacity:0}53%,71%{opacity:1}74%,100%{opacity:0}}
+@keyframes wnSmRst{0%,74%{opacity:0}78%,95%{opacity:1}98%,100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){#mWn[open] #mWnG.sm,#mWn[open] #mWnG.sm .b1,#mWn[open] #mWnG.sm .b2,#mWn[open] #mWnG.sm .b3,#mWn[open] #mWnG.sm .b4,#mWn[open] #mWnG.sm .c1,#mWn[open] #mWnG.sm .c2,#mWn[open] #mWnG.sm .c3,#mWn[open] #mWnG.sm .c4,#mWn[open] #mWnG.sm .r-id,#mWn[open] #mWnG.sm .r-sh,#mWn[open] #mWnG.sm .r-fl,#mWn[open] #mWnG.sm .r-st{animation:none}#mWnG.sm .smb .b1{background:var(--on);color:var(--onfg);box-shadow:inset 0 0 0 1.2px var(--onb);font-weight:600}#mWnG.sm .smcnt .c1,#mWnG.sm .r-id{opacity:1}}
 /* ══ 53 Layers ══ */
 #mLay{display:none;flex-direction:column;min-height:0;background:var(--side);border-left:1px solid var(--line)}.lay #mLay{display:flex}#mLay header{display:flex;align-items:center;gap:6px;padding:4px 4px 4px 8px;border-bottom:1px solid var(--h4b)}#mLay header b{color:var(--h4)}#mLf{flex:1;min-width:0}#mLay header button{padding:0 6px;font-size:15px;line-height:18px}
 #mLm{display:flex;align-items:center;gap:6px;padding:2px 4px 2px 8px;background:#ffd60026;border-bottom:1px solid var(--h4b);color:var(--h4);font-size:11.5px}#mLm[hidden]{display:none}#mLm span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#mLm button{border-color:transparent;background:transparent;padding:0 5px;font-size:14px;line-height:18px}#mLm button:hover{background:var(--btnh)}#mLl mark{background:#ffd60073;color:inherit;border-radius:2px}
@@ -683,10 +744,10 @@ body.bkDr,body.bkMv{user-select:none;-webkit-user-select:none}body.bkDr *{cursor
 <body>
 <!-- ══ 55 Menus ══ -->
 <div id="mBar">
-<span id="mBrand" title="svguest v1.14.2"><svg viewBox="11 21 863 195" role="img" aria-label="svguest"><g fill="none" stroke="currentColor"><path d="M29 85.86L113 36.14M127 36.14L211 85.86" stroke-width="12"/><path d="M15 83h14v14H15zM113 25h14v14h-14zM211 83h14v14h-14z" stroke-width="9"/><path d="M98 111V101Q98 95 104 95H136Q142 95 142 101V111" stroke-width="10.5"/><rect x="44" y="111" width="152" height="100" rx="5" stroke-width="10.5"/></g><path fill="currentColor" d="M367.9 151.9Q367.9 164.4 357.7 171.5Q347.5 178.6 329.4 178.6Q311.7 178.6 302.3 173Q292.8 167.4 289.7 155.5L309.4 152.6Q311 158.7 315.1 161.3Q319.2 163.8 329.4 163.8Q338.8 163.8 343.1 161.4Q347.4 159 347.4 153.9Q347.4 149.8 343.9 147.4Q340.5 144.9 332.2 143.3Q313.3 139.5 306.7 136.3Q300.1 133.1 296.6 128Q293.1 122.8 293.1 115.4Q293.1 103 302.7 96.1Q312.2 89.3 329.6 89.3Q344.9 89.3 354.3 95.2Q363.6 101.2 365.9 112.5L346.1 114.6Q345.2 109.3 341.4 106.7Q337.7 104.1 329.6 104.1Q321.6 104.1 317.6 106.2Q313.7 108.2 313.7 113Q313.7 116.7 316.7 118.9Q319.8 121.1 327 122.5Q337.1 124.6 345 126.8Q352.8 129 357.5 132Q362.3 135 365.1 139.7Q367.9 144.5 367.9 151.9ZM428.7 177H401.9L371.2 90.9H394.8L409.8 139.1Q411 143 415.5 158.9Q416.3 155.7 418.7 147.5Q421.2 139.3 437 90.9H460.4ZM504.5 211.5Q488.7 211.5 479.1 205.5Q469.5 199.5 467.3 188.4L489.7 185.7Q490.9 190.9 494.8 193.9Q498.7 196.8 505.1 196.8Q514.4 196.8 518.7 191.1Q523 185.4 523 174.1V169.5L523.1 161H523Q515.6 176.8 495.3 176.8Q480.3 176.8 472 165.5Q463.7 154.3 463.7 133.3Q463.7 112.2 472.2 100.7Q480.8 89.3 497 89.3Q515.8 89.3 523 104.8H523.4Q523.4 102 523.7 97.2Q524.1 92.4 524.5 90.9H545.7Q545.2 99.5 545.2 110.8V174.4Q545.2 192.7 534.8 202.1Q524.3 211.5 504.5 211.5ZM523.1 132.8Q523.1 119.5 518.4 112.1Q513.7 104.6 504.9 104.6Q487 104.6 487 133.3Q487 161.3 504.8 161.3Q513.7 161.3 518.4 153.9Q523.1 146.5 523.1 132.8ZM584.9 90.9V139.2Q584.9 161.9 600.2 161.9Q608.3 161.9 613.3 154.9Q618.3 148 618.3 137.1V90.9H640.6V157.8Q640.6 168.7 641.3 177H619.9Q619 165.5 619 159.9H618.6Q614.1 169.7 607.2 174.1Q600.4 178.6 590.9 178.6Q577.2 178.6 569.9 170.2Q562.6 161.8 562.6 145.6V90.9ZM694.5 178.6Q675.1 178.6 664.7 167.1Q654.3 155.6 654.3 133.6Q654.3 112.3 664.9 100.8Q675.4 89.3 694.8 89.3Q713.4 89.3 723.2 101.6Q732.9 113.9 732.9 137.6V138.3H677.7Q677.7 150.8 682.4 157.2Q687.1 163.6 695.6 163.6Q707.5 163.6 710.6 153.4L731.7 155.2Q722.5 178.6 694.5 178.6ZM694.5 103.4Q686.7 103.4 682.4 108.9Q678.1 114.4 677.9 124.3H711.3Q710.7 113.8 706.3 108.6Q701.9 103.4 694.5 103.4ZM818.4 151.9Q818.4 164.4 808.1 171.5Q797.9 178.6 779.9 178.6Q762.1 178.6 752.7 173Q743.3 167.4 740.2 155.5L759.8 152.6Q761.5 158.7 765.6 161.3Q769.7 163.8 779.9 163.8Q789.2 163.8 793.5 161.4Q797.8 159 797.8 153.9Q797.8 149.8 794.4 147.4Q790.9 144.9 782.6 143.3Q763.7 139.5 757.1 136.3Q750.5 133.1 747 128Q743.6 122.8 743.6 115.4Q743.6 103 753.1 96.1Q762.6 89.3 780 89.3Q795.4 89.3 804.7 95.2Q814.1 101.2 816.4 112.5L796.6 114.6Q795.6 109.3 791.9 106.7Q788.1 104.1 780 104.1Q772.1 104.1 768.1 106.2Q764.1 108.2 764.1 113Q764.1 116.7 767.2 118.9Q770.2 121.1 777.5 122.5Q787.6 124.6 795.4 126.8Q803.2 129 808 132Q812.7 135 815.5 139.7Q818.4 144.5 818.4 151.9ZM854.4 178.4Q844.5 178.4 839.2 173.1Q833.9 167.7 833.9 156.8V106H823V90.9H835L842 70.7H856V90.9H872.3V106H856V150.8Q856 157 858.3 160Q860.7 163 865.7 163Q868.4 163 873.2 161.9V175.7Q865 178.4 854.4 178.4Z"/></svg></span><i></i>
+<span id="mBrand" title="svguest v1.15.0"><svg viewBox="11 21 863 195" role="img" aria-label="svguest"><g fill="none" stroke="currentColor"><path d="M29 85.86L113 36.14M127 36.14L211 85.86" stroke-width="12"/><path d="M15 83h14v14H15zM113 25h14v14h-14zM211 83h14v14h-14z" stroke-width="9"/><path d="M98 111V101Q98 95 104 95H136Q142 95 142 101V111" stroke-width="10.5"/><rect x="44" y="111" width="152" height="100" rx="5" stroke-width="10.5"/></g><path fill="currentColor" d="M367.9 151.9Q367.9 164.4 357.7 171.5Q347.5 178.6 329.4 178.6Q311.7 178.6 302.3 173Q292.8 167.4 289.7 155.5L309.4 152.6Q311 158.7 315.1 161.3Q319.2 163.8 329.4 163.8Q338.8 163.8 343.1 161.4Q347.4 159 347.4 153.9Q347.4 149.8 343.9 147.4Q340.5 144.9 332.2 143.3Q313.3 139.5 306.7 136.3Q300.1 133.1 296.6 128Q293.1 122.8 293.1 115.4Q293.1 103 302.7 96.1Q312.2 89.3 329.6 89.3Q344.9 89.3 354.3 95.2Q363.6 101.2 365.9 112.5L346.1 114.6Q345.2 109.3 341.4 106.7Q337.7 104.1 329.6 104.1Q321.6 104.1 317.6 106.2Q313.7 108.2 313.7 113Q313.7 116.7 316.7 118.9Q319.8 121.1 327 122.5Q337.1 124.6 345 126.8Q352.8 129 357.5 132Q362.3 135 365.1 139.7Q367.9 144.5 367.9 151.9ZM428.7 177H401.9L371.2 90.9H394.8L409.8 139.1Q411 143 415.5 158.9Q416.3 155.7 418.7 147.5Q421.2 139.3 437 90.9H460.4ZM504.5 211.5Q488.7 211.5 479.1 205.5Q469.5 199.5 467.3 188.4L489.7 185.7Q490.9 190.9 494.8 193.9Q498.7 196.8 505.1 196.8Q514.4 196.8 518.7 191.1Q523 185.4 523 174.1V169.5L523.1 161H523Q515.6 176.8 495.3 176.8Q480.3 176.8 472 165.5Q463.7 154.3 463.7 133.3Q463.7 112.2 472.2 100.7Q480.8 89.3 497 89.3Q515.8 89.3 523 104.8H523.4Q523.4 102 523.7 97.2Q524.1 92.4 524.5 90.9H545.7Q545.2 99.5 545.2 110.8V174.4Q545.2 192.7 534.8 202.1Q524.3 211.5 504.5 211.5ZM523.1 132.8Q523.1 119.5 518.4 112.1Q513.7 104.6 504.9 104.6Q487 104.6 487 133.3Q487 161.3 504.8 161.3Q513.7 161.3 518.4 153.9Q523.1 146.5 523.1 132.8ZM584.9 90.9V139.2Q584.9 161.9 600.2 161.9Q608.3 161.9 613.3 154.9Q618.3 148 618.3 137.1V90.9H640.6V157.8Q640.6 168.7 641.3 177H619.9Q619 165.5 619 159.9H618.6Q614.1 169.7 607.2 174.1Q600.4 178.6 590.9 178.6Q577.2 178.6 569.9 170.2Q562.6 161.8 562.6 145.6V90.9ZM694.5 178.6Q675.1 178.6 664.7 167.1Q654.3 155.6 654.3 133.6Q654.3 112.3 664.9 100.8Q675.4 89.3 694.8 89.3Q713.4 89.3 723.2 101.6Q732.9 113.9 732.9 137.6V138.3H677.7Q677.7 150.8 682.4 157.2Q687.1 163.6 695.6 163.6Q707.5 163.6 710.6 153.4L731.7 155.2Q722.5 178.6 694.5 178.6ZM694.5 103.4Q686.7 103.4 682.4 108.9Q678.1 114.4 677.9 124.3H711.3Q710.7 113.8 706.3 108.6Q701.9 103.4 694.5 103.4ZM818.4 151.9Q818.4 164.4 808.1 171.5Q797.9 178.6 779.9 178.6Q762.1 178.6 752.7 173Q743.3 167.4 740.2 155.5L759.8 152.6Q761.5 158.7 765.6 161.3Q769.7 163.8 779.9 163.8Q789.2 163.8 793.5 161.4Q797.8 159 797.8 153.9Q797.8 149.8 794.4 147.4Q790.9 144.9 782.6 143.3Q763.7 139.5 757.1 136.3Q750.5 133.1 747 128Q743.6 122.8 743.6 115.4Q743.6 103 753.1 96.1Q762.6 89.3 780 89.3Q795.4 89.3 804.7 95.2Q814.1 101.2 816.4 112.5L796.6 114.6Q795.6 109.3 791.9 106.7Q788.1 104.1 780 104.1Q772.1 104.1 768.1 106.2Q764.1 108.2 764.1 113Q764.1 116.7 767.2 118.9Q770.2 121.1 777.5 122.5Q787.6 124.6 795.4 126.8Q803.2 129 808 132Q812.7 135 815.5 139.7Q818.4 144.5 818.4 151.9ZM854.4 178.4Q844.5 178.4 839.2 173.1Q833.9 167.7 833.9 156.8V106H823V90.9H835L842 70.7H856V90.9H872.3V106H856V150.8Q856 157 858.3 160Q860.7 163 865.7 163Q868.4 163 873.2 161.9V175.7Q865 178.4 854.4 178.4Z"/></svg></span><i></i>
 <div class="dd"><button class="ddb">File<i class="ca"></i></button><div class="menu"><button data-a="new" title="New canvas">New</button><button data-a="open" title="Open an SVG, or a page of a PDF or an Illustrator .ai as editable paths, text and pictures; a PNG or JPG is placed on the canvas">Open<kbd>Ctrl+O</kbd></button><div class="sub" id="mRc"><button class="sb" title="The last 10 files, as you left them: copies, unsaved changes included, are kept in this browser">Open recent<i>›</i></button><div class="menu" id="mRm"></div></div><button data-a="auto" title="Copy the open file into this browser as you work, for Open recent. Your file on disk changes only when you export (Ctrl+S)">Auto-save</button><button data-a="autoDir" title="Chrome, Edge and other Chromium-based browsers only: also write the open file into a folder you pick as you work, as name_YYMMDD_HHMMSS.svg (from when it was first opened), so your original is never overwritten; click again to stop">Auto-save to a folder…<small>Chrome/Edge only</small></button><button data-a="imp" title="Place an SVG, a page of a PDF or .ai, a PNG or a JPG into this canvas (also Ctrl+I)">Import<kbd>Ctrl+Shift+P</kbd></button><hr><button data-a="pdfDocument" hidden title="Export the multi-page document as one PDF or SVG pages in a ZIP">Export document…<kbd>Ctrl+S</kbd></button><button data-a="pdfPageSvg" hidden title="Export only the current page as an editable SVG">Export current page as SVG</button><button data-a="svg" title="Inkscape-compatible SVG named name_YYMMDD_HHMMSS.svg">Export SVG<kbd>Ctrl+S</kbd></button><button data-a="svgAs" title="Export SVG to a new file">Export SVG as…<kbd>Ctrl+Shift+S</kbd></button><div class="sub"><button class="sb" title="PNG on white, with the dpi stored">Export PNG<i>›</i></button><div class="menu"><button data-a="p300">300 dpi</button><button data-a="p600">600 dpi</button></div></div><div class="sub"><button class="sb" title="White background, highest quality">Export JPG<i>›</i></button><div class="menu"><button data-a="j300">300 dpi</button><button data-a="j600">600 dpi</button></div></div><button data-a="pdf" title="Save as vector PDF via the print dialog (best in Chrome/Edge)">Print current page as PDF<kbd>Ctrl+P</kbd></button></div></div>
 <div class="dd"><button class="ddb">Edit<i class="ca"></i></button><div class="menu"><button data-a="undo">Undo<kbd>Ctrl+Z</kbd></button><button data-a="redo">Redo<kbd>Ctrl+Shift+Z</kbd></button><div class="sub" id="mHi"><button class="sb" title="Every step you can undo or redo; pick one to go back or forward to it">History<i>›</i></button><div class="menu" id="mHm"></div></div><hr><button data-a="copy">Copy<kbd>Ctrl+C</kbd></button><button data-a="paste" title="Paste copied objects at the cursor (Ctrl+V also pastes images)">Paste<kbd>Ctrl+V</kbd></button><button data-a="pfront" title="Paste where it was copied, just in front of the selection">Paste in front<kbd>Ctrl+F</kbd></button><button data-a="pback" title="Paste where it was copied, just behind the selection">Paste in back<kbd>Ctrl+B</kbd></button><button data-a="pplace" title="Paste where it was copied, on top">Paste in place<kbd>Ctrl+Shift+V</kbd></button><button data-a="del">Delete<kbd>Del</kbd></button><hr><button data-a="again" title="Repeat the last move, scale or rotation (with its copy, after an Alt+drag)">Transform again<kbd>Ctrl+D</kbd></button><hr><button data-a="find" title="Find text in the figure and replace it">Find and replace…<kbd>Ctrl+H</kbd></button></div></div>
-<div class="dd"><button class="ddb">Select<i class="ca"></i></button><div class="menu"><button data-a="all" title="Everything in the current group">All<kbd>Ctrl+A</kbd></button><button data-a="none">Deselect<kbd>Ctrl+Shift+A</kbd></button><button data-a="allText" title="Every text in the document">All text</button><hr><button data-a="sf" title="Every shape (or every text) with the fill of the selected one">Same fill</button><button data-a="ss" title="Every shape (or every text) with the stroke of the selected one">Same stroke</button><hr><button data-a="lock" title="Locked objects can't be clicked or box-selected, so a box can be dragged over them; Inkscape keeps the lock">Lock<kbd>Ctrl+2</kbd></button><button data-a="unlock" title="Unlock every locked object and select them">Unlock all<kbd>Ctrl+Alt+2</kbd></button></div></div>
+<div class="dd"><button class="ddb">Select<i class="ca"></i></button><div class="menu"><button data-a="all" title="Everything in the current group">All<kbd>Ctrl+A</kbd></button><button data-a="none">Deselect<kbd>Ctrl+Shift+A</kbd></button><button data-a="allText" title="Every text in the document">All text</button><hr><button data-a="sall" title="Every object identical in shape, size and style (and content for text)">Same identical</button><button data-a="ssh" title="Every object with the same contour shape, regardless of size or colour">Same shape</button><button data-a="sf" title="Every shape (or every text) with the fill of the selected one">Same fill</button><button data-a="ss" title="Every shape (or every text) with the same stroke colour, width, dash and heads">Same stroke</button><button data-a="sfs" title="Every shape (or every text) with both the same fill and stroke">Same fill &amp; stroke</button><hr><button data-a="lock" title="Locked objects can't be clicked or box-selected, so a box can be dragged over them; Inkscape keeps the lock">Lock<kbd>Ctrl+2</kbd></button><button data-a="unlock" title="Unlock every locked object and select them">Unlock all<kbd>Ctrl+Alt+2</kbd></button></div></div>
 <div class="dd"><button class="ddb">View<i class="ca"></i></button><div class="menu"><button data-a="rulers" title="Click a ruler to pin a guide; click the guide's mark to remove it, drag it to move it">Rulers<kbd>Ctrl+R</kbd></button><button data-a="grid" title="Page grid; spacing follows zoom; not exported">Grid<kbd>Ctrl+'</kbd></button><button data-a="touch" title="On (as in Illustrator): a drag box-selects everything the box touches and Alt+drag only what is fully inside; off: the other way round">Box select touches</button><button data-a="gclr" title="Remove every guide pinned from the rulers; guides are not exported">Clear guides</button><button data-a="layers" title="Every object, front to back: select ones that are hard to click, hide or lock them (also F7)">Layers<kbd>Ctrl+Shift+L</kbd></button><button data-a="code" title="Inspect and edit the SVG code of the selection, its defs and styles, or browse the whole document (Ctrl+Shift+X)">SVG code<kbd>Ctrl+Shift+X</kbd></button><button data-a="props" title="The side panel; the Properties tab at the canvas's right edge also hides or shows it">Properties</button><div class="sub" id="mBkM"><button class="sb" title="Arrange the panels: presets, the sections shown, lock, export">Layout<i>›</i></button><div class="menu"><button data-a="bkMy" title="The last arrangement you made by hand">My layout</button><button data-a="bkDf" title="The usual panel: every section in the right column">Default</button><button data-a="bkTx" title="Text floats beside the figure; the other sections stay on the right">Text</button><button data-a="bkAi" title="SVG Chat on the right, the main sections on the left">AI drawing</button><button data-a="bkSm" title="Used by itself below 1100 px">Small screen</button><hr><div class="sub"><button class="sb" title="Show or hide each section, Layers and SVG Chat">Blocks<i>›</i></button><div class="menu" id="mBkB"></div></div><hr><button data-a="bkLock" title="Stop sections from being moved, floated or hidden">Lock layout</button><hr><button data-a="bkExp" title="Save the arrangement as a JSON file">Export layout…</button><button data-a="bkImp" title="Load an arrangement saved with Export layout">Import layout…</button></div></div><button data-a="bkReset" title="Every section back to its place, sizes too">Reset layout</button><hr><button data-a="fit">Fit to window<kbd>Ctrl+0</kbd></button><button data-a="z100" title="Real size on a 96 dpi screen">Actual size<kbd>Ctrl+1</kbd></button><button data-a="zin">Zoom in<kbd>Ctrl+=</kbd></button><button data-a="zout">Zoom out<kbd>Ctrl+-</kbd></button><hr><div class="sub"><button class="sb" title="The language of menus, buttons and tips; drawings and files are never translated">Language<i>›</i></button><div class="menu"><button data-a="lgEn" title="The main language, the most tested">English</button><button data-a="lgZh" title="Menus, buttons and tips in Chinese (beta): some messages stay in English; everything works as in English">中文（测试版）</button></div></div></div></div>
 <div class="dd" id="mFgD"><button class="ddb">FigKit<i class="ca"></i></button><div class="menu"><button data-a="fgSize" title="Give each selected object a width or height of its own, in proportion or stretched">Size each…</button><button data-a="fgGrid" title="Arrange the selection in rows and columns with gaps, previewed before anything moves">Arrange in a grid…</button><button data-a="fgSpace" title="Align edges or centres; space objects by a fixed gap, equal gaps, equal centre distances or a total length">Align and space…</button><button data-a="fgPlace" title="Record where objects sit and put other objects in the same places">Positions…</button><button data-a="fgSwap" title="Swap the places of the two selected objects (their centres)">Swap two</button><hr><button data-a="fgLabel" title="A, B, C… as editable text that follows each panel">Panel labels…</button><button data-a="fgFrame" title="A rectangle around each panel that follows it">Frames…</button><button data-a="fgColor" title="Colours by HEX or RGB, and a palette of your own">Colours…</button><button data-a="fgCvd" title="Check whether the colours stay apart for colour-blind readers, view the figure as they see it, and remap to a colour-blind-safe palette">Colour blindness…</button><hr><button data-a="fgScale" title="Enter a picture's pixel size, then add a scale bar whose length follows the picture">Scale bar…</button><button data-a="fgZoom" title="A box on a picture and an enlarged copy of that region, linked to each other">Zoom inset…</button><button data-a="fgBc" title="Give pictures of the same size the same crop, in their own pixels">Batch crop…</button><button data-a="fgAdj" title="Levels, brightness, contrast and curves for pictures; the pixels are not changed">Adjust picture…</button><div class="sub"><button class="sb" title="Colour grayscale pictures like an ImageJ LUT; the pixels are not changed">Pseudocolor<i>›</i></button><div class="menu"><button data-a="tintRed">Red</button><button data-a="tintGreen">Green</button><button data-a="tintBlue">Blue</button><button data-a="tintCyan">Cyan</button><button data-a="tintMagenta">Magenta</button><button data-a="tintYellow">Yellow</button><button data-a="tintGray">Gray</button><hr><button data-a="tint">Remove tint</button><button data-a="fgChan" title="Any colour, with the display range (min and max)">Colour and range…</button></div></div><button data-a="xmg" title="Overlay 2 to 7 pictures of the same pixel size, each in its colour">Merge channels…</button><hr><button data-a="fgUpd" title="Put every panel label, frame, scale bar and zoom inset back in line with what it belongs to">Update linked objects</button></div></div><button data-a="lib" title="Your own assets: save a selection, insert it again at its size; kept in this browser, export to keep a copy">Library</button><button data-a="chat" title="Draw, inspect and fix figures with AI (DeepSeek): describe a new figure, attach a reference, or diagnose and edit the open figure">SVG Chat</button><button id="mCodeB" data-a="code" title="Inspect and edit the SVG code of the selection, its defs and styles, or browse the whole document (Ctrl+Shift+X)">SVG Code</button><button data-a="help" title="Shortcuts and tips (?)">Help</button><i></i><div id="mTabs" role="tablist" aria-label="Open documents"></div><button id="mKb" title="Search and run any command"><svg viewBox="0 0 16 16"><circle cx="6.8" cy="6.8" r="4.6"/><path d="m10.3 10.3 4 4"/></svg><span>Search</span><kbd>Ctrl+K</kbd></button>
 </div>
@@ -705,7 +766,7 @@ body.bkDr,body.bkMv{user-select:none;-webkit-user-select:none}body.bkDr *{cursor
 <a href="https://www.svguest.online/" target="_blank" rel="noopener" title="svguest website: www.svguest.online" class="sg"><svg viewBox="6 4.75 228 228" style="fill:none;stroke:currentColor"><path d="M29 85.86L113 36.14M127 36.14L211 85.86" stroke-width="16"/><path d="M15 83h14v14H15zM113 25h14v14h-14zM211 83h14v14h-14z" stroke-width="12"/><path d="M98 111V101Q98 95 104 95H136Q142 95 142 101V111" stroke-width="15"/><rect x="44" y="111" width="152" height="100" rx="5" stroke-width="15"/></svg></a>
 </div>
 <!-- ══ 07 View ══ -->
-<div id="mWork"><div id="mView"><div id="mStage"><div id="mPage"></div><svg id="mGrid" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none"><path class="mi"/><path class="ma"/></svg><div id="mGW"><svg id="mGhost" xmlns="http://www.w3.org/2000/svg"></svg></div><svg id="mGF" xmlns="http://www.w3.org/2000/svg"></svg></div><div id="mCap"></div><svg id="mHud" xmlns="http://www.w3.org/2000/svg"></svg><svg id="mCrS" xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true"><mask id="mCrM" maskUnits="userSpaceOnUse"><rect id="mCrO" fill="#6b6b6b"/><rect id="mCrI" fill="#fff"/></mask></svg><canvas id="mRx"></canvas><canvas id="mRy"></canvas><div id="mSx"><i></i></div><div id="mSy"><i></i></div><button id="mBk" hidden title="Centre the page in the window (Ctrl+0 fits it)"><svg viewBox="0 0 16 16"><path d="M2.5 3.5h11v9h-11zM8 6v4M6 8h4"/></svg>Back to page</button><div id="mPgBar" hidden><button id="mPgBarOpen" type="button" title="Show Pages"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="2" width="10" height="12" rx="1.5"/><path d="M5.5 5.5h5M5.5 8.5h5M5.5 11h3"/></svg><span data-ps-label="Pages">Pages</span></button><i></i><button id="mPgBarPrev" type="button" title="Previous page" aria-label="Previous page"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3.5 5.5 8 10 12.5"/></svg></button><span id="mPgBarNum"></span><button id="mPgBarNext" type="button" title="Next page" aria-label="Next page"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg></button></div><div id="mQb" hidden><button data-a="qbPlain" data-q="ln" title="Plain line: no heads"><svg viewBox="0 0 16 16"><path d="M2.5 8h11"/></svg></button><button data-a="qbArrow" data-q="ln" title="Arrow: a head at the end"><svg viewBox="0 0 16 16"><path d="M2.5 8h10.5M9.5 4.5 13 8l-3.5 3.5"/></svg></button><button data-a="qbInh" data-q="ln" title="Inhibition: a blunt end"><svg viewBox="0 0 16 16"><path d="M2.5 8h10.5M13 4v8"/></svg></button><button data-a="qbText" data-q="sh" title="Type inside the shape"><svg viewBox="0 0 16 16"><path d="M4 4.5V3h8v1.5M8 3v10M6.5 13h3"/></svg></button><button data-a="cropI" data-q="im" title="Crop image"><svg viewBox="0 0 16 16"><path d="M4 1.5v10.5h10.5M1.5 4h10.5v10.5"/></svg></button><button data-a="qbDash" data-q="ds" title="Dashed or solid line"><svg viewBox="0 0 16 16"><path d="M1.5 8h3M6.5 8h3M11.5 8h3"/></svg></button></div><button id="mGc" hidden title="Remove every guide (also View › Clear guides)"></button><div id="mCr" hidden><button id="mCrA" title="Apply the crop (Enter or double-click)">Apply crop</button><button id="mCrX" title="Cancel (Esc)">Cancel</button></div><div id="mBz" role="status" aria-live="polite" hidden><i></i><button id="mBzCancel" type="button" title="Cancel reading file" hidden>Cancel</button><span></span></div><div id="mQ" hidden><div><span class="qi"><input id="mQf" placeholder="Find" spellcheck="false" autocomplete="off"><button id="mQc" title="Match case">Aa</button><button id="mQw" title="Whole word"><u>ab</u></button></span><span id="mQn"></span><button id="mQp" title="Previous (Shift+Enter)">↑</button><button id="mQx" title="Next (Enter)">↓</button><button id="mQl" title="List the matches in Layers"><svg viewBox="0 0 16 16"><path d="M8 2 1.5 5.5 8 9l6.5-3.5zM1.5 8.5 8 12l6.5-3.5"/></svg></button><button id="mQz" title="Close (Esc)">×</button></div><div><input id="mQr" placeholder="Replace" spellcheck="false" autocomplete="off"><button id="mQo" title="Replace this one and go to the next (Enter)">Replace</button><button id="mQa" title="Replace every match">All</button></div></div><div id="mDk"><button id="mPb" data-a="props" title="Properties: hide or show the side panel"><svg viewBox="0 0 16 16"><path d="M1.5 4.5h3M7.5 4.5h7M4.5 3h3v3h-3zM1.5 11.5h7M11.5 11.5h3M8.5 10h3v3h-3z"/></svg><span>Properties</span></button><button id="mLb" data-a="layers" title="Layers (Ctrl+Shift+L)"><svg viewBox="0 0 16 16"><path d="M8 2 1.5 5.5 8 9l6.5-3.5zM1.5 8.5 8 12l6.5-3.5"/></svg><span>Layers</span></button><button id="mXb" data-a="code" title="SVG Code (Ctrl+Shift+X)"><svg viewBox="0 0 16 16"><path d="M5.5 4.5 2 8l3.5 3.5M10.5 4.5 14 8l-3.5 3.5M9 2.5l-2 11"/></svg><span>SVG Code</span></button><button id="mAb" data-a="chat" title="SVG Chat: hide or show the AI panel"><svg viewBox="0 0 16 16"><path d="M2.5 3h11v7.5H8L4.5 13v-2.5h-2z"/></svg><span>SVG Chat</span></button></div></div></div>
+<div id="mWork"><div id="mView"><div id="mStage"><div id="mPage"></div><svg id="mGrid" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none"><path class="mi"/><path class="ma"/></svg><div id="mGW"><svg id="mGhost" xmlns="http://www.w3.org/2000/svg"></svg></div><svg id="mGF" xmlns="http://www.w3.org/2000/svg"></svg></div><div id="mCap"></div><svg id="mHud" xmlns="http://www.w3.org/2000/svg"></svg><svg id="mCrS" xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true"><mask id="mCrM" maskUnits="userSpaceOnUse"><rect id="mCrO" fill="#6b6b6b"/><rect id="mCrI" fill="#fff"/></mask></svg><canvas id="mRx"></canvas><canvas id="mRy"></canvas><div id="mSx"><i></i></div><div id="mSy"><i></i></div><button id="mBk" hidden title="Centre the page in the window (Ctrl+0 fits it)"><svg viewBox="0 0 16 16"><path d="M2.5 3.5h11v9h-11zM8 6v4M6 8h4"/></svg>Back to page</button><div id="mPgBar" hidden><button id="mPgBarOpen" type="button" title="Show Pages"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="2" width="10" height="12" rx="1.5"/><path d="M5.5 5.5h5M5.5 8.5h5M5.5 11h3"/></svg><span data-ps-label="Pages">Pages</span></button><i></i><button id="mPgBarPrev" type="button" title="Previous page" aria-label="Previous page"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3.5 5.5 8 10 12.5"/></svg></button><span id="mPgBarNum"></span><button id="mPgBarNext" type="button" title="Next page" aria-label="Next page"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg></button></div><div id="mQb" hidden><button data-a="qbPlain" data-q="ln" title="Plain line: no heads"><svg viewBox="0 0 16 16"><path d="M2.5 8h11"/></svg></button><button data-a="qbArrow" data-q="ln" title="Arrow: a head at the end"><svg viewBox="0 0 16 16"><path d="M2.5 8h10.5M9.5 4.5 13 8l-3.5 3.5"/></svg></button><button data-a="qbInh" data-q="ln" title="Inhibition: a blunt end"><svg viewBox="0 0 16 16"><path d="M2.5 8h10.5M13 4v8"/></svg></button><button data-a="qbText" data-q="sh" title="Type inside the shape"><svg viewBox="0 0 16 16"><path d="M4 4.5V3h8v1.5M8 3v10M6.5 13h3"/></svg></button><button data-a="cropI" data-q="im" title="Crop image"><svg viewBox="0 0 16 16"><path d="M4 1.5v10.5h10.5M1.5 4h10.5v10.5"/></svg></button><button data-a="qbDash" data-q="ds" title="Dashed or solid line"><svg viewBox="0 0 16 16"><path d="M1.5 8h3M6.5 8h3M11.5 8h3"/></svg></button></div><button id="mGc" hidden title="Remove every guide (also View › Clear guides)"></button><div id="mCr" hidden><button id="mCrA" title="Apply the crop (Enter or double-click)">Apply crop</button><button id="mCrX" title="Cancel (Esc)">Cancel</button></div><div id="mBz" role="status" aria-live="polite" hidden><i></i><button id="mBzCancel" type="button" title="Cancel reading file" hidden>Cancel</button><span></span></div><div id="mQ" hidden><div><span class="qi"><input id="mQf" placeholder="Find" spellcheck="false" autocomplete="off"><button id="mQc" title="Match case">Aa</button><button id="mQw" title="Whole word"><u>ab</u></button></span><span id="mQn"></span><button id="mQp" title="Previous (Shift+Enter)">↑</button><button id="mQx" title="Next (Enter)">↓</button><button id="mQl" title="List the matches in Layers"><svg viewBox="0 0 16 16"><path d="M8 2 1.5 5.5 8 9l6.5-3.5zM1.5 8.5 8 12l6.5-3.5"/></svg></button><button id="mQz" title="Close (Esc)">×</button></div><div><input id="mQr" placeholder="Replace" spellcheck="false" autocomplete="off"><button id="mQo" title="Replace this one and go to the next (Enter)">Replace</button><button id="mQa" title="Replace every match">All</button></div></div><div id="mDk"><button id="mLb" data-a="layers" title="Layers (Ctrl+Shift+L)"><svg viewBox="0 0 16 16"><path d="M8 2 1.5 5.5 8 9l6.5-3.5zM1.5 8.5 8 12l6.5-3.5"/></svg><span>Layers</span></button><button id="mPb" data-a="props" title="Properties: hide or show the side panel"><svg viewBox="0 0 16 16"><path d="M1.5 4.5h3M7.5 4.5h7M4.5 3h3v3h-3zM1.5 11.5h7M11.5 11.5h3M8.5 10h3v3h-3z"/></svg><span>Properties</span></button><button id="mAb" data-a="chat" title="SVG Chat: hide or show the AI panel"><svg viewBox="0 0 16 16"><path d="M2.5 3h11v7.5H8L4.5 13v-2.5h-2z"/></svg><span>SVG Chat</span></button><button id="mXb" data-a="code" title="SVG Code (Ctrl+Shift+X)"><svg viewBox="0 0 16 16"><path d="M5.5 4.5 2 8l3.5 3.5M10.5 4.5 14 8l-3.5 3.5M9 2.5l-2 11"/></svg><span>SVG Code</span></button></div></div></div>
 <!-- ══ 53 Layers ══ -->
 <div id="mLay"><header><b title="The top of the list is in front">Layers</b><input id="mLf" type="search" placeholder="Find" spellcheck="false" autocomplete="off" title="Find by text, name, type or id; Enter selects every match, Esc clears"><button data-a="layers" title="Close" aria-label="Close">×</button></header><div id="mLm" hidden><span></span><button title="Back to every object (closes Find and replace)">×</button></div><div id="mLl"><div></div></div></div>
 <!-- ══ 53a SVG code ══ -->
@@ -760,6 +821,16 @@ body.bkDr,body.bkMv{user-select:none;-webkit-user-select:none}body.bkDr *{cursor
 <div class="r hd"><span>Heads</span><div><select data-f="h0" title="Head at the start of the line or path"><option value="">None</option><option value="arrow">Arrow</option><option value="open">Open</option><option value="stealth">Stealth</option><option value="inhibit">Bar</option><option value="dot">Dot</option><option value="tri">Triangle</option><option value="dia">Diamond</option><option value="diaf">Filled diamond</option><option value="x" hidden>Custom</option></select><button data-a="hsw" class="ib" title="Swap the start and end heads">⇄</button><select data-f="h1" title="Head at the end of the line or path"><option value="">None</option><option value="arrow">Arrow</option><option value="open">Open</option><option value="stealth">Stealth</option><option value="inhibit">Bar</option><option value="dot">Dot</option><option value="tri">Triangle</option><option value="dia">Diamond</option><option value="diaf">Filled diamond</option><option value="x" hidden>Custom</option></select></div></div>
 <div class="r hd ks"><span>Scale</span><div><label class="f" title="Size of the start head, % of the original; heads also grow with the line width"><input type="number" step="25" min="10" data-f="k0"><em>%</em></label><button data-a="hlk" class="ib" title="Link the start and end scales"><svg viewBox="0 0 16 16"><path d="M6.5 9.5l3-3M7 4.5l1.5-1.5a2.5 2.5 0 0 1 3.5 3.5L10.5 8M9 11.5 7.5 13A2.5 2.5 0 0 1 4 9.5L5.5 8"/></svg></button><label class="f" title="Size of the end head, %; new arrows and blunt ends use the last size"><input type="number" step="25" min="10" data-f="k1"><em>%</em></label></div></div>
 <div class="r"><span>Opacity</span><div><label class="f"><input type="number" min="0" max="100" step="5" data-f="op"><em>%</em></label><span></span></div></div></div></div></section>
+<section data-b="similar" id="mSimSec"><h4>Select similar <small id="mSimN"></small></h4><div>
+<div class="seg" id="mSimSc" role="group" aria-label="Search scope"><button type="button" data-sc="all" class="on">All</button><button type="button" data-sc="group">Group</button><button type="button" data-sc="sel">Sel</button><button type="button" data-sc="area">Area</button></div>
+<div id="mSimBar" hidden><span></span><button type="button"></button></div>
+<div class="g2" id="mSimQ"><button type="button" data-sim="id" title="Same shape, size, fill, stroke and opacity (and text content)">Identical</button><button type="button" data-sim="shape" title="Same contour shape, regardless of size or colour">Same shape</button><button type="button" data-sim="fill" title="Same fill colour and fill opacity">Same fill</button><button type="button" data-sim="stroke" title="Same stroke colour, width, dash and heads">Same stroke</button></div>
+<details id="mSimDet"><summary>Custom filter</summary><div class="sim-b">
+<div class="sim-r"><span>Shape</span><select id="mSimSh" title="How geometry is matched"><option value="off">Any</option><option value="kind">Same kind</option><option value="contour">Same contour</option><option value="exact">Exact shape &amp; size</option></select></div>
+<div class="sim-g"><label title="Bounding width and height"><input type="checkbox" data-sf="size"><span>Size (W×H)</span></label><label title="Overall opacity"><input type="checkbox" data-sf="op"><span>Opacity</span></label><label title="Fill colour (RGB or gradient)"><input type="checkbox" data-sf="fill" checked><span>Fill colour</span></label><label title="Fill opacity"><input type="checkbox" data-sf="fillOp"><span>Fill opacity</span></label><label title="Stroke colour"><input type="checkbox" data-sf="stroke"><span>Stroke colour</span></label><label title="Visual stroke width in pt"><input type="checkbox" data-sf="sw"><span>Stroke width</span></label><label title="Solid, dashed or dotted pattern"><input type="checkbox" data-sf="dash"><span>Dash style</span></label><label title="Start and end markers"><input type="checkbox" data-sf="head"><span>Arrowheads</span></label></div>
+<div class="sim-g" id="mSimTxt" hidden><label title="Font family"><input type="checkbox" data-sf="font"><span>Font</span></label><label title="Visual font size in pt"><input type="checkbox" data-sf="fsize"><span>Font size</span></label><label title="Bold, italic and underline"><input type="checkbox" data-sf="fstyle"><span>Bold / Italic</span></label><label title="Exact text characters"><input type="checkbox" data-sf="text"><span>Text content</span></label></div>
+<button type="button" id="mSimGo" data-sim="custom">Select matching</button>
+</div></details></div></section>
 <section data-b="alltext"><h4>All text</h4><div>
 <div class="row"><button data-a="arial">All to Arial</button></div>
 <div id="mSizes"></div></div></section>
@@ -1038,6 +1109,7 @@ body.bkDr,body.bkMv{user-select:none;-webkit-user-select:none}body.bkDr *{cursor
 // 24 Point editing: path parsing (pparse, pmodel), anchors
 // 25 Style commands: dash, bold/italic, anchors, eyedropper style, pen, swap, transform again
 // 25a Flip: mirror the selection horizontally or vertically
+// 25b Select similar: geometry/style matching (identical, shape, fill, stroke, custom), scoped selection, HUD preview
 // 26 Crop: crop tool, crop clipPaths
 // 26a Batch crop: one crop, in pixels, for pictures of the same size (FigKit)
 // 27 FigKit links: labels, frames, bars, zoom insets kept fitted (fgSync)
@@ -1235,7 +1307,7 @@ const KI={bkFloat:'M5.5 2.5h8v7.5h-8zM10.5 10v2.5a1 1 0 0 1-1 1h-6a1 1 0 0 1-1-1
   paste:'M5.5 1.5h5V4h-5zM5.5 3h-2v11.5h9V3h-2',pfront:'M2.5 2.5h7v7h-7z|M6.5 6.5h7v7h-7z',pback:'M6.5 6.5h7v7h-7z|M2.5 2.5h7v4h-3v3h-4z',pplace:'M5.5 1.5h5V4h-5zM5.5 3h-2v11.5h9V3h-2M8 7v5M5.5 9.5h5',
   del:'M2.5 4.5h11M6 4.5v-2h4v2M4 4.5l.8 9.5h6.4l.8-9.5M6.7 7v4.5M9.3 7v4.5',again:'M13.5 6.5A5.5 5.5 0 0 0 3.2 5M2.5 9.5a5.5 5.5 0 0 0 10.3 1.5M3 2v3h3M13 14v-3h-3',find:'M7 2.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9zM10.3 10.3 14 14',
   all:'M1.5 5V1.5H5M11 1.5h3.5V5M14.5 11v3.5H11M5 14.5H1.5V11|M5 5h6v6H5z',none:'M1.5 5V1.5H5M11 1.5h3.5V5M14.5 11v3.5H11M5 14.5H1.5V11M5.5 5.5l5 5M10.5 5.5l-5 5',allText:'M1.5 5V1.5H5M11 1.5h3.5V5M14.5 11v3.5H11M5 14.5H1.5V11M5 5h6M8 5v6.5',
-  sf:'|M1.5 2.5h6v6h-6zM11.5 7.5a3 3 0 1 0 0 6 3 3 0 0 0 0-6z',ss:'M2 3h5.5v5.5H2zM11.5 8a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z',rulers:'M1.5 1.5h13V5H5v9.5H1.5zM5 1.5V3M8 1.5V3M11 1.5V3M1.5 8H3M1.5 11H3',
+  sall:'M2 3h5.5v5.5H2zM8.5 7.5H14V13H8.5z|M3.5 4.5h2.5v2.5H3.5zM10 9h2.5v2.5H10z',ssh:'M5 2.5 8.5 8.5h-7zM11.5 7.5 15 13.5H8z',sf:'|M1.5 2.5h6v6h-6zM11.5 7.5a3 3 0 1 0 0 6 3 3 0 0 0 0-6z',ss:'M2 3h5.5v5.5H2zM11.5 8a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z',sfs:'M2 3h5.5v5.5H2zM11.5 8a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z|M2.8 3.8h3.9v3.9H2.8zM11.5 8.8a1.7 1.7 0 1 0 0 3.4 1.7 1.7 0 0 0 0-3.4z',rulers:'M1.5 1.5h13V5H5v9.5H1.5zM5 1.5V3M8 1.5V3M11 1.5V3M1.5 8H3M1.5 11H3',
   grid:'M2.5 2.5h11v11h-11zM6.2 2.5v11M9.8 2.5v11M2.5 6.2h11M2.5 9.8h11',touch:'M1.5 4V1.5H4M7 1.5h2.5V4M9.5 7v2.5H7M4 9.5H1.5V7M11 7a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7z',auto:'M13.5 8A5.5 5.5 0 1 1 11.9 4.1M9.4 4.1h2.5V1.6M8 5.2V8l2 1.4',autoDir:'M1.5 13.5v-10H6l1.5 1.5h7v8.5zM8 6.8v4.7M5.8 9.3 8 11.5l2.2-2.2',kept:'M2.5 4c0-1.4 2.5-2.5 5.5-2.5s5.5 1.1 5.5 2.5v8c0 1.4-2.5 2.5-5.5 2.5S2.5 13.4 2.5 12zM2.5 4c0 1.4 2.5 2.5 5.5 2.5s5.5-1.1 5.5-2.5M2.5 8c0 1.4 2.5 2.5 5.5 2.5s5.5-1.1 5.5-2.5',gclr:'M5 1v14M1 5h14M10 10l4 4M14 10l-4 4',
   fit:'M6 2H2v4M2 2l4 4M10 2h4v4M14 2l-4 4M6 14H2v-4M2 14l4-4M10 14h4v-4M14 14l-4-4',z100:'M3 5l2-1.5V12M11 5l2-1.5V12M8 6.5v.5M8 9.5v.5',zin:'M7 2.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9zM10.3 10.3 14 14M5 7h4M7 5v4',zout:'M7 2.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9zM10.3 10.3 14 14M5 7h4',
   tint:'M8 1.5 4.2 7.2a4.4 4.4 0 1 0 7.6 0zM2.5 2.5l11 11',xmg:'M6 2.5a3.2 3.2 0 1 0 0 6.4 3.2 3.2 0 0 0 0-6.4zM10 2.5a3.2 3.2 0 1 0 0 6.4 3.2 3.2 0 0 0 0-6.4zM8 6.6a3.2 3.2 0 1 0 0 6.4 3.2 3.2 0 0 0 0-6.4z',
@@ -1257,7 +1329,7 @@ const IC={up:'<svg class="chg" viewBox="0 0 16 16"><path d="M8 13V3M4 7l4-4 4 4"
     mark:'<svg viewBox="6 4.75 228 228"><path d="M29 85.86L113 36.14M127 36.14L211 85.86" stroke-width="20"/><path d="M15 83h14v14H15zM113 25h14v14h-14zM211 83h14v14h-14z" stroke-width="14"/><path d="M98 111V101Q98 95 104 95H136Q142 95 142 101V111" stroke-width="16"/><rect x="44" y="111" width="152" height="100" rx="5" stroke-width="16"/></svg>'};
 // CM: context menu entries: [action, label, key], 0 a separator
 const CM=[['cut','Cut','Ctrl+X'],['copy','Copy','Ctrl+C'],['pasteHere','Paste here','Ctrl+V'],['pplace','Paste in place','Ctrl+Shift+V'],['del','Delete','Del'],0,['group','Group','Ctrl+G'],['ungroup','Ungroup','Ctrl+Shift+G'],0,
-  ['top','Bring to front','Ctrl+Shift+]'],['up','Bring forward','Ctrl+]'],['dn','Send backward','Ctrl+['],['bot','Send to back','Ctrl+Shift+['],0,['flipH','Flip horizontal','Shift+H'],['flipV','Flip vertical','Shift+V'],0,['stText','Add or edit text inside','Enter'],['below','Select the object below','Alt+click'],['sf','Select same fill'],['ss','Select same stroke'],0,['code','Inspect SVG code','Ctrl+Shift+X'],['libAdd','Add to Library…'],0,['lock','Lock','Ctrl+2'],['unlock','Unlock all','Ctrl+Alt+2']];
+  ['top','Bring to front','Ctrl+Shift+]'],['up','Bring forward','Ctrl+]'],['dn','Send backward','Ctrl+['],['bot','Send to back','Ctrl+Shift+['],0,['flipH','Flip horizontal','Shift+H'],['flipV','Flip vertical','Shift+V'],0,['stText','Add or edit text inside','Enter'],['below','Select the object below','Alt+click'],['sall','Select identical'],['ssh','Select same shape'],['sf','Select same fill'],['ss','Select same stroke'],0,['code','Inspect SVG code','Ctrl+Shift+X'],['libAdd','Add to Library…'],0,['lock','Lock','Ctrl+2'],['unlock','Unlock all','Ctrl+Alt+2']];
 // WNS: the What's new entries, newest first (60a), one per minor version, numbered "X.Y" without the v (so the
 // release check's count of "vX.Y.Z" stays at the head comment and #mBrand). The card shows the newest entry not newer
 // than the app's own version, so an entry can land before its release and lights up when #mBrand is bumped.
@@ -1266,7 +1338,18 @@ const CM=[['cut','Cut','Ctrl+X'],['copy','Copy','Ctrl+C'],['pasteHere','Paste he
 // its one-line lead, four more rows [icon path, title, line], and optionally a note (where to find it, a link) and
 // also [icon path, title, line] (the version's other changes, smaller). t and x are its title and line in the folded
 // list of earlier versions once a newer card replaces it; t, x and v are all an older entry needs.
-const WNS=[{v:'1.14',chip:'New · Fix stubborn figures',t:'Fix stubborn figures',
+const WNS=[{v:'1.15',chip:'New · Select similar',t:'Select similar',
+  x:'Find identical, same-shape, same-fill, same-stroke or custom-filtered objects across the whole figure or a local scope, plus alphabetical panel tabs.',
+  // similar (v1.15): mini scatter plot beside Select similar cycling Identical -> Same shape -> Same fill -> Same stroke (wnSm*, 8.0 s loop)
+  similar:{hdr:'Select similar',btns:['Identical','Same shape','Same fill','Same stroke'],cnts:['×4','×6','×6','×2']},
+  tiles:[],
+  lead:'Pick one dot, bar, line or label and find every matching one across the figure — or only inside a group, selection or dragged box — right from Properties › Select similar.',
+  items:[['M3 3h4v4H3zM9 3h4v4H9zM3 9h4v4H3zM9 9h4v4H9z','Four quick presets','Identical, Same shape, Same fill or Same stroke — including PDF Bezier shapes and transformed strokes.'],
+    ['M2.5 2.5h4M13.5 2.5h-4M2.5 2.5v4M13.5 2.5v4M2.5 13.5h4M13.5 13.5h-4M2.5 13.5v-4M13.5 13.5v-4M5.5 5.5h5v5h-5z','Four search scopes','Search All, Group, Sel (pick a sample or Pin scope), or drag an Area box for one subplot.'],
+    ['M2.5 4h11M4.5 8h7M6.5 12h3','Custom filter & OR union','Mix shape, size, colour, opacity, dash, arrows and text rules; multi-select samples to union matches.'],
+    ['M1.8 8S4 3.8 8 3.8 14.2 8 14.2 8 12 12.2 8 12.2 1.8 8 1.8 8zM8 6.2a1.8 1.8 0 1 0 0 3.6 1.8 1.8 0 0 0 0-3.6z','Live preview & menus','Hover any button for canvas highlights and counts; synced to Select, right-click and Ctrl+K.']],
+  also:[['M3 4h10M3 8h7M3 12h4M11.5 7v5M9.8 10.3 11.5 12l1.7-1.7','Alphabetical panel tabs','The right-edge drawer tabs now read Layers, Properties, SVG Chat, SVG Code.']]},
+  {v:'1.14',chip:'New · Fix stubborn figures',t:'Fix stubborn figures',
   x:'Figure Doctor one-click repairs, SVG Code inspector, direct gradient stops, side drawer tabs and surgical SVG Chat patching.',
   // codefix (v1.14): SVG Code <-> Figure split; clicking Inline unlocks !important CSS -> #00a087 and highlights Stops (wnCf*, 8.0 s loop)
   codefix:{hdr:'SVG Code',warn:'• 1 lock',ok:'✓ Clean',btn:'Inline',stops:'Stops',wt:'WT',grad:'Grad'},
@@ -1384,7 +1467,7 @@ const PGN={space:' ',exclam:'!',quotedbl:'"',numbersign:'#',dollar:'$',percent:'
   PSYM=[' !∀#∃%&∋()∗+,−./0123456789:;<=>?≅ΑΒΧΔΕΦΓΗΙϑΚΛΜΝΟΠΘΡΣΤΥςΩΞΨΖ[∴]⊥_ αβχδεφγηιϕκλμνοπθρστυϖωξψζ{|}∼',
     '€ϒ′≤⁄∞ƒ♣♦♥♠↔←↑→↓°±″≥×∝∂•÷≠≡≈…⏐⎯↵ℵℑℜ℘⊗⊕∅∩∪⊃⊇⊄⊂⊆∈∉∠∇®©™∏√⋅¬∧∨⇔⇐⇑⇒⇓◊〈®©™∑⎛⎜⎝⎡⎢⎣⎧⎨⎩⎪ 〉∫⌠⎮⌡⎞⎟⎠⎤⎥⎦⎫⎬⎭'];
 // 45b Layout: each block's name (BN), each preset's (BNP), the grip's six dots (BKG)
-const BN={page:'Page',transform:'Transform',align:'Align',arrange:'Arrange',text:'Text',appearance:'Appearance',alltext:'All text',layers:'Layers',code:'SVG Code',chat:'SVG Chat',pages:'Pages'},
+const BN={page:'Page',transform:'Transform',align:'Align',arrange:'Arrange',text:'Text',appearance:'Appearance',similar:'Select similar',alltext:'All text',layers:'Layers',code:'SVG Code',chat:'SVG Chat',pages:'Pages'},
   BNP={my:'My layout',def:'Default',txt:'Text',ai:'AI drawing',sm:'Small screen'},
   BKG='<svg viewBox="0 0 4.6 7.6" aria-hidden="true"><circle cx=".8" cy=".8" r=".8"/><circle cx="3.8" cy=".8" r=".8"/><circle cx=".8" cy="3.8" r=".8"/><circle cx="3.8" cy="3.8" r=".8"/><circle cx=".8" cy="6.8" r=".8"/><circle cx="3.8" cy="6.8" r=".8"/></svg>'; // 1.6 px dots 3 px apart: 7.6 px tall, between the 12 px title's x-height and cap height
 // ══ 01b Language ════
@@ -2678,11 +2761,80 @@ const ZH={
  "Attaches your figure automatically to patch colours and labels in place, or turns outlined glyph curves into text.":"自动关联当前图形原位批量改色改字，或用 AI OCR 将转曲字形还原为可编辑文字。",
  "• 1 lock":"• 1 处锁色",
  "✓ Clean":"✓ 已解锁",
- "Blocked an unsafe patch that would remove or truncate the figure.":"已拦截可能删除或截断图形的不安全修补。"
+ "Blocked an unsafe patch that would remove or truncate the figure.":"已拦截可能删除或截断图形的不安全修补。",
+ "Select similar":"选择同类",
+ "Same identical":"完全一致",
+ "Same shape":"相同形状",
+ "Same fill & stroke":"相同外观",
+ "Select identical":"选择完全一致",
+ "Select same shape":"选择相同形状",
+ "Identical":"完全一致",
+ "Every object identical in shape, size and style (and content for text)":"形状、尺寸、样式（以及文字内容）完全一致的所有对象",
+ "Every object with the same contour shape, regardless of size or colour":"轮廓形状相同的所有对象（不限大小和颜色）",
+ "Every shape (or every text) with the same stroke colour, width, dash and heads":"描边颜色、线宽、虚线和端点相同的图形（或文字）",
+ "Every shape (or every text) with both the same fill and stroke":"填充和描边都相同的图形（或文字）",
+ "Search scope":"查找范围",
+ "Same shape, size, fill, stroke and opacity (and text content)":"形状、尺寸、填充、描边和不透明度完全一致（文字同时比对内容）",
+ "Same contour shape, regardless of size or colour":"轮廓形状相同（不限大小和颜色）",
+ "Same fill colour and fill opacity":"填充颜色和填充透明度相同",
+ "Same stroke colour, width, dash and heads":"描边颜色、视觉线宽、虚线和端点箭头相同",
+ "Custom filter":"自定义条件",
+ "Shape":"形状",
+ "How geometry is matched":"形状的匹配方式",
+ "Any@off":"不限",
+ "Same kind@kind":"同基本类型",
+ "Same contour@contour":"同轮廓（不限大小）",
+ "Exact shape & size@exact":"同轮廓且同尺寸",
+ "Size (W×H)":"尺寸 (W×H)",
+ "Bounding width and height":"外接宽高尺寸",
+ "Overall opacity":"整体不透明度",
+ "Fill colour (RGB or gradient)":"填充颜色（色值或渐变）",
+ "Fill opacity":"填充透明度",
+ "Visual stroke width in pt":"页面视觉线宽 (pt)",
+ "Dash style":"虚线样式",
+ "Solid, dashed or dotted pattern":"实线、虚线或点线样式",
+ "Arrowheads":"端点箭头",
+ "Start and end markers":"起点和终点箭头标记",
+ "Font family":"字体",
+ "Font size":"字号",
+ "Visual font size in pt":"页面视觉字号 (pt)",
+ "Bold / Italic":"粗体 / 斜体",
+ "Bold, italic and underline":"粗体、斜体和下划线",
+ "Text content":"文字内容",
+ "Exact text characters":"完全相同的文字内容",
+ "Select matching":"按条件选择",
+ "Choose at least one condition above":"请至少勾选上方一项条件",
+ "Search across the whole figure":"在整张图中查找",
+ "Search only inside the current group":"仅在当前组内查找",
+ "Filter inside the current selection (or pinned scope)":"仅在当前选区（或已锁定范围）内筛选",
+ "Select a sample, then drag a box on the canvas to match inside it":"先选中样本，再在画布上拖框选择区域内匹配项",
+ "Pin scope":"锁定范围",
+ "Lock the current selection as a reusable search scope":"将当前选区锁定为可重复使用的查找范围",
+ "Unpin":"取消锁定",
+ "Clear the pinned search scope":"解除已锁定的查找范围",
+ "Select objects or a group first":"请先框选多个对象或选中一个组",
+ "Click a sample on canvas":"点击画布上的样本",
+ "Drag an area on canvas":"在画布上拖框选范围",
+ "Pinned":"已锁定",
+ "No match in scope":"范围内没有匹配对象",
+ "Cancelled":"已取消",
+ "New · Select similar":"新功能 · 选择同类",
+ "Find identical, same-shape, same-fill, same-stroke or custom-filtered objects across the whole figure or a local scope, plus alphabetical panel tabs.":"在属性 › 选择同类面板一键查找全图或局部范围内的同类对象，支持自定义条件；右侧面板标签按字母排序。",
+ "Pick one dot, bar, line or label and find every matching one across the figure — or only inside a group, selection or dragged box — right from Properties › Select similar.":"选中图中的一个散点、柱条、线条或标签，即可在属性 › 选择同类面板中一键找出全图或局部范围内的同类对象，并自由组合条件。",
+ "Four quick presets":"四种一键预设",
+ "Identical, Same shape, Same fill or Same stroke — including PDF Bezier shapes and transformed strokes.":"支持完全一致、相同形状、相同填充与相同描边，可识别 PDF 路径圆/矩形与缩放后的视觉线宽。",
+ "Four search scopes":"四档查找范围",
+ "Search All, Group, Sel (pick a sample or Pin scope), or drag an Area box for one subplot.":"支持全图、组内、选区（点击取样或锁定范围）与画布框选，只改当前子图而不动其余面板。",
+ "Custom filter & OR union":"自定义条件与多样本",
+ "Mix shape, size, colour, opacity, dash, arrows and text rules; multi-select samples to union matches.":"自由勾选形状、尺寸、颜色、透明度、虚线、箭头及文字条件；多选样本自动取并集。",
+ "Live preview & menus":"悬停实时预览与多入口",
+ "Hover any button for canvas highlights and counts; synced to Select, right-click and Ctrl+K.":"悬停按钮即可在画布高亮命中框与数量；同步集成到顶部选择菜单、右键菜单与 Ctrl+K。",
+ "Alphabetical panel tabs":"右侧面板标签按字母排序",
+ "The right-edge drawer tabs now read Layers, Properties, SVG Chat, SVG Code.":"画布右侧抽屉标签现按英文名称字母序排列（Layers、Properties、SVG Chat、SVG Code）。"
 };
 let LNG='en';
 const LGA=['title','placeholder','aria-label','data-ph'],
-  LGX='#mPdfExportName,#mPdfExportStatus,#mPdfExportCustomHint,#mPs,#mPsMore,#mPsCardMenu,#mPgBar,#mStage,#mCrS,.wbl,#mLog,#mChDr,#mTx,#mLl,#mLm,#mGst,#mCdIs,#mCdMenu,#mCdDoc,#mCdRefL,#mCdSrc,#mCdWho,#mCdEr,#mTabs,#mLbC,#mLbG,#mLbR>span,#mDoc,#mMsg,#mPos,[contenteditable],textarea,script,style';
+  LGX='#mPdfExportName,#mPdfExportStatus,#mPdfExportCustomHint,#mPs,#mPsMore,#mPsCardMenu,#mPgBar,#mStage,#mCrS,.wbl,#mLog,#mChDr,#mTx,#mLl,#mLm,#mGst,#mSimSc,#mSimBar,#mSimN,#mSimGo,#mWnSmSc,#mCdIs,#mCdMenu,#mCdDoc,#mCdRefL,#mCdSrc,#mCdWho,#mCdEr,#mTabs,#mLbC,#mLbG,#mLbR>span,#mDoc,#mMsg,#mPos,[contenteditable],textarea,script,style';
 function lgZ(k,o){
   return ZH[o?k+'@'+o:k]||ZH[k]
 }
@@ -2772,6 +2924,7 @@ function lgInit(){
     if(root){
       bar()
       selChip()
+      if(typeof simUI==='function')simUI()
       if(xcOn())xcBuild(1)
     }
   }
@@ -3223,7 +3376,7 @@ function load(txt,nm){if(CPK?.t===F.paper)cpkClose();asNow();const d=typeof txt=
   const b=root.viewBox.baseVal;vb=rb(b.x,b.y,b.width,b.height);U=unitOf(root,vb.w);
   fit();stage.insertBefore(root,$('mGW'));
   ghostSync();
-  sel=[];ctx=root;undos=[];redos=[];pend=[];psHistoryLimited=false;dirty=false;svd=null;dv++;fh=null;gl=[];gp=gq=null;FQ.b=new Map;FQ.m=[];DI=null;asV=dv;
+  sel=[];ctx=root;undos=[];redos=[];pend=[];psHistoryLimited=false;dirty=false;svd=null;dv++;fh=null;gl=[];gp=gq=null;FQ.b=new Map;FQ.m=[];if(typeof simReset==='function')simReset();DI=null;asV=dv;
   mo=new MutationObserver(r=>add(pend,r));mo.observe(root,MOO);
   sizes();refresh();cmykChk(root);fgChk();
   if(!PDFS.opening&&typeof pdfBrowserFollow==='function')pdfBrowserFollow()}
@@ -10144,7 +10297,7 @@ function setSel(a,q){CR&&!(a.length===1&&a[0]===CR.s)&&cropOK();const s=new Set(
 function bar(){
   tabUI();
   const ns=!sel.length;
-  for(const[a,off]of[['undo',!undos.length],['redo',!redos.length],['again',!again||ns],['fgSwap',sel.length!==2],['gclr',!gl.length],...['paste','pfront','pback','pplace'].map(a=>[a,!clip]),...['copy','del','none','tint','sf','ss','lock',...Object.keys(LUT).map(n=>'tint'+n)].map(a=>[a,ns])])qa(a).disabled=off;
+  for(const[a,off]of[['undo',!undos.length],['redo',!redos.length],['again',!again||ns],['fgSwap',sel.length!==2],['gclr',!gl.length],...['paste','pfront','pback','pplace'].map(a=>[a,!clip]),...['copy','del','none','tint','sall','ssh','sf','ss','sfs','lock',...Object.keys(LUT).map(n=>'tint'+n)].map(a=>[a,ns])])qa(a).disabled=off;
   document.title=(tabDt(TI)?'• ':'')+name+' — svguest';
   doc();
   for(const[k,en,zh,arr]of[['undo','Undo','撤销',undos],['redo','Redo','重做',redos]]){
@@ -10272,7 +10425,7 @@ function hud(M){H.replaceChildren();qbQ();if(!root)return;rulers();
     mk('polygon',{points:p.join(' '),'data-h':'km',style:'fill:transparent;stroke:#1a73e8;stroke-width:1.5;cursor:move'},H);
     return['nw','ne','se','sw'].forEach((h,i)=>{const q=p[(i+1)%4];sq(p[i],9,'k'+h,B+`cursor:${i%2?'nesw':'nwse'}-resize`);sq([(p[i][0]+q[0])/2,(p[i][1]+q[1])/2],7,'k'+'nesw'[i],B+`cursor:${i%2?'ew':'ns'}-resize`)})}
   const HS='stroke:#1a73e8;stroke-width:1.5;stroke-opacity:.8';hov&&!M&&!D&&root.contains(hov)&&!sel.some(e=>e.contains(hov))&&(hovL?hovL.forEach(l=>mk('polyline',{points:l.map(q=>toS(q)).join(' '),style:'fill:none;'+HS},H)):hovB&&poly(hovB,HS));
-  D&&D.pv&&D.pv.forEach(b=>poly(b,'stroke:#1a73e8;stroke-opacity:.6'));FQ.b.forEach((b,t)=>b&&!sel.includes(t)&&poly(b,'fill:#ffd60040;stroke:#e0a800'));fgHud(poly);
+  D&&D.pv&&D.pv.forEach(b=>poly(b,D.t==='simArea'?'fill:#e8711a18;stroke:#e8711a;stroke-opacity:.85':'stroke:#1a73e8;stroke-opacity:.6'));FQ.b.forEach((b,t)=>b&&!sel.includes(t)&&poly(b,'fill:#ffd60040;stroke:#e0a800'));fgHud(poly);if(typeof simHud==='function')simHud(poly);
   cb&&poly(cb,'stroke:#999;stroke-dasharray:1 3');
   for(const b of sbs)poly(b,'stroke:#1a73e8;stroke-dasharray:2 2',M);
   D&&D.g&&D.g.forEach((g,i)=>{if(g==null)return;const q=toS({x:g,y:g})[i];mk('line',i?{x1:0,x2:'100%',y1:q,y2:q}:{x1:q,x2:q,y1:0,y2:'100%'},H).style.stroke='#e8711a'});
@@ -10394,7 +10547,7 @@ function panel(){paperPanel();popSync();const b=sb,v=(f,x)=>f.value=x==null||isN
   let ml=null;for(const s of sel.slice(0,50))if(ml=isGrp(s)?mlIn(s):ML.test(s.localName)&&s)break;
   for(const j of[0,1]){const i=ml&&refId(gcs(ml).getPropertyValue(MP[j*2])),b=i&&i.replace(/(?:_h\d+|_c[0-9a-f]{6})+$/gi,''),h=F['h'+j],k=F['k'+j];h.value=i?Object.keys(MK).find(t=>MK[t][0]===b)||'x':'';h.disabled=!ml;k.disabled=e?!i:!j;k.parentNode.classList.toggle('dis',k.disabled);v(k,i?hp(i):e||!j?null:pen.head)}
   qa('hsw').disabled=!ml;v(F.op,e&&gcs(e).opacity*100);const N=sel.length;$('mKind').textContent=!N?'Nothing selected':N>1?N+' objects':lyName(e);for(const x of P_NOS)x.classList.toggle('nos',!N);$('mTsec').classList.toggle('not',!t&&!ed);bkAuto();
-  hxS(F.fill,l&&(F.nofill.checked?'None':kf==='grad'?'Gradient':kf==='pat'?'Pattern':F.fill.value));hxS(F.stroke,l&&(F.nostroke.checked?'None':ks==='grad'?'Gradient':ks==='pat'?'Pattern':F.stroke.value));hxS(F.tc,t&&F.tc.value)}
+  hxS(F.fill,l&&(F.nofill.checked?'None':kf==='grad'?'Gradient':kf==='pat'?'Pattern':F.fill.value));hxS(F.stroke,l&&(F.nostroke.checked?'None':ks==='grad'?'Gradient':ks==='pat'?'Pattern':F.stroke.value));hxS(F.tc,t&&F.tc.value);if(typeof simUI==='function')simUI()}
 // mlIn(g): g's first path, line or polyline outside defs and the like: a native query, walking leaves only when that
 // found one inside defs (the leaf walk with a script filter over 50 groups visited ~25k nodes per refresh on svglite
 // files); cached per group and structure version, since only adding or removing nodes changes the answer
@@ -10722,10 +10875,10 @@ function lnk(){if(!root)return;for(const c of lkAll()){if(!root.contains(c))cont
 let tool='sel',G=null; // the current tool (data-t); the nodes lifted into the ghost during a drag
 const GWL=!/AppleWebKit/.test(navigator.userAgent)||/Chrome|Chromium|Edg/.test(navigator.userAgent); // the ghost may be composited
 const touches=(e,R)=>{const L=outl(e);return!L||L.some(l=>l.length===1?inR(l[0],R):l.some((q,i)=>i&&sr(l[i-1],q,R)))};
-// esc(): Esc's ladder: crop, Layers window, drag, point editing, tool, then up one group
-function esc(){if(CR)return cropX();if(Pop.x)return popX();if(G){lkRs(D);ghostOff();D=null}else if(ped){ped=null;hud()}else if(tool!=='sel')setTool('sel');else if(!top_(ctx)){const c=ctx;ctx=c.parentNode;setSel([c])}else setSel([])}
+// esc(): Esc's ladder: select-similar mode, crop, Layers window, drag, point editing, tool, then up one group
+function esc(){if(SIM.mode)return simCancel(1);if(CR)return cropX();if(Pop.x)return popX();if(G){lkRs(D);ghostOff();D=null}else if(ped){ped=null;hud()}else if(tool!=='sel')setTool('sel');else if(!top_(ctx)){const c=ctx;ctx=c.parentNode;setSel([c])}else setSel([])}
 // setTool(t): switches tool (applying an open crop)
-function setTool(t){CR&&t!=='crop'&&cropOK();tool=t;const v=$('mTools').querySelector(`.menu [data-t="${t}"]`),g=v&&v.closest('.dd').firstChild;g&&g.dataset.t!==t&&(g.dataset.t=t,g.parentNode.classList.contains('gr')||g.firstChild.replaceWith(v.firstChild.cloneNode(true)));$('mTools').querySelectorAll('[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===t));$('mCap').style.cursor=t==='sel'?'default':t==='text'?'text':'crosshair';t==='crop'&&!CR&&sel.length===1&&sel[0].localName==='image'&&cropGo(sel[0])}
+function setTool(t){if(SIM.mode)simCancel();CR&&t!=='crop'&&cropOK();tool=t;const v=$('mTools').querySelector(`.menu [data-t="${t}"]`),g=v&&v.closest('.dd').firstChild;g&&g.dataset.t!==t&&(g.dataset.t=t,g.parentNode.classList.contains('gr')||g.firstChild.replaceWith(v.firstChild.cloneNode(true)));$('mTools').querySelectorAll('[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===t));$('mCap').style.cursor=t==='sel'?'default':t==='text'?'text':'crosshair';t==='crop'&&!CR&&sel.length===1&&sel[0].localName==='image'&&cropGo(sel[0])}
 
 function ghostOn(){
   if(GWL)gw.classList.add('dr');
@@ -10780,6 +10933,11 @@ let D=null,mouse=null,space=false; // the drag in progress (D.t its kind); the l
 function down(e){if(!root||e.target.closest('.ed'))return;finish(true);document.activeElement?.blur();const p=vp(e),u=toU(p),h=/^(rect|ellipse|wedge|text)$/.test(tool)||LNT.test(tool)||tool in FLW?null:e.target.dataset?.h,cap=()=>view.setPointerCapture(e.pointerId);mouse=p;
   if(e.button===1||e.button===0&&space){D={t:'pan',p,tx,ty};return cap()}
   if(e.button)return;
+  if(SIM.mode){
+    if(SIM.mode.k==='pick')return simPickDown(e);
+    D={t:'simArea',p,u,tch:e.altKey!==opts.touch,spec:SIM.mode.spec,samples:SIM.mode.samples,label:SIM.mode.label};
+    return cap();
+  }
   if(tool==='crop'&&!CR){const t=hit(e),im=t&&t.closest('image')||sel.length===1&&sel[0].localName==='image'&&sel[0];if(!im)return msg('Click a photo to crop it');ctx=im.parentNode;setSel([im]);cropGo(im)}
   if(CR){const q=CR.m.inverse().transformPoint(u),b=CR.ib,r=CR.r,c=h&&h[0]==='k'?h.slice(1):'';if(c||q.x>=b.x&&q.x<=b.x+b.w&&q.y>=b.y&&q.y<=b.y+b.h){D={t:'ck',h:c==='m'&&r.w>=b.w&&r.h>=b.h?'':c,p,q0:q,r0:{...r}};return cap()}cropOK()}
   if(tool==='drop'){const t=hit(e),l=t&&(t.closest('text')||t);if(!l)return;if(e.altKey)return sty?(styPaste([l]),msg('Applied the picked style')):msg('Click an object first to pick its style');
@@ -10795,7 +10953,7 @@ function down(e){if(!root||e.target.closest('.ed'))return;finish(true);document.
   const t0=hit(e),w=cmd(e),lb=w||e.shiftKey?null:stLb(t0),t=lb?fgT(lb)[0]:t0;
   const bg=t&&!e.shiftKey&&bd(t);if(!t||e.shiftKey||bg){D={t:'band',p,u,add:e.shiftKey,h:t,w,tch:e.altKey!==opts.touch,bg:bg&&t};return cap()}
   const[ob,c]=grab(t,w),was=sel.some(s=>s.contains(t)),pre=sel[0];if(!was){ctx=c;setSel([ob])}D={t:'move',p,u,el:ob,c,was,pre,lb};cap()}
-function move(e){if(!root)return;const p=vp(e),u=toU(p);mouse=p;p[0]>=0&&p[1]>=0&&p[0]<=view.clientWidth&&p[1]<=view.clientHeight&&(p[0]>view.clientWidth-28||p[1]>view.clientHeight-28)&&sbWake();posT(`${((u.x-vb.x)*U).toFixed(1)}, ${((u.y-vb.y)*U).toFixed(1)} mm`);if(!D){hoverAt(e);return rulers()}D.t!=='pan'&&(edgeE=e,edgeR||(edgeR=requestAnimationFrame(edgeTick)));
+function move(e){if(!root)return;const p=vp(e),u=toU(p);mouse=p;p[0]>=0&&p[1]>=0&&p[0]<=view.clientWidth&&p[1]<=view.clientHeight&&(p[0]>view.clientWidth-28||p[1]>view.clientHeight-28)&&sbWake();posT(`${((u.x-vb.x)*U).toFixed(1)}, ${((u.y-vb.y)*U).toFixed(1)} mm`);if(!D){if(SIM.mode&&SIM.mode.k==='pick')simPickHover(e);else hoverAt(e);return rulers()}D.t!=='pan'&&(edgeE=e,edgeR||(edgeR=requestAnimationFrame(edgeTick)));
   let dx=p[0]-D.p[0],dy=p[1]-D.p[1];
   if(D.t==='pan'){tx=D.tx+dx;ty=D.ty+dy;return place()}
   if(!D.on){if(hypot(dx,dy)<3)return;D.on=1;D.t==='move'&&snapSet();/^(move|sc|rot)$/.test(D.t)&&(lkPre(),fgPre(),ghostOn())}
@@ -10823,14 +10981,14 @@ function move(e){if(!root)return;const p=vp(e),u=toU(p);mouse=p;p[0]>=0&&p[1]>=0
     M=about(S(sx||1e-3,sy||1e-3),ax,ay)}
   else if(D.t==='rot'){const cx=b.x+b.w/2,cy=b.y+b.h/2;let a=(atan2(u.y-cy,u.x-cx)-atan2(D.u.y-cy,D.u.x-cx))*180/PI;if(e.shiftKey)a=round(a/15)*15;M=about(Rot(a),cx,cy)}
   else{e.shiftKey&&/^(line|arrow|inhibit|brace)$/.test(D.t)&&([dx,dy]=q45(dx,dy));
-    if(e.shiftKey&&(/rect|ellipse/.test(D.t)||D.t in FLW)){const m=max(abs(dx),abs(dy));dx=dx<0?-m:m;dy=dy<0?-m:m}D.q=[D.p[0]+dx,D.p[1]+dy];D.sp=null;if(!e.shiftKey&&D.t!=='band'){const ln=LNT.test(D.t),[s,g,o]=ln?lsn(toU(D.q),e,D.os===undefined?D.os=snapT():D.os):gsn(toU(D.q),e);D.q=toS(s);D.g=g;D.sp=o||null;ln&&(D.pm=1,msg(o?'On '+SNK[o.k]:''))}D.t==='band'&&bandPrev();return hud()}
+    if(e.shiftKey&&(/rect|ellipse/.test(D.t)||D.t in FLW)){const m=max(abs(dx),abs(dy));dx=dx<0?-m:m;dy=dy<0?-m:m}D.q=[D.p[0]+dx,D.p[1]+dy];D.sp=null;if(!e.shiftKey&&D.t!=='band'&&D.t!=='simArea'){const ln=LNT.test(D.t),[s,g,o]=ln?lsn(toU(D.q),e,D.os===undefined?D.os=snapT():D.os):gsn(toU(D.q),e);D.q=toS(s);D.g=g;D.sp=o||null;ln&&(D.pm=1,msg(o?'On '+SNK[o.k]:''))}if(D.t==='band')bandPrev();else if(D.t==='simArea')simAreaPrev();return hud()}
   lkPv(M);fgPv(M);D.M=M;const gt=S(Z).multiply(T(-vb.x,-vb.y)).multiply(M).multiply(T(vb.x,vb.y)).multiply(S(1/Z)).toString();gw.style.transform=gt;dpGhostMv(gt);hud(M)}
 // snapSet(): the snap targets of a move drag (D.s0, D.sn)
 function snapSet(){const o=new Set(sel),c=cands(top_(ctx)?root:ctx,1).filter(e=>!o.has(e)),X=[vb.x,vb.x+vb.w/2,vb.x+vb.w],Y=[vb.y,vb.y+vb.h/2,vb.y+vb.h];
   c.length<500&&memoize(()=>c.forEach(e=>{const b=bbox(e);b&&(X.push(b.x,b.x+b.w/2,b.x+b.w),Y.push(b.y,b.y+b.h/2,b.y+b.h))}));for(const G of gl)(G.h?X:Y).push(G.v);D.s0=sb;D.sn=[X,Y]}
 const tog=(t,w)=>{let[ob,c]=grab(t,w);const o=sel.find(s=>s!==ob&&s.contains(ob));o?ob=o:ctx=c;setSel(sel.includes(ob)?sel.filter(x=>x!==ob):[...sel,ob])};
 function up(ev){if(!D)return;const d=D;D=null;cancelAnimationFrame(edgeR);edgeR=0;clearTimeout(d.pvT);d.pm&&msg('');why=(d.on||!/^(move|sc|rot)$/.test(d.t))&&{move:ev&&ev.altKey?'Duplicate':'Move',sc:'Scale',rot:'Rotate',pt:'Move line end',anc:'Edit point',rad:'Round corners',rect:'Draw rectangle',ellipse:'Draw ellipse',line:'Draw line',arrow:'Draw arrow',inhibit:'Draw inhibition',wedge:'Draw wedge',elbow:'Draw connector',brace:'Draw brace',bend:'Bend line',elb:'Move elbow'}[d.t]||(d.t in FLW?'Draw shape':'');
-  if(d.t==='pan')return;if(d.t==='ck')return d.on&&hud();
+  if(d.t==='pan')return;if(d.t==='simArea')return simAreaUp(d);if(d.t==='ck')return d.on&&hud();
   if(/^(rad|pt|anc|bend|elb)$/.test(d.t)){d.t==='pt'&&d.on&&lkSet(d.e,d.i,d.sp);return commit()}
   if(/^(sc|rot)$/.test(d.t)&&!d.on&&ev&&ev.shiftKey){const t=hit(ev);t&&tog(t,cmd(ev));return hud()}
   if(d.t==='sc'&&!d.on&&d.h.length===2){const e=sel.length===1&&sel[0];e&&pmodel(e)?(ped=e,msg(PM)):msg(e&&e.localName==='text'?'Text has no points to move; drag a side handle to re-wrap it':'Select one shape to move its points');return hud()}
@@ -10842,7 +11000,7 @@ function up(ev){if(!D)return;const d=D;D=null;cancelAnimationFrame(edgeR);edgeR=
       let got=memoize(()=>boxed(root,R,d.tch));d.w&&(got=order(got.map(x=>pick(x)[0])));setSel(d.add?[...sel,...got]:got,1);const ps=new Set(sel.map(x=>x.parentNode));ctx=ps.size===1?[...ps][0]:root;refresh()}
     else if(d.bg){const[ob,c]=grab(d.bg,d.w);ctx=c;setSel([ob])}else if(d.add&&d.h)tog(d.h,d.w);else if(!d.add){ctx=root;setSel([])}return hud()}
   if(d.q)create(d.t,toU(d.p),toU(d.q),[d.sp0,d.sp]);else if(d.t==='num'){const u=toU(d.p),r=2.5/U;create('num',{x:u.x-r,y:u.y-r},{x:u.x+r,y:u.y+r})}else hud();d.t==='num'&&setTool('num')}
-function dbl(e){if(CR)return cropOK();if(!root||tool!=='sel'||e.target.closest('.ed'))return;clearTimeout(stT);const t=hit(e),q=t&&t.closest('text');if(q)return edit(q,t,undefined,0,e);if(t&&!(cmd(e)||e.shiftKey||e.altKey)&&stDbl(t))return stText(t,e);if(t&&!(cmd(e)||e.shiftKey||e.altKey)&&pmodel(t)){ctx=t.parentNode;setSel([t]);ped=t;hud();msg(PM)}}
+function dbl(e){if(SIM.mode)return;if(CR)return cropOK();if(!root||tool!=='sel'||e.target.closest('.ed'))return;clearTimeout(stT);const t=hit(e),q=t&&t.closest('text');if(q)return edit(q,t,undefined,0,e);if(t&&!(cmd(e)||e.shiftKey||e.altKey)&&stDbl(t))return stText(t,e);if(t&&!(cmd(e)||e.shiftKey||e.altKey)&&pmodel(t)){ctx=t.parentNode;setSel([t]);ped=t;hud();msg(PM)}}
 
 // ══ 19 Drawing ════
 // create() turns a drag into a shape in curParent() and attaches connector ends; MK/mark() hold the markers.
@@ -11598,8 +11756,7 @@ function anchor(v){const ts=selTexts();if(!ts.length)return;const fa={start:0,mi
     for(const[e,x]of nx)x.length&&e.setAttribute('x',x.map(fc).join(' '))}
   commit()}
 const lf0=()=>sel[0]&&(isGrp(sel[0])?leaf(sel[0],()=>1):sel[0]),ptw=e=>sc(ctm(e))*U*PT;
-function alike(p){const l=lf0();if(!l)return msg('Select an object first');const v=gcs(l)[p],t=l.localName==='text',o=klea(root).filter(e=>(e.localName==='text')===t&&!lkd(e)&&gcs(e)[p]===v),ps=new Set(o.map(e=>e.parentNode));
-  ctx=ps.size===1?[...ps][0]:root;setSel(o);msg(`Selected ${nObj(o.length)} with ${p} ${/^rgb/.test(v)?hex(v):v}`)}
+function alike(p){simMenu(p==='fill'?'fill':'stroke')}
 let sty=null;const PS=['fill','fill-opacity','stroke','stroke-opacity','stroke-linecap','stroke-linejoin'];
 function styCopy(l=lf0()){if(!l)return;const c=gcs(l),w=parseFloat(c.strokeWidth)||1;
   sty={p:PS.map(p=>[p,/^rgb/.test(c[p])?hex(c[p]):c[p]]),w:w*ptw(l),d:c.strokeDasharray==='none'?0:c.strokeDasharray.split(/[\s,]+/).map(x=>parseFloat(x)/w),t:l.localName==='text'&&[family(c),c.fontWeight,c.fontStyle,tsize(l)]}}
@@ -11639,6 +11796,1214 @@ function flipSel(h){
   applyM(M)
   stp(h?'Flip horizontal':'Flip vertical')
   commit()
+}
+// ══ 25b Select similar ════
+// ── Read-only matching engine for Select › Same … and Properties › Select similar. Normalises geometry in root
+// coordinates (so PDF/matplotlib <path> rectangles, circles, lines and polygons match their primitive equivalents
+// across transforms), visual stroke width (pt via ctm), normalised dashes, markers, paints with alpha, text styles/
+// content and composite <g> groups. Supports four scopes: whole figure, current group, inside selection (with
+// pick-a-sample or reusable pinned scope) and drag-an-area, plus budgeted HUD previews on hover.
+const SIM={
+  scope:'all', // 'all' | 'group' | 'sel' | 'area'
+  pin:[], // pinned selection elements when the user locks a reusable search scope
+  mode:null, // active canvas interaction: null | {k:'pick'|'area',key,spec,label,pool,samples}
+  pv:[], // HUD preview boxes for matched objects (capped at 300)
+  pvPool:[], // HUD outline boxes for the candidate pool during pick mode
+  pvN:null, // live preview match count shown beside the section title
+  customN:null, // live count shown on the Custom filter Select matching button
+  hovT:0, // hover preview debounce timer
+  pickT:0, // pick-mode hover throttle timer
+  pickEl:null // last hovered candidate element during pick mode
+};
+const SIM_PRE={
+  id:{preset:'id',shape:'exact',size:true,fill:true,fillOp:true,stroke:true,strokeOp:true,sw:true,dash:true,cap:true,head:true,op:true,font:true,fsize:true,fstyle:true,text:true,groupMatch:true},
+  shape:{preset:'shape',shape:'contour',groupMatch:true},
+  fill:{preset:'fill',fill:true,fillOp:true},
+  stroke:{preset:'stroke',stroke:true,strokeOp:true,sw:true,dash:true,head:true},
+  fs:{preset:'fs',fill:true,fillOp:true,stroke:true,strokeOp:true,sw:true,dash:true,head:true}
+};
+const SIM_SC=[
+  ['all','All','全图','Search across the whole figure'],
+  ['group','Group','组内','Search only inside the current group'],
+  ['sel','Sel','选区','Filter inside the current selection (or pinned scope)'],
+  ['area','Area','框选','Select a sample, then drag a box on the canvas to match inside it']
+];
+const SIM_LAB={id:'Identical',shape:'Same shape',fill:'Same fill',stroke:'Same stroke',fs:'Same fill & stroke',custom:'Custom filter'};
+const SIM_PV_CAP=300; // max preview boxes drawn on the HUD
+const SIM_BUDGET=25; // ms budget for live hover and custom count previews
+
+function simNum(v,d){
+  const n=parseFloat(v);
+  return isFinite(n)?n:d;
+}
+function simNear(a,b,rel,absTol){
+  return abs(a-b)<=max(absTol,rel*max(abs(a),abs(b)));
+}
+function simPaint(val,opStr){
+  if(!val||val==='none'||val==='transparent')return{k:'none'};
+  const id=refId(val);
+  if(id)return{k:'url',id,a:simNum(opStr,1)};
+  const m=/rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)(?:\s*,\s*([\d.]+))?\s*\)/.exec(val);
+  if(m){
+    const r=+m[1],g=+m[2],b=+m[3],a=(m[4]!=null?+m[4]:1)*simNum(opStr,1);
+    if(a<=1e-4)return{k:'none'};
+    return{k:'rgb',r,g,b,a};
+  }
+  return{k:'raw',v:val,a:simNum(opStr,1)};
+}
+function simPaintEq(a,b,withAlpha){
+  if(a.k!==b.k)return false;
+  if(a.k==='none')return true;
+  if(withAlpha&&abs(a.a-b.a)>0.025)return false;
+  if(a.k==='rgb')return abs(a.r-b.r)<=1.5&&abs(a.g-b.g)<=1.5&&abs(a.b-b.b)<=1.5;
+  if(a.k==='url')return a.id===b.id;
+  return a.v===b.v;
+}
+function simDash(cs){
+  const d=cs.strokeDasharray;
+  if(!d||d==='none')return null;
+  const w=parseFloat(cs.strokeWidth)||1;
+  const arr=d.trim().split(/[\s,]+/).map(parseFloat).filter(x=>isFinite(x)&&x>=0);
+  if(!arr.length||arr.every(x=>x===0))return null;
+  const norm=arr.length%2?[...arr,...arr]:arr;
+  return norm.map(x=>x/w);
+}
+function simDashEq(a,b){
+  if(!a&&!b)return true;
+  if(!a||!b||a.length!==b.length)return false;
+  for(let i=0;i<a.length;i++){
+    if(!simNear(a[i],b[i],0.1,0.1))return false;
+  }
+  return true;
+}
+function simHeadId(v){
+  const id=refId(v);
+  if(!id)return'';
+  return id.replace(/(?:_c[0-9a-f]{6})+$/gi,'');
+}
+function simHeads(cs){
+  return[simHeadId(cs.markerStart),simHeadId(cs.markerMid),simHeadId(cs.markerEnd)];
+}
+function simHeadsEq(a,b){
+  return a[0]===b[0]&&a[1]===b[1]&&a[2]===b[2];
+}
+function simCtm(e){
+  return e.hasAttribute('transform')?pm(e).multiply(lm(e)):pm(e);
+}
+// simCleanPoly(pts): strips duplicate consecutive, closing and collinear vertices from a closed polygon
+function simCleanPoly(pts){
+  if(pts.length<3)return pts;
+  let minX=1/0,minY=1/0,maxX=-1/0,maxY=-1/0;
+  for(const p of pts){
+    if(p.x<minX)minX=p.x;
+    if(p.y<minY)minY=p.y;
+    if(p.x>maxX)maxX=p.x;
+    if(p.y>maxY)maxY=p.y;
+  }
+  const eps=max(1e-5,1e-4*max(maxX-minX,maxY-minY));
+  const out=[];
+  for(const p of pts){
+    const l=out.at(-1);
+    if(!l||hypot(p.x-l.x,p.y-l.y)>eps)out.push(p);
+  }
+  while(out.length>1&&hypot(out[0].x-out.at(-1).x,out[0].y-out.at(-1).y)<=eps)out.pop();
+  if(out.length<3)return out;
+  const clean=[];
+  for(let i=0;i<out.length;i++){
+    const a=out[(i+out.length-1)%out.length],b=out[i],c=out[(i+1)%out.length];
+    const ux=b.x-a.x,uy=b.y-a.y,vx=c.x-b.x,vy=c.y-b.y;
+    const lu=hypot(ux,uy),lv=hypot(vx,vy);
+    const cross=abs(ux*vy-uy*vx),dot=ux*vx+uy*vy;
+    if(lu>eps&&lv>eps&&dot>0&&cross<=1e-3*lu*lv)continue;
+    clean.push(b);
+  }
+  return clean.length>=3?clean:out;
+}
+function simLineGeom(p0,p1,sg){
+  const dx=p1.x-p0.x,dy=p1.y-p0.y,L=hypot(dx,dy);
+  return{kind:sg?'sg:'+sg:'line',shapeType:'line',w:abs(dx),h:abs(dy),dx,dy,L,closed:false};
+}
+function simPolyGeom(rawPts,sg){
+  const V=simCleanPoly(rawPts);
+  if(V.length<3){
+    if(V.length===2)return simLineGeom(V[0],V[1],sg);
+    return{kind:sg?'sg:'+sg:'path:c',shapeType:'path',w:0,h:0,cmds:'M',rel:[],S:1,closed:true};
+  }
+  let minX=1/0,minY=1/0,maxX=-1/0,maxY=-1/0;
+  for(const p of V){
+    if(p.x<minX)minX=p.x;
+    if(p.y<minY)minY=p.y;
+    if(p.x>maxX)maxX=p.x;
+    if(p.y>maxY)maxY=p.y;
+  }
+  const w=maxX-minX,h=maxY-minY,S=max(w,h)||1;
+  if(V.length===4&&!sg){
+    let axis=true;
+    for(let i=0;i<4;i++){
+      const a=V[i],b=V[(i+1)%4];
+      if(abs(b.x-a.x)>0.02*S&&abs(b.y-a.y)>0.02*S){
+        axis=false;
+        break;
+      }
+    }
+    if(axis&&w>1e-5&&h>1e-5){
+      return{kind:'rect',shapeType:'rect',w,h,rad:null,vrx:0,vry:0,closed:true};
+    }
+  }
+  // Canonicalise winding (positive signed area) and starting vertex (top-most, then left-most)
+  let area=0;
+  for(let i=0;i<V.length;i++){
+    const a=V[i],b=V[(i+1)%V.length];
+    area+=a.x*b.y-b.x*a.y;
+  }
+  const P=area<0?V.slice().reverse():V.slice();
+  let best=0;
+  for(let i=1;i<P.length;i++){
+    const dy=P[i].y-P[best].y;
+    if(dy<-0.015*S||abs(dy)<=0.015*S&&P[i].x<P[best].x)best=i;
+  }
+  const rel=[];
+  for(let i=0;i<P.length;i++){
+    const p=P[(best+i)%P.length];
+    rel.push(p.x-minX,p.y-minY);
+  }
+  let kind=sg?'sg:'+sg:'poly:'+P.length;
+  if(!sg){
+    if(P.length===3)kind='triangle';
+    else if(P.length===4){
+      const d0=abs(P[0].x-P[2].x)<=0.04*S&&abs(P[1].y-P[3].y)<=0.04*S;
+      const d1=abs(P[1].x-P[3].x)<=0.04*S&&abs(P[0].y-P[2].y)<=0.04*S;
+      kind=d0||d1?'diamond':'quad';
+    }
+  }
+  return{kind,shapeType:'poly',w,h,n:P.length,rel,S,closed:true};
+}
+// simTryEllipsePath(o,M,sg): recognises PDF/Cairo 4-cubic-Bezier or 2/4-arc closed circles and ellipses
+function simTryEllipsePath(o,M,sg){
+  if(o.length<3||o[0].c!=='M')return null;
+  const pts=[];
+  let x=o[0].p[0],y=o[0].p[1],sx=x,sy=y,cc=0,ac=0,closed=false;
+  for(let i=1;i<o.length;i++){
+    const s=o[i];
+    if(s.c==='Z'){
+      closed=true;
+      continue;
+    }
+    if(s.c==='M')return null;
+    if(s.c==='C'){
+      cc++;
+      const p=s.p;
+      for(let k=1;k<=4;k++){
+        const t=k/4,u=1-t;
+        const px=u*u*u*x+3*u*u*t*p[0]+3*u*t*t*p[2]+t*t*t*p[4];
+        const py=u*u*u*y+3*u*u*t*p[1]+3*u*t*t*p[3]+t*t*t*p[5];
+        pts.push(M.transformPoint({x:px,y:py}));
+      }
+      x=p[4];
+      y=p[5];
+    }else if(s.c==='A'){
+      ac++;
+      for(const q of arcPts(x,y,s.p))pts.push(M.transformPoint(q));
+      x=s.p[5];
+      y=s.p[6];
+    }else if(s.c==='L'){
+      // Allow a tiny degenerate closing segment before Z
+      if(hypot(s.p[0]-sx,s.p[1]-sy)>1e-2&&hypot(s.p[0]-x,s.p[1]-y)>1e-2)return null;
+      x=s.p[0];
+      y=s.p[1];
+    }else return null;
+  }
+  if(!closed&&hypot(x-sx,y-sy)>0.5)return null;
+  if(!((cc===4&&ac===0)||(ac>=2&&ac<=4&&cc===0)))return null;
+  if(pts.length<8)return null;
+  let minX=1/0,minY=1/0,maxX=-1/0,maxY=-1/0;
+  for(const p of pts){
+    if(p.x<minX)minX=p.x;
+    if(p.y<minY)minY=p.y;
+    if(p.x>maxX)maxX=p.x;
+    if(p.y>maxY)maxY=p.y;
+  }
+  const w=maxX-minX,h=maxY-minY,rx=w/2,ry=h/2;
+  if(!(rx>1e-4&&ry>1e-4))return null;
+  const cx=(minX+maxX)/2,cy=(minY+maxY)/2;
+  let qMask=0;
+  for(const p of pts){
+    const nx=(p.x-cx)/rx,ny=(p.y-cy)/ry;
+    if(abs(nx*nx+ny*ny-1)>0.08)return null;
+    qMask|=1<<((nx>=0?1:0)+(ny>=0?2:0));
+  }
+  if(qMask!==15)return null;
+  const isCirc=abs(rx-ry)<=0.03*max(rx,ry);
+  return{kind:sg?'sg:'+sg:isCirc?'circle':'ellipse',shapeType:isCirc?'circle':'ellipse',w,h,closed:true};
+}
+// simGeom(e): canonical geometry descriptor of leaf e in root user coordinates
+function simGeom(e){
+  const tag=e.localName,sg=e.getAttribute('data-sg-shape')||'';
+  if(tag==='text')return{kind:'text',shapeType:'text',w:null,h:null,closed:false};
+  const M=simCtm(e),tp=(x,y)=>M.transformPoint({x,y}),v=a=>e[a].baseVal.value;
+  if(tag==='image'){
+    const x=v('x'),y=v('y'),iw=v('width'),ih=v('height');
+    const b=pb([[x,y],[x+iw,y],[x+iw,y+ih],[x,y+ih]],M);
+    const href=e.getAttribute('href')||e.getAttributeNS(NS.xlink,'href')||'';
+    return{kind:'image',shapeType:'image',w:b.w,h:b.h,href,closed:true};
+  }
+  if(tag==='use'){
+    const href=e.getAttribute('href')||e.getAttributeNS(NS.xlink,'href')||'';
+    return{kind:'use:'+href,shapeType:'use',w:null,h:null,href,lin:[M.a,M.b,M.c,M.d],closed:false};
+  }
+  if(tag==='circle'||tag==='ellipse'){
+    const rx=v(tag==='circle'?'r':'rx'),ry=v(tag==='circle'?'r':'ry');
+    const ux=M.a*rx,uy=M.b*rx,vx=M.c*ry,vy=M.d*ry;
+    const ru=hypot(ux,uy),rv=hypot(vx,vy),dot=ux*vx+uy*vy;
+    const w=2*hypot(M.a*rx,M.c*ry),h=2*hypot(M.b*rx,M.d*ry);
+    const isCirc=ru>0&&abs(ru-rv)<=0.025*max(ru,rv)&&abs(dot)<=0.025*ru*rv;
+    if(isCirc)return{kind:sg?'sg:'+sg:'circle',shapeType:'circle',w,h,closed:true};
+    const axis=abs(M.b)<=1e-3*max(1,abs(M.a))&&abs(M.c)<=1e-3*max(1,abs(M.d))||abs(M.a)<=1e-3*max(1,abs(M.b))&&abs(M.d)<=1e-3*max(1,abs(M.c));
+    if(axis)return{kind:sg?'sg:'+sg:'ellipse',shapeType:'ellipse',w,h,closed:true};
+    // Rotated ellipse: sample 12 points in root space so tilt is preserved
+    const cx=v('cx'),cy=v('cy'),pts=[];
+    let minX=1/0,minY=1/0,maxX=-1/0,maxY=-1/0;
+    for(let i=0;i<12;i++){
+      const a=i*PI/6,p=tp(cx+rx*cos(a),cy+ry*sin(a));
+      pts.push(p);
+      if(p.x<minX)minX=p.x;
+      if(p.y<minY)minY=p.y;
+      if(p.x>maxX)maxX=p.x;
+      if(p.y>maxY)maxY=p.y;
+    }
+    const rel=[];
+    for(const p of pts)rel.push(p.x-minX,p.y-minY);
+    return{kind:sg?'sg:'+sg:'ellipse',shapeType:'path',w:maxX-minX,h:maxY-minY,cmds:'ELL12',rel,S:max(maxX-minX,maxY-minY)||1,closed:true};
+  }
+  if(tag==='rect'){
+    const[x,y,rw,rh,rx0]=rgeo(e);
+    const ry0=e.hasAttribute('ry')?e.ry.baseVal.value:rx0;
+    const rx=min(rx0,rw/2),ry=min(ry0,rh/2);
+    const axis0=abs(M.b)<=1e-3*max(1,abs(M.a))&&abs(M.c)<=1e-3*max(1,abs(M.d));
+    const axis90=abs(M.a)<=1e-3*max(1,abs(M.b))&&abs(M.d)<=1e-3*max(1,abs(M.c));
+    if(axis0||axis90){
+      const b=pb([[x,y],[x+rw,y],[x+rw,y+rh],[x,y+rh]],M);
+      const sx=hypot(M.a,M.b),sy=hypot(M.c,M.d);
+      const vrx=axis0?rx*sx:ry*sy,vry=axis0?ry*sy:rx*sx;
+      const S=max(b.w,b.h)||1;
+      if(vrx>1e-4&&vry>1e-4&&abs(b.w-b.h)<=0.025*S&&2*vrx>=0.96*b.w&&2*vry>=0.96*b.h){
+        return{kind:sg?'sg:'+sg:'circle',shapeType:'circle',w:b.w,h:b.h,closed:true};
+      }
+      const rad=vrx>1e-4||vry>1e-4?[vrx/S,vry/S]:null;
+      return{kind:sg?'sg:'+sg:'rect',shapeType:'rect',w:b.w,h:b.h,rad,vrx,vry,closed:true};
+    }
+    if(rx<=1e-4&&ry<=1e-4){
+      return simPolyGeom([tp(x,y),tp(x+rw,y),tp(x+rw,y+rh),tp(x,y+rh)],sg);
+    }
+  }
+  if(tag==='line'){
+    return simLineGeom(tp(v('x1'),v('y1')),tp(v('x2'),v('y2')),sg);
+  }
+  const m=pmodel(e);
+  if(!m){
+    const b=bbox(e),raw=e.getAttribute(tag==='path'?'d':'points')||'';
+    const cl=tag==='polygon'||/[Zz]\s*$/.test(raw);
+    return{kind:sg?'sg:'+sg:tag,shapeType:'big',w:b?b.w:0,h:b?b.h:0,cmds:tag+':'+raw.length,closed:cl};
+  }
+  const o=m.o;
+  let sub=0,onlyL=true,hasZ=false;
+  for(const s of o){
+    if(s.c==='M')sub++;
+    else if(s.c==='Z')hasZ=true;
+    else if(s.c!=='L')onlyL=false;
+  }
+  const closed=tag==='polygon'||hasZ;
+  if(sub===1){
+    if(onlyL){
+      const pts=[];
+      for(const s of o){
+        if(s.c==='M'||s.c==='L')pts.push(tp(s.p[0],s.p[1]));
+      }
+      const cl=closed||pts.length>2&&hypot(pts[0].x-pts.at(-1).x,pts[0].y-pts.at(-1).y)<=1e-3;
+      if(!cl&&pts.length===2)return simLineGeom(pts[0],pts[1],sg);
+      if(cl)return simPolyGeom(pts,sg);
+    }else{
+      const elp=simTryEllipsePath(o,M,sg);
+      if(elp)return elp;
+    }
+  }
+  // General path / open polyline / multi-subpath shape
+  let cmds='',x=0,y=0,sx=0,sy=0;
+  const raw=[];
+  for(const s of o){
+    if(s.c==='Z'){
+      cmds+='Z';
+      x=sx;
+      y=sy;
+      continue;
+    }
+    if(s.c==='A'){
+      cmds+='A';
+      for(const q of arcPts(x,y,s.p)){
+        const pt=tp(q.x,q.y);
+        raw.push(pt.x,pt.y);
+      }
+      x=s.p[5];
+      y=s.p[6];
+      continue;
+    }
+    cmds+=s.c;
+    for(let i=0;i<s.p.length;i+=2){
+      const pt=tp(s.p[i],s.p[i+1]);
+      raw.push(pt.x,pt.y);
+    }
+    x=s.p.at(-2);
+    y=s.p.at(-1);
+    if(s.c==='M'){
+      sx=x;
+      sy=y;
+    }
+  }
+  let minX=1/0,minY=1/0,maxX=-1/0,maxY=-1/0;
+  for(let i=0;i<raw.length;i+=2){
+    const px=raw[i],py=raw[i+1];
+    if(px<minX)minX=px;
+    if(py<minY)minY=py;
+    if(px>maxX)maxX=px;
+    if(py>maxY)maxY=py;
+  }
+  const w=isFinite(minX)?maxX-minX:0,h=isFinite(minY)?maxY-minY:0,S=max(w,h)||1;
+  const rel=new Array(raw.length);
+  for(let i=0;i<raw.length;i+=2){
+    rel[i]=raw[i]-minX;
+    rel[i+1]=raw[i+1]-minY;
+  }
+  const kind=sg?'sg:'+sg:!closed&&onlyL&&sub===1?'polyline':closed?'path:c':'path:o';
+  return{kind,shapeType:'path',w,h,cmds,rel,S,closed};
+}
+function simSizeOf(e,g){
+  if(g&&g.w!=null&&g.h!=null)return[g.w,g.h];
+  const b=bbox(e);
+  return b?[b.w,b.h]:[0,0];
+}
+function simSizeEq(wa,ha,wb,hb){
+  const tol=0.05/U;
+  return simNear(wa,wb,0.025,tol)&&simNear(ha,hb,0.025,tol);
+}
+function simPolyRelEq(a,b,sa,sb,tol){
+  const n=a.length>>1;
+  if(n!==b.length>>1)return false;
+  const shifts=n<=12?[0,1,n-1]:[0];
+  for(const sh of shifts){
+    let ok=true;
+    for(let i=0;i<n;i++){
+      const j=((i+sh)%n)*2;
+      if(abs(a[i*2]/sa-b[j]/sb)>tol||abs(a[i*2+1]/sa-b[j+1]/sb)>tol){
+        ok=false;
+        break;
+      }
+    }
+    if(ok)return true;
+  }
+  return false;
+}
+function simGeomEq(ga,gb,mode,dirMatters){
+  if(mode==='kind')return ga.kind===gb.kind;
+  if(ga.shapeType!==gb.shapeType)return false;
+  const st=ga.shapeType;
+  if(st==='text')return true;
+  if(st==='circle'){
+    if(mode==='exact')return simSizeEq(ga.w,ga.h,gb.w,gb.h);
+    return true;
+  }
+  if(st==='ellipse'){
+    const sa=max(ga.w,ga.h)||1,sb=max(gb.w,gb.h)||1;
+    if(!simNear(ga.w/sa,gb.w/sb,0.04,0.03)||!simNear(ga.h/sa,gb.h/sb,0.04,0.03))return false;
+    return mode!=='exact'||simSizeEq(ga.w,ga.h,gb.w,gb.h);
+  }
+  if(st==='rect'){
+    const sa=max(ga.w,ga.h)||1,sb=max(gb.w,gb.h)||1;
+    if(!simNear(ga.w/sa,gb.w/sb,0.03,0.025)||!simNear(ga.h/sa,gb.h/sb,0.03,0.025))return false;
+    if(!!ga.rad!==!!gb.rad)return false;
+    if(ga.rad&&(!simNear(ga.rad[0],gb.rad[0],0.08,0.02)||!simNear(ga.rad[1],gb.rad[1],0.08,0.02)))return false;
+    if(mode==='exact'){
+      if(!simSizeEq(ga.w,ga.h,gb.w,gb.h))return false;
+      if(ga.rad&&(!simNear(ga.vrx,gb.vrx,0.05,0.05/U)||!simNear(ga.vry,gb.vry,0.05,0.05/U)))return false;
+    }
+    return true;
+  }
+  if(st==='line'){
+    const la=ga.L||1,lb=gb.L||1;
+    const uxa=ga.dx/la,uya=ga.dy/la,uxb=gb.dx/lb,uyb=gb.dy/lb;
+    const same=abs(uxa-uxb)<=0.04&&abs(uya-uyb)<=0.04;
+    const opp=!dirMatters&&abs(uxa+uxb)<=0.04&&abs(uya+uyb)<=0.04;
+    if(!same&&!opp)return false;
+    return mode!=='exact'||simNear(ga.L,gb.L,0.025,0.05/U);
+  }
+  if(st==='poly'){
+    if(ga.n!==gb.n)return false;
+    if(!simPolyRelEq(ga.rel,gb.rel,ga.S,gb.S,0.035))return false;
+    return mode!=='exact'||simSizeEq(ga.w,ga.h,gb.w,gb.h);
+  }
+  if(st==='path'){
+    if(ga.cmds!==gb.cmds||ga.rel.length!==gb.rel.length)return false;
+    for(let i=0;i<ga.rel.length;i++){
+      if(abs(ga.rel[i]/ga.S-gb.rel[i]/gb.S)>0.035)return false;
+    }
+    return mode!=='exact'||simSizeEq(ga.w,ga.h,gb.w,gb.h);
+  }
+  if(st==='image'){
+    const sa=max(ga.w,ga.h)||1,sb=max(gb.w,gb.h)||1;
+    if(!simNear(ga.w/sa,gb.w/sb,0.03,0.025)||!simNear(ga.h/sa,gb.h/sb,0.03,0.025))return false;
+    if(mode==='exact')return ga.href===gb.href&&simSizeEq(ga.w,ga.h,gb.w,gb.h);
+    return true;
+  }
+  if(st==='use'){
+    if(ga.href!==gb.href)return false;
+    const a=ga.lin,b=gb.lin;
+    if(mode==='exact')return a.every((v,i)=>simNear(v,b[i],0.025,0.02));
+    const sa=hypot(a[0],a[1],a[2],a[3])||1,sb=hypot(b[0],b[1],b[2],b[3])||1;
+    return a.every((v,i)=>abs(v/sa-b[i]/sb)<=0.04);
+  }
+  if(ga.cmds!==gb.cmds)return false;
+  return mode!=='exact'||simSizeEq(ga.w,ga.h,gb.w,gb.h);
+}
+// simRefLeaf(e,spec): precomputes the reference leaf's geometry and style signature once
+function simRefLeaf(e,spec){
+  const cs=gcs(e),isT=e.localName==='text',isI=e.localName==='image',noFillTag=isI||e.localName==='line';
+  const swPt=parseFloat(cs.strokeWidth)*sc(simCtm(e))*U*PT||0;
+  const fill=noFillTag?{k:'none'}:simPaint(cs.fill,cs.fillOpacity);
+  const strokeRaw=isI?{k:'none'}:simPaint(cs.stroke,cs.strokeOpacity);
+  const stroke=strokeRaw.k!=='none'&&swPt<=1e-4?{k:'none'}:strokeRaw;
+  const heads=simHeads(cs);
+  const geo=spec.shape&&spec.shape!=='off'?simGeom(e):null;
+  const sz=spec.size?simSizeOf(e,geo):null;
+  return{
+    e,isT,isI,geo,sz,fill,stroke,swPt,
+    dash:stroke.k==='none'?null:simDash(cs),
+    cap:cs.strokeLinecap+'|'+cs.strokeLinejoin,
+    heads,dirMatters:heads[0]!==heads[2],
+    op:simNum(cs.opacity,1),
+    font:isT?family(cs).toLowerCase():'',
+    fsize:isT?tsize(e):0,
+    fstyle:isT?`${+cs.fontWeight>=600?1:0}|${cs.fontStyle==='italic'?1:0}|${/underline/.test(cs.textDecorationLine)?1:0}`:'',
+    txt:isT?(e.textContent||'').trim():''
+  };
+}
+function simSpecHasText(spec){
+  return!!(spec.font||spec.fsize||spec.fstyle||spec.text);
+}
+function simSpecHasPaint(spec){
+  return!!(spec.fill||spec.fillOp||spec.stroke||spec.strokeOp||spec.sw||spec.dash||spec.cap||spec.head);
+}
+function simSpecAny(spec){
+  return!!((spec.shape&&spec.shape!=='off')||spec.size||spec.op||simSpecHasPaint(spec)||simSpecHasText(spec));
+}
+function simLeafMatch(cand,ref,spec){
+  const isT=cand.localName==='text',isI=cand.localName==='image',noFillTag=isI||cand.localName==='line';
+  if(spec.preset==='id'){
+    if(isT!==ref.isT||isI!==ref.isI)return false;
+  }else if(simSpecHasText(spec)&&ref.isT){
+    if(!isT)return false;
+  }else if((!spec.shape||spec.shape==='off')&&simSpecHasPaint(spec)){
+    if(isT!==ref.isT)return false;
+    if(!ref.isI&&isI)return false;
+  }
+  if(spec.text&&ref.isT&&(cand.textContent||'').trim()!==ref.txt)return false;
+  let cg=null;
+  if(spec.shape&&spec.shape!=='off'){
+    cg=simGeom(cand);
+    if(!simGeomEq(cg,ref.geo,spec.shape,ref.dirMatters))return false;
+  }
+  if(spec.size&&spec.shape!=='exact'){
+    const[cw,ch]=simSizeOf(cand,cg);
+    if(!simSizeEq(cw,ch,ref.sz[0],ref.sz[1]))return false;
+  }
+  const cs=gcs(cand);
+  if(cs.display==='none'||cs.visibility==='hidden')return false;
+  if(spec.op&&abs(simNum(cs.opacity,1)-ref.op)>0.025)return false;
+  if(spec.fill||spec.fillOp){
+    const cf=noFillTag?{k:'none'}:simPaint(cs.fill,cs.fillOpacity);
+    if(spec.fill){
+      if(!simPaintEq(cf,ref.fill,!!spec.fillOp))return false;
+    }else if(abs(simNum(cs.fillOpacity,1)-(ref.fill.a??1))>0.025)return false;
+  }
+  if(spec.stroke||spec.strokeOp||spec.sw||spec.dash||spec.cap||spec.head){
+    const swPt=parseFloat(cs.strokeWidth)*sc(simCtm(cand))*U*PT||0;
+    const rawS=isI?{k:'none'}:simPaint(cs.stroke,cs.strokeOpacity);
+    const st=rawS.k!=='none'&&swPt<=1e-4?{k:'none'}:rawS;
+    if(spec.stroke){
+      if(!simPaintEq(st,ref.stroke,!!spec.strokeOp))return false;
+    }else if(spec.strokeOp){
+      if(abs(simNum(cs.strokeOpacity,1)-(ref.stroke.a??1))>0.025)return false;
+    }
+    const bothNone=st.k==='none'&&ref.stroke.k==='none';
+    if(!bothNone){
+      if(spec.sw){
+        if(st.k==='none'||ref.stroke.k==='none')return false;
+        if(!simNear(swPt,ref.swPt,0.03,0.03))return false;
+      }
+      if(spec.dash){
+        if(st.k==='none'||ref.stroke.k==='none')return false;
+        if(!simDashEq(simDash(cs),ref.dash))return false;
+      }
+      if(spec.cap){
+        if(st.k==='none'||ref.stroke.k==='none')return false;
+        if(cs.strokeLinecap+'|'+cs.strokeLinejoin!==ref.cap)return false;
+      }
+    }
+    if(spec.head&&!simHeadsEq(simHeads(cs),ref.heads))return false;
+  }
+  if(ref.isT&&isT){
+    if(spec.font&&family(cs).toLowerCase()!==ref.font)return false;
+    if(spec.fsize&&!simNear(tsize(cand),ref.fsize,0.02,0.1))return false;
+    if(spec.fstyle){
+      const fst=`${+cs.fontWeight>=600?1:0}|${cs.fontStyle==='italic'?1:0}|${/underline/.test(cs.textDecorationLine)?1:0}`;
+      if(fst!==ref.fstyle)return false;
+    }
+  }
+  return true;
+}
+// simWalk(node,leaves,groups,hasLock): collects visible, unlocked leaves and graphic <g> containers
+function simWalk(node,leaves,groups,hasLock){
+  for(let e=node.firstElementChild;e;e=e.nextElementSibling){
+    const tag=e.localName;
+    if(SKIP.test(tag))continue;
+    if(tag==='rect'&&e.getAttribute('data-sg-paper-background')==='1')continue;
+    if(hasLock&&e.getAttributeNS(NS.sodipodi,'insensitive')&&!isLayer(e))continue;
+    if(isGrp(e)){
+      if(gcs(e).display==='none')continue;
+      if(groups&&!isLayer(e))groups.push(e);
+      simWalk(e,leaves,groups,hasLock);
+      continue;
+    }
+    if(LF.test(tag)){
+      if(e.style.display==='none'||e.getAttribute('display')==='none')continue;
+      if(leaves)leaves.push(e);
+    }
+  }
+}
+function simPoolFrom(roots,needSet){
+  const hasLock=lkAny(),leaves=[],groups=[];
+  if(!needSet&&roots.length===1){
+    const r=roots[0];
+    if(r&&root.contains(r)&&(r===root||isGrp(r))){
+      if(r===root||(!hasLock||!lkd(r))&&gcs(r).display!=='none'){
+        if(r!==root&&!isLayer(r))groups.push(r);
+        simWalk(r,leaves,groups,hasLock);
+      }
+      return{leaves,groups,leafSet:null,groupSet:null};
+    }
+  }
+  const leafSet=new Set(),groupSet=new Set();
+  const addL=e=>{
+    if(leafSet.has(e)||e.localName==='rect'&&e.getAttribute('data-sg-paper-background')==='1')return;
+    if(hasLock&&lkd(e))return;
+    if(e.style.display==='none'||e.getAttribute('display')==='none')return;
+    leafSet.add(e);
+    leaves.push(e);
+  };
+  const addG=g=>{
+    if(groupSet.has(g)||g===root||isLayer(g))return;
+    if(hasLock&&lkd(g))return;
+    if(gcs(g).display==='none')return;
+    groupSet.add(g);
+    groups.push(g);
+  };
+  for(const r of roots){
+    if(!r||!root.contains(r))continue;
+    if(r===root||isGrp(r)){
+      if(r!==root)addG(r);
+      const ls=[],gs=[];
+      simWalk(r,ls,gs,hasLock);
+      for(const x of ls)addL(x);
+      for(const x of gs)addG(x);
+    }else if(LF.test(r.localName)){
+      addL(r);
+    }
+  }
+  return{leaves,groups,leafSet,groupSet};
+}
+function simGroupLeaves(g,hasLock){
+  const ls=[];
+  simWalk(g,ls,null,hasLock);
+  return ls;
+}
+function simGroupSig(g,spec,hasLock){
+  const ls=simGroupLeaves(g,hasLock);
+  if(!ls.length)return null;
+  let gb=null;
+  const bs=[];
+  for(const l of ls){
+    const b=bbox(l);
+    bs.push(b);
+    gb=un(gb,b);
+  }
+  const gx=gb?gb.x:0,gy=gb?gb.y:0,gw=gb?gb.w:0,gh=gb?gb.h:0,S=max(gw,gh)||1;
+  const rel=bs.map(b=>b?[b.x-gx,b.y-gy,b.w,b.h]:[0,0,0,0]);
+  const refs=ls.map(l=>simRefLeaf(l,spec));
+  return{g,n:ls.length,gw,gh,S,rel,refs,ls};
+}
+function simGroupMatch(candG,refSig,spec,hasLock){
+  if(candG===refSig.g)return true;
+  if(candG.contains(refSig.g)||refSig.g.contains(candG))return false;
+  const cls=simGroupLeaves(candG,hasLock);
+  if(cls.length!==refSig.n)return false;
+  let gb=null;
+  const bs=[];
+  for(const l of cls){
+    const b=bbox(l);
+    bs.push(b);
+    gb=un(gb,b);
+  }
+  const gx=gb?gb.x:0,gy=gb?gb.y:0,gw=gb?gb.w:0,gh=gb?gb.h:0,S=max(gw,gh)||1;
+  if((spec.shape==='exact'||spec.size)&&!simSizeEq(gw,gh,refSig.gw,refSig.gh))return false;
+  for(let i=0;i<cls.length;i++){
+    const b=bs[i],rb0=refSig.rel[i];
+    const cx=b?b.x-gx:0,cy=b?b.y-gy:0;
+    if(spec.shape==='exact'){
+      const tol=max(0.05/U,0.03*refSig.S);
+      if(abs(cx-rb0[0])>tol||abs(cy-rb0[1])>tol)return false;
+    }else if(spec.shape==='contour'){
+      if(abs(cx/S-rb0[0]/refSig.S)>0.05||abs(cy/S-rb0[1]/refSig.S)>0.05)return false;
+    }
+    if(!simLeafMatch(cls[i],refSig.refs[i],spec))return false;
+  }
+  return true;
+}
+// simPrimaryLeaf(g): the representative leaf of a group for paint-only matching (prefers a non-text shape)
+function simPrimaryLeaf(g,hasLock){
+  const ls=simGroupLeaves(g,hasLock);
+  if(!ls.length)return null;
+  return ls.find(x=>x.localName!=='text'&&x.localName!=='image')||ls[0];
+}
+// simMatch(samples,pool,spec,opts): matches every object in pool matching ANY sample (union OR)
+function simMatch(samples,pool,spec,opts){
+  const budget=opts&&opts.budgetMs||0,t0=budget?performance.now():0;
+  let timedOut=false;
+  const res=memoize(()=>{
+    const hasLock=lkAny(),out=new Set(),leafRefs=[],grpRefs=[];
+    for(const s of samples){
+      if(!s||!root.contains(s))continue;
+      if(isGrp(s)){
+        if(spec.groupMatch){
+          const gs=simGroupSig(s,spec,hasLock);
+          if(gs)grpRefs.push(gs);
+        }else{
+          const l=simPrimaryLeaf(s,hasLock);
+          if(l)leafRefs.push(simRefLeaf(l,spec));
+        }
+      }else if(LF.test(s.localName)){
+        leafRefs.push(simRefLeaf(s,spec));
+      }
+    }
+    for(const gs of grpRefs){
+      let matched=0;
+      for(let i=0;i<pool.groups.length;i++){
+        if(budget&&!(i&31)&&performance.now()-t0>budget){
+          timedOut=true;
+          return[];
+        }
+        const cg=pool.groups[i];
+        if(simGroupMatch(cg,gs,spec,hasLock)){
+          out.add(cg);
+          matched++;
+        }
+      }
+      // Single-leaf wrapper <g> with no sibling wrappers: fall back to matching its inner leaf
+      if(gs.n===1&&matched<=1){
+        out.delete(gs.g);
+        leafRefs.push(gs.refs[0]);
+      }
+    }
+    if(leafRefs.length){
+      for(let i=0;i<pool.leaves.length;i++){
+        if(budget&&!(i&63)&&performance.now()-t0>budget){
+          timedOut=true;
+          return[];
+        }
+        const c=pool.leaves[i];
+        for(const r of leafRefs){
+          if(simLeafMatch(c,r,spec)){
+            out.add(c);
+            break;
+          }
+        }
+      }
+    }
+    return order([...out]);
+  });
+  return{els:res,timedOut};
+}
+function simPinned(){
+  if(!root)return[];
+  const live=SIM.pin.filter(e=>root.contains(e));
+  if(live.length!==SIM.pin.length)SIM.pin=live;
+  return live;
+}
+function simGroupContainer(){
+  if(!top_(ctx))return ctx;
+  if(sel.length){
+    const p=sel[0].parentNode;
+    if(p&&p!==root&&!isLayer(p)&&sel.every(e=>p.contains(e)))return p;
+  }
+  return root;
+}
+function simPoolForScope(scope){
+  if(scope==='all')return simPoolFrom([root]);
+  if(scope==='group')return simPoolFrom([simGroupContainer()]);
+  if(scope==='sel'){
+    const pin=simPinned();
+    if(pin.length)return simPoolFrom(pin);
+    return simPoolFrom(sel);
+  }
+  return null;
+}
+function simHasTextIn(els){
+  for(const e of els){
+    if(e.localName==='text'||isGrp(e)&&e.getElementsByTagName('text').length)return true;
+  }
+  return false;
+}
+function simCustomSpec(){
+  const sec=$('mSimSec');
+  if(!sec)return{preset:'custom',shape:'off'};
+  const sh=$('mSimSh').value;
+  const s={preset:'custom',shape:sh,groupMatch:sh!=='off'};
+  const txtOn=!$('mSimTxt').hidden;
+  for(const inp of sec.querySelectorAll('input[data-sf]')){
+    const k=inp.dataset.sf;
+    if(!txtOn&&/^(font|fsize|fstyle|text)$/.test(k))continue;
+    if(inp.checked)s[k]=true;
+  }
+  return s;
+}
+function simSpecOf(key){
+  return key==='custom'?simCustomSpec():SIM_PRE[key];
+}
+function simApply(els,label,scopeNote){
+  simHoverOff(1);
+  if(!els.length){
+    msg(drT('No match in scope'));
+    return;
+  }
+  const ps=new Set(els.map(e=>e.parentNode));
+  ctx=ps.size===1?[...ps][0]:root;
+  setSel(els);
+  const zLab=drT(label);
+  const note=scopeNote?' ('+scopeNote+')':'';
+  msg(LNG==='zh'?`已选择 ${els.length} 个对象 · ${zLab}${note}`:`Selected ${nObj(els.length)} · ${label}${note}`);
+}
+// simMenu(key): immediate whole-document match for top Select menu, context menu and Ctrl+K
+function simMenu(key){
+  finish(true);
+  if(!root)return;
+  if(!sel.length)return msg('Select an object first');
+  const spec=SIM_PRE[key];
+  if(!spec)return;
+  const pool=simPoolFrom([root]);
+  const r=simMatch(sel,pool,spec);
+  simApply(r.els,SIM_LAB[key]);
+}
+function simCursor(c){
+  $('mCap').style.cursor=c||(tool==='sel'?'default':tool==='text'?'text':'crosshair');
+}
+function simCancel(tell){
+  clearTimeout(SIM.pickT);
+  SIM.mode=null;
+  SIM.pickEl=null;
+  SIM.pv=[];
+  SIM.pvPool=[];
+  SIM.pvN=null;
+  simCursor();
+  simUI();
+  hud();
+  if(tell)msg(drT('Cancelled'));
+}
+function simReset(){
+  clearTimeout(SIM.hovT);
+  clearTimeout(SIM.pickT);
+  SIM.pin=[];
+  SIM.mode=null;
+  SIM.pickEl=null;
+  SIM.pv=[];
+  SIM.pvPool=[];
+  SIM.pvN=null;
+  SIM.customN=null;
+  simCursor();
+}
+function simBoxesOf(els){
+  return memoize(()=>{
+    const out=[];
+    for(const e of els.slice(0,SIM_PV_CAP)){
+      const b=bbox(e);
+      if(b)out.push(b);
+    }
+    return out;
+  });
+}
+function simPoolOutline(els){
+  return memoize(()=>{
+    if(els.length>80){
+      let u=null;
+      for(const e of els)u=un(u,bbox(e));
+      return u?[u]:[];
+    }
+    const out=[];
+    for(const e of els){
+      const b=bbox(e);
+      if(b)out.push(b);
+    }
+    return out;
+  });
+}
+// simRun(key): triggered by the Properties › Select similar panel buttons, respecting SIM.scope
+function simRun(key){
+  finish(true);
+  if(!root)return;
+  if(SIM.mode&&SIM.mode.key===key)return simCancel(1);
+  const spec=simSpecOf(key);
+  if(!spec||!simSpecAny(spec))return msg(drT('Choose at least one condition above'));
+  const label=SIM_LAB[key]||'Custom filter';
+  simHoverOff(1);
+  const sc0=SIM.scope;
+  if(sc0==='all'){
+    if(!sel.length)return msg('Select an object first');
+    const r=simMatch(sel,simPoolFrom([root]),spec);
+    simApply(r.els,label);
+    return;
+  }
+  if(sc0==='group'){
+    if(!sel.length)return msg('Select an object first');
+    const g=simGroupContainer();
+    const r=simMatch(sel,simPoolFrom([g]),spec);
+    const note=g===root?(LNG==='zh'?'未在组内，已按全图匹配':'not in a group; matched in document'):(LNG==='zh'?'当前组内':'in group');
+    simApply(r.els,label,note);
+    return;
+  }
+  if(sc0==='sel'){
+    const pin=simPinned();
+    if(pin.length){
+      const pool=simPoolFrom(pin,1);
+      if(sel.length){
+        const r=simMatch(sel,pool,spec);
+        simApply(r.els,label,LNG==='zh'?'已锁定范围':'pinned scope');
+        return;
+      }
+      SIM.mode={k:'pick',key,spec,label,pool,poolEls:pin.slice()};
+      SIM.pvPool=simPoolOutline(pin);
+      simCursor('crosshair');
+      simUI();
+      hud();
+      msg(LNG==='zh'?`点击已锁定范围内的样本以筛选“${drT(label)}”（按 Esc 取消）`:`Click a sample inside the pinned scope for ${label} (Esc to cancel)`);
+      return;
+    }
+    if(!sel.length||(sel.length===1&&!isGrp(sel[0]))){
+      msg(LNG==='zh'?'请先框选多个对象或选中一个组，或切换到“框选”模式':'Select multiple objects or a group first, or switch to Area');
+      return;
+    }
+    const pool=simPoolFrom(sel,1);
+    SIM.mode={k:'pick',key,spec,label,pool,poolEls:sel.slice()};
+    SIM.pvPool=simPoolOutline(sel);
+    simCursor('crosshair');
+    simUI();
+    hud();
+    msg(LNG==='zh'?`点击选区内任一对象作为样本以筛选“${drT(label)}”（按 Esc 取消）`:`Click a sample inside the selection for ${label} (Esc to cancel)`);
+    return;
+  }
+  if(sc0==='area'){
+    if(!sel.length)return msg(LNG==='zh'?'请先选中样本对象，再在画布上拖框':'Select a sample object first, then drag an area on the canvas');
+    SIM.mode={k:'area',key,spec,label,samples:sel.slice()};
+    SIM.pvPool=[];
+    simCursor('crosshair');
+    simUI();
+    hud();
+    msg(LNG==='zh'?`在画布上拖框以选择框内的“${drT(label)}”（按 Esc 取消）`:`Drag a box on the canvas to select ${label} inside it (Esc to cancel)`);
+  }
+}
+function simPickTarget(e,pool,spec){
+  const t=hit(e);
+  if(!t)return null;
+  const lf=t.closest('text')||t;
+  if(!pool.leafSet.has(lf))return null;
+  if(spec.groupMatch&&cmd(e)){
+    for(let p=lf.parentNode;p&&p!==root;p=p.parentNode){
+      if(pool.groupSet.has(p))return p;
+    }
+  }
+  return lf;
+}
+function simPickHover(e){
+  if(!SIM.mode||SIM.mode.k!=='pick')return;
+  clearTimeout(SIM.pickT);
+  SIM.pickT=setTimeout(()=>{
+    const m=SIM.mode;
+    if(!m||m.k!=='pick')return;
+    const cand=simPickTarget(e,m.pool,m.spec);
+    if(cand===SIM.pickEl)return;
+    SIM.pickEl=cand;
+    if(!cand){
+      SIM.pv=[];
+      SIM.pvN=null;
+      simCountUI();
+      hud();
+      return;
+    }
+    const r=simMatch([cand],m.pool,m.spec,{budgetMs:SIM_BUDGET});
+    if(r.timedOut){
+      SIM.pv=[];
+      SIM.pvN=null;
+    }else{
+      SIM.pv=simBoxesOf(r.els);
+      SIM.pvN=r.els.length;
+    }
+    simCountUI();
+    hud();
+  },24);
+}
+function simPickDown(e){
+  const m=SIM.mode;
+  if(!m||m.k!=='pick')return;
+  const cand=simPickTarget(e,m.pool,m.spec);
+  if(!cand){
+    simCancel(1);
+    return;
+  }
+  const r=simMatch([cand],m.pool,m.spec);
+  simCancel();
+  simApply(r.els,m.label,LNG==='zh'?'选区内筛选':'filtered selection');
+}
+function simAreaPool(R,tch,spec){
+  const got=memoize(()=>boxed(root,R,tch));
+  if(!got.length)return simPoolFrom([]);
+  const pool=simPoolFrom(got,1);
+  // When matching composite groups with touch-box, include parent groups of touched leaves in pool.groups only (never pull outside-box sibling leaves)
+  if(tch&&spec.groupMatch){
+    const hasLock=lkAny();
+    for(const x of got){
+      for(let p=x.parentNode;p&&p!==root&&!isLayer(p);p=p.parentNode){
+        if(!pool.groupSet.has(p)&&(!hasLock||!lkd(p))&&gcs(p).display!=='none'){
+          pool.groupSet.add(p);
+          pool.groups.push(p);
+        }
+      }
+    }
+  }
+  return pool;
+}
+function simAreaPrev(){
+  if(D.pvOff||D.pvT)return;
+  D.pvT=setTimeout(()=>{
+    const d=D;
+    if(!d||d.t!=='simArea'||!d.q)return;
+    d.pvT=0;
+    const a=toU(d.p),b=toU(d.q),R=rb(min(a.x,b.x),min(a.y,b.y),abs(a.x-b.x),abs(a.y-b.y));
+    const t0=performance.now();
+    const pool=simAreaPool(R,d.tch,d.spec);
+    const r=simMatch(d.samples,pool,d.spec,{budgetMs:50});
+    if(r.timedOut||performance.now()-t0>70){
+      d.pvOff=1;
+      d.pv=[];
+    }else{
+      d.pv=simBoxesOf(r.els);
+      d.pm=1;
+      msg(LNG==='zh'?`框内匹配 ${r.els.length} 个对象`:`${r.els.length} matching object${r.els.length===1?'':'s'} in the box`);
+    }
+    hud();
+  },60);
+}
+function simAreaUp(d){
+  simCancel();
+  if(!d.q){
+    hud();
+    return;
+  }
+  const a=toU(d.p),b=toU(d.q),R=rb(min(a.x,b.x),min(a.y,b.y),abs(a.x-b.x),abs(a.y-b.y));
+  const pool=simAreaPool(R,d.tch,d.spec);
+  const r=simMatch(d.samples,pool,d.spec);
+  simApply(r.els,d.label,LNG==='zh'?'框选区域':'in area');
+}
+function simHud(poly){
+  for(const b of SIM.pvPool)poly(b,'stroke:#1a73e8;stroke-opacity:.45;stroke-dasharray:4 3');
+  for(const b of SIM.pv)poly(b,'fill:#e8711a18;stroke:#e8711a;stroke-width:1.25;stroke-opacity:.9');
+}
+function simCountUI(){
+  const elN=$('mSimN');
+  if(!elN)return;
+  elN.textContent=SIM.pvN==null?'':(LNG==='zh'?`${SIM.pvN} 项`:String(SIM.pvN));
+}
+function simHover(key){
+  if(!root||SIM.mode||D||!sel.length)return;
+  if(SIM.scope==='area')return;
+  if(SIM.scope==='all'&&nOb()>4000)return;
+  if(SIM.scope==='sel'&&!simPinned().length)return;
+  clearTimeout(SIM.hovT);
+  SIM.hovT=setTimeout(()=>{
+    if(!root||SIM.mode||D||!sel.length)return;
+    const spec=simSpecOf(key);
+    if(!spec||!simSpecAny(spec))return;
+    const pool=simPoolForScope(SIM.scope);
+    if(!pool)return;
+    const r=simMatch(sel,pool,spec,{budgetMs:SIM_BUDGET});
+    if(r.timedOut){
+      SIM.pv=[];
+      SIM.pvN=null;
+    }else{
+      SIM.pv=simBoxesOf(r.els);
+      SIM.pvN=r.els.length;
+    }
+    simCountUI();
+    hud();
+  },40);
+}
+function simHoverOff(quietHud){
+  clearTimeout(SIM.hovT);
+  if(!SIM.pv.length&&SIM.pvN==null)return;
+  if(SIM.mode)return;
+  SIM.pv=[];
+  SIM.pvN=null;
+  simCountUI();
+  if(!quietHud)hud();
+}
+function simCustomCount(){
+  SIM.customN=null;
+  const det=$('mSimDet');
+  if(!det||!det.open||!root||!sel.length||SIM.scope==='area')return;
+  if(SIM.scope==='all'&&nOb()>4000)return;
+  if(SIM.scope==='sel'&&!simPinned().length)return;
+  const spec=simCustomSpec();
+  if(!simSpecAny(spec))return;
+  const pool=simPoolForScope(SIM.scope);
+  if(!pool)return;
+  const r=simMatch(sel,pool,spec,{budgetMs:SIM_BUDGET});
+  if(!r.timedOut)SIM.customN=r.els.length;
+}
+function simScopeCount(els){
+  if(!els.length)return 0;
+  let n=0;
+  for(const e of els){
+    if(isGrp(e)){
+      const t=e.getElementsByTagName('*').length;
+      if(t>500)n+=max(1,t-e.getElementsByTagName('g').length-e.getElementsByTagName('tspan').length);
+      else n+=simGroupLeaves(e,lkAny()).length;
+    }else if(LF.test(e.localName)){
+      n++;
+    }
+  }
+  return n;
+}
+function simPin(){
+  if(!root)return;
+  if(sel.length<2&&!(sel.length===1&&isGrp(sel[0])))return;
+  SIM.pin=sel.slice();
+  SIM.scope='sel';
+  if(SIM.mode)simCancel();
+  simUI();
+  const n=simScopeCount(SIM.pin);
+  msg(LNG==='zh'?`已锁定 ${n} 个对象为查找范围`:`Pinned ${nObj(n)} as search scope`);
+}
+function simUnpin(){
+  SIM.pin=[];
+  if(SIM.mode)simCancel();
+  simUI();
+  msg(LNG==='zh'?'已解除范围锁定':'Cleared pinned search scope');
+}
+function simUI(){
+  const sec=$('mSimSec');
+  if(!sec)return;
+  const pin=simPinned();
+  const scEl=$('mSimSc'),wnSc=$('mWnSmSc');
+  for(let i=0;i<SIM_SC.length;i++){
+    const[id,en,zh,tip]=SIM_SC[i];
+    const b=scEl.children[i];
+    if(b){
+      b.textContent=LNG==='zh'?zh:en;
+      b.title=drT(tip);
+      b.classList.toggle('on',SIM.scope===id);
+      b.classList.toggle('pin',id==='sel'&&pin.length>0);
+    }
+    if(wnSc&&wnSc.children[i])wnSc.children[i].textContent=LNG==='zh'?zh:en;
+  }
+  const barEl=$('mSimBar'),barTx=barEl.firstChild,barBt=barEl.lastChild;
+  barEl.classList.remove('on','act');
+  if(SIM.mode){
+    barEl.hidden=false;
+    barEl.classList.add('act');
+    barTx.textContent=SIM.mode.k==='pick'?drT('Click a sample on canvas'):drT('Drag an area on canvas');
+    barBt.textContent=drT('Cancel');
+    barBt.title=drT('Cancel');
+    barBt.onclick=()=>simCancel(1);
+  }else if(pin.length){
+    const n=simScopeCount(pin);
+    barEl.hidden=false;
+    barEl.classList.add('on');
+    barTx.textContent=LNG==='zh'?`${drT('Pinned')}: ${n} 项`:`${drT('Pinned')}: ${nObj(n)}`;
+    barBt.textContent=drT('Unpin');
+    barBt.title=drT('Clear the pinned search scope');
+    barBt.onclick=simUnpin;
+  }else if(SIM.scope==='sel'){
+    const canPin=sel.length>1||(sel.length===1&&isGrp(sel[0]));
+    const n=canPin?simScopeCount(sel):0;
+    barEl.hidden=false;
+    barTx.textContent=canPin?(LNG==='zh'?`当前选区 ${n} 项`:`${nObj(n)} in scope`):drT('Select objects or a group first');
+    barBt.hidden=!canPin;
+    barBt.textContent=drT('Pin scope');
+    barBt.title=drT('Lock the current selection as a reusable search scope');
+    barBt.onclick=simPin;
+  }else{
+    barEl.hidden=true;
+  }
+  if(!barEl.hidden&&(SIM.mode||pin.length))barBt.hidden=false;
+  const hasScope=SIM.scope==='sel'?(pin.length>0||sel.length>1||(sel.length===1&&isGrp(sel[0]))):sel.length>0;
+  for(const b of $('mSimQ').children){
+    b.disabled=!hasScope;
+    b.classList.toggle('arm',!!(SIM.mode&&SIM.mode.key===b.dataset.sim));
+  }
+  const txtBox=$('mSimTxt');
+  const poolForTxt=SIM.scope==='sel'&&pin.length?pin:sel;
+  txtBox.hidden=!simHasTextIn(poolForTxt);
+  simCustomCount();
+  const go=$('mSimGo'),cSpec=simCustomSpec(),cOk=simSpecAny(cSpec);
+  go.disabled=!hasScope||!cOk;
+  go.classList.toggle('arm',!!(SIM.mode&&SIM.mode.key==='custom'));
+  const baseGo=drT('Select matching');
+  go.textContent=SIM.customN!=null&&!go.disabled?`${baseGo} (${SIM.customN})`:baseGo;
+  go.title=cOk?'':drT('Choose at least one condition above');
+  simCountUI();
+}
+function simInit(){
+  const sec=$('mSimSec');
+  if(!sec)return;
+  $('mSimSc').addEventListener('click',e=>{
+    const b=e.target.closest('button[data-sc]');
+    if(!b)return;
+    const ns=b.dataset.sc;
+    if(SIM.scope===ns){
+      if(SIM.mode)simCancel();
+      return;
+    }
+    SIM.scope=ns;
+    if(SIM.mode)simCancel();
+    simHoverOff();
+    simUI();
+  });
+  sec.addEventListener('click',e=>{
+    const b=e.target.closest('button[data-sim]');
+    if(!b||b.disabled)return;
+    simRun(b.dataset.sim);
+  });
+  sec.addEventListener('pointerover',e=>{
+    const b=e.target.closest('button[data-sim]');
+    if(b&&!b.disabled)simHover(b.dataset.sim);
+  });
+  sec.addEventListener('pointerout',e=>{
+    const b=e.target.closest('button[data-sim]');
+    if(b&&!b.contains(e.relatedTarget))simHoverOff();
+  });
+  $('mSimDet').addEventListener('toggle',()=>{
+    simUI();
+  });
+  $('mSimDet').addEventListener('change',e=>{
+    if(e.target.closest('#mSimSh,input[data-sf]')){
+      simUI();
+      if($('mSimDet').open&&!$('mSimGo').disabled)simHover('custom');
+    }
+  });
 }
 // ══ 26 Crop ════
 // CR is the open session; cropR writes a crop… clipPath in the image's own coordinates, chaining an existing
@@ -13038,6 +14403,10 @@ function bandPrev(){if(D.pvOff||D.pvT)return;D.pvT=setTimeout(()=>{const d=D;if(
 function cmenu(e){
   e.preventDefault();
   if(!root||e.ctrlKey)return;
+  if(SIM.mode){
+    simCancel(1);
+    return;
+  }
   finish(true);
   const t=hit(e);
   cmE=e;
@@ -13062,7 +14431,7 @@ function cmenu(e){
     if(sel.length<=120&&(drScan(sel).byKind.outlinedText||sel.length>=2&&sel.every(x=>x.localName==='path'&&gcs(x).fill!=='none'&&gcs(x).stroke==='none')))fx.push(['drOcr','Convert outlined text (AI)']);
     if(fx.length)add(I,[...fx,0]);
   }
-  const off={cut:ns,copy:ns,del:ns,group:ns,top:ns,up:ns,dn:ns,bot:ns,flipH:ns,flipV:ns,sf:ns,ss:ns,libAdd:ns,lock:ns,stText:!(sel.length===1&&stCan(sel[0])),ungroup:!sel.some(canUngroup),pasteHere:!clip,pplace:!clip,below:!t,unlock:!root.querySelector('[*|insensitive]')},m=$('mCM');
+  const off={cut:ns,copy:ns,del:ns,group:ns,top:ns,up:ns,dn:ns,bot:ns,flipH:ns,flipV:ns,sall:ns,ssh:ns,sf:ns,ss:ns,libAdd:ns,lock:ns,stText:!(sel.length===1&&stCan(sel[0])),ungroup:!sel.some(canUngroup),pasteHere:!clip,pplace:!clip,below:!t,unlock:!root.querySelector('[*|insensitive]')},m=$('mCM');
   m.replaceChildren(...CM.flatMap(x=>x&&x[0]==='group'?[...I,x]:[x]).map(x=>{
     if(!x)return el('hr');
     const b=el('button',0,drT(x[1]));
@@ -13098,6 +14467,7 @@ const tabGet=()=>({root,prolog,name,vb,U,Z,k,tx,ty,undos,redos,dirty,svd,fh,gl,D
 function tabHold(){
   if(CPK?.t===F.paper)cpkClose();
   if(pdfLink)pdfEndTransient();
+  simReset();
   finish(true);
   if(CR)cropX();
   ped=null;
@@ -13126,6 +14496,7 @@ function tabShow(i){
   gp=gq=null;
   FQ.b=new Map();
   FQ.m=[];
+  simReset();
   stage.insertBefore(root,$('mGW'));
   ghostSync();
   dv++;
@@ -15617,7 +16988,7 @@ addEventListener('pointerdown',e=>{
 // the preset in use, My layout, whether Properties and SVG Chat are open) and BF (sgFloat: the floating blocks and each
 // window's rectangle); each key is removed while it equals the default, as plsig does. Below 1100 px a Small screen layout
 // (SM) applies by itself and is never saved. Dragging uses pointer events, not HTML5 drag and drop (untried in TBtools).
-const BK=['page','transform','align','arrange','text','appearance','alltext'], // the sections, in their default order
+const BK=['page','transform','align','arrange','text','appearance','similar','alltext'], // the sections, in their default order
   BX=[...BK,'layers','code','chat','pages'], // every block
   BKS=Object.fromEntries(BK.map(b=>[b,document.querySelector(`#mSide>section[data-b=${b}]`)])), // each section
   BKW={}, // each section's window, made by bkInit
@@ -15745,13 +17116,13 @@ function bkPreset(n){
   const d=bkNew(),k=[];
   d.pre=n;
   if(n==='txt'){
-    d.r=['transform','align','arrange','appearance','page','alltext'];
+    d.r=['transform','align','arrange','appearance','similar','page','alltext'];
     d.shut=['page','alltext'];
     k.push('text');
   }
   if(n==='ai'){
     d.r=[];
-    d.l=['transform','text','appearance','page','align','arrange','alltext'];
+    d.l=['transform','text','appearance','similar','page','align','arrange','alltext'];
     d.shut=['page','align','arrange','alltext'];
   }
   if(n==='sm'){
@@ -15926,7 +17297,7 @@ function bkMenu(){
 }
 // bkAuto(): Show only when it applies: a floating section that opted in fades out while it doesn't apply
 function bkAuto(){
-  const b=document.body,nos=b.classList.contains('nos'),not=b.classList.contains('not'),off={transform:nos,align:nos,arrange:nos,appearance:nos,text:not};
+  const b=document.body,nos=b.classList.contains('nos'),not=b.classList.contains('not'),off={transform:nos,align:nos,arrange:nos,appearance:nos,similar:!sel.length&&!SIM.pin.length,text:not};
   let ch=0;
   for(const id of BK){
     const W=BKW[id],na=!!(BF.rect[id]?.auto&&BF.keys.includes(id)&&!bkSmall&&off[id]);
@@ -16551,7 +17922,7 @@ const A={
   portrait:()=>vb.w>vb.h&&setPage(vb.x,vb.y,vb.h,vb.w),landscape:()=>vb.h>vb.w&&setPage(vb.x,vb.y,vb.h,vb.w),
   fitPage:()=>{finish(true);const b=memoize(()=>cands(root,1).reduce((a,e)=>un(a,bbox(e)),null)),m=1/U;b?setPage(b.x-m,b.y-m,b.w+2*m,b.h+2*m):msg('Nothing to fit')},
   allText:()=>{ctx=root;setSel(texts().filter(t=>!lkd(t)))},none:()=>{ctx=root;setSel([])},svgAs:()=>{fh=null;save()},again:tAgain,flipH:()=>flipSel(1),flipV:()=>flipSel(0),pplace:()=>paste(true),pfront:()=>pasteZ(0),pback:()=>pasteZ(1),dflt,fsNo,
-  z100:()=>zv(U*96/25.4/(Z*k)),zin:()=>zv(1.25),zout:()=>zv(.8),all:()=>setSel(cands(top_(ctx)?root:ctx)),swap:swapFS,sf:()=>alike('fill'),ss:()=>alike('stroke'),arial:()=>{texts().forEach(t=>setFont(t,'font-family','Arial'));commit()},
+  z100:()=>zv(U*96/25.4/(Z*k)),zin:()=>zv(1.25),zout:()=>zv(.8),all:()=>setSel(cands(top_(ctx)?root:ctx)),swap:swapFS,sall:()=>simMenu('id'),ssh:()=>simMenu('shape'),sf:()=>simMenu('fill'),ss:()=>simMenu('stroke'),sfs:()=>simMenu('fs'),arial:()=>{texts().forEach(t=>setFont(t,'font-family','Arial'));commit()},
   drAll:()=>drFixAll(sel),drUnlink:()=>drFix('unlinkUse'),drSplit:()=>drSplitGo(sel),drForeign:()=>drFix('convForeign'),drMergeT:()=>drFix('mergeText'),
   drInline:()=>drFix('inlineCss'),drOverlay:()=>drFix('fixOverlay'),drUnwrap:()=>drFix('unwrapGroup'),drSyncMk:()=>drFix('syncPaint'),drOcr:()=>dgRunOcrCmd(sel)};
 for(const c of'lcrtmb')A['a'+c]=()=>align(c);
@@ -18288,6 +19659,33 @@ if(WN.perf){ // v1.12: 100k benchmark bars shrinking from the baseline to v1.12 
   }
   $('mWnG').replaceChildren(hd,rs);
 }
+if(WN.similar){ // v1.15: mini scatter plot beside Select similar cycling Identical -> Same shape -> Same fill -> Same stroke
+  const sm=WN.similar,sv=el('div','smv'),pn=el('div','smp'),hd=el('div','smhd'),cnt=el('span','smcnt'),sc=el('div','smsc'),bs=el('div','smb');
+  $('mWnG').classList.add('sm');
+  $('mWnG').parentNode.classList.add('sm');
+  $('mWnG').closest('.wnh').classList.add('sm');
+  sv.innerHTML='<svg viewBox="0 0 126 118" aria-hidden="true">'
+    +'<path d="M16 14v88h98" fill="none" stroke="#cbd5e1" stroke-width="1"/>'
+    +'<path d="M16 36h98M16 58h98M16 80h98" stroke="#e2e8f0" stroke-width=".8"/>'
+    +'<path d="M22 66L62 22" fill="none" stroke="#619cff" stroke-width="1.8" stroke-dasharray="4 2.5"/>'
+    +'<path d="M64 88L106 44" fill="none" stroke="#619cff" stroke-width="1.8" stroke-dasharray="4 2.5"/>'
+    +'<circle cx="28" cy="76" r="4.5" fill="#f8766d"/><circle cx="50" cy="58" r="4.5" fill="#f8766d"/>'
+    +'<circle cx="74" cy="40" r="4.5" fill="#f8766d"/><circle cx="96" cy="24" r="4.5" fill="#f8766d"/>'
+    +'<circle cx="34" cy="34" r="6.2" fill="#619cff"/><circle cx="86" cy="76" r="3.4" fill="#619cff"/>'
+    +'<polygon points="54,82 60,92 48,92" fill="#f8766d"/><polygon points="103,56 109,66 97,66" fill="#f8766d"/>'
+    +'<g class="r-id" fill="none" stroke="#2563eb" stroke-width="1.4"><rect x="21" y="69" width="14" height="14" rx="2.2"/><rect x="43" y="51" width="14" height="14" rx="2.2"/><rect x="67" y="33" width="14" height="14" rx="2.2"/><rect x="89" y="17" width="14" height="14" rx="2.2"/></g>'
+    +'<g class="r-sh" fill="none" stroke="#2563eb" stroke-width="1.4"><rect x="21" y="69" width="14" height="14" rx="2.2"/><rect x="43" y="51" width="14" height="14" rx="2.2"/><rect x="67" y="33" width="14" height="14" rx="2.2"/><rect x="89" y="17" width="14" height="14" rx="2.2"/><rect x="25.5" y="25.5" width="17" height="17" rx="2.4"/><rect x="80.5" y="70.5" width="11" height="11" rx="2"/></g>'
+    +'<g class="r-fl" fill="none" stroke="#2563eb" stroke-width="1.4"><rect x="21" y="69" width="14" height="14" rx="2.2"/><rect x="43" y="51" width="14" height="14" rx="2.2"/><rect x="67" y="33" width="14" height="14" rx="2.2"/><rect x="89" y="17" width="14" height="14" rx="2.2"/><rect x="45.5" y="79.5" width="17" height="15" rx="2.2"/><rect x="94.5" y="53.5" width="17" height="15" rx="2.2"/></g>'
+    +'<g class="r-st" fill="none" stroke="#f97316" stroke-width="4.8" stroke-linecap="round" opacity=".32"><path d="M22 66L62 22"/><path d="M64 88L106 44"/></g>'
+    +'<g class="r-st" fill="none" stroke="#2563eb" stroke-width="1.3"><rect x="19" y="19" width="46" height="50" rx="3" stroke-dasharray="3 2"/><rect x="61" y="41" width="48" height="50" rx="3" stroke-dasharray="3 2"/></g></svg>';
+  for(let i=0;i<sm.cnts.length;i++)cnt.append(el('em','c'+(i+1),sm.cnts[i]));
+  hd.append(el('b',0,sm.hdr),cnt);
+  sc.id='mWnSmSc';
+  for(let i=0;i<SIM_SC.length;i++)sc.append(el('i',i?'':'on',SIM_SC[i][1]));
+  for(let i=0;i<sm.btns.length;i++)bs.append(el('u','b'+(i+1),sm.btns[i]));
+  pn.append(hd,sc,bs);
+  $('mWnG').replaceChildren(sv,pn);
+}
 if(WN.codefix){ // v1.14: SVG Code <-> Figure split: Inline unlocks !important CSS to #00a087 and highlights Stops
   const c=WN.codefix,cv=el('div','cfv'),cd=el('div','cfcd'),hd=el('div','cfhd'),pl=el('span','cfpl'),bx=el('div','cfbx'),l1=el('div','cfl1'),l2=el('div','cfl2'),st=el('div','cfst');
   $('mWnG').classList.add('cf');
@@ -18547,6 +19945,7 @@ for(const c of $('mFg').querySelectorAll('.kv .f.c'))if(!c.querySelector('.hx,.h
 document.addEventListener('focusin',e=>{const l=e.target.closest?.('label');if(l)l.classList.toggle('fv',e.target.matches(':focus-visible'))});
 document.addEventListener('focusout',e=>{const l=e.target.closest?.('label');if(l)l.classList.remove('fv')});
 document.addEventListener('change',e=>{const l=e.target.closest?.('.tgb,.nn');if(l)l.classList.toggle('ck',e.target.checked)});
+simInit();
 bkInit();
 for(const a in A){const b=qa(a);b&&AN.set(A[a],bName(b))}AN.set(ungroupAll,'Ungroup all');
 views();load(blank(210,297),'untitled.svg');msg('Open or drop an SVG file, or start a new canvas. Scroll to move around, Ctrl+scroll (or pinch) to zoom.');RL[0]?.u&&msg(`Unsaved changes to ${RL[0].n} (${rdW(RL[0].t)}) were kept: File › Open recent`);

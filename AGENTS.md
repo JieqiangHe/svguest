@@ -84,6 +84,7 @@ What every change should be checked against (all established practice, see CLAUD
 - Dense one-liner style, but a subsystem carries a short `// ──` comment explaining why it is designed that way, not a line-by-line narration.
 - Do not refactor or rewrite old code unasked; bring it in line only where you are already changing it.
 - Check for global name collisions before adding a helper (a helper named `pick` once broke selection's `pick()`).
+- Segmented controls (`.seg`, `#mNew .nd-or`, `#mCode>header .seg`, `#mMm .seg`) use the recessed `--seg` track (`inset 0 0 0 1px var(--btnb)`) with blue accent active pill (`--on` / `--onac` / `inset 0 0 0 1px var(--onb)`, `background-image:none` on hover), never grey-on-grey (`--btnh` + `--btn`, which inverts contrast in dark mode). Keep monochrome icon SVGs 1:1 pixel-aligned with their `viewBox` and avoid trailing `…` on standalone dialog buttons where unnecessary.
 
 ## Performance and rendering traps (all measured, see CLAUDE.md › Speed)
 
@@ -117,11 +118,6 @@ What every change should be checked against (all established practice, see CLAUD
 - After a MINOR release the user wants two images, both dark: the What's new card alone in English (`whatsnew-en-dark.png`, 1100×820 at DPR 2, `omitBackground`), and a Chinese long-form page rendered as JPEG (820 CSS px at DPR 2, `svguest-X.Y-<feature>-dark.jpg`). Details in CLAUDE.md › Release images.
 - `.gitattributes` marks `.claude` and `CLAUDE.md` as `export-ignore`; add `AGENTS.md` there too.
 
-## Plugin-only free AI uses
-
-- The TBtools plugin build gives every computer 5 free AI uses in SVG Chat (one use per chat message; no codes) (`.claude/skills/jh-html-to-tbtools-plugin/assets/svguest-gift.js`, inlined by `svguest-stage.sh`). `app.html` must never contain this code; the public site has none. Details in that skill's SKILL.md › Free uses; the Worker it calls lives outside this repo.
-- Never put the AI service's address or any key in the repo: the module knows only the Worker's URL (`GIFT_API`). The campaign-ended sentence (“…礼品的机会…”) and the footer line are fixed wording from the user; keep them exact, and keep the ended state reversible (never cache it). Never show the model's name in the UI, never thank anyone in it (the AI Dev card is a plain promotion), and write every string in both English and Chinese.
-
 ## Rules that are easy to break
 
 - No dependencies, no CDN, no frameworks, no build files and no extra folders. The app must work offline as a static file.
@@ -130,7 +126,7 @@ What every change should be checked against (all established practice, see CLAUD
 - `app.html` is the product and `svguest.plugin` carries a copy of it — a change to one without the other is a bug.
 - Every claim on the cover page and in the README must match what the app actually does.
 - Keep the README short: title image, quote, description ending "Nothing is uploaded.", the Live line, the TBtools note, The name, Using others' graphics.
-- Do not bring back features that were removed at the user's request (Watermark check, edit record, Modern look, celebration animation); their reasons are in CLAUDE.md. Do not add migration code for the old minisvg `msb` prefix either.
+- Do not bring back features that were removed at the user's request (Watermark check, edit record, Modern look, celebration animation, plugin-only free AI trial `svguest-gift.js`); their reasons are in CLAUDE.md. Do not add migration code for the old minisvg `msb` prefix either.
 
 ## Preferences in localStorage (name → meaning)
 

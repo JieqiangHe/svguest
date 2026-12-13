@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- svguest v1.19.1 © 2026 Jieqiang He, GPL-3.0-or-later -->
+<!-- svguest v1.19.2 © 2026 Jieqiang He, GPL-3.0-or-later -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -1424,6 +1424,7 @@ body:not(.bkLk,.sm) #mCase:not(.flt)>header :is(button,a){cursor:pointer}
 #mCase.sc-compact #mScCred{padding:0 5px}
 #mScBody{position:relative;flex:1;min-height:0;background:var(--side)}
 #mScFr{display:block;width:100%;height:100%;border:0;background:transparent}
+#mView.sc-drop::after{content:"";position:absolute;inset:4px;z-index:18;border:2px dashed var(--onb);border-radius:8px;background:color-mix(in srgb,var(--onb) 6%,transparent);pointer-events:none}
 #mScSt{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:20px;text-align:center;background:var(--side);color:var(--h4)}
 #mScSt[hidden]{display:none}
 #mScSt [hidden]{display:none!important}
@@ -1478,7 +1479,7 @@ select.sel-open{border-color:var(--onb);background-image:var(--sel-chu)}
 <!-- ══ 55 Menus ══ -->
 <div id="mBar">
 <div id="mMenuBar">
-<span id="mBrand" title="svguest v1.19.1"><svg viewBox="11 21 863 195" role="img" aria-label="svguest"><g fill="none" stroke="currentColor"><path d="M29 85.86L113 36.14M127 36.14L211 85.86" stroke-width="12"/><path d="M15 83h14v14H15zM113 25h14v14h-14zM211 83h14v14h-14z" stroke-width="9"/><path d="M98 111V101Q98 95 104 95H136Q142 95 142 101V111" stroke-width="10.5"/><rect x="44" y="111" width="152" height="100" rx="5" stroke-width="10.5"/></g><path fill="currentColor" d="M367.9 151.9Q367.9 164.4 357.7 171.5Q347.5 178.6 329.4 178.6Q311.7 178.6 302.3 173Q292.8 167.4 289.7 155.5L309.4 152.6Q311 158.7 315.1 161.3Q319.2 163.8 329.4 163.8Q338.8 163.8 343.1 161.4Q347.4 159 347.4 153.9Q347.4 149.8 343.9 147.4Q340.5 144.9 332.2 143.3Q313.3 139.5 306.7 136.3Q300.1 133.1 296.6 128Q293.1 122.8 293.1 115.4Q293.1 103 302.7 96.1Q312.2 89.3 329.6 89.3Q344.9 89.3 354.3 95.2Q363.6 101.2 365.9 112.5L346.1 114.6Q345.2 109.3 341.4 106.7Q337.7 104.1 329.6 104.1Q321.6 104.1 317.6 106.2Q313.7 108.2 313.7 113Q313.7 116.7 316.7 118.9Q319.8 121.1 327 122.5Q337.1 124.6 345 126.8Q352.8 129 357.5 132Q362.3 135 365.1 139.7Q367.9 144.5 367.9 151.9ZM428.7 177H401.9L371.2 90.9H394.8L409.8 139.1Q411 143 415.5 158.9Q416.3 155.7 418.7 147.5Q421.2 139.3 437 90.9H460.4ZM504.5 211.5Q488.7 211.5 479.1 205.5Q469.5 199.5 467.3 188.4L489.7 185.7Q490.9 190.9 494.8 193.9Q498.7 196.8 505.1 196.8Q514.4 196.8 518.7 191.1Q523 185.4 523 174.1V169.5L523.1 161H523Q515.6 176.8 495.3 176.8Q480.3 176.8 472 165.5Q463.7 154.3 463.7 133.3Q463.7 112.2 472.2 100.7Q480.8 89.3 497 89.3Q515.8 89.3 523 104.8H523.4Q523.4 102 523.7 97.2Q524.1 92.4 524.5 90.9H545.7Q545.2 99.5 545.2 110.8V174.4Q545.2 192.7 534.8 202.1Q524.3 211.5 504.5 211.5ZM523.1 132.8Q523.1 119.5 518.4 112.1Q513.7 104.6 504.9 104.6Q487 104.6 487 133.3Q487 161.3 504.8 161.3Q513.7 161.3 518.4 153.9Q523.1 146.5 523.1 132.8ZM584.9 90.9V139.2Q584.9 161.9 600.2 161.9Q608.3 161.9 613.3 154.9Q618.3 148 618.3 137.1V90.9H640.6V157.8Q640.6 168.7 641.3 177H619.9Q619 165.5 619 159.9H618.6Q614.1 169.7 607.2 174.1Q600.4 178.6 590.9 178.6Q577.2 178.6 569.9 170.2Q562.6 161.8 562.6 145.6V90.9ZM694.5 178.6Q675.1 178.6 664.7 167.1Q654.3 155.6 654.3 133.6Q654.3 112.3 664.9 100.8Q675.4 89.3 694.8 89.3Q713.4 89.3 723.2 101.6Q732.9 113.9 732.9 137.6V138.3H677.7Q677.7 150.8 682.4 157.2Q687.1 163.6 695.6 163.6Q707.5 163.6 710.6 153.4L731.7 155.2Q722.5 178.6 694.5 178.6ZM694.5 103.4Q686.7 103.4 682.4 108.9Q678.1 114.4 677.9 124.3H711.3Q710.7 113.8 706.3 108.6Q701.9 103.4 694.5 103.4ZM818.4 151.9Q818.4 164.4 808.1 171.5Q797.9 178.6 779.9 178.6Q762.1 178.6 752.7 173Q743.3 167.4 740.2 155.5L759.8 152.6Q761.5 158.7 765.6 161.3Q769.7 163.8 779.9 163.8Q789.2 163.8 793.5 161.4Q797.8 159 797.8 153.9Q797.8 149.8 794.4 147.4Q790.9 144.9 782.6 143.3Q763.7 139.5 757.1 136.3Q750.5 133.1 747 128Q743.6 122.8 743.6 115.4Q743.6 103 753.1 96.1Q762.6 89.3 780 89.3Q795.4 89.3 804.7 95.2Q814.1 101.2 816.4 112.5L796.6 114.6Q795.6 109.3 791.9 106.7Q788.1 104.1 780 104.1Q772.1 104.1 768.1 106.2Q764.1 108.2 764.1 113Q764.1 116.7 767.2 118.9Q770.2 121.1 777.5 122.5Q787.6 124.6 795.4 126.8Q803.2 129 808 132Q812.7 135 815.5 139.7Q818.4 144.5 818.4 151.9ZM854.4 178.4Q844.5 178.4 839.2 173.1Q833.9 167.7 833.9 156.8V106H823V90.9H835L842 70.7H856V90.9H872.3V106H856V150.8Q856 157 858.3 160Q860.7 163 865.7 163Q868.4 163 873.2 161.9V175.7Q865 178.4 854.4 178.4Z"/></svg></span><i></i>
+<span id="mBrand" title="svguest v1.19.2"><svg viewBox="11 21 863 195" role="img" aria-label="svguest"><g fill="none" stroke="currentColor"><path d="M29 85.86L113 36.14M127 36.14L211 85.86" stroke-width="12"/><path d="M15 83h14v14H15zM113 25h14v14h-14zM211 83h14v14h-14z" stroke-width="9"/><path d="M98 111V101Q98 95 104 95H136Q142 95 142 101V111" stroke-width="10.5"/><rect x="44" y="111" width="152" height="100" rx="5" stroke-width="10.5"/></g><path fill="currentColor" d="M367.9 151.9Q367.9 164.4 357.7 171.5Q347.5 178.6 329.4 178.6Q311.7 178.6 302.3 173Q292.8 167.4 289.7 155.5L309.4 152.6Q311 158.7 315.1 161.3Q319.2 163.8 329.4 163.8Q338.8 163.8 343.1 161.4Q347.4 159 347.4 153.9Q347.4 149.8 343.9 147.4Q340.5 144.9 332.2 143.3Q313.3 139.5 306.7 136.3Q300.1 133.1 296.6 128Q293.1 122.8 293.1 115.4Q293.1 103 302.7 96.1Q312.2 89.3 329.6 89.3Q344.9 89.3 354.3 95.2Q363.6 101.2 365.9 112.5L346.1 114.6Q345.2 109.3 341.4 106.7Q337.7 104.1 329.6 104.1Q321.6 104.1 317.6 106.2Q313.7 108.2 313.7 113Q313.7 116.7 316.7 118.9Q319.8 121.1 327 122.5Q337.1 124.6 345 126.8Q352.8 129 357.5 132Q362.3 135 365.1 139.7Q367.9 144.5 367.9 151.9ZM428.7 177H401.9L371.2 90.9H394.8L409.8 139.1Q411 143 415.5 158.9Q416.3 155.7 418.7 147.5Q421.2 139.3 437 90.9H460.4ZM504.5 211.5Q488.7 211.5 479.1 205.5Q469.5 199.5 467.3 188.4L489.7 185.7Q490.9 190.9 494.8 193.9Q498.7 196.8 505.1 196.8Q514.4 196.8 518.7 191.1Q523 185.4 523 174.1V169.5L523.1 161H523Q515.6 176.8 495.3 176.8Q480.3 176.8 472 165.5Q463.7 154.3 463.7 133.3Q463.7 112.2 472.2 100.7Q480.8 89.3 497 89.3Q515.8 89.3 523 104.8H523.4Q523.4 102 523.7 97.2Q524.1 92.4 524.5 90.9H545.7Q545.2 99.5 545.2 110.8V174.4Q545.2 192.7 534.8 202.1Q524.3 211.5 504.5 211.5ZM523.1 132.8Q523.1 119.5 518.4 112.1Q513.7 104.6 504.9 104.6Q487 104.6 487 133.3Q487 161.3 504.8 161.3Q513.7 161.3 518.4 153.9Q523.1 146.5 523.1 132.8ZM584.9 90.9V139.2Q584.9 161.9 600.2 161.9Q608.3 161.9 613.3 154.9Q618.3 148 618.3 137.1V90.9H640.6V157.8Q640.6 168.7 641.3 177H619.9Q619 165.5 619 159.9H618.6Q614.1 169.7 607.2 174.1Q600.4 178.6 590.9 178.6Q577.2 178.6 569.9 170.2Q562.6 161.8 562.6 145.6V90.9ZM694.5 178.6Q675.1 178.6 664.7 167.1Q654.3 155.6 654.3 133.6Q654.3 112.3 664.9 100.8Q675.4 89.3 694.8 89.3Q713.4 89.3 723.2 101.6Q732.9 113.9 732.9 137.6V138.3H677.7Q677.7 150.8 682.4 157.2Q687.1 163.6 695.6 163.6Q707.5 163.6 710.6 153.4L731.7 155.2Q722.5 178.6 694.5 178.6ZM694.5 103.4Q686.7 103.4 682.4 108.9Q678.1 114.4 677.9 124.3H711.3Q710.7 113.8 706.3 108.6Q701.9 103.4 694.5 103.4ZM818.4 151.9Q818.4 164.4 808.1 171.5Q797.9 178.6 779.9 178.6Q762.1 178.6 752.7 173Q743.3 167.4 740.2 155.5L759.8 152.6Q761.5 158.7 765.6 161.3Q769.7 163.8 779.9 163.8Q789.2 163.8 793.5 161.4Q797.8 159 797.8 153.9Q797.8 149.8 794.4 147.4Q790.9 144.9 782.6 143.3Q763.7 139.5 757.1 136.3Q750.5 133.1 747 128Q743.6 122.8 743.6 115.4Q743.6 103 753.1 96.1Q762.6 89.3 780 89.3Q795.4 89.3 804.7 95.2Q814.1 101.2 816.4 112.5L796.6 114.6Q795.6 109.3 791.9 106.7Q788.1 104.1 780 104.1Q772.1 104.1 768.1 106.2Q764.1 108.2 764.1 113Q764.1 116.7 767.2 118.9Q770.2 121.1 777.5 122.5Q787.6 124.6 795.4 126.8Q803.2 129 808 132Q812.7 135 815.5 139.7Q818.4 144.5 818.4 151.9ZM854.4 178.4Q844.5 178.4 839.2 173.1Q833.9 167.7 833.9 156.8V106H823V90.9H835L842 70.7H856V90.9H872.3V106H856V150.8Q856 157 858.3 160Q860.7 163 865.7 163Q868.4 163 873.2 161.9V175.7Q865 178.4 854.4 178.4Z"/></svg></span><i></i>
 <div class="dd"><button class="ddb">File<i class="ca"></i></button><div class="menu"><button data-a="new" title="New canvas">New</button><button data-a="open" title="Open an SVG, or a page of a PDF or an Illustrator .ai as editable paths, text and pictures; a PNG or JPG is placed on the canvas">Open<kbd>Ctrl+O</kbd></button><div class="sub" id="mRc"><button class="sb" title="The last 10 files, as you left them: copies, unsaved changes included, are kept in this browser">Open recent<i>›</i></button><div class="menu" id="mRm"></div></div><button data-a="auto" title="Copy the open file into this browser as you work, for Open recent. Your file on disk changes only when you export (Ctrl+S)">Auto-save</button><button data-a="autoDir" title="Chrome, Edge and other Chromium-based browsers only: also write the open file into a folder you pick as you work, as name_YYMMDD_HHMMSS.svg (from when it was first opened), so your original is never overwritten; click again to stop">Auto-save to a folder…<small>Chrome/Edge only</small></button><button data-a="imp" title="Place an SVG, a page of a PDF or .ai, a PNG or a JPG into this canvas (also Ctrl+I)">Import<kbd>Ctrl+Shift+P</kbd></button><hr><button data-a="svg" title="Save Inkscape-compatible SVG (on a multi-page PDF or .ai, opens Export)">Save SVG<kbd>Ctrl+S</kbd></button><button data-a="exp" title="Export as vector PDF, SVG, PNG, JPG or TIFF, with area crop, DPI, transparency and live preview">Export<kbd>Ctrl+Shift+E</kbd></button></div></div>
 <div class="dd"><button class="ddb">Edit<i class="ca"></i></button><div class="menu"><button data-a="undo">Undo<kbd>Ctrl+Z</kbd></button><button data-a="redo">Redo<kbd>Ctrl+Shift+Z</kbd></button><div class="sub" id="mHi"><button class="sb" title="Every step you can undo or redo; pick one to go back or forward to it">History<i>›</i></button><div class="menu" id="mHm"></div></div><hr><button data-a="copy">Copy<kbd>Ctrl+C</kbd></button><button data-a="paste" title="Paste copied objects at the cursor (Ctrl+V also pastes images)">Paste<kbd>Ctrl+V</kbd></button><button data-a="pfront" title="Paste where it was copied, just in front of the selection">Paste in front<kbd>Ctrl+F</kbd></button><button data-a="pback" title="Paste where it was copied, just behind the selection">Paste in back<kbd>Ctrl+B</kbd></button><button data-a="pplace" title="Paste where it was copied, on top">Paste in place<kbd>Ctrl+Shift+V</kbd></button><button data-a="del">Delete<kbd>Del</kbd></button><hr><button data-a="again" title="Repeat the last move, scale or rotation (with its copy, after an Alt+drag)">Transform again<kbd>Ctrl+D</kbd></button><hr><button data-a="find" title="Find text in the figure and replace it">Find and replace…<kbd>Ctrl+H</kbd></button></div></div>
 <div class="dd"><button class="ddb">Select<i class="ca"></i></button><div class="menu"><button data-a="all" title="Everything in the current group">All<kbd>Ctrl+A</kbd></button><button data-a="none">Deselect<kbd>Ctrl+Shift+A</kbd></button><button data-a="allText" title="Every text in the document">All text</button><hr><button data-a="sall" title="Every object identical in shape, size and style (and content for text)">Same identical</button><button data-a="ssh" title="Every object with the same contour shape, regardless of size or colour">Same shape</button><button data-a="sf" title="Every shape (or every text) with the fill of the selected one">Same fill</button><button data-a="ss" title="Every shape (or every text) with the same stroke colour, width, dash and heads">Same stroke</button><button data-a="sfs" title="Every shape (or every text) with both the same fill and stroke">Same fill &amp; stroke</button><hr><button data-a="lock" title="Locked objects can't be clicked or box-selected, so a box can be dragged over them; Inkscape keeps the lock">Lock<kbd>Ctrl+2</kbd></button><button data-a="unlock" title="Unlock every locked object and select them">Unlock all<kbd>Ctrl+Alt+2</kbd></button></div></div>
@@ -4686,7 +4687,8 @@ const ZH={
  "CC BY 4.0 & lazy load":"CC BY 4.0 署名与按需加载",
  "Tracks placed elements for one-click credit copy and loads only when opened — zero startup requests.":"自动记录画布中的 svgcase 元素并支持一键复制署名，仅在打开面板时按需加载，启动零网络请求。",
  "Live theme & language sync":"主题与语言实时同步",
- "Follows svguest light/dark theme and EN/ZH UI automatically, with EdgeOne and GitHub Pages fallback.":"自动跟随 svguest 的明暗主题与中英文界面切换，支持国内高速线路与 GitHub Pages 自动容灾。"
+ "Follows svguest light/dark theme and EN/ZH UI automatically, with EdgeOne and GitHub Pages fallback.":"自动跟随 svguest 的明暗主题与中英文界面切换，支持国内高速线路与 GitHub Pages 自动容灾。",
+ "Entered svgcase group: click any part to edit, or click outside to exit":"已进入 svgcase 编组：点击任意部件即可单独编辑，点击空白处退出"
 };
 let LNG='en';
 const LGA=['title','placeholder','aria-label','data-ph'],
@@ -15724,6 +15726,7 @@ function grab(t,whole){
       unit=a;
       break;
     }
+    if(!unit&&isGrp(a)&&!isLayer(a)&&a.hasAttribute('data-svgcase')&&!(ctx&&ctx!==root&&a.contains(ctx)))unit=a;
     if(!unit&&isGrp(a)&&!isLayer(a)&&cropK(stGet(a,'clip-path'))&&!(ctx&&ctx!==root&&a.contains(ctx)&&ctx!==a))unit=a;
   }
   if(unit)return[unit,unit.parentNode];
@@ -15764,7 +15767,7 @@ function bd(t){if(t.localName!=='rect'||sel.some(s=>s.contains(t))||gcs(t).fill=
 // is far faster than bbox on files with 100k elements.
 function boxed(c,R,tch){const sb0=sgBoxed(c,R,tch);if(sb0)return sb0;const o=[],V=view.getBoundingClientRect(),s=Z*k,big=c.childElementCount>BIG,B=big?rb((R.x-vb.x)*s+tx+V.left,(R.y-vb.y)*s+ty+V.top,R.w*s,R.h*s):R;
   for(const x of cands(c)){const q=big?(r=>rb(r.x,r.y,r.width,r.height))(x.getBoundingClientRect()):fb(x,V);if(!q||!isect(q,B))continue;
-    q.x>=B.x&&q.y>=B.y&&q.x+q.w<=B.x+B.w&&q.y+q.h<=B.y+B.h?o.push(x):isGrp(x)?add(o,boxed(x,R,tch)):tch&&(big||touches(x,R))&&o.push(x)}return o}
+    if(q.x>=B.x&&q.y>=B.y&&q.x+q.w<=B.x+B.w&&q.y+q.h<=B.y+B.h)o.push(x);else if(isGrp(x)&&x.hasAttribute('data-svgcase')&&!(ctx&&ctx!==root&&x.contains(ctx))){if(tch)o.push(x)}else if(isGrp(x))add(o,boxed(x,R,tch));else if(tch&&(big||touches(x,R)))o.push(x)}return o}
 // cands(c,lk): c's selectable children, layers opened; lk includes locked ones. lkAny(): anything in the document is
 // locked (one native query per document version, so files without locks skip a lookup per element: 100k per box select)
 const lkAny=()=>{const r=lkAny.c;return r&&r[0]===dv&&r[1]===root?r[2]:(lkAny.c=[dv,root,!!root.querySelector('[*|insensitive]')])[2]};
@@ -16264,7 +16267,27 @@ function up(ev){
       let got=memoize(()=>boxed(root,R,d.tch));d.w&&(got=order(got.map(x=>pick(x)[0])));setSel(d.add?[...sel,...got]:got,1);const ps=new Set(sel.map(x=>x.parentNode));ctx=ps.size===1?[...ps][0]:root;refresh()}
     else if(d.bg){const[ob,c]=grab(d.bg,d.w);ctx=c;setSel([ob])}else if(d.add&&d.h)tog(d.h,d.w);else if(!d.add){ctx=root;setSel([])}return hud()}
   if(d.q)create(d.t,toU(d.p),toU(d.q),[d.sp0,d.sp]);else if(d.t==='num'){const u=toU(d.p),r=2.5/U;create('num',{x:u.x-r,y:u.y-r},{x:u.x+r,y:u.y+r})}else hud();d.t==='num'&&setTool('num')}
-function dbl(e){if(SIM.mode)return;if(CR)return cropOK();if(!root||e.target.closest('.ed'))return;if(pnDbl(e))return;if(tool!=='sel')return;clearTimeout(stT);const t=hit(e),m=!(cmd(e)||e.shiftKey||e.altKey)&&cropHitMasked(t,toU(vp(e)));if(m){ctx=m.parentNode;setSel([m]);cropGo(m);return}const q=t&&t.closest('text');if(q)return edit(q,t,undefined,0,e);if(t&&!(cmd(e)||e.shiftKey||e.altKey)&&stDbl(t))return stText(t,e);if(t&&!(cmd(e)||e.shiftKey||e.altKey)&&pnCan(t)){ctx=t.parentNode;setSel([t]);pnEnter(t);msg(PM)}}
+function dbl(e){
+  if(SIM.mode)return;
+  if(CR)return cropOK();
+  if(!root||e.target.closest('.ed'))return;
+  if(pnDbl(e))return;
+  if(tool!=='sel')return;
+  clearTimeout(stT);
+  const t=hit(e),m=!(cmd(e)||e.shiftKey||e.altKey)&&cropHitMasked(t,toU(vp(e)));
+  if(m){ctx=m.parentNode;setSel([m]);cropGo(m);return}
+  const q=t&&t.closest('text');
+  if(q)return edit(q,t,undefined,0,e);
+  if(t&&!(cmd(e)||e.shiftKey||e.altKey)&&stDbl(t))return stText(t,e);
+  const scg=t&&!(cmd(e)||e.shiftKey||e.altKey)&&t.closest('g[data-svgcase]');
+  if(scg&&root.contains(scg)&&!(ctx&&ctx!==root&&scg.contains(ctx))){
+    ctx=scg;
+    setSel([t]);
+    msg('Entered svgcase group: click any part to edit, or click outside to exit');
+    return;
+  }
+  if(t&&!(cmd(e)||e.shiftKey||e.altKey)&&pnCan(t)){ctx=t.parentNode;setSel([t]);pnEnter(t);msg(PM)}
+}
 
 // ══ 19 Drawing ════
 // create() turns a drag into a shape in curParent() and attaches connector ends; MK/mark() hold the markers.
@@ -23351,6 +23374,28 @@ function svgcValid(d){
   const name=typeof d.name==='string'&&d.name.trim()?d.name.trim().slice(0,120):id;
   return{id,name,palette,tiles,svg:d.svg};
 }
+function svgcDragInfo(d){
+  if(!d||typeof d!=='object')return null;
+  const id=typeof d.id==='string'?d.id.trim():'';
+  if(!SVGC_ID_RE.test(id))return null;
+  const palette=typeof d.palette==='string'&&SVGC_PAL_RE.test(d.palette.trim())?d.palette.trim():'';
+  const edition=d.edition==='gray'||d.edition==='color'?d.edition:'';
+  const tiles=max(1,min(4,Math.round(+d.tiles)||1));
+  const name=typeof d.name==='string'&&d.name.trim()?d.name.trim().slice(0,120):id;
+  const svg=typeof d.svg==='string'&&d.svg.length&&d.svg.length<=512000&&d.svg.includes('<svg')?d.svg:'';
+  return{id,name,edition,palette,tiles,svg};
+}
+function svgcFlatten(g){
+  if(!g||!isGrp(g))return;
+  const kids=[...g.children].filter(c=>c.localName!=='style');
+  if(kids.length!==1||!isGrp(kids[0]))return;
+  const inner=kids[0];
+  for(const a of inner.attributes){
+    if(a.name!=='id'&&!a.name.startsWith('data-')&&a.namespaceURI!==NS.inkscape)return;
+  }
+  while(inner.firstChild)inner.before(inner.firstChild);
+  inner.remove();
+}
 function svgcTag(g,p){
   g.setAttribute('data-svgcase',p.id);
   if(p.palette)g.setAttribute('data-svgcase-palette',p.palette);
@@ -23367,6 +23412,7 @@ function svgcIns(raw,pt){
     once(()=>{
       doImport(p.svg,p.name);
       const g=sel[0];
+      svgcFlatten(g);
       svgcTag(g,p);
       const b=bbox(g);
       if(b)applyM(T(u.x-b.x-b.w/2,u.y-b.y-b.h/2),[g]);
@@ -23397,6 +23443,7 @@ function svgcRep(raw){
     once(()=>{
       doImport(p.svg,p.name);
       const g=sel[0];
+      svgcFlatten(g);
       const impP=g.parentNode;
       svgcTag(g,p);
       if(tp&&tp.contains(tgt)){
@@ -23430,7 +23477,27 @@ function svgcRep(raw){
   msg(`Replaced with svgcase element “${p.name}” (Ctrl+Z to undo)`);
   return true;
 }
+function svgcOverView(e){
+  if($('mCase')&&$('mCase').contains(e.target))return false;
+  const r=view.getBoundingClientRect();
+  return e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom;
+}
+function svgcDragOver(e){
+  const active=SVGC.drag&&Date.now()-SVGC.dragAt<30000;
+  const types=e.dataTransfer&&e.dataTransfer.types?[...e.dataTransfer.types]:[];
+  const isSc=active||types.includes('application/x-svgcase+json');
+  if(!isSc){
+    view.classList.remove('sc-drop');
+    return;
+  }
+  const over=svgcOverView(e);
+  view.classList.toggle('sc-drop',over);
+  if(over&&e.dataTransfer){
+    try{e.dataTransfer.dropEffect='copy'}catch(_){}
+  }
+}
 function svgcDrop(e){
+  view.classList.remove('sc-drop');
   const dt=e.dataTransfer;
   if(!dt)return false;
   let payload=null;
@@ -23438,17 +23505,29 @@ function svgcDrop(e){
   if(raw){
     try{
       const parsed=JSON.parse(raw);
-      if(parsed&&parsed.ns===SVGC_NS)payload=parsed;
+      if(parsed&&parsed.ns===SVGC_NS)payload=svgcDragInfo(parsed);
     }catch(_){}
   }
-  if(!payload&&SVGC.drag&&Date.now()-SVGC.dragAt<15000){
+  if(!payload&&SVGC.drag&&Date.now()-SVGC.dragAt<30000&&!(dt.files&&dt.files.length)){
+    payload=SVGC.drag;
+  }
+  if(!payload&&!(dt.files&&dt.files.length)){
     const plain=(dt.getData('text/plain')||'').trim();
-    const hasSvgType=dt.types&&([...dt.types].includes('application/x-svgcase+json')||[...dt.types].includes('image/svg+xml'));
-    if(hasSvgType||plain.startsWith('<svg'))payload=SVGC.drag;
+    if(plain.startsWith('svgcase:v1:')){
+      const id=plain.slice(11).trim();
+      if(SVGC_ID_RE.test(id))payload={id,name:id,edition:'',palette:'',tiles:1,svg:''};
+    }
   }
   if(!payload)return false;
   SVGC.drag=null;
-  if(view.contains(e.target))svgcIns(payload,[e.clientX,e.clientY]);
+  if(!svgcOverView(e))return true;
+  if(payload.svg){
+    svgcIns(payload,[e.clientX,e.clientY]);
+    return true;
+  }
+  if(SVGC.ready){
+    svgcPost({type:'drop-fetch',id:payload.id,name:payload.name,edition:payload.edition,palette:payload.palette,tiles:payload.tiles,pt:[e.clientX,e.clientY]});
+  }
   return true;
 }
 function svgcIds(){
@@ -23548,21 +23627,23 @@ addEventListener('message',e=>{
       $('mScVer').textContent=/^v/i.test(SVGC.ver)?SVGC.ver:'v'+SVGC.ver;
     }
   }else if(d.type==='insert'){
-    const ok=svgcIns(d,null);
+    const pt=Array.isArray(d.pt)&&d.pt.length===2&&Number.isFinite(+d.pt[0])&&Number.isFinite(+d.pt[1])?[+d.pt[0],+d.pt[1]]:null;
+    const ok=svgcIns(d,pt);
     svgcPost({type:'ack',action:'insert',id:d.id,ok});
   }else if(d.type==='replace'){
     const ok=svgcRep(d);
     svgcPost({type:'ack',action:'replace',id:d.id,ok});
   }else if(d.type==='drag'){
-    const p=svgcValid(d);
+    const p=svgcDragInfo(d);
     if(p){
       clearTimeout(SVGC.dragT);
       SVGC.drag=p;
       SVGC.dragAt=Date.now();
     }
   }else if(d.type==='dragend'){
+    view.classList.remove('sc-drop');
     clearTimeout(SVGC.dragT);
-    SVGC.dragT=setTimeout(()=>{SVGC.drag=null},200);
+    SVGC.dragT=setTimeout(()=>{SVGC.drag=null},800);
   }
 });
 $('mScX').onclick=svgcClose;
@@ -31912,7 +31993,17 @@ for(const h of[1,0]){const b=$(h?'mSx':'mSy');b.onpointerdown=e=>{e.stopPropagat
     c=e=>h?e.clientX-r.left:e.clientY-r.top,d=c(e)-(g.o-R[0])/(R[1]-R[0]-g.W)*(L-t),f=d>=0&&d<=t?d:t/2,go=e=>{const v=R[0]+min(1,max(0,(c(e)-f)/(L-t)))*(R[1]-R[0]-g.W);h?tx=-v:ty=-v;place()};
   b.setPointerCapture(e.pointerId);b.classList.add('on');go(e);b.onpointermove=go;b.onpointerup=b.onpointercancel=()=>{sbR[+!h]=null;b.classList.remove('on');b.onpointermove=b.onpointerup=b.onpointercancel=null;bars()}}}
 addEventListener('resize',place);
-addEventListener('dragover',e=>e.preventDefault());
+addEventListener('dragenter',e=>{
+  e.preventDefault();
+  svgcDragOver(e);
+});
+addEventListener('dragover',e=>{
+  e.preventDefault();
+  svgcDragOver(e);
+});
+addEventListener('dragleave',e=>{
+  if(!e.relatedTarget||($('mCase')&&$('mCase').contains(e.relatedTarget)))view.classList.remove('sc-drop');
+});
 addEventListener('drop',async e=>{e.preventDefault();if(lbDrop(e)||svgcDrop(e))return;const fs=[...e.dataTransfer.files],f=fs[0],r=view.getBoundingClientRect();
   if(f&&isPdf(f))return readFile(f,false);
   if(f&&isPic(f))return fs.filter(isPic).forEach((g,i)=>placeImg(g,toU([e.clientX-r.x+i*20,e.clientY-r.y+i*20])));if(f&&!isPdf(f)&&!isCdr(f)&&!/\.svg$/i.test(f.name)&&f.type!=='image/svg+xml')return attach(fs);f&&readFile(f,!!(root&&cands(root,1).length&&await cfm(`Import ${f.name} into the current canvas?`,'Import','Open as new','\n(Cancel = open it as a new file)')))});

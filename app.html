@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- svguest v1.19.4 © 2026 Jieqiang He, GPL-3.0-or-later -->
+<!-- svguest v1.19.5 © 2026 Jieqiang He, GPL-3.0-or-later -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -32,7 +32,7 @@ html{background:var(--bar)}html.ld body{display:none}
 html,body{margin:0;height:100%;overflow:hidden;font:12px/1.5 "UI Sans","UI SC",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--fg);-webkit-font-smoothing:antialiased}
 /* Inter's tabular digits: number fields, the zoom box and the status bar's numbers stay steady */
 input[type=number],#mPos,#mLat,#mZoom,#mDoc{font-variant-numeric:tabular-nums}
-body{display:grid;grid-template:auto minmax(0,1fr) auto/48px 1fr 236px}
+body{display:grid;grid-template:auto minmax(0,1fr) auto/48px minmax(0,1fr) 236px 28px}
 button{font:inherit;padding:2px 5px;border:1px solid var(--btnb);border-radius:6px;background:var(--btn);color:var(--bfg);cursor:pointer}
 button:hover{background-image:linear-gradient(var(--btnh),var(--btnh))}button:disabled{opacity:.4;cursor:default}button.on{background:var(--on);border-color:transparent;color:var(--onfg)}
 input,select{font:inherit}
@@ -88,7 +88,6 @@ input,select{font:inherit}
 #mWork>#mView{grid-area:1/1;min-width:0;min-height:0}
 #mSpH0[hidden],#mSpH1[hidden],#mSpBar[hidden],#mSpV[hidden],.sp-zm[hidden]{display:none!important}
 #mWork .sp-hd{display:flex;align-items:center;gap:5px;height:26px;min-width:0;padding:0 4px 0 8px;border-bottom:1px solid var(--line);background:var(--bar);color:var(--h4);font-size:11.5px;user-select:none}
-#mWork.sp-v>#mSpH1{padding-right:28px}
 #mWork .sp-hd.act{background:var(--side);color:var(--fg);box-shadow:inset 0 2px 0 var(--onb)}
 #mWork .sp-hd>i{flex:none;width:6px;height:6px;border-radius:50%;background:var(--t3);opacity:.4}
 #mWork .sp-hd.act>i{background:var(--onb);opacity:1}
@@ -670,9 +669,8 @@ kbd{font:11px ui-monospace,monospace;padding:0 4px;border:1px solid var(--line);
 /* ══ 09 Rulers and guides ══ */
 #mRx,#mRy{position:absolute;left:0;top:0;width:100%;height:20px;touch-action:none}#mRy{width:20px;height:100%}
 /* ══ 10 Scrollbars ══ */
-#mSx,#mSy{position:absolute;right:0;bottom:0;opacity:.55;transition:opacity .25s;touch-action:none}#mSx{left:20px;right:16px;height:16px}#mSy{top:466px;bottom:16px;width:16px}.noR #mSx{left:0}.noR #mSy{top:446px}:lang(zh) #mSy{top:412px}:lang(zh) .noR #mSy{top:392px}
+#mSx,#mSy{position:absolute;right:0;bottom:0;opacity:.55;transition:opacity .25s;touch-action:none}#mSx{left:20px;right:16px;height:16px}#mSy{top:20px;bottom:16px;width:16px}.noR #mSx{left:0}.noR #mSy{top:0}
 #mView .ed,#mQ,#mPnBar,#mQb,#mCr,#mZiBar{touch-action:auto}
-#mWork.sp.sp-l #mSy,#mWork.sp-v #mSy{top:20px}.noR #mWork.sp.sp-l #mSy,.noR #mWork.sp-v #mSy{top:0}
 #mSx.sbOn,#mSy.sbOn,#mSx:hover,#mSy:hover,#mSx.on,#mSy.on{opacity:1}
 #mSx::before,#mSy::before{content:"";position:absolute;inset:2px;border-radius:6px;background:var(--sbk);opacity:0;transition:opacity .15s}#mSx:hover::before,#mSy:hover::before,#mSx.on::before,#mSy.on::before{opacity:1}
 #mSx i,#mSy i{position:absolute;border-radius:4px;background:var(--sbt);transition:top .12s,bottom .12s,left .12s,right .12s,background .12s}#mSx i{top:5px;bottom:5px}#mSy i{left:5px;right:5px}
@@ -706,11 +704,20 @@ kbd{font:11px ui-monospace,monospace;padding:0 4px;border:1px solid var(--line);
 #mZiBar .zsw{position:relative;flex:none;width:20px;height:20px;margin:0 1px;border:1px solid var(--swb);border-radius:4px;background:var(--c,#1e293b);cursor:pointer}#mZiBar .zsw:hover{outline:2px solid var(--btnh)}#mZiBar .zsw input{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;border:0;opacity:0;cursor:pointer}
 @media (max-width:740px){#mPnNode .seg button span,#mCr .seg button span,#mZiBar .seg button span{display:none}#mPnNode .seg button,#mCr .seg button,#mZiBar .seg button{padding:0 5px}}
 /* ══ 49 Find and replace ══ */
-#mQ{position:absolute;top:26px;right:30px;display:flex;flex-direction:column;gap:3px;padding:4px;background:var(--btn);color:var(--bfg);border:0;border-radius:8px;box-shadow:var(--shm);font-size:12px}#mQ[hidden]{display:none}.noR #mQ{top:6px}#mQ>div{display:flex;align-items:center;gap:2px}#mQ .qi{position:relative;display:flex}
+#mQ{position:absolute;top:26px;right:8px;display:flex;flex-direction:column;gap:3px;padding:4px;background:var(--btn);color:var(--bfg);border:0;border-radius:8px;box-shadow:var(--shm);font-size:12px}#mQ[hidden]{display:none}.noR #mQ{top:6px}#mQ>div{display:flex;align-items:center;gap:2px}#mQ .qi{position:relative;display:flex}
 #mQ input,[data-theme=dark] #mQ input{width:170px;height:22px;padding:0 5px;font-size:12px}#mQf,[data-theme=dark] #mQf{padding-right:44px}#mQ button{height:22px;min-width:20px;padding:0 4px;border:1px solid transparent;border-radius:3px;background:transparent;color:inherit;line-height:1}#mQ button:hover{background:var(--btnh)}#mQ button.on{background:var(--on);color:var(--onfg)}#mQ button:disabled{opacity:.35}
 #mQ .qi button{position:absolute;top:3px;height:16px;min-width:19px;padding:0 2px;font-size:11px}#mQc{right:22px}#mQw{right:3px}#mQ svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.3;stroke-linejoin:round;vertical-align:middle}#mQo,#mQa{border-color:var(--btnb)!important;font-size:11.5px;padding:0 7px!important}#mQn{min-width:46px;padding:0 2px;color:var(--h4);font-size:11px;text-align:center;font-variant-numeric:tabular-nums}
 /* ══ 13 Side panel ══ */
-#mDk{position:absolute;top:26px;right:0;z-index:6;display:flex;flex-direction:column;gap:5px;pointer-events:none}.noR #mDk{top:6px}#mWork.sp>#mDk{top:52px}.noR #mWork.sp>#mDk{top:32px}#mDk>button{pointer-events:auto;width:22px;padding:6px 0 8px;display:flex;flex-direction:column;align-items:center;gap:5px;border:1px solid var(--line);border-right:0;border-radius:6px 0 0 6px;background:var(--bar);color:var(--h4);font-size:11px;box-shadow:-1px 1px 3px #0001}#mDk>button:hover,#mGc:hover,#mBk:hover{background-image:linear-gradient(var(--btnh),var(--btnh));color:var(--fg)}#mDk>button.on{background:var(--side);color:var(--fg)}#mDk>button:focus{outline:none}#mDk>button:focus-visible{box-shadow:inset 0 0 0 1.5px var(--onb)}#mDk>button span{writing-mode:vertical-rl;letter-spacing:.03em}#mDk>button svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round}
+#mDk{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:0;padding:6px 2px;background:var(--bar);border-left:1px solid var(--line);overflow-y:auto;overflow-x:hidden;scrollbar-width:none;user-select:none;-webkit-user-select:none}#mDk::-webkit-scrollbar{display:none}
+#mDk>i{flex:none;width:16px;height:1px;margin:2px 0;background:var(--line)}
+#mDk>button{position:relative;flex:none;width:24px;padding:5px 0 6px;display:flex;flex-direction:column;align-items:center;gap:3px;border:0;border-radius:5px;background:transparent;color:var(--h4);font-size:10.5px;line-height:1.1;transition:background-color .1s,color .1s}
+#mDk>button:hover{background-image:none;background:var(--btnh);color:var(--fg)}
+#mDk>button.on{background:var(--on);color:var(--onac);font-weight:500}#mDk>button.on::before{content:"";position:absolute;left:-2px;top:4px;bottom:4px;width:2px;border-radius:0 1.5px 1.5px 0;background:var(--onb)}
+#mDk>button.pin::after{content:"";position:absolute;top:2px;right:2px;width:4px;height:4px;border-radius:50%;background:var(--onb)}.sm #mDk>button.pin::after{display:none}
+#mDk>button:focus{outline:none}#mDk>button:focus-visible{box-shadow:inset 0 0 0 1.5px var(--onb)}
+#mDk>button span{writing-mode:vertical-rl;letter-spacing:.02em;white-space:nowrap}#mDk>button svg{width:13px;height:13px;flex:none;fill:none;stroke:currentColor;stroke-width:1.35;stroke-linecap:round;stroke-linejoin:round}
+#mGc:hover,#mBk:hover{background-image:linear-gradient(var(--btnh),var(--btnh));color:var(--fg)}
+@media (max-height:680px){#mDk{gap:3px}#mDk>button{height:24px;padding:0;justify-content:center;gap:0}#mDk>button span{display:none}}
 #mSide{min-height:0;overflow:auto;padding:0 8px 8px;background:var(--side);border-left:1px solid var(--line)}
 #mPh,#mLay>header{height:36px;flex:none}
 #mPh{position:sticky;top:0;z-index:2;display:flex;align-items:baseline;gap:6px;margin:0 -8px;padding:9px 8px 7px;background:var(--side);border-bottom:1px solid var(--h4b)}#mPh b{font-size:12.5px}#mPh button{align-self:center;margin:-2px 0 -2px auto;padding:0 6px;font-size:15px;line-height:18px}#mKind{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--t3)}
@@ -787,7 +794,7 @@ kbd{font:11px ui-monospace,monospace;padding:0 4px;border:1px solid var(--line);
 /* the composable layout: sections dock in #mSide (right) or #mSideL (left), or float as .blkw windows; Layers and SVG Chat float as .flt; the grid's columns come from bkGrid */
 #mSideL{min-height:0;overflow:auto;padding:0 8px 8px;background:var(--side);border-right:1px solid var(--line);scrollbar-width:thin;scrollbar-color:var(--sbt) transparent}
 :is(#mSide,#mSideL).e0,.noP :is(#mSide,#mSideL){display:none}:is(#mSide,#mSideL).noph{padding-top:6px}
-body.ph #mSide:not(.e0){position:fixed;right:0;bottom:24px;z-index:25;width:min(248px,calc(100vw - 48px));box-shadow:var(--shm)}
+body.ph #mSide:not(.e0){position:fixed;right:28px;bottom:24px;z-index:25;width:min(248px,calc(100vw - 76px));box-shadow:var(--shm)}
 body.ph.noP:not(.smc) #mSide{display:none}
 body.smc #mSide{display:flex;flex-direction:column;padding-bottom:0}body.smc #mSide>#mChat{flex:1;min-height:520px;margin:0 -8px;border-left:0;border-top:1px solid var(--h4b)}body.smc #mSide>section{flex:none}body.noP.smc #mSide>:not(#mChat){display:none}
 #mLay.bkl,#mChat.bkl,#mCode.bkl,#mFg.bkl,#mLib.bkl,#mCase.bkl{border-left:0;border-right:1px solid var(--line)}
@@ -795,9 +802,9 @@ body.smc #mSide{display:flex;flex-direction:column;padding-bottom:0}body.smc #mS
 .grip{position:absolute;left:0;top:0;width:8.6px;height:30px;padding:0;display:grid;place-items:center;border:0;border-radius:0;background:none!important;color:var(--t3);opacity:.45;cursor:grab;touch-action:none}.grip svg{width:4.6px;height:7.6px;fill:currentColor;stroke:none}body:not(.bkLk,.sm) :is(#mSide,#mSideL)>section>h4{padding-left:5px}
 .grip:hover,.grip.pk,.grip:focus-visible{opacity:1;color:var(--fg)}.grip:focus{outline:none}.grip:focus-visible,.grip.pk{box-shadow:inset 0 0 0 1.5px var(--onb)}
 :is(.blkw>header,#mLay>header,#mCode>header,#mFg>header,#mLib>header,#mCase>header,#mChH,#mPs>header)>.grip{position:static;flex:none;width:10px;height:24px;margin:0;border-radius:4px;cursor:move}#mLay>header>.grip,#mCode>header>.grip,#mFg>header>.grip,#mLib>header>.grip,#mCase>header>.grip{cursor:grab}#mLay.flt>header>.grip,#mCode.flt>header>.grip,#mFg.flt>header>.grip,#mLib.flt>header>.grip,#mCase.flt>header>.grip{cursor:move}#mChat #mChH>.grip{margin:0 3px 0 -4px}#mLay>header>.grip,#mCode>header>.grip,#mFg>header>.grip,#mLib>header>.grip,#mCase>header>.grip{margin-right:-1px}body:not(.bkLk,.sm) #mLay>header,body:not(.bkLk,.sm) #mCode>header,body:not(.bkLk,.sm) #mFg>header,body:not(.bkLk,.sm) #mLib>header,body:not(.bkLk,.sm) #mCase>header{padding-left:0}
-.fb,#mLay header .fb,#mCode header .fb,#mFg header .fb,#mLib header .fb,#mCase header .fb{flex:none;width:22px;height:22px;padding:0;display:grid;place-items:center;border:0;border-radius:6px;background:none;color:var(--h4)}.fb:hover,#mLay header .fb:hover,#mCode header .fb:hover,#mFg header .fb:hover,#mLib header .fb:hover,#mCase header .fb:hover{background:var(--btnh);color:var(--fg)}.fb svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.3;stroke-linejoin:round;stroke-linecap:round}.fb.on,.fb.on:hover,#mLay header .fb.on,#mCode header .fb.on,#mFg header .fb.on,#mLib header .fb.on,#mCase header .fb.on{background:var(--on);color:var(--onb)}
+.fb,.pb,#mLay header :is(.fb,.pb),#mCode header :is(.fb,.pb),#mFg header :is(.fb,.pb),#mLib header :is(.fb,.pb),#mCase header :is(.fb,.pb){flex:none;width:22px;height:22px;padding:0;display:grid;place-items:center;border:0;border-radius:6px;background:none;color:var(--h4)}.fb:hover,.pb:hover,#mLay header :is(.fb,.pb):hover,#mCode header :is(.fb,.pb):hover,#mFg header :is(.fb,.pb):hover,#mLib header :is(.fb,.pb):hover,#mCase header :is(.fb,.pb):hover{background:var(--btnh);background-image:none;color:var(--fg)}.fb svg,.pb svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.3;stroke-linejoin:round;stroke-linecap:round}.pb svg{transform:rotate(35deg);transition:transform .12s}.pb.on svg{transform:none}.pb.on .pf{fill:currentColor;fill-opacity:.28}.fb.on,.fb.on:hover,.pb.on,.pb.on:hover,#mLay header :is(.fb,.pb).on,#mCode header :is(.fb,.pb).on,#mFg header :is(.fb,.pb).on,#mLib header :is(.fb,.pb).on,#mCase header :is(.fb,.pb).on{background:var(--on);background-image:none;color:var(--onb)}
 :is(#mSide,#mSideL)>section>h4 .fb{margin-left:auto}:is(#mSide,#mSideL)>section>h4.hfb::after{margin-left:4px}#mLay.flt .fb,#mChat.flt .fb,#mCode.flt .fb,#mFg.flt .fb,#mLib.flt .fb,#mCase.flt .fb{width:26px;height:24px}
-.bkLk .grip,.bkLk .fb,.bkLk .blkw .wx,.sm .grip,.sm .fb{display:none!important}
+.bkLk .grip,.bkLk .fb,.bkLk .pb,.bkLk .blkw .wx,.sm .grip,.sm .fb,.sm .pb,.flt .pb{display:none!important}
 /* the windows of floating sections */
 .blkw{min-width:200px;max-width:480px;resize:horizontal;box-shadow:var(--shm),0 18px 48px -12px #00000059;transition:opacity .12s,visibility 0s}.blkw.wbk{box-shadow:var(--sh)}
 .blkw>header{padding-left:0}.bkLk .blkw>header{padding-left:12px}.blkw>header>button:last-child{margin-left:0}.blkw>header .fb{width:26px;height:24px;margin-left:auto}.blkw>header .au{font-size:11px;color:var(--t3)}
@@ -820,7 +827,7 @@ body.bkDr,body.bkMv{user-select:none;-webkit-user-select:none}body.bkDr *{cursor
 .bksp{position:fixed;z-index:5;width:9px;cursor:col-resize;touch-action:none}.bksp::after{content:"";position:absolute;left:3px;top:0;bottom:0;width:3px;background:var(--onb);opacity:0;transition:opacity .12s}.bksp:hover::after,.bksp.on::after,.bksp:focus-visible::after{opacity:1}.bksp:focus{outline:none}
 #mBkSm{flex:none;font-size:11px;color:var(--t3);cursor:pointer}#mBkSm:hover{color:var(--fg)}
 @media(pointer:coarse){.grip{opacity:.6}}
-@media(prefers-reduced-motion:reduce){.blkw,.blkw.na,.bksp::after,#mLay.flt,#mChat.flt,#mPs.flt,#mCode.flt,#mFg.flt,#mLib.flt,#mCase.flt{transition:none}}
+@media(prefers-reduced-motion:reduce){.blkw,.blkw.na,.bksp::after,#mDk>button,.pb svg,#mLay.flt,#mChat.flt,#mPs.flt,#mCode.flt,#mFg.flt,#mLib.flt,#mCase.flt{transition:none}}
 /* the What's new hero of v1.8: a canvas, a docked column and a floating window snapped beside it */
 #mWnG.ly{display:block;position:relative;height:104px;border-radius:7px;background:var(--view);overflow:hidden}#mWnG.ly>*{position:absolute;border-radius:4px}
 #mWnG.pgs{display:block;height:96px;border-radius:7px;overflow:hidden;background:var(--view)}#mWnG.pgs>svg{display:block;width:100%;height:100%}
@@ -1204,7 +1211,7 @@ body.bkDr,body.bkMv{user-select:none;-webkit-user-select:none}body.bkDr *{cursor
 #mConn .lk{align-self:flex-start;padding:0;border:0;background:none;color:var(--h4);font-size:11.5px}#mConn .lk:hover{background:none;color:var(--er)}#mConn .ft{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 2px 0;color:var(--t3);font-size:11px;line-height:1.4}#mConn .ft button{flex:none;padding:0;border:0;background:none;color:var(--h4);font-size:11px}#mConn .ft button:hover{background:none;text-decoration:underline}
 /* ══ 01 Basics: look ══ */
 #mTools>button,#mTools>.dd>button{border-color:transparent;background:transparent;border-radius:7px;color:var(--h4)}#mTools>button:hover,#mTools>.dd>button:hover{background:var(--btnh);color:var(--fg)}#mTools>button.on,#mTools>.dd>button.on{background:var(--btn);border-color:var(--btnb);color:var(--fg);box-shadow:var(--sh)}
-#mGc,#mCr,#mBz{border-color:var(--btnb);box-shadow:var(--sh)}#mLl .r{left:4px;right:4px;border-radius:5px}#mDk>button{border-color:var(--btnb)}
+#mGc,#mCr,#mBz{border-color:var(--btnb);box-shadow:var(--sh)}#mLl .r{left:4px;right:4px;border-radius:5px}
 #mSide,#mLl,#mLog,#mChL,#mHm,#mRm,#mPop,#mKl,#mHelp form,#mFgN,#mFgB{scrollbar-width:thin;scrollbar-color:var(--sbt) transparent}
 /* ══ 28a Picture adjustment ══ */
 #mFgCv{display:block;width:100%;max-width:224px;aspect-ratio:1;margin:4px auto 0;padding:4px;background:var(--fg-in);border:1px solid var(--btnb);border-radius:8px;touch-action:none;cursor:crosshair}
@@ -1492,7 +1499,7 @@ select.sel-open{border-color:var(--onb);background-image:var(--sel-chu)}
 <!-- ══ 55 Menus ══ -->
 <div id="mBar">
 <div id="mMenuBar">
-<span id="mBrand" title="svguest v1.19.4"><svg viewBox="11 21 863 195" role="img" aria-label="svguest"><g fill="none" stroke="currentColor"><path d="M29 85.86L113 36.14M127 36.14L211 85.86" stroke-width="12"/><path d="M15 83h14v14H15zM113 25h14v14h-14zM211 83h14v14h-14z" stroke-width="9"/><path d="M98 111V101Q98 95 104 95H136Q142 95 142 101V111" stroke-width="10.5"/><rect x="44" y="111" width="152" height="100" rx="5" stroke-width="10.5"/></g><path fill="currentColor" d="M367.9 151.9Q367.9 164.4 357.7 171.5Q347.5 178.6 329.4 178.6Q311.7 178.6 302.3 173Q292.8 167.4 289.7 155.5L309.4 152.6Q311 158.7 315.1 161.3Q319.2 163.8 329.4 163.8Q338.8 163.8 343.1 161.4Q347.4 159 347.4 153.9Q347.4 149.8 343.9 147.4Q340.5 144.9 332.2 143.3Q313.3 139.5 306.7 136.3Q300.1 133.1 296.6 128Q293.1 122.8 293.1 115.4Q293.1 103 302.7 96.1Q312.2 89.3 329.6 89.3Q344.9 89.3 354.3 95.2Q363.6 101.2 365.9 112.5L346.1 114.6Q345.2 109.3 341.4 106.7Q337.7 104.1 329.6 104.1Q321.6 104.1 317.6 106.2Q313.7 108.2 313.7 113Q313.7 116.7 316.7 118.9Q319.8 121.1 327 122.5Q337.1 124.6 345 126.8Q352.8 129 357.5 132Q362.3 135 365.1 139.7Q367.9 144.5 367.9 151.9ZM428.7 177H401.9L371.2 90.9H394.8L409.8 139.1Q411 143 415.5 158.9Q416.3 155.7 418.7 147.5Q421.2 139.3 437 90.9H460.4ZM504.5 211.5Q488.7 211.5 479.1 205.5Q469.5 199.5 467.3 188.4L489.7 185.7Q490.9 190.9 494.8 193.9Q498.7 196.8 505.1 196.8Q514.4 196.8 518.7 191.1Q523 185.4 523 174.1V169.5L523.1 161H523Q515.6 176.8 495.3 176.8Q480.3 176.8 472 165.5Q463.7 154.3 463.7 133.3Q463.7 112.2 472.2 100.7Q480.8 89.3 497 89.3Q515.8 89.3 523 104.8H523.4Q523.4 102 523.7 97.2Q524.1 92.4 524.5 90.9H545.7Q545.2 99.5 545.2 110.8V174.4Q545.2 192.7 534.8 202.1Q524.3 211.5 504.5 211.5ZM523.1 132.8Q523.1 119.5 518.4 112.1Q513.7 104.6 504.9 104.6Q487 104.6 487 133.3Q487 161.3 504.8 161.3Q513.7 161.3 518.4 153.9Q523.1 146.5 523.1 132.8ZM584.9 90.9V139.2Q584.9 161.9 600.2 161.9Q608.3 161.9 613.3 154.9Q618.3 148 618.3 137.1V90.9H640.6V157.8Q640.6 168.7 641.3 177H619.9Q619 165.5 619 159.9H618.6Q614.1 169.7 607.2 174.1Q600.4 178.6 590.9 178.6Q577.2 178.6 569.9 170.2Q562.6 161.8 562.6 145.6V90.9ZM694.5 178.6Q675.1 178.6 664.7 167.1Q654.3 155.6 654.3 133.6Q654.3 112.3 664.9 100.8Q675.4 89.3 694.8 89.3Q713.4 89.3 723.2 101.6Q732.9 113.9 732.9 137.6V138.3H677.7Q677.7 150.8 682.4 157.2Q687.1 163.6 695.6 163.6Q707.5 163.6 710.6 153.4L731.7 155.2Q722.5 178.6 694.5 178.6ZM694.5 103.4Q686.7 103.4 682.4 108.9Q678.1 114.4 677.9 124.3H711.3Q710.7 113.8 706.3 108.6Q701.9 103.4 694.5 103.4ZM818.4 151.9Q818.4 164.4 808.1 171.5Q797.9 178.6 779.9 178.6Q762.1 178.6 752.7 173Q743.3 167.4 740.2 155.5L759.8 152.6Q761.5 158.7 765.6 161.3Q769.7 163.8 779.9 163.8Q789.2 163.8 793.5 161.4Q797.8 159 797.8 153.9Q797.8 149.8 794.4 147.4Q790.9 144.9 782.6 143.3Q763.7 139.5 757.1 136.3Q750.5 133.1 747 128Q743.6 122.8 743.6 115.4Q743.6 103 753.1 96.1Q762.6 89.3 780 89.3Q795.4 89.3 804.7 95.2Q814.1 101.2 816.4 112.5L796.6 114.6Q795.6 109.3 791.9 106.7Q788.1 104.1 780 104.1Q772.1 104.1 768.1 106.2Q764.1 108.2 764.1 113Q764.1 116.7 767.2 118.9Q770.2 121.1 777.5 122.5Q787.6 124.6 795.4 126.8Q803.2 129 808 132Q812.7 135 815.5 139.7Q818.4 144.5 818.4 151.9ZM854.4 178.4Q844.5 178.4 839.2 173.1Q833.9 167.7 833.9 156.8V106H823V90.9H835L842 70.7H856V90.9H872.3V106H856V150.8Q856 157 858.3 160Q860.7 163 865.7 163Q868.4 163 873.2 161.9V175.7Q865 178.4 854.4 178.4Z"/></svg></span><i></i>
+<span id="mBrand" title="svguest v1.19.5"><svg viewBox="11 21 863 195" role="img" aria-label="svguest"><g fill="none" stroke="currentColor"><path d="M29 85.86L113 36.14M127 36.14L211 85.86" stroke-width="12"/><path d="M15 83h14v14H15zM113 25h14v14h-14zM211 83h14v14h-14z" stroke-width="9"/><path d="M98 111V101Q98 95 104 95H136Q142 95 142 101V111" stroke-width="10.5"/><rect x="44" y="111" width="152" height="100" rx="5" stroke-width="10.5"/></g><path fill="currentColor" d="M367.9 151.9Q367.9 164.4 357.7 171.5Q347.5 178.6 329.4 178.6Q311.7 178.6 302.3 173Q292.8 167.4 289.7 155.5L309.4 152.6Q311 158.7 315.1 161.3Q319.2 163.8 329.4 163.8Q338.8 163.8 343.1 161.4Q347.4 159 347.4 153.9Q347.4 149.8 343.9 147.4Q340.5 144.9 332.2 143.3Q313.3 139.5 306.7 136.3Q300.1 133.1 296.6 128Q293.1 122.8 293.1 115.4Q293.1 103 302.7 96.1Q312.2 89.3 329.6 89.3Q344.9 89.3 354.3 95.2Q363.6 101.2 365.9 112.5L346.1 114.6Q345.2 109.3 341.4 106.7Q337.7 104.1 329.6 104.1Q321.6 104.1 317.6 106.2Q313.7 108.2 313.7 113Q313.7 116.7 316.7 118.9Q319.8 121.1 327 122.5Q337.1 124.6 345 126.8Q352.8 129 357.5 132Q362.3 135 365.1 139.7Q367.9 144.5 367.9 151.9ZM428.7 177H401.9L371.2 90.9H394.8L409.8 139.1Q411 143 415.5 158.9Q416.3 155.7 418.7 147.5Q421.2 139.3 437 90.9H460.4ZM504.5 211.5Q488.7 211.5 479.1 205.5Q469.5 199.5 467.3 188.4L489.7 185.7Q490.9 190.9 494.8 193.9Q498.7 196.8 505.1 196.8Q514.4 196.8 518.7 191.1Q523 185.4 523 174.1V169.5L523.1 161H523Q515.6 176.8 495.3 176.8Q480.3 176.8 472 165.5Q463.7 154.3 463.7 133.3Q463.7 112.2 472.2 100.7Q480.8 89.3 497 89.3Q515.8 89.3 523 104.8H523.4Q523.4 102 523.7 97.2Q524.1 92.4 524.5 90.9H545.7Q545.2 99.5 545.2 110.8V174.4Q545.2 192.7 534.8 202.1Q524.3 211.5 504.5 211.5ZM523.1 132.8Q523.1 119.5 518.4 112.1Q513.7 104.6 504.9 104.6Q487 104.6 487 133.3Q487 161.3 504.8 161.3Q513.7 161.3 518.4 153.9Q523.1 146.5 523.1 132.8ZM584.9 90.9V139.2Q584.9 161.9 600.2 161.9Q608.3 161.9 613.3 154.9Q618.3 148 618.3 137.1V90.9H640.6V157.8Q640.6 168.7 641.3 177H619.9Q619 165.5 619 159.9H618.6Q614.1 169.7 607.2 174.1Q600.4 178.6 590.9 178.6Q577.2 178.6 569.9 170.2Q562.6 161.8 562.6 145.6V90.9ZM694.5 178.6Q675.1 178.6 664.7 167.1Q654.3 155.6 654.3 133.6Q654.3 112.3 664.9 100.8Q675.4 89.3 694.8 89.3Q713.4 89.3 723.2 101.6Q732.9 113.9 732.9 137.6V138.3H677.7Q677.7 150.8 682.4 157.2Q687.1 163.6 695.6 163.6Q707.5 163.6 710.6 153.4L731.7 155.2Q722.5 178.6 694.5 178.6ZM694.5 103.4Q686.7 103.4 682.4 108.9Q678.1 114.4 677.9 124.3H711.3Q710.7 113.8 706.3 108.6Q701.9 103.4 694.5 103.4ZM818.4 151.9Q818.4 164.4 808.1 171.5Q797.9 178.6 779.9 178.6Q762.1 178.6 752.7 173Q743.3 167.4 740.2 155.5L759.8 152.6Q761.5 158.7 765.6 161.3Q769.7 163.8 779.9 163.8Q789.2 163.8 793.5 161.4Q797.8 159 797.8 153.9Q797.8 149.8 794.4 147.4Q790.9 144.9 782.6 143.3Q763.7 139.5 757.1 136.3Q750.5 133.1 747 128Q743.6 122.8 743.6 115.4Q743.6 103 753.1 96.1Q762.6 89.3 780 89.3Q795.4 89.3 804.7 95.2Q814.1 101.2 816.4 112.5L796.6 114.6Q795.6 109.3 791.9 106.7Q788.1 104.1 780 104.1Q772.1 104.1 768.1 106.2Q764.1 108.2 764.1 113Q764.1 116.7 767.2 118.9Q770.2 121.1 777.5 122.5Q787.6 124.6 795.4 126.8Q803.2 129 808 132Q812.7 135 815.5 139.7Q818.4 144.5 818.4 151.9ZM854.4 178.4Q844.5 178.4 839.2 173.1Q833.9 167.7 833.9 156.8V106H823V90.9H835L842 70.7H856V90.9H872.3V106H856V150.8Q856 157 858.3 160Q860.7 163 865.7 163Q868.4 163 873.2 161.9V175.7Q865 178.4 854.4 178.4Z"/></svg></span><i></i>
 <div class="dd"><button class="ddb">File<i class="ca"></i></button><div class="menu"><button data-a="new" title="New canvas">New</button><button data-a="open" title="Open an SVG, or a page of a PDF or an Illustrator .ai as editable paths, text and pictures; a PNG or JPG is placed on the canvas">Open<kbd>Ctrl+O</kbd></button><div class="sub" id="mRc"><button class="sb" title="The last 10 files, as you left them: copies, unsaved changes included, are kept in this browser">Open recent<i>›</i></button><div class="menu" id="mRm"></div></div><button data-a="auto" title="Copy the open file into this browser as you work, for Open recent. Your file on disk changes only when you export (Ctrl+S)">Auto-save</button><button data-a="autoDir" title="Chrome, Edge and other Chromium-based browsers only: also write the open file into a folder you pick as you work, as name_YYMMDD_HHMMSS.svg (from when it was first opened), so your original is never overwritten; click again to stop">Auto-save to a folder…<small>Chrome/Edge only</small></button><button data-a="imp" title="Place an SVG, a page of a PDF or .ai, a PNG or a JPG into this canvas (also Ctrl+I)">Import<kbd>Ctrl+Shift+P</kbd></button><hr><button data-a="svg" title="Save Inkscape-compatible SVG (on a multi-page PDF or .ai, opens Export)">Save SVG<kbd>Ctrl+S</kbd></button><button data-a="exp" title="Export as vector PDF, SVG, PNG, JPG or TIFF, with area crop, DPI, transparency and live preview">Export<kbd>Ctrl+Shift+E</kbd></button></div></div>
 <div class="dd"><button class="ddb">Edit<i class="ca"></i></button><div class="menu"><button data-a="undo">Undo<kbd>Ctrl+Z</kbd></button><button data-a="redo">Redo<kbd>Ctrl+Shift+Z</kbd></button><div class="sub" id="mHi"><button class="sb" title="Every step you can undo or redo; pick one to go back or forward to it">History<i>›</i></button><div class="menu" id="mHm"></div></div><hr><button data-a="copy">Copy<kbd>Ctrl+C</kbd></button><button data-a="paste" title="Paste copied objects at the cursor (Ctrl+V also pastes images)">Paste<kbd>Ctrl+V</kbd></button><button data-a="pfront" title="Paste where it was copied, just in front of the selection">Paste in front<kbd>Ctrl+F</kbd></button><button data-a="pback" title="Paste where it was copied, just behind the selection">Paste in back<kbd>Ctrl+B</kbd></button><button data-a="pplace" title="Paste where it was copied, on top">Paste in place<kbd>Ctrl+Shift+V</kbd></button><button data-a="del">Delete<kbd>Del</kbd></button><hr><button data-a="again" title="Repeat the last move, scale or rotation (with its copy, after an Alt+drag)">Transform again<kbd>Ctrl+D</kbd></button><hr><button data-a="find" title="Find text in the figure and replace it">Find and replace…<kbd>Ctrl+H</kbd></button></div></div>
 <div class="dd"><button class="ddb">Select<i class="ca"></i></button><div class="menu"><button data-a="all" title="Everything in the current group">All<kbd>Ctrl+A</kbd></button><button data-a="none">Deselect<kbd>Ctrl+Shift+A</kbd></button><button data-a="allText" title="Every text in the document">All text</button><hr><button data-a="sall" title="Every object identical in shape, size and style (and content for text)">Same identical</button><button data-a="ssh" title="Every object with the same contour shape, regardless of size or colour">Same shape</button><button data-a="sf" title="Every shape (or every text) with the fill of the selected one">Same fill</button><button data-a="ss" title="Every shape (or every text) with the same stroke colour, width, dash and heads">Same stroke</button><button data-a="sfs" title="Every shape (or every text) with both the same fill and stroke">Same fill &amp; stroke</button><hr><button data-a="lock" title="Locked objects can't be clicked or box-selected, so a box can be dragged over them; Inkscape keeps the lock">Lock<kbd>Ctrl+2</kbd></button><button data-a="unlock" title="Unlock every locked object and select them">Unlock all<kbd>Ctrl+Alt+2</kbd></button></div></div>
@@ -1518,7 +1525,7 @@ select.sel-open{border-color:var(--onb);background-image:var(--sel-chu)}
 <a href="https://www.svguest.online/" target="_blank" rel="noopener" title="svguest website: www.svguest.online" class="sg"><svg viewBox="6 4.75 228 228" style="fill:none;stroke:currentColor"><path d="M29 85.86L113 36.14M127 36.14L211 85.86" stroke-width="16"/><path d="M15 83h14v14H15zM113 25h14v14h-14zM211 83h14v14h-14z" stroke-width="12"/><path d="M98 111V101Q98 95 104 95H136Q142 95 142 101V111" stroke-width="15"/><rect x="44" y="111" width="152" height="100" rx="5" stroke-width="15"/></svg></a>
 </div>
 <!-- ══ 07 View ══ -->
-<div id="mWork"><div id="mSpH0" class="sp-hd" hidden><i></i><select id="mSpS0" aria-label="Left pane document"></select><span class="sp-sp"></span><button id="mSpZ0" class="sp-zm" type="button" hidden title="Fit to pane"></button></div><div id="mView" tabindex="-1"><div id="mStage"><div id="mPage"></div><svg id="mGrid" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none"><path class="mi"/><path class="ma"/></svg><div id="mGW"><svg id="mGhost" xmlns="http://www.w3.org/2000/svg"></svg></div><svg id="mGF" xmlns="http://www.w3.org/2000/svg"></svg></div><div id="mCap"></div><svg id="mHud" xmlns="http://www.w3.org/2000/svg"></svg><svg id="mCrS" xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true"><mask id="mCrM" maskUnits="userSpaceOnUse"><rect id="mCrO" fill="#6b6b6b"/><rect id="mCrI" fill="#fff"/><ellipse id="mCrE" fill="#fff" style="display:none"/></mask></svg><canvas id="mRx"></canvas><canvas id="mRy"></canvas><div id="mSx"><i></i></div><div id="mSy"><i></i></div><button id="mBk" hidden title="Centre the page in the window (Ctrl+0 fits it)"><svg viewBox="0 0 16 16"><path d="M2.5 3.5h11v9h-11zM8 6v4M6 8h4"/></svg>Back to page</button><div id="mPgBar" hidden><button id="mPgBarOpen" type="button" title="Show Pages"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="2" width="10" height="12" rx="1.5"/><path d="M5.5 5.5h5M5.5 8.5h5M5.5 11h3"/></svg><span data-ps-label="Pages">Pages</span></button><i></i><button id="mPgBarPrev" type="button" title="Previous page" aria-label="Previous page"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3.5 5.5 8 10 12.5"/></svg></button><span id="mPgBarNum"></span><button id="mPgBarNext" type="button" title="Next page" aria-label="Next page"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg></button></div><div id="mQb" hidden><label id="mQbF" class="qsw" title="Fill colour (Alt+click: toggle no fill)"><input type="color" id="mQbFc" data-qf="fill"></label><label id="mQbS" class="qsw st" title="Stroke colour (Alt+click: toggle no stroke)"><input type="color" id="mQbSc" data-qf="stroke"></label><button type="button" data-qa="swap" title="Swap fill and stroke (Shift+X)"><svg viewBox="0 0 16 16"><path d="M3 4h7a2 2 0 0 1 2 2v7M5.2 1.8 3 4l2.2 2.2M9.8 10.8 12 13l2.2-2.2"/></svg></button><label id="mQbT" class="qsw tx" title="Text colour"><input type="color" id="mQbTc" data-qf="tc"><svg viewBox="0 0 12 10" aria-hidden="true"><path d="M2.5 8.5 6 1.5l3.5 7M3.7 6.3h4.6"/></svg></label><i></i><button type="button" data-qa="qbPlain" title="Plain line: no heads"><svg viewBox="0 0 16 16"><path d="M2.5 8h11"/></svg></button><button type="button" data-qa="qbArrow" title="Arrow: a head at the end"><svg viewBox="0 0 16 16"><path d="M2.5 8h10.5M9.5 4.5 13 8l-3.5 3.5"/></svg></button><button type="button" data-qa="qbInh" title="Inhibition: a blunt end"><svg viewBox="0 0 16 16"><path d="M2.5 8h10.5M13 4v8"/></svg></button><button type="button" data-qa="hsw" title="Swap the start and end heads"><svg viewBox="0 0 16 16"><path d="M2.5 5.5h11M10.5 3l3 2.5-3 2.5M13.5 10.5h-11M5.5 8l-3 2.5 3 2.5"/></svg></button><button type="button" data-qa="bold" title="Bold (Ctrl+B while editing)"><svg viewBox="0 0 16 16"><path d="M4.5 3h4.2a2.4 2.4 0 0 1 0 4.8H4.5zM4.5 7.8h4.8a2.6 2.6 0 0 1 0 5.2H4.5z" stroke-width="1.5"/></svg></button><button type="button" data-qa="ital" title="Italic (Ctrl+I while editing)"><svg viewBox="0 0 16 16"><path d="M7 3h5M4 13h5M9.5 3l-3 10"/></svg></button><button type="button" data-qa="fsDn" title="Smaller text (Ctrl+Shift+,)"><svg viewBox="0 0 16 16"><path d="M2 12.5 5.2 4l3.2 8.5M3.1 9.8h4.2M10.5 8.5h4"/></svg></button><button type="button" data-qa="fsUp" title="Larger text (Ctrl+Shift+.)"><svg viewBox="0 0 16 16"><path d="M2 12.5 5.2 4l3.2 8.5M3.1 9.8h4.2M12.5 6.5v4M10.5 8.5h4"/></svg></button><i></i><button type="button" data-qa="tal" title="Text left: lines start at the anchor point; the text keeps its place"><svg viewBox="0 0 16 16"><rect x="2" y="3" width="12" height="2.2"/><rect x="2" y="6.9" width="8" height="2.2"/><rect x="2" y="10.8" width="10" height="2.2"/></svg></button><button type="button" data-qa="tac" title="Text center: lines center on the anchor point; the text keeps its place"><svg viewBox="0 0 16 16"><rect x="2" y="3" width="12" height="2.2"/><rect x="4" y="6.9" width="8" height="2.2"/><rect x="3" y="10.8" width="10" height="2.2"/></svg></button><button type="button" data-qa="tar" title="Text right: lines end at the anchor point; the text keeps its place"><svg viewBox="0 0 16 16"><rect x="2" y="3" width="12" height="2.2"/><rect x="6" y="6.9" width="8" height="2.2"/><rect x="4" y="10.8" width="10" height="2.2"/></svg></button><i></i><button type="button" data-qa="editNodes" title="Edit nodes (N)"><svg viewBox="0 0 16 16"><path d="M2.5 13C2.5 9 4.2 6.7 6 6.4M10 6.2c1.8-.3 3.5-1.6 3.5-3.4"/><path d="M3.8 6.3H6M10 6.3h2.2" stroke-width="1.1"/><circle cx="3" cy="6.3" r="1.1" style="fill:currentColor;stroke:none"/><circle cx="13" cy="6.3" r="1.1" style="fill:currentColor;stroke:none"/><rect x="6" y="4.3" width="4" height="4" rx=".5"/></svg></button><button type="button" data-qa="qbText" title="Type inside the shape"><svg viewBox="0 0 16 16"><path d="M4 4.5V3h8v1.5M8 3v10M6.5 13h3"/></svg></button><button type="button" data-qa="qbDash" title="Dashed or solid line (Alt+click: dotted)"><svg viewBox="0 0 16 16"><path d="M1.5 8h3M6.5 8h3M11.5 8h3"/></svg></button><button type="button" data-qa="group" title="Group (Ctrl+G)"><svg viewBox="0 0 16 16"><rect x="2.5" y="2.5" width="6" height="6" rx="1"/><rect x="7.5" y="7.5" width="6" height="6" rx="1"/><path d="M2 12v2h2M12 2h2v2"/></svg></button><button type="button" data-qa="ungroup" title="Ungroup one level (Ctrl+Shift+G); Alt+click or Ctrl+Alt+Shift+G ungroups all levels"><svg viewBox="0 0 16 16"><rect x="2" y="2" width="5.5" height="5.5" rx="1"/><rect x="8.5" y="8.5" width="5.5" height="5.5" rx="1"/><path d="M10.5 2.5h3v3M13.5 2.5 9.8 6.2M5.5 13.5h-3v-3M2.5 13.5l3.7-3.7"/></svg></button><button type="button" data-qa="drUnlink" title="Unlink clone (Ctrl+Shift+G)"><svg viewBox="0 0 16 16"><path d="M6.5 9.5 9.5 6.5M5.5 7 4.2 8.3a2.5 2.5 0 0 0 3.5 3.5L9 10.5M10.5 9l1.3-1.3a2.5 2.5 0 0 0-3.5-3.5L7 5.5M3 3l10 10"/></svg></button><i></i><button type="button" data-qa="cropI" title="Vector mask &amp; crop (C)"><svg viewBox="0 0 16 16"><path d="M4 1.5v10.5h10.5M1.5 4h10.5v10.5"/></svg></button><button type="button" data-qa="uncrop" title="Remove mask"><svg viewBox="0 0 16 16"><path d="M4 1.5v10.5h10.5M1.5 4h3M8.5 4h3.5v3.5M12 11v3.5M2.5 2.5l11 11"/></svg></button><i></i><button type="button" data-qa="fgAdj" title="Picture adjustments: brightness, contrast and levels"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/><path d="M8 2.5v11a5.5 5.5 0 0 0 0-11z" style="fill:currentColor;stroke:none"/></svg></button><button type="button" data-qa="fgChan" title="Channels and false-colour tint"><svg viewBox="0 0 16 16"><circle cx="6.2" cy="6.5" r="3.6"/><circle cx="9.8" cy="6.5" r="3.6"/><circle cx="8" cy="9.8" r="3.6"/></svg></button><button type="button" data-qa="ziTool" title="Zoom inset (Z): drag region and pull out linked inset"><svg viewBox="0 0 16 16"><rect x="2" y="2.5" width="4.5" height="4.5" rx=".7"/><rect x="8" y="6.5" width="6" height="7" rx=".7"/><path d="M6.5 2.5 8 6.5M2 7l6 6.5"/></svg></button><button type="button" data-qa="fgScale" title="Scale bar"><svg viewBox="0 0 16 16"><path d="M2 10.5h12M2 7.5v3M6 8.5v2M10 8.5v2M14 7.5v3"/></svg></button><button type="button" data-qa="fgBc" title="Batch crop same region"><svg viewBox="0 0 16 16"><path d="M3.5 2v9.5H13M2 3.5h9.5V13"/><rect x="6" y="6" width="7.5" height="7.5" rx="1" stroke-dasharray="2 1.5"/></svg></button><i></i><button type="button" data-qa="al" title="Align left"><svg viewBox="0 0 16 16"><path d="M2 1v14"/><rect x="4" y="3" width="10" height="4"/><rect x="4" y="9" width="6" height="4"/></svg></button><button type="button" data-qa="ac" title="Align horizontal centers"><svg viewBox="0 0 16 16"><path d="M8 1v14"/><rect x="3" y="3" width="10" height="4"/><rect x="5" y="9" width="6" height="4"/></svg></button><button type="button" data-qa="at" title="Align top"><svg viewBox="0 0 16 16"><path d="M1 2h14"/><rect x="3" y="4" width="4" height="10"/><rect x="9" y="4" width="4" height="6"/></svg></button><button type="button" data-qa="am" title="Align vertical centers"><svg viewBox="0 0 16 16"><path d="M1 8h14"/><rect x="3" y="3" width="4" height="10"/><rect x="9" y="5" width="4" height="6"/></svg></button><i></i><button type="button" data-qa="fgGrid" title="Arrange in a grid"><svg viewBox="0 0 16 16"><rect x="2.5" y="2.5" width="4.5" height="4.5" rx=".8"/><rect x="9" y="2.5" width="4.5" height="4.5" rx=".8"/><rect x="2.5" y="9" width="4.5" height="4.5" rx=".8"/><rect x="9" y="9" width="4.5" height="4.5" rx=".8"/></svg></button><button type="button" data-qa="fgSpace" title="Space evenly"><svg viewBox="0 0 16 16"><path d="M2.5 2.5v11M13.5 2.5v11"/><rect x="6.2" y="4.5" width="3.6" height="7" rx=".7"/></svg></button><button type="button" data-qa="fgSize" title="Match panel size"><svg viewBox="0 0 16 16"><rect x="2.5" y="3.5" width="5" height="9" rx=".8"/><rect x="8.5" y="3.5" width="5" height="9" rx=".8" stroke-dasharray="2 1.5"/></svg></button><button type="button" data-qa="fgLabel" title="Panel labels (a, b, c)"><svg viewBox="0 0 16 16"><rect x="6.5" y="5.5" width="7.5" height="8" rx="1.2"/><path d="M1.5 7 3.5 2l2 5M2.1 5.5h2.8"/></svg></button><i></i><button type="button" data-qa="drSplit" title="Split compound path"><svg viewBox="0 0 16 16"><circle cx="5.5" cy="8" r="3.3"/><circle cx="10.5" cy="8" r="3.3" stroke-dasharray="2 1.5"/></svg></button><button type="button" data-qa="drMergeT" title="Merge fragmented text"><svg viewBox="0 0 16 16"><path d="M2 5V3.5h5V5M4.5 3.5v9M9 5V3.5h5V5M11.5 3.5v9M6.2 8h3.6"/></svg></button><button type="button" data-qa="drForeign" title="Convert HTML text"><svg viewBox="0 0 16 16"><path d="M4.5 5.5 2 8l2.5 2.5M11.5 5.5 14 8l-2.5 2.5M6.5 5.5h3M8 5.5v5"/></svg></button><button type="button" data-qa="drOcr" title="Convert outlined text (AI)"><svg viewBox="0 0 16 16"><path d="M2.5 5V3h7v2M6 3v9M4.5 12h3"/><path d="M12.5 7.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/></svg></button><i></i><button type="button" data-qa="flipH" title="Flip horizontal: mirror left to right about the selection's centre (Shift+H)"><svg viewBox="0 0 16 16"><path d="M8 2v12" stroke-dasharray="2 1.8"/><path d="M6 4.5 2.5 12H6z"/><path d="M10 4.5 13.5 12H10z" style="fill:currentColor;fill-opacity:.25"/></svg></button><button type="button" data-qa="qbSim" title="Select similar objects (Alt+click: same shape)"><svg viewBox="0 0 16 16"><rect x="2.5" y="2.5" width="6.5" height="6.5" rx="1"/><path d="M11 6.5h2.5v7h-7V11" stroke-dasharray="2 1.5"/></svg></button><button type="button" data-qa="libAdd" title="Save selection to Library"><svg viewBox="0 0 16 16"><path d="M3.5 2.5h9v11L8 10.3l-4.5 3.2z"/><path d="M8 5v3.5M6.25 6.75h3.5"/></svg></button><i></i><button type="button" data-qa="del" title="Delete (Del)"><svg viewBox="0 0 16 16"><path d="M3 4.5h10M6 4.5V3a.8.8 0 0 1 .8-.8h2.4A.8.8 0 0 1 10 3v1.5M4.3 4.5l.6 8.5a1 1 0 0 0 1 .9h4.2a1 1 0 0 0 1-.9l.6-8.5M6.8 7v4.2M9.2 7v4.2"/></svg></button></div><button id="mGc" hidden title="Remove every guide (also View › Clear guides)"></button><div id="mCr" hidden><b id="mCrLbl">Mask</b><i></i><span class="seg" id="mCrSh"><button type="button" data-cs="rect" class="on" title="Rectangle mask"><svg viewBox="0 0 16 16"><rect x="2.5" y="3.5" width="11" height="9"/></svg><span>Rect</span></button><button type="button" data-cs="round" title="Rounded rectangle mask"><svg viewBox="0 0 16 16"><rect x="2.5" y="3.5" width="11" height="9" rx="3"/></svg><span>Rounded</span></button><button type="button" data-cs="ellipse" title="Circle or ellipse mask"><svg viewBox="0 0 16 16"><ellipse cx="8" cy="8" rx="5.5" ry="4.5"/></svg><span>Circle</span></button></span><label class="f" id="mCrRf" hidden title="Corner radius (mm)">R<input type="number" step="0.5" min="0" id="mCrR"><em>mm</em></label><i></i><span class="seg" id="mCrMd"><button type="button" data-cm="frame" class="on" title="Drag handles or box to resize and move the mask frame">Frame</button><button type="button" data-cm="content" title="Drag to pan content inside the stationary mask (or hold Alt)">Pan content</button></span><i></i><button type="button" id="mCrDel" hidden title="Remove the mask completely">Remove</button><button type="button" id="mCrA" class="pri" title="Apply mask (Enter or double-click)">Apply</button><button type="button" id="mCrX" title="Cancel (Esc)">Cancel</button></div><div id="mZiBar" hidden><b id="mZiLbl">Zoom inset</b><span id="mZiSt">1. Drag region</span><i></i><span class="seg" id="mZiSh"><button type="button" data-zs="rect" class="on" title="Rectangular ROI and inset"><svg viewBox="0 0 16 16"><rect x="2.5" y="3.5" width="11" height="9"/></svg><span>Rect</span></button><button type="button" data-zs="ellipse" title="Circular loupe ROI and inset"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5"/></svg><span>Circle</span></button></span><i></i><label class="f" style="width:52px" title="Preset magnification for single-click placement (drag freely for any zoom)">×<input type="number" step="0.5" min="1" max="50" id="mZiSc" value="3"></label><label class="zsw" id="mZiCw" title="Frame and tangent line colour"><input type="color" id="mZiC" value="#1e293b"></label><label class="f" style="width:54px" title="Frame and tangent line width (pt)"><input type="number" step="0.25" min="0.1" max="10" id="mZiSw" value="0.75"><em>pt</em></label><i></i><button type="button" id="mZiLn" class="tgb on" title="Draw two tangent connector lines between the region and the inset">Lines</button><button type="button" id="mZiBg" class="tgb on" title="Opaque paper backdrop behind magnified vector content">Backdrop</button><i></i><button type="button" id="mZiX" title="Cancel (Esc)">Cancel</button></div><div id="mPnBar" hidden><b id="mPnLbl"></b><i></i><span id="mPnPen" class="pn-g" hidden><span id="mPnStat" class="pn-st"></span><button type="button" data-pa="penUndo" id="mPnUndo" title="Remove last point (Backspace)">Undo point</button><button type="button" data-pa="penClose" id="mPnPCl" title="Close loop (click start point)">Close path</button><button type="button" data-pa="penDone" id="mPnPDn" class="pri" title="Finish open path (Enter)">Finish</button></span><span id="mPnNode" class="pn-g" hidden><span id="mPnHint" class="pn-st">Click a path or shape to edit nodes</span><span id="mPnAct" class="pn-g" hidden><span class="seg"><button type="button" data-pa="sharp" title="Sharp corner: retract curve handles"><svg viewBox="0 0 16 16"><path d="M2.5 13 6.7 5.6M9.3 5.6 13.5 13"/><rect x="6.2" y="2.2" width="3.6" height="3.6" rx=".4"/></svg><span>Sharp</span></button><button type="button" data-pa="smooth" title="Smooth node: align handles"><svg viewBox="0 0 16 16"><path d="M2 12.5C3.2 8 4.8 6.1 6.2 5.7M9.8 5.7c1.4.4 3 2.3 4.2 6.8"/><path d="M3 5.5h3.2M9.8 5.5H13" stroke-width="1.1"/><circle cx="8" cy="5.5" r="1.8"/></svg><span>Smooth</span></button><button type="button" data-pa="sym" title="Symmetric node: equal opposite handles"><svg viewBox="0 0 16 16"><path d="M2 12.5C3.2 8 4.8 6.1 6.2 5.7M9.8 5.7c1.4.4 3 2.3 4.2 6.8"/><path d="M3.5 5.5h2.7M9.8 5.5h2.7" stroke-width="1.1"/><circle cx="2.7" cy="5.5" r="1.1" style="fill:currentColor;stroke:none"/><circle cx="13.3" cy="5.5" r="1.1" style="fill:currentColor;stroke:none"/><circle cx="8" cy="5.5" r="1.8"/></svg><span>Symmetric</span></button><button type="button" data-pa="cusp" title="Cusp node: move handles independently (Alt+drag)"><svg viewBox="0 0 16 16"><path d="M2 13c.6-3.8 2.6-5.7 4.4-6.4M9.6 6.6c1.8.7 3.8 2.6 4.4 6.4"/><path d="M3.5 3.2 6.5 5.3M12.5 3.2 9.5 5.3" stroke-width="1.1"/><path d="M8 4.1 10.1 6.2 8 8.3 5.9 6.2z"/></svg><span>Cusp</span></button></span><i></i><button type="button" class="ib" data-pa="add" id="mPnAdd" title="Insert point on segment (or double-click segment)"><svg viewBox="0 0 16 16"><path d="M8 3.5v9M3.5 8h9"/></svg></button><button type="button" class="ib" data-pa="del" id="mPnDel" title="Delete selected nodes while preserving curve (Del)"><svg viewBox="0 0 16 16"><path d="M3.5 8h9"/></svg></button><button type="button" data-pa="close" id="mPnCl" title="Close open path, or break closed loop at selected node">Close path</button><button type="button" data-pa="simp" id="mPnSimp" title="Simplify dense path into clean Bezier curves">Simplify</button><button type="button" data-pa="rev" id="mPnRev" title="Reverse path direction">Reverse</button><span id="mPnXY" class="pn-g" hidden><i></i><label class="f" title="Anchor X position (mm)">X<input type="number" step="0.1" id="mPnX"></label><label class="f" title="Anchor Y position (mm)">Y<input type="number" step="0.1" id="mPnY"></label></span></span></span><span id="mPnPencil" class="pn-g" hidden><span class="pn-lb">Smoothing</span><span class="seg"><button type="button" data-pa="sm0" title="Tight fit to hand motion">Precise</button><button type="button" data-pa="sm1" class="on" title="Balanced Bezier curve smoothing">Smooth</button><button type="button" data-pa="sm2" title="Maximum curve smoothing with minimal nodes">Ultra</button></span><i></i><button type="button" data-pa="aclose" id="mPnAc" class="tgb on" title="Close loop when released near start point (or hold Alt)">Auto-close</button></span><i></i><button type="button" data-pa="exit" title="Back to Select (Esc)">Done</button></div><div id="mBz" role="status" aria-live="polite" hidden><i></i><button id="mBzCancel" type="button" title="Cancel reading file" hidden>Cancel</button><span></span></div><div id="mQ" hidden><div><span class="qi"><input id="mQf" placeholder="Find" spellcheck="false" autocomplete="off"><button id="mQc" title="Match case">Aa</button><button id="mQw" title="Whole word"><u>ab</u></button></span><span id="mQn"></span><button id="mQp" title="Previous (Shift+Enter)">↑</button><button id="mQx" title="Next (Enter)">↓</button><button id="mQl" title="List the matches in Layers"><svg viewBox="0 0 16 16"><path d="M8 2 1.5 5.5 8 9l6.5-3.5zM1.5 8.5 8 12l6.5-3.5"/></svg></button><button id="mQz" title="Close (Esc)">×</button></div><div><input id="mQr" placeholder="Replace" spellcheck="false" autocomplete="off"><button id="mQo" title="Replace this one and go to the next (Enter)">Replace</button><button id="mQa" title="Replace every match">All</button></div></div></div><div id="mSpBar" hidden title="Drag to resize panes; double-click to reset"></div><div id="mSpH1" class="sp-hd" hidden><i></i><select id="mSpS1" aria-label="Right pane document"></select><span class="sp-sp"></span><button id="mSpZ1" class="sp-zm" type="button" hidden title="Fit to pane"></button><span id="mSpActs"><button id="mSpDir" class="sp-ib" type="button"></button><button id="mSpSwap" class="sp-ib" type="button" title="Swap panes"><svg viewBox="0 0 16 16"><path d="M2.5 5.5h11M10.5 3l3 2.5-3 2.5M13.5 10.5h-11M5.5 8l-3 2.5 3 2.5"/></svg></button><button id="mSpX" class="sp-ib" type="button" title="Close split view (Ctrl+\)">×</button></span></div><div id="mSpV" hidden></div><div id="mDk"><button id="mLb" data-a="layers" title="Layers (Ctrl+Shift+L)"><svg viewBox="0 0 16 16"><path d="M8 2 1.5 5.5 8 9l6.5-3.5zM1.5 8.5 8 12l6.5-3.5"/></svg><span>Layers</span></button><button id="mPb" data-a="props" title="Properties: hide or show the side panel"><svg viewBox="0 0 16 16"><path d="M1.5 4.5h3M7.5 4.5h7M4.5 3h3v3h-3zM1.5 11.5h7M11.5 11.5h3M8.5 10h3v3h-3z"/></svg><span>Properties</span></button><button id="mFb" data-a="figkit" title="FigKit: hide or show the figure layout panel"><svg viewBox="0 0 16 16"><path d="M2.5 2.5h4.5v4.5H2.5zM9 2.5h4.5v4.5H9zM2.5 9h4.5v4.5H2.5zM9 9h4.5v4.5H9z"/></svg><span>FigKit</span></button><button id="mLibDk" data-a="lib" title="Library: hide or show the local asset library"><svg viewBox="0 0 16 16"><path d="M2 2.5h3v11H2zM6 2.5h3v11H6zM10.2 3.3l2.9-.8 2.4 10.4-2.9.8z"/></svg><span>Library</span></button><button id="mScDk" data-a="svgcase" title="svgcase: hide or show the scientific vector library"><svg viewBox="0 0 16 16"><rect x="2" y="5" width="12" height="8.5" rx="1.2"/><path d="M5.5 5V3.7A1.2 1.2 0 0 1 6.7 2.5h2.6a1.2 1.2 0 0 1 1.2 1.2V5"/></svg><span>svgcase</span></button><button id="mAb" data-a="chat" title="SVG Chat: hide or show the AI panel"><svg viewBox="0 0 16 16"><path d="M2.5 3h11v7.5H8L4.5 13v-2.5h-2z"/></svg><span>SVG Chat</span></button><button id="mXb" data-a="code" title="SVG Code (Ctrl+Shift+X)"><svg viewBox="0 0 16 16"><path d="M5.5 4.5 2 8l3.5 3.5M10.5 4.5 14 8l-3.5 3.5M9 2.5l-2 11"/></svg><span>SVG Code</span></button></div></div>
+<div id="mWork"><div id="mSpH0" class="sp-hd" hidden><i></i><select id="mSpS0" aria-label="Left pane document"></select><span class="sp-sp"></span><button id="mSpZ0" class="sp-zm" type="button" hidden title="Fit to pane"></button></div><div id="mView" tabindex="-1"><div id="mStage"><div id="mPage"></div><svg id="mGrid" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none"><path class="mi"/><path class="ma"/></svg><div id="mGW"><svg id="mGhost" xmlns="http://www.w3.org/2000/svg"></svg></div><svg id="mGF" xmlns="http://www.w3.org/2000/svg"></svg></div><div id="mCap"></div><svg id="mHud" xmlns="http://www.w3.org/2000/svg"></svg><svg id="mCrS" xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true"><mask id="mCrM" maskUnits="userSpaceOnUse"><rect id="mCrO" fill="#6b6b6b"/><rect id="mCrI" fill="#fff"/><ellipse id="mCrE" fill="#fff" style="display:none"/></mask></svg><canvas id="mRx"></canvas><canvas id="mRy"></canvas><div id="mSx"><i></i></div><div id="mSy"><i></i></div><button id="mBk" hidden title="Centre the page in the window (Ctrl+0 fits it)"><svg viewBox="0 0 16 16"><path d="M2.5 3.5h11v9h-11zM8 6v4M6 8h4"/></svg>Back to page</button><div id="mPgBar" hidden><button id="mPgBarOpen" type="button" title="Show Pages"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="2" width="10" height="12" rx="1.5"/><path d="M5.5 5.5h5M5.5 8.5h5M5.5 11h3"/></svg><span data-ps-label="Pages">Pages</span></button><i></i><button id="mPgBarPrev" type="button" title="Previous page" aria-label="Previous page"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3.5 5.5 8 10 12.5"/></svg></button><span id="mPgBarNum"></span><button id="mPgBarNext" type="button" title="Next page" aria-label="Next page"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg></button></div><div id="mQb" hidden><label id="mQbF" class="qsw" title="Fill colour (Alt+click: toggle no fill)"><input type="color" id="mQbFc" data-qf="fill"></label><label id="mQbS" class="qsw st" title="Stroke colour (Alt+click: toggle no stroke)"><input type="color" id="mQbSc" data-qf="stroke"></label><button type="button" data-qa="swap" title="Swap fill and stroke (Shift+X)"><svg viewBox="0 0 16 16"><path d="M3 4h7a2 2 0 0 1 2 2v7M5.2 1.8 3 4l2.2 2.2M9.8 10.8 12 13l2.2-2.2"/></svg></button><label id="mQbT" class="qsw tx" title="Text colour"><input type="color" id="mQbTc" data-qf="tc"><svg viewBox="0 0 12 10" aria-hidden="true"><path d="M2.5 8.5 6 1.5l3.5 7M3.7 6.3h4.6"/></svg></label><i></i><button type="button" data-qa="qbPlain" title="Plain line: no heads"><svg viewBox="0 0 16 16"><path d="M2.5 8h11"/></svg></button><button type="button" data-qa="qbArrow" title="Arrow: a head at the end"><svg viewBox="0 0 16 16"><path d="M2.5 8h10.5M9.5 4.5 13 8l-3.5 3.5"/></svg></button><button type="button" data-qa="qbInh" title="Inhibition: a blunt end"><svg viewBox="0 0 16 16"><path d="M2.5 8h10.5M13 4v8"/></svg></button><button type="button" data-qa="hsw" title="Swap the start and end heads"><svg viewBox="0 0 16 16"><path d="M2.5 5.5h11M10.5 3l3 2.5-3 2.5M13.5 10.5h-11M5.5 8l-3 2.5 3 2.5"/></svg></button><button type="button" data-qa="bold" title="Bold (Ctrl+B while editing)"><svg viewBox="0 0 16 16"><path d="M4.5 3h4.2a2.4 2.4 0 0 1 0 4.8H4.5zM4.5 7.8h4.8a2.6 2.6 0 0 1 0 5.2H4.5z" stroke-width="1.5"/></svg></button><button type="button" data-qa="ital" title="Italic (Ctrl+I while editing)"><svg viewBox="0 0 16 16"><path d="M7 3h5M4 13h5M9.5 3l-3 10"/></svg></button><button type="button" data-qa="fsDn" title="Smaller text (Ctrl+Shift+,)"><svg viewBox="0 0 16 16"><path d="M2 12.5 5.2 4l3.2 8.5M3.1 9.8h4.2M10.5 8.5h4"/></svg></button><button type="button" data-qa="fsUp" title="Larger text (Ctrl+Shift+.)"><svg viewBox="0 0 16 16"><path d="M2 12.5 5.2 4l3.2 8.5M3.1 9.8h4.2M12.5 6.5v4M10.5 8.5h4"/></svg></button><i></i><button type="button" data-qa="tal" title="Text left: lines start at the anchor point; the text keeps its place"><svg viewBox="0 0 16 16"><rect x="2" y="3" width="12" height="2.2"/><rect x="2" y="6.9" width="8" height="2.2"/><rect x="2" y="10.8" width="10" height="2.2"/></svg></button><button type="button" data-qa="tac" title="Text center: lines center on the anchor point; the text keeps its place"><svg viewBox="0 0 16 16"><rect x="2" y="3" width="12" height="2.2"/><rect x="4" y="6.9" width="8" height="2.2"/><rect x="3" y="10.8" width="10" height="2.2"/></svg></button><button type="button" data-qa="tar" title="Text right: lines end at the anchor point; the text keeps its place"><svg viewBox="0 0 16 16"><rect x="2" y="3" width="12" height="2.2"/><rect x="6" y="6.9" width="8" height="2.2"/><rect x="4" y="10.8" width="10" height="2.2"/></svg></button><i></i><button type="button" data-qa="editNodes" title="Edit nodes (N)"><svg viewBox="0 0 16 16"><path d="M2.5 13C2.5 9 4.2 6.7 6 6.4M10 6.2c1.8-.3 3.5-1.6 3.5-3.4"/><path d="M3.8 6.3H6M10 6.3h2.2" stroke-width="1.1"/><circle cx="3" cy="6.3" r="1.1" style="fill:currentColor;stroke:none"/><circle cx="13" cy="6.3" r="1.1" style="fill:currentColor;stroke:none"/><rect x="6" y="4.3" width="4" height="4" rx=".5"/></svg></button><button type="button" data-qa="qbText" title="Type inside the shape"><svg viewBox="0 0 16 16"><path d="M4 4.5V3h8v1.5M8 3v10M6.5 13h3"/></svg></button><button type="button" data-qa="qbDash" title="Dashed or solid line (Alt+click: dotted)"><svg viewBox="0 0 16 16"><path d="M1.5 8h3M6.5 8h3M11.5 8h3"/></svg></button><button type="button" data-qa="group" title="Group (Ctrl+G)"><svg viewBox="0 0 16 16"><rect x="2.5" y="2.5" width="6" height="6" rx="1"/><rect x="7.5" y="7.5" width="6" height="6" rx="1"/><path d="M2 12v2h2M12 2h2v2"/></svg></button><button type="button" data-qa="ungroup" title="Ungroup one level (Ctrl+Shift+G); Alt+click or Ctrl+Alt+Shift+G ungroups all levels"><svg viewBox="0 0 16 16"><rect x="2" y="2" width="5.5" height="5.5" rx="1"/><rect x="8.5" y="8.5" width="5.5" height="5.5" rx="1"/><path d="M10.5 2.5h3v3M13.5 2.5 9.8 6.2M5.5 13.5h-3v-3M2.5 13.5l3.7-3.7"/></svg></button><button type="button" data-qa="drUnlink" title="Unlink clone (Ctrl+Shift+G)"><svg viewBox="0 0 16 16"><path d="M6.5 9.5 9.5 6.5M5.5 7 4.2 8.3a2.5 2.5 0 0 0 3.5 3.5L9 10.5M10.5 9l1.3-1.3a2.5 2.5 0 0 0-3.5-3.5L7 5.5M3 3l10 10"/></svg></button><i></i><button type="button" data-qa="cropI" title="Vector mask &amp; crop (C)"><svg viewBox="0 0 16 16"><path d="M4 1.5v10.5h10.5M1.5 4h10.5v10.5"/></svg></button><button type="button" data-qa="uncrop" title="Remove mask"><svg viewBox="0 0 16 16"><path d="M4 1.5v10.5h10.5M1.5 4h3M8.5 4h3.5v3.5M12 11v3.5M2.5 2.5l11 11"/></svg></button><i></i><button type="button" data-qa="fgAdj" title="Picture adjustments: brightness, contrast and levels"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/><path d="M8 2.5v11a5.5 5.5 0 0 0 0-11z" style="fill:currentColor;stroke:none"/></svg></button><button type="button" data-qa="fgChan" title="Channels and false-colour tint"><svg viewBox="0 0 16 16"><circle cx="6.2" cy="6.5" r="3.6"/><circle cx="9.8" cy="6.5" r="3.6"/><circle cx="8" cy="9.8" r="3.6"/></svg></button><button type="button" data-qa="ziTool" title="Zoom inset (Z): drag region and pull out linked inset"><svg viewBox="0 0 16 16"><rect x="2" y="2.5" width="4.5" height="4.5" rx=".7"/><rect x="8" y="6.5" width="6" height="7" rx=".7"/><path d="M6.5 2.5 8 6.5M2 7l6 6.5"/></svg></button><button type="button" data-qa="fgScale" title="Scale bar"><svg viewBox="0 0 16 16"><path d="M2 10.5h12M2 7.5v3M6 8.5v2M10 8.5v2M14 7.5v3"/></svg></button><button type="button" data-qa="fgBc" title="Batch crop same region"><svg viewBox="0 0 16 16"><path d="M3.5 2v9.5H13M2 3.5h9.5V13"/><rect x="6" y="6" width="7.5" height="7.5" rx="1" stroke-dasharray="2 1.5"/></svg></button><i></i><button type="button" data-qa="al" title="Align left"><svg viewBox="0 0 16 16"><path d="M2 1v14"/><rect x="4" y="3" width="10" height="4"/><rect x="4" y="9" width="6" height="4"/></svg></button><button type="button" data-qa="ac" title="Align horizontal centers"><svg viewBox="0 0 16 16"><path d="M8 1v14"/><rect x="3" y="3" width="10" height="4"/><rect x="5" y="9" width="6" height="4"/></svg></button><button type="button" data-qa="at" title="Align top"><svg viewBox="0 0 16 16"><path d="M1 2h14"/><rect x="3" y="4" width="4" height="10"/><rect x="9" y="4" width="4" height="6"/></svg></button><button type="button" data-qa="am" title="Align vertical centers"><svg viewBox="0 0 16 16"><path d="M1 8h14"/><rect x="3" y="3" width="4" height="10"/><rect x="9" y="5" width="4" height="6"/></svg></button><i></i><button type="button" data-qa="fgGrid" title="Arrange in a grid"><svg viewBox="0 0 16 16"><rect x="2.5" y="2.5" width="4.5" height="4.5" rx=".8"/><rect x="9" y="2.5" width="4.5" height="4.5" rx=".8"/><rect x="2.5" y="9" width="4.5" height="4.5" rx=".8"/><rect x="9" y="9" width="4.5" height="4.5" rx=".8"/></svg></button><button type="button" data-qa="fgSpace" title="Space evenly"><svg viewBox="0 0 16 16"><path d="M2.5 2.5v11M13.5 2.5v11"/><rect x="6.2" y="4.5" width="3.6" height="7" rx=".7"/></svg></button><button type="button" data-qa="fgSize" title="Match panel size"><svg viewBox="0 0 16 16"><rect x="2.5" y="3.5" width="5" height="9" rx=".8"/><rect x="8.5" y="3.5" width="5" height="9" rx=".8" stroke-dasharray="2 1.5"/></svg></button><button type="button" data-qa="fgLabel" title="Panel labels (a, b, c)"><svg viewBox="0 0 16 16"><rect x="6.5" y="5.5" width="7.5" height="8" rx="1.2"/><path d="M1.5 7 3.5 2l2 5M2.1 5.5h2.8"/></svg></button><i></i><button type="button" data-qa="drSplit" title="Split compound path"><svg viewBox="0 0 16 16"><circle cx="5.5" cy="8" r="3.3"/><circle cx="10.5" cy="8" r="3.3" stroke-dasharray="2 1.5"/></svg></button><button type="button" data-qa="drMergeT" title="Merge fragmented text"><svg viewBox="0 0 16 16"><path d="M2 5V3.5h5V5M4.5 3.5v9M9 5V3.5h5V5M11.5 3.5v9M6.2 8h3.6"/></svg></button><button type="button" data-qa="drForeign" title="Convert HTML text"><svg viewBox="0 0 16 16"><path d="M4.5 5.5 2 8l2.5 2.5M11.5 5.5 14 8l-2.5 2.5M6.5 5.5h3M8 5.5v5"/></svg></button><button type="button" data-qa="drOcr" title="Convert outlined text (AI)"><svg viewBox="0 0 16 16"><path d="M2.5 5V3h7v2M6 3v9M4.5 12h3"/><path d="M12.5 7.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/></svg></button><i></i><button type="button" data-qa="flipH" title="Flip horizontal: mirror left to right about the selection's centre (Shift+H)"><svg viewBox="0 0 16 16"><path d="M8 2v12" stroke-dasharray="2 1.8"/><path d="M6 4.5 2.5 12H6z"/><path d="M10 4.5 13.5 12H10z" style="fill:currentColor;fill-opacity:.25"/></svg></button><button type="button" data-qa="qbSim" title="Select similar objects (Alt+click: same shape)"><svg viewBox="0 0 16 16"><rect x="2.5" y="2.5" width="6.5" height="6.5" rx="1"/><path d="M11 6.5h2.5v7h-7V11" stroke-dasharray="2 1.5"/></svg></button><button type="button" data-qa="libAdd" title="Save selection to Library"><svg viewBox="0 0 16 16"><path d="M3.5 2.5h9v11L8 10.3l-4.5 3.2z"/><path d="M8 5v3.5M6.25 6.75h3.5"/></svg></button><i></i><button type="button" data-qa="del" title="Delete (Del)"><svg viewBox="0 0 16 16"><path d="M3 4.5h10M6 4.5V3a.8.8 0 0 1 .8-.8h2.4A.8.8 0 0 1 10 3v1.5M4.3 4.5l.6 8.5a1 1 0 0 0 1 .9h4.2a1 1 0 0 0 1-.9l.6-8.5M6.8 7v4.2M9.2 7v4.2"/></svg></button></div><button id="mGc" hidden title="Remove every guide (also View › Clear guides)"></button><div id="mCr" hidden><b id="mCrLbl">Mask</b><i></i><span class="seg" id="mCrSh"><button type="button" data-cs="rect" class="on" title="Rectangle mask"><svg viewBox="0 0 16 16"><rect x="2.5" y="3.5" width="11" height="9"/></svg><span>Rect</span></button><button type="button" data-cs="round" title="Rounded rectangle mask"><svg viewBox="0 0 16 16"><rect x="2.5" y="3.5" width="11" height="9" rx="3"/></svg><span>Rounded</span></button><button type="button" data-cs="ellipse" title="Circle or ellipse mask"><svg viewBox="0 0 16 16"><ellipse cx="8" cy="8" rx="5.5" ry="4.5"/></svg><span>Circle</span></button></span><label class="f" id="mCrRf" hidden title="Corner radius (mm)">R<input type="number" step="0.5" min="0" id="mCrR"><em>mm</em></label><i></i><span class="seg" id="mCrMd"><button type="button" data-cm="frame" class="on" title="Drag handles or box to resize and move the mask frame">Frame</button><button type="button" data-cm="content" title="Drag to pan content inside the stationary mask (or hold Alt)">Pan content</button></span><i></i><button type="button" id="mCrDel" hidden title="Remove the mask completely">Remove</button><button type="button" id="mCrA" class="pri" title="Apply mask (Enter or double-click)">Apply</button><button type="button" id="mCrX" title="Cancel (Esc)">Cancel</button></div><div id="mZiBar" hidden><b id="mZiLbl">Zoom inset</b><span id="mZiSt">1. Drag region</span><i></i><span class="seg" id="mZiSh"><button type="button" data-zs="rect" class="on" title="Rectangular ROI and inset"><svg viewBox="0 0 16 16"><rect x="2.5" y="3.5" width="11" height="9"/></svg><span>Rect</span></button><button type="button" data-zs="ellipse" title="Circular loupe ROI and inset"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5"/></svg><span>Circle</span></button></span><i></i><label class="f" style="width:52px" title="Preset magnification for single-click placement (drag freely for any zoom)">×<input type="number" step="0.5" min="1" max="50" id="mZiSc" value="3"></label><label class="zsw" id="mZiCw" title="Frame and tangent line colour"><input type="color" id="mZiC" value="#1e293b"></label><label class="f" style="width:54px" title="Frame and tangent line width (pt)"><input type="number" step="0.25" min="0.1" max="10" id="mZiSw" value="0.75"><em>pt</em></label><i></i><button type="button" id="mZiLn" class="tgb on" title="Draw two tangent connector lines between the region and the inset">Lines</button><button type="button" id="mZiBg" class="tgb on" title="Opaque paper backdrop behind magnified vector content">Backdrop</button><i></i><button type="button" id="mZiX" title="Cancel (Esc)">Cancel</button></div><div id="mPnBar" hidden><b id="mPnLbl"></b><i></i><span id="mPnPen" class="pn-g" hidden><span id="mPnStat" class="pn-st"></span><button type="button" data-pa="penUndo" id="mPnUndo" title="Remove last point (Backspace)">Undo point</button><button type="button" data-pa="penClose" id="mPnPCl" title="Close loop (click start point)">Close path</button><button type="button" data-pa="penDone" id="mPnPDn" class="pri" title="Finish open path (Enter)">Finish</button></span><span id="mPnNode" class="pn-g" hidden><span id="mPnHint" class="pn-st">Click a path or shape to edit nodes</span><span id="mPnAct" class="pn-g" hidden><span class="seg"><button type="button" data-pa="sharp" title="Sharp corner: retract curve handles"><svg viewBox="0 0 16 16"><path d="M2.5 13 6.7 5.6M9.3 5.6 13.5 13"/><rect x="6.2" y="2.2" width="3.6" height="3.6" rx=".4"/></svg><span>Sharp</span></button><button type="button" data-pa="smooth" title="Smooth node: align handles"><svg viewBox="0 0 16 16"><path d="M2 12.5C3.2 8 4.8 6.1 6.2 5.7M9.8 5.7c1.4.4 3 2.3 4.2 6.8"/><path d="M3 5.5h3.2M9.8 5.5H13" stroke-width="1.1"/><circle cx="8" cy="5.5" r="1.8"/></svg><span>Smooth</span></button><button type="button" data-pa="sym" title="Symmetric node: equal opposite handles"><svg viewBox="0 0 16 16"><path d="M2 12.5C3.2 8 4.8 6.1 6.2 5.7M9.8 5.7c1.4.4 3 2.3 4.2 6.8"/><path d="M3.5 5.5h2.7M9.8 5.5h2.7" stroke-width="1.1"/><circle cx="2.7" cy="5.5" r="1.1" style="fill:currentColor;stroke:none"/><circle cx="13.3" cy="5.5" r="1.1" style="fill:currentColor;stroke:none"/><circle cx="8" cy="5.5" r="1.8"/></svg><span>Symmetric</span></button><button type="button" data-pa="cusp" title="Cusp node: move handles independently (Alt+drag)"><svg viewBox="0 0 16 16"><path d="M2 13c.6-3.8 2.6-5.7 4.4-6.4M9.6 6.6c1.8.7 3.8 2.6 4.4 6.4"/><path d="M3.5 3.2 6.5 5.3M12.5 3.2 9.5 5.3" stroke-width="1.1"/><path d="M8 4.1 10.1 6.2 8 8.3 5.9 6.2z"/></svg><span>Cusp</span></button></span><i></i><button type="button" class="ib" data-pa="add" id="mPnAdd" title="Insert point on segment (or double-click segment)"><svg viewBox="0 0 16 16"><path d="M8 3.5v9M3.5 8h9"/></svg></button><button type="button" class="ib" data-pa="del" id="mPnDel" title="Delete selected nodes while preserving curve (Del)"><svg viewBox="0 0 16 16"><path d="M3.5 8h9"/></svg></button><button type="button" data-pa="close" id="mPnCl" title="Close open path, or break closed loop at selected node">Close path</button><button type="button" data-pa="simp" id="mPnSimp" title="Simplify dense path into clean Bezier curves">Simplify</button><button type="button" data-pa="rev" id="mPnRev" title="Reverse path direction">Reverse</button><span id="mPnXY" class="pn-g" hidden><i></i><label class="f" title="Anchor X position (mm)">X<input type="number" step="0.1" id="mPnX"></label><label class="f" title="Anchor Y position (mm)">Y<input type="number" step="0.1" id="mPnY"></label></span></span></span><span id="mPnPencil" class="pn-g" hidden><span class="pn-lb">Smoothing</span><span class="seg"><button type="button" data-pa="sm0" title="Tight fit to hand motion">Precise</button><button type="button" data-pa="sm1" class="on" title="Balanced Bezier curve smoothing">Smooth</button><button type="button" data-pa="sm2" title="Maximum curve smoothing with minimal nodes">Ultra</button></span><i></i><button type="button" data-pa="aclose" id="mPnAc" class="tgb on" title="Close loop when released near start point (or hold Alt)">Auto-close</button></span><i></i><button type="button" data-pa="exit" title="Back to Select (Esc)">Done</button></div><div id="mBz" role="status" aria-live="polite" hidden><i></i><button id="mBzCancel" type="button" title="Cancel reading file" hidden>Cancel</button><span></span></div><div id="mQ" hidden><div><span class="qi"><input id="mQf" placeholder="Find" spellcheck="false" autocomplete="off"><button id="mQc" title="Match case">Aa</button><button id="mQw" title="Whole word"><u>ab</u></button></span><span id="mQn"></span><button id="mQp" title="Previous (Shift+Enter)">↑</button><button id="mQx" title="Next (Enter)">↓</button><button id="mQl" title="List the matches in Layers"><svg viewBox="0 0 16 16"><path d="M8 2 1.5 5.5 8 9l6.5-3.5zM1.5 8.5 8 12l6.5-3.5"/></svg></button><button id="mQz" title="Close (Esc)">×</button></div><div><input id="mQr" placeholder="Replace" spellcheck="false" autocomplete="off"><button id="mQo" title="Replace this one and go to the next (Enter)">Replace</button><button id="mQa" title="Replace every match">All</button></div></div></div><div id="mSpBar" hidden title="Drag to resize panes; double-click to reset"></div><div id="mSpH1" class="sp-hd" hidden><i></i><select id="mSpS1" aria-label="Right pane document"></select><span class="sp-sp"></span><button id="mSpZ1" class="sp-zm" type="button" hidden title="Fit to pane"></button><span id="mSpActs"><button id="mSpDir" class="sp-ib" type="button"></button><button id="mSpSwap" class="sp-ib" type="button" title="Swap panes"><svg viewBox="0 0 16 16"><path d="M2.5 5.5h11M10.5 3l3 2.5-3 2.5M13.5 10.5h-11M5.5 8l-3 2.5 3 2.5"/></svg></button><button id="mSpX" class="sp-ib" type="button" title="Close split view (Ctrl+\)">×</button></span></div><div id="mSpV" hidden></div></div>
 <!-- ══ 53 Layers ══ -->
 <div id="mLay"><header><b title="The top of the list is in front">Layers</b><input id="mLf" type="search" placeholder="Find" spellcheck="false" autocomplete="off" title="Find by text, name, type or id; Enter selects every match, Esc clears"><button data-a="layers" title="Close" aria-label="Close">×</button></header><div id="mLm" hidden><span></span><button title="Back to every object (closes Find and replace)">×</button></div><div id="mLl"><div></div></div></div>
 <!-- ══ 53a SVG code ══ -->
@@ -1761,6 +1768,8 @@ select.sel-open{border-color:var(--onb);background-image:var(--sel-chu)}
 <section id="mConn" hidden aria-label="Models and keys"></section>
 </div>
 </div>
+<!-- ══ 13a Right dock rail ══ -->
+<div id="mDk" aria-label="Panels"><button id="mPb" data-a="props" title="Properties: hide or show the side panel"><svg viewBox="0 0 16 16"><path d="M1.5 4.5h3M7.5 4.5h7M4.5 3h3v3h-3zM1.5 11.5h7M11.5 11.5h3M8.5 10h3v3h-3z"/></svg><span>Properties</span></button><i aria-hidden="true"></i><button id="mLb" data-a="layers" title="Layers (Ctrl+Shift+L)"><svg viewBox="0 0 16 16"><path d="M8 2 1.5 5.5 8 9l6.5-3.5zM1.5 8.5 8 12l6.5-3.5"/></svg><span>Layers</span></button><button id="mFb" data-a="figkit" title="FigKit: hide or show the figure layout panel"><svg viewBox="0 0 16 16"><path d="M2.5 2.5h4.5v4.5H2.5zM9 2.5h4.5v4.5H9zM2.5 9h4.5v4.5H2.5zM9 9h4.5v4.5H9z"/></svg><span>FigKit</span></button><button id="mLibDk" data-a="lib" title="Library: hide or show the local asset library"><svg viewBox="0 0 16 16"><path d="M2 2.5h3v11H2zM6 2.5h3v11H6zM10.2 3.3l2.9-.8 2.4 10.4-2.9.8z"/></svg><span>Library</span></button><button id="mScDk" data-a="svgcase" title="svgcase: hide or show the scientific vector library"><svg viewBox="0 0 16 16"><rect x="2" y="5" width="12" height="8.5" rx="1.2"/><path d="M5.5 5V3.7A1.2 1.2 0 0 1 6.7 2.5h2.6a1.2 1.2 0 0 1 1.2 1.2V5"/></svg><span>svgcase</span></button><button id="mAb" data-a="chat" title="SVG Chat: hide or show the AI panel"><svg viewBox="0 0 16 16"><path d="M2.5 3h11v7.5H8L4.5 13v-2.5h-2z"/></svg><span>SVG Chat</span></button><button id="mXb" data-a="code" title="SVG Code (Ctrl+Shift+X)"><svg viewBox="0 0 16 16"><path d="M5.5 4.5 2 8l3.5 3.5M10.5 4.5 14 8l-3.5 3.5M9 2.5l-2 11"/></svg><span>SVG Code</span></button></div>
 <!-- ══ 50 History and status bar ══ -->
 <div id="mSt"><span id="mDoc" hidden title="Number of objects on the page"></span><span id="mMsg"></span><span id="mCtx"></span><span id="mSel"></span><i></i><span id="mBkSm" hidden title="Your own layout comes back when the window is wider">Small screen layout</span><span id="mRt"><span id="mPos" title="Pointer position on the page"></span><span id="mLat"></span></span><div id="mZw"><div class="dd"><input id="mZoom" spellcheck="false" autocomplete="off" title="Zoom: type a percentage and press Enter"><button class="ddb" title="Zoom presets"><i class="ca"></i></button><div class="menu" id="mZm"></div></div><button data-a="zout" title="Zoom out (Ctrl+-)">−</button><input type="range" id="mZs" min="0" max="1000" step="1" title="Zoom: 5% to 2000%"><button data-a="zin" title="Zoom in (Ctrl+=)">+</button></div><button data-a="theme"><svg class="kg" viewBox="0 0 16 16"><path d="M8 2a6 6 0 1 0 0 12A6 6 0 0 0 8 2z"/><path class="kf" d="M8 2a6 6 0 0 0 0 12z"/></svg></button></div>
 <!-- ══ 05 Opening ══ -->
@@ -2638,6 +2647,12 @@ const ZH={
  "Drag to the other side, or onto the canvas to float it":"拖到另一侧，或拖到画布上使其浮动",
  "Float as a window you can move and resize; click again to dock it back":"浮动为可移动、可调整大小的窗口；再次点击停靠回去",
  "Float or dock":"浮动或停靠",
+ "Pin panel open alongside other tools; click again to unpin":"固定此面板，切换其他侧栏时保持展开；再次点击取消固定",
+ "Pin panel":"固定面板",
+ "Unpin panel":"取消固定",
+ "pinned open alongside other tools":"已固定，切换其他侧栏时保持展开",
+ "unpinned":"已取消固定",
+ "Panels":"面板",
  "Shows only when it applies":"仅在适用时显示",
  "Collapse":"收起",
  "Expand":"展开",
@@ -22758,12 +22773,14 @@ function fgOpen(p){
   $('mFgBtn').classList.add('on');
   $('mFb').classList.add('on');
   if(!was){
-    if(bkSmall)bkApply();
-    else bkGrid();
+    bkSlot('figkit');
+    bkSync();
     bkMenu();
     if(bkFloats().includes('figkit'))bkPlace(W,'figkit');
     fgLayoutSync();
     place();
+  }else{
+    bkTouch('figkit');
   }
   if(bkFloats().includes('figkit'))winTop('mFg');
   fgShow();
@@ -22812,8 +22829,7 @@ const fgX=()=>{
   $('mFb').classList.remove('on');
   FG.pv=null;
   if(was){
-    if(bkSmall)bkApply();
-    else bkGrid();
+    bkSync();
     bkMenu();
     place();
   }
@@ -22916,11 +22932,13 @@ function lbOpen(){
   $('mLibBtn').classList.add('on');
   $('mLibDk').classList.add('on');
   if(!was){
-    if(bkSmall)bkApply();
-    else bkGrid();
+    bkSlot('lib');
+    bkSync();
     bkMenu();
     if(bkFloats().includes('lib'))bkPlace(W,'lib');
     if(root)place();
+  }else{
+    bkTouch('lib');
   }
   if(bkFloats().includes('lib')&&WINS.includes('mLib'))winTop('mLib');
   lbLoad();
@@ -22934,8 +22952,7 @@ function lbX(){
   $('mLibBtn').classList.remove('on');
   $('mLibDk').classList.remove('on');
   lbForm(null);
-  if(bkSmall)bkApply();
-  else bkGrid();
+  bkSync();
   bkMenu();
   if(root)place();
 }
@@ -23238,7 +23255,7 @@ const svgcOn=()=>!$('mCase').hidden;
 const svgcTheme=()=>document.documentElement.dataset.theme==='dark'?'dark':'light';
 const svgcAppVer=()=>(($('mBrand')?.title||'').match(/v[\d.]+/)||[''])[0];
 function svgcSyncW(w){
-  $('mCase').classList.toggle('sc-compact',w<340);
+  $('mCase').classList.toggle('sc-compact',w<372);
 }
 function svgcLayoutSync(){
   const W=$('mCase');
@@ -23346,12 +23363,14 @@ function svgcOpen(targetSel){
   $('mScBtn').classList.add('on');
   $('mScDk').classList.add('on');
   if(!was){
-    if(bkSmall)bkApply();
-    else bkGrid();
+    bkSlot('svgcase');
+    bkSync();
     bkMenu();
     if(bkFloats().includes('svgcase'))bkPlace(W,'svgcase');
     svgcLayoutSync();
     place();
+  }else{
+    bkTouch('svgcase');
   }
   if(bkFloats().includes('svgcase')&&WINS.includes('mCase'))winTop('mCase');
   svgcCreditUI(1);
@@ -23380,8 +23399,7 @@ function svgcClose(){
   W.hidden=true;
   $('mScBtn').classList.remove('on');
   $('mScDk').classList.remove('on');
-  if(bkSmall)bkApply();
-  else bkGrid();
+  bkSync();
   bkMenu();
   place();
 }
@@ -27294,12 +27312,15 @@ addEventListener('pointerdown',e=>{
 // window's rectangle); each key is removed while it equals the default, as plsig does. Below 1100 px a Small screen layout
 // (SM) applies by itself and is never saved. Dragging uses pointer events, not HTML5 drag and drop (untried in TBtools).
 const BK=['page','transform','align','arrange','text','appearance','similar','alltext'], // the sections, in their default order
+  DK_TOOLS=['layers','code','figkit','lib','svgcase','chat'], // switchable sidebar tool drawers (Properties stays independent)
+  DK_BTN={layers:'mLb',figkit:'mFb',lib:'mLibDk',svgcase:'mScDk',chat:'mAb',code:'mXb'}, // right rail button per tool drawer
+  DK_MIN=320, // minimum canvas (#mWork) width preserved before auto-floating overflowing docked tools
   BX=[...BK,'layers','code','figkit','lib','svgcase','chat','pages'], // every block
   BKS=Object.fromEntries(BK.map(b=>[b,document.querySelector(`#mSide>section[data-b=${b}]`)])), // each section
   BKW={}, // each section's window, made by bkInit
   BW0=236,BWMIN=200,BWMAX=360,BSM=1100,BPH=680, // a column's width: default, least, most; Small screen and phone breakpoints
   BPRE={bkMy:'my',bkDf:'def',bkTx:'txt',bkAi:'ai',bkSm:'sm'}, // View › Layout's presets
-  bkNew=()=>({v:1,pre:'def',r:BK.slice(),l:[],w:{l:BW0,r:BW0,pages:220,code:300,figkit:336,lib:280,svgcase:348},side:{layers:'r',code:'r',figkit:'r',lib:'r',svgcase:'r',chat:'r',pages:'l'},hid:[],shut:[],lock:0,p:1,c:0}),
+  bkNew=()=>({v:1,pre:'def',r:BK.slice(),l:[],w:{l:BW0,r:BW0,pages:220,code:300,figkit:336,lib:280,svgcase:348},side:{layers:'r',code:'r',figkit:'r',lib:'r',svgcase:'r',chat:'r',pages:'l'},pin:[],hid:[],shut:[],lock:0,p:1,c:0}),
   bkEl=id=>id==='layers'?$('mLay'):id==='code'?$('mCode'):id==='figkit'?$('mFg'):id==='lib'?$('mLib'):id==='svgcase'?$('mCase'):id==='chat'?$('mChat'):id==='pages'?$('mPs'):BKW[id], // what floats for a block
   bkCl=(w,s)=>round(min(s==='figkit'||s==='lib'?560:s==='svgcase'?720:BWMAX,max(s==='figkit'||s==='svgcase'?300:s==='code'||s==='lib'?240:BWMIN,w))),
   bkT=k=>LNG==='zh'&&lgZ(k)||k, // text built after the language pass
@@ -27308,34 +27329,132 @@ const BK=['page','transform','align','arrange','text','appearance','similar','al
   bkRO=new ResizeObserver(es=>{
     for(const x of es)bkSized(x.target);
   });
-let BL=bkNew(),BF={keys:[],rect:{}},SM=null,bkSmall=false,bkPhone=false,BD=null,BM=null,bkRT=0,bkST=0; // layout; floats; Small screen/phone state; a block drag; a window move; timers
+let BL=bkNew(),BF={keys:[],rect:{}},SM=null,bkSmall=false,bkPhone=false,BD=null,BM=null,bkRT=0,bkST=0,bkMru=[],bkSlotting=0; // layout; floats; Small screen/phone state; a block drag; a window move; timers; tool MRU; slot reentrancy guard
 // bkLay(): the layout in force
 function bkLay(){
   return bkSmall?SM:BL}
-// Pages are a native large block. If a narrow layout has no room for both page list and canvas,
-// temporarily use its normal native floating rectangle without changing the preferred dock side.
+// bkTouch(id), bkToolOn(id), bkToolOff(id), bkToolW(id,E): MRU tracking and uniform accessors for switchable tool drawers
+function bkTouch(id){
+  if(!DK_TOOLS.includes(id))return;
+  bkMru=bkMru.filter(x=>x!==id);
+  bkMru.push(id);
+}
+function bkToolOn(id){
+  if(id==='layers')return lyOn();
+  if(id==='code')return document.body.classList.contains('code');
+  if(id==='figkit')return fgOn();
+  if(id==='lib')return lbOn();
+  if(id==='svgcase')return svgcOn();
+  if(id==='chat')return document.body.classList.contains('chat');
+  return false;
+}
+function bkToolOff(id){
+  if(!bkToolOn(id))return;
+  if(id==='layers')A.layers();
+  else if(id==='code')A.code();
+  else if(id==='figkit')fgX();
+  else if(id==='lib')lbX();
+  else if(id==='svgcase')svgcClose();
+  else if(id==='chat')A.chat();
+}
+function bkToolW(id,E){
+  if(id==='layers')return 220;
+  if(id==='code')return E.w.code||300;
+  if(id==='figkit')return E.w.figkit||336;
+  if(id==='lib')return E.w.lib||280;
+  if(id==='svgcase')return E.w.svgcase||348;
+  if(id==='chat')return 300;
+  return 0;
+}
+// bkSlot(id): single-slot tool drawer per side; unpinned sibling docked tools on the same side close when a new tool opens
+function bkSlot(id){
+  if(!DK_TOOLS.includes(id))return;
+  bkTouch(id);
+  if(bkSlotting||bkSmall||BF.keys.includes(id))return;
+  const s=BL.side[id];
+  bkSlotting=1;
+  try{
+    for(const other of DK_TOOLS){
+      if(other===id||!bkToolOn(other))continue;
+      if(BF.keys.includes(other)||BL.side[other]!==s||BL.pin.includes(other))continue;
+      bkToolOff(other);
+    }
+  }finally{
+    bkSlotting=0;
+  }
+}
+// bkSync(): runs bkApply() whenever any panel switches between docked and floating (e.g. canvas-width guard), else fast bkGrid()
+function bkSync(){
+  if(bkSmall){
+    bkApply();
+    return;
+  }
+  const fk=bkFloats();
+  for(const id of[...DK_TOOLS,'pages']){
+    const e=bkEl(id);
+    if(e&&e.classList.contains('flt')!==fk.includes(id)){
+      bkApply();
+      return;
+    }
+  }
+  bkGrid();
+}
+// bkPin(id): toggles pinning a docked tool drawer open alongside other tools
+function bkPin(id){
+  if(BL.lock||bkSmall||!DK_TOOLS.includes(id))return;
+  const on=!BL.pin.includes(id);
+  BL.pin=on?[...BL.pin,id]:BL.pin.filter(k=>k!==id);
+  if(on)bkTouch(id);
+  bkMine();
+  bkApply();
+  bkSave();
+  msg(on?`${bkT(BN[id])}: ${bkT('pinned open alongside other tools')}`:`${bkT(BN[id])}: ${bkT('unpinned')}`);
+}
+// bkOtherW(skip): width of fixed rails + docked columns other than skip, for clamping column resize against DK_MIN
+function bkOtherW(skip){
+  const b=document.body,E=bkLay(),fk=bkFloats();
+  let w=48+28;
+  for(const side of['l','r']){
+    const n=E[side].some(id=>!E.hid.includes(id));
+    if(side!==skip&&!bkPhone&&(n&&!b.classList.contains('noP')||side==='r'&&b.classList.contains('smc')))w+=E.w[side];
+  }
+  if(skip!=='pages'&&PSUI.shown&&pdfActiveMultiSource()&&!fk.includes('pages'))w+=(E.w.pages||BW0);
+  for(const id of DK_TOOLS)if(id!==skip&&bkToolOn(id)&&!fk.includes(id))w+=bkToolW(id,E);
+  return w;
+}
+// bkFloats(): floating panels, plus temporary auto-floating when docked tools or Pages would crush the canvas below DK_MIN
 function bkFloats(){
+  const E=bkLay(),b=document.body;
   const ids=bkSmall?[]:BF.keys.slice();
-  if(bkPhone&&document.body.classList.contains('lay')&&!ids.includes('layers'))ids.push('layers');
-  if(bkSmall&&document.body.classList.contains('code')&&!ids.includes('code'))ids.push('code');
+  if(bkPhone&&b.classList.contains('lay')&&!ids.includes('layers'))ids.push('layers');
+  if(bkSmall&&b.classList.contains('code')&&!ids.includes('code'))ids.push('code');
   if(bkSmall&&fgOn()&&!ids.includes('figkit'))ids.push('figkit');
   if(bkSmall&&lbOn()&&!ids.includes('lib'))ids.push('lib');
   if(bkSmall&&svgcOn()&&!ids.includes('svgcase'))ids.push('svgcase');
-  if(!PSUI.shown||!pdfActiveMultiSource())return ids.filter(id=>id!=='pages');
-  const E=bkLay(),b=document.body;
-  let used=48;
-  for(const side of ['l','r']){
-    const n=E[side].some(id=>!E.hid.includes(id)||ids.includes(id));
-    if(n&&!b.classList.contains('noP')||side==='r'&&b.classList.contains('smc'))used+=E.w[side];
-    if(b.classList.contains('lay')&&!ids.includes('layers')&&E.side.layers===side)used+=220;
-    if(b.classList.contains('code')&&!ids.includes('code')&&E.side.code===side&&!bkSmall)used+=(E.w.code||300);
-    if(fgOn()&&!ids.includes('figkit')&&E.side.figkit===side&&!bkSmall)used+=(E.w.figkit||336);
-    if(lbOn()&&!ids.includes('lib')&&E.side.lib===side&&!bkSmall)used+=(E.w.lib||280);
-    if(svgcOn()&&!ids.includes('svgcase')&&E.side.svgcase===side&&!bkSmall)used+=(E.w.svgcase||348);
-    if(b.classList.contains('chat')&&!ids.includes('chat')&&E.side.chat===side&&!bkSmall)used+=300;
+  let used=48+28;
+  for(const side of['l','r']){
+    const n=E[side].some(id=>!E.hid.includes(id));
+    if(!bkPhone&&(n&&!b.classList.contains('noP')||side==='r'&&b.classList.contains('smc')))used+=E.w[side];
   }
+  if(!bkSmall){
+    const docked=DK_TOOLS.filter(id=>bkToolOn(id)&&!ids.includes(id));
+    let toolW=0;
+    for(const id of docked)toolW+=bkToolW(id,E);
+    if(docked.length&&innerWidth-(used+toolW)<DK_MIN){
+      const order=docked.slice().sort((a,c)=>bkMru.indexOf(a)-bkMru.indexOf(c));
+      for(const id of order){
+        if(innerWidth-(used+toolW)>=DK_MIN)break;
+        ids.push(id);
+        toolW-=bkToolW(id,E);
+      }
+    }
+    used+=toolW;
+  }else if(b.classList.contains('lay')&&!ids.includes('layers')){
+    used+=220;
+  }
+  if(!PSUI.shown||!pdfActiveMultiSource())return ids.filter(id=>id!=='pages');
   const workspace=$('mWork').getBoundingClientRect();
-  if(BF.keys.includes('pages')||innerWidth-used<(E.w.pages||BW0)+220||workspace.bottom>innerHeight-8){
+  if(BF.keys.includes('pages')||innerWidth-used<(E.w.pages||BW0)+(bkSmall?220:DK_MIN)||workspace.bottom>innerHeight-8){
     if(!ids.includes('pages'))ids.push('pages');
   }
   return ids;
@@ -27354,6 +27473,7 @@ function bkOk(o,inner){
   d.w.figkit=bkCl(+o.w?.figkit||336,'figkit');
   d.w.lib=bkCl(+o.w?.lib||280,'lib');
   d.w.svgcase=bkCl(+o.w?.svgcase||348,'svgcase');
+  d.pin=Array.isArray(o.pin)?DK_TOOLS.filter(b=>o.pin.includes(b)):[];
   d.hid=ok(o.hid);
   d.shut=ok(o.shut);
   d.lock=o.lock?1:0;
@@ -27473,7 +27593,7 @@ function bkReset(){
   bkSave();
   if(document.body.classList.contains('noP'))A.props();
   msg('Layout reset: every section is back in the right column')}
-// bkGrid(): the grid's columns, from the canvas outwards: Pages, Layers, SVG Code, FigKit, Library, svgcase, the sections' column, SVG Chat (mirrored on the left)
+// bkGrid(): the grid's columns, from the canvas outwards: Pages, Layers, SVG Code, FigKit, Library, svgcase, the sections' column, SVG Chat (mirrored on the left), plus the permanent right dock rail (#mDk)
 function bkGrid(){
   const b=document.body,E=bkLay(),fk=bkFloats(),on=c=>b.classList.contains(c),cols=[['48px',$('mTools')]];
   const side=s=>{
@@ -27488,7 +27608,7 @@ function bkGrid(){
     if(!bkPhone&&(n&&!on('noP')||s==='r'&&on('smc')))a.push([E.w[s]+'px',c]);
     if(on('chat')&&!fk.includes('chat')&&E.side.chat===s&&!bkSmall)a.push(['300px',$('mChat')]);
     return a};
-  cols.push(...side('l').reverse(),['1fr',$('mWork')],...side('r'));
+  cols.push(...side('l').reverse(),['minmax(0,1fr)',$('mWork')],...side('r'),['28px',$('mDk')]);
   b.style.gridTemplateColumns=cols.map(c=>c[0]).join(' ');
   cols.forEach(([,e],i)=>e.style.gridArea='2/'+(i+1));
   const ms=$('mSide');
@@ -27531,23 +27651,23 @@ function bkWin(id,on){
 function bkHome(id){
   const v=view.getBoundingClientRect(),t=v.top+(opts.rulers?RW:0)+8;
   if(id==='pages')return{l:v.left+28,t,w:260,h:420};
-  if(id==='code')return{l:v.right-340-40,t,w:340,h:460};
+  if(id==='code')return{l:v.right-340-20,t,w:340,h:460};
   if(id==='figkit'){
     const w=bkSmall||$('mFg').classList.contains('fg-rail')?368:540;
-    return{l:max(8,v.right-w-40),t,w:min(w,innerWidth-16),h:min(600,innerHeight-90)};
+    return{l:max(8,v.right-w-20),t,w:min(w,innerWidth-16),h:min(600,innerHeight-90)};
   }
   if(id==='lib'){
     const w=min(348,innerWidth-16);
-    return{l:max(8,v.right-w-40),t,w,h:min(560,innerHeight-90)};
+    return{l:max(8,v.right-w-20),t,w,h:min(560,innerHeight-90)};
   }
   if(id==='svgcase'){
-    const w=min(760,innerWidth-16);
-    return{l:max(8,v.right-w-40),t,w,h:min(560,innerHeight-90)};
+    const w=min(760,innerWidth-16,max(360,round(v.width-32)));
+    return{l:max(8,v.right-w-16),t,w,h:min(560,innerHeight-90)};
   }
-  if(id==='chat')return{l:v.right-320-40,t:max(t,v.bottom-520-16),w:320,h:520};
-  if(id==='layers')return{l:v.right-260-40,t,w:260,h:420};
-  return{l:v.right-BW0-40,t,w:BW0}}
-// bkPlace(w,id): puts a window on its rectangle, clamped into the window 8 px from each edge
+  if(id==='chat')return{l:v.right-320-20,t:max(t,v.bottom-520-16),w:320,h:520};
+  if(id==='layers')return{l:v.right-260-20,t,w:260,h:420};
+  return{l:v.right-BW0-20,t,w:BW0}}
+// bkPlace(w,id): puts a window on its rectangle, clamped into view while clearing the 28 px right rail when room allows
 function bkPlace(w,id){
   let r=BF.rect[id];
   if(!r||!(r.w>0)||r.l==null||r.t==null)r=BF.rect[id]={...r,...bkHome(id)};
@@ -27563,8 +27683,8 @@ function bkPlace(w,id){
   w._h=H;
   w.style.width=W+'px';
   if(big)w.style.height=H+'px';
-  const h=big?H:max(34,w.offsetHeight);
-  w.style.left=max(8,min(r.l,innerWidth-W-8))+'px';
+  const h=big?H:max(34,w.offsetHeight),rx=innerWidth-W-(innerWidth>=W+44?36:8);
+  w.style.left=max(8,min(r.l,rx))+'px';
   w.style.top=max(8,min(r.t,innerHeight-h-8))+'px';
   if(id==='figkit')fgNavSyncW(W);
   if(id==='svgcase')svgcSyncW(W)}
@@ -27606,6 +27726,14 @@ function bkApply(){
     const e=bkEl(id);
     bkWin(e.id,fk.includes(id));
     e.querySelector('.fb')?.classList.toggle('on',fk.includes(id));
+  }
+  for(const id of DK_TOOLS){
+    const pin=!bkSmall&&BL.pin.includes(id),e=bkEl(id),pb=e.querySelector('.pb');
+    if(pb){
+      pb.classList.toggle('on',pin);
+      pb.setAttribute('aria-pressed',pin?'true':'false');
+    }
+    $(DK_BTN[id])?.classList.toggle('pin',pin&&!fk.includes(id));
   }
   b.classList.toggle('bkLk',!!BL.lock);
   b.classList.toggle('sm',bkSmall);
@@ -27685,7 +27813,7 @@ function bkFloat(id,at){
 function bkDock(id,s,before,i){
   if(bkSmall&&id!=='pages')return;
   const pageView=id==='pages'?psUiView():null;
-  const f=BF.keys.includes(id),was=JSON.stringify([BL.r,BL.l,BL.side,BL.hid]);
+  const w=bkEl(id),f=BF.keys.includes(id),af=!f&&!!w&&w.classList.contains('flt'),was=JSON.stringify([BL.r,BL.l,BL.side,BL.hid]);
   BF.keys=BF.keys.filter(k=>k!==id);
   if(BK.includes(id)){
     BL.r=BL.r.filter(k=>k!==id);
@@ -27693,10 +27821,12 @@ function bkDock(id,s,before,i){
     BL.hid=BL.hid.filter(k=>k!==id);
     const a=BL[s],j=before?a.indexOf(before):i!=null?min(i,a.length):-1;
     a.splice(j<0?a.length:j,0,id);
-  }else BL.side[id]=s;
-  const w=bkEl(id);
-  if(f&&w.contains(document.activeElement))document.activeElement.blur();
-  if(!f&&was===JSON.stringify([BL.r,BL.l,BL.side,BL.hid]))return;
+  }else{
+    BL.side[id]=s;
+    if(DK_TOOLS.includes(id)&&bkToolOn(id)&&!bkSmall)bkSlot(id);
+  }
+  if((f||af)&&w.contains(document.activeElement))document.activeElement.blur();
+  if(!f&&!af&&was===JSON.stringify([BL.r,BL.l,BL.side,BL.hid]))return;
   bkMine();
   bkApply();
   bkSave();
@@ -27812,12 +27942,12 @@ function bkZones(on){
   for(const s of['l','r']){
     const z=$(s==='l'?'mBkZl':'mBkZr'),show=on&&!$(s==='l'?'mSideL':'mSide').offsetWidth;
     z.hidden=!show;
-    if(show)Object.assign(z.style,{left:(s==='l'?v.left+(opts.rulers?RW:0)+6:v.right-28-30)+'px',top:t+'px',height:h+'px'});
+    if(show)Object.assign(z.style,{left:(s==='l'?v.left+(opts.rulers?RW:0)+6:v.right-28-6)+'px',top:t+'px',height:h+'px'});
   }
 }
 // bkSnapTo(w,l,t): window w at l,t, snapped within 8 px to the window's edges, other windows and the columns (8 px apart)
 function bkSnapTo(w,l,t){
-  const W=w.offsetWidth,H=w.offsetHeight,S=8,X=[[S,0],[innerWidth-S-W,1]],Y=[[S,0],[innerHeight-S-H,1]];
+  const W=w.offsetWidth,H=w.offsetHeight,S=8,R=innerWidth-28,X=[[S,0],[R-S-W,1]],Y=[[S,0],[innerHeight-S-H,1]];
   for(const o of[...bkWins().filter(x=>x!==w),...[$('mSide'),$('mSideL')].filter(c=>c.offsetWidth)]){
     const r=o.getBoundingClientRect();
     X.push([r.left,0],[r.right-W,1],[r.right+S,0],[r.left-S-W,1]);
@@ -27883,7 +28013,7 @@ function bkSmNew(){
   SM.side.svgcase=BL.side.svgcase;
   SM.w.svgcase=BL.w.svgcase;
   if(document.body.classList.contains('chat'))SM.shut=BK.slice()}
-// bkResize(): Small screen below 1100 px; windows clamped back into view
+// bkResize(): Small screen below 1100 px; auto-float transitions on width changes; windows clamped back into view
 function bkResize(){
   const s=innerWidth<BSM;
   const ph=innerWidth<BPH;
@@ -27898,17 +28028,22 @@ function bkResize(){
     return;
   }
   if(bkPhone)$('mSide').style.top=$('mBar').offsetHeight+'px';
-  if(PSUI.shown&&$('mPs').classList.contains('flt')!==bkFloats().includes('pages')){
-    bkApply();
-    return;
+  const fk=bkFloats();
+  for(const id of[...DK_TOOLS,'pages']){
+    const e=bkEl(id);
+    if(e&&e.classList.contains('flt')!==fk.includes(id)){
+      bkApply();
+      return;
+    }
   }
-  for(const id of bkFloats())bkPlace(bkEl(id),id);
+  for(const id of fk)bkPlace(bkEl(id),id);
   bkSp()}
 // bkCM(e,id): the right-click menu of a block's title
 function bkCM(e,id){
   menuOff();
   const E=bkLay(),f=BF.keys.includes(id)&&!bkSmall,sec=BK.includes(id),lk=!!BL.lock||bkSmall,s=f?'':sec?E.l.includes(id)?'l':'r':E.side[id],r=BF.rect[id]||{},I=[];
   if(!f)I.push(['Float',()=>bkFloat(id),0,lk]);
+  if(!f&&DK_TOOLS.includes(id))I.push([BL.pin.includes(id)?'Unpin panel':'Pin panel',()=>bkPin(id),BL.pin.includes(id),lk]);
   I.push(['Dock left',()=>bkDock(id,'l'),s==='l',lk||s==='l'],['Dock right',()=>bkDock(id,'r'),s==='r',lk||s==='r'],0);
   if(sec)I.push([(f?r.shut:E.shut.includes(id))?'Expand':'Collapse',()=>bkShut(id),0,0]);
   I.push(['Hide',()=>bkHide(id),0,lk],0);
@@ -28001,9 +28136,22 @@ function bkFb(id){
   f.innerHTML=`<svg viewBox="0 0 16 16" aria-hidden="true"><path d="${KI.bkFloat}"/></svg>`;
   f.onclick=()=>{
     if(BF.keys.includes(id))bkBack(id);
-    else bkFloat(id);
+    else if(bkFloats().includes(id)){
+      bkTouch(id);
+      bkSlot(id);
+      bkApply();
+    }else bkFloat(id);
   };
   return f}
+function bkPb(id){
+  const p=el('button','pb');
+  p.type='button';
+  p.title='Pin panel open alongside other tools; click again to unpin';
+  p.setAttribute('aria-label','Pin panel');
+  p.setAttribute('aria-pressed','false');
+  p.innerHTML='<svg viewBox="0 0 16 16" aria-hidden="true"><path class="pf" d="M5.5 2.5h5l-.8 4.2 1.8 1.8v1H4.5v-1l1.8-1.8z"/><path d="M8 9.5v4.5"/></svg>';
+  p.onclick=()=>bkPin(id);
+  return p}
 // bkInit(): at startup: the saved layout, the handles and windows, the listeners, View › Layout › Blocks
 function bkInit(){
   bkActs();
@@ -28034,9 +28182,11 @@ function bkInit(){
   }
   for(const id of['layers','code','figkit','lib','svgcase','chat','pages']){
     const e=bkEl(id),h=id==='chat'?$('mChH'):e.querySelector('header');
+    const before=id==='chat'?$('mChN'):h.lastElementChild;
     e.dataset.b=id;
     h.prepend(bkGrip(id));
-    (id==='chat'?$('mChN'):h.lastElementChild).before(bkFb(id));
+    if(DK_TOOLS.includes(id))before.before(bkPb(id));
+    before.before(bkFb(id));
     bkRO.observe(e);
   }
   $('mBkB').replaceChildren(...BX.map(id=>{
@@ -28106,14 +28256,20 @@ function bkInit(){
     document.body.classList.add('chat');
     qa('chat').classList.add('on');
     $('mAb').classList.add('on');
+    bkTouch('chat');
   }
   if(bkSmall)bkSmNew();
   bkApply()}
 function bkWidth(s,w){
-  BL.w[s]=bkCl(w,s);
+  let nw=bkCl(w,s);
+  if(!bkSmall){
+    const avail=innerWidth-bkOtherW(s)-DK_MIN;
+    nw=min(nw,max(bkCl(0,s),avail));
+  }
+  BL.w[s]=nw;
   if(s==='figkit')fgNavSyncW(BL.w.figkit);
   if(s==='svgcase')svgcSyncW(BL.w.svgcase);
-  bkGrid();
+  bkSync();
   if(root)place()}
 // bkSized(w): a window resized from its corner keeps its new size
 function bkSized(w){
@@ -28419,7 +28575,26 @@ cvDraw();
 const zv=(f,p)=>{const z=zPct()*f;z>.03&&z<2.6e5&&zoomAt(p||(r=>[r.width/2,r.height/2])(view.getBoundingClientRect()),f)};
 for(const w of['top','up','dn','bot'])A[w]=()=>zorder(w);
 for(const a in ANC)A[a]=()=>anchor(ANC[a]);
-A.chat=()=>{const on=document.body.classList.toggle('chat');BL.c=on?1:0;bkSave();qa('chat').classList.toggle('on',on);$('mAb').classList.toggle('on',on);if(bkSmall&&on)SM.shut=BK.slice();if(bkSmall)bkApply();else bkGrid();bkMenu();if(on&&BF.keys.includes('chat'))winTop('mChat');place();if(on){selChip();$('mAsk').focus()}};
+A.chat=()=>{
+  const on=document.body.classList.toggle('chat');
+  BL.c=on?1:0;
+  bkSave();
+  qa('chat').classList.toggle('on',on);
+  $('mAb').classList.toggle('on',on);
+  if(on)bkSlot('chat');
+  if(bkSmall&&on)SM.shut=BK.slice();
+  bkSync();
+  bkMenu();
+  if(on&&bkFloats().includes('chat')){
+    bkPlace($('mChat'),'chat');
+    winTop('mChat');
+  }
+  place();
+  if(on){
+    selChip();
+    $('mAsk').focus();
+  }
+};
 A.gclr=()=>{gl=[];bar();hud();msg('Removed all guides')};
 // ══ 49 Find and replace ════
 // fqRun collects matches in unlocked texts; fqRep edits the text nodes in place, so tspan formatting survives.
@@ -28482,10 +28657,13 @@ A.layers=()=>{
   const on=document.body.classList.toggle('lay');
   qa('layers').classList.toggle('on',on);
   $('mLb').classList.toggle('on',on);
-  if(bkPhone)bkApply();
-  else bkGrid();
+  if(on)bkSlot('layers');
+  bkSync();
   bkMenu();
-  if(on&&bkFloats().includes('layers'))winTop('mLay');
+  if(on&&bkFloats().includes('layers')){
+    bkPlace($('mLay'),'layers');
+    winTop('mLay');
+  }
   place();
   if(on){
     Ly.ps=[];
@@ -28500,10 +28678,13 @@ A.code=()=>{
   qa('code').classList.toggle('on',on);
   $('mCodeB').classList.toggle('on',on);
   $('mXb').classList.toggle('on',on);
-  if(bkSmall)bkApply();
-  else bkGrid();
+  if(on)bkSlot('code');
+  bkSync();
   bkMenu();
-  if(on&&bkFloats().includes('code'))winTop('mCode');
+  if(on&&bkFloats().includes('code')){
+    bkPlace($('mCode'),'code');
+    winTop('mCode');
+  }
   place();
   if(on){
     XC.k='';
@@ -28521,7 +28702,7 @@ A.props=()=>{
     BL.p=on?1:0;
     bkSave();
   }
-  bkGrid();
+  bkSync();
   if(on){
     if(sd.contains(tb))tb._v=-1;
     panel();
@@ -29169,7 +29350,7 @@ const bName=b=>{
   return t.length>2?t:ttl.split(/[:(]/)[0].trim()||t;
 },AN=new Map;
 document.body.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!root&&!/new|open/.test(b.dataset.a))return;b.dataset.a&&stp(bName(b));b.dataset.a&&A[b.dataset.a]?(b.dataset.a==='ungroup'&&e.altKey?ungroupAll:A[b.dataset.a])():b.dataset.t&&setTool(b.dataset.t)});
-document.body.addEventListener('mousedown',e=>e.target.closest('#mBar button,#mTools button,#mSide button,#mSideL button,.blkw button,#mPop button,#mFg button,#mLib header button,#mLbBar button,#mCase header button,#mCM button,#mSt button,#mLay button,#mCode>header button,#mCdMode button,#mCdBar button,#mCdMenu button,#mCdFt button,#mCdTop button,#mChDr button,#mDk button,.sp-hd button,#mGc,#mBk,#mPgBar button,#mPnBar button,#mCr button,#mZiBar button,#mQb button,#mQb label')&&e.preventDefault());
+document.body.addEventListener('mousedown',e=>e.target.closest('#mBar button,#mTools button,#mSide button,#mSideL button,.blkw button,#mPop button,#mFg button,#mLib header button,#mLbBar button,#mCase header button,#mCM button,#mSt button,#mLay button,#mCode>header button,#mCdMode button,#mCdBar button,#mCdMenu button,#mCdFt button,#mCdTop button,#mChH .pb,#mChH .fb,#mChDr button,#mDk button,.sp-hd button,#mGc,#mBk,#mPgBar button,#mPnBar button,#mCr button,#mZiBar button,#mQb button,#mQb label')&&e.preventDefault());
 // dOpen(): the open menu; menuOff(x): closes the menus but x; dlgOpen(): a modal dialog is open
 const MENUS=[...document.querySelectorAll('.dd,.sub')],SUBS=MENUS.filter(d=>d.classList.contains('sub')),dOpen=()=>MENUS.find(d=>d.classList.contains('open')&&d.classList.contains('dd')),dlgOpen=()=>$('mHelp').open||$('mAbout').open||$('mNew').open||$('mKept').open||$('mCf').open||$('mWn').open||$('mPsPreview').open||$('mExp').open,
   menuOff=x=>{MENUS.forEach(d=>d.classList.contains('open')&&d!==x&&!(x&&x.contains(d)&&d.classList.contains('sub'))&&d.classList.remove('open'));SUBS.forEach(s=>x&&x.contains(s)||s.classList.remove('hv'))};

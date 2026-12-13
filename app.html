@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- svguest v1.19.7 © 2026 Jieqiang He, GPL-3.0-or-later -->
+<!-- svguest v1.19.8 © 2026 Jieqiang He, GPL-3.0-or-later -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -29,7 +29,7 @@ dialog{border:0;border-radius:10px;background:var(--side);color:var(--fg);box-sh
 html{background:var(--bar)}html.ld body{display:none}
 /* Theme changes cross-fade between two snapshots of the page (thFade) */
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.45s;animation-timing-function:ease-in-out}
-html,body{margin:0;height:100%;overflow:hidden;font:12px/1.5 "UI Sans","UI SC",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--fg);-webkit-font-smoothing:antialiased}
+html,body{margin:0;height:100%;height:100dvh;overflow:hidden;font:12px/1.5 "UI Sans","UI SC",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--fg);-webkit-font-smoothing:antialiased}
 /* Inter's tabular digits: number fields, the zoom box and the status bar's numbers stay steady */
 input[type=number],#mPos,#mLat,#mZoom,#mDoc{font-variant-numeric:tabular-nums}
 body{display:grid;grid-template:auto minmax(0,1fr) auto/48px minmax(0,1fr) 236px 30px}
@@ -678,7 +678,7 @@ kbd{font:11px ui-monospace,monospace;padding:0 4px;border:1px solid var(--line);
 /* ══ 12 HUD ══ */
 #mHud [data-h]{pointer-events:all;cursor:pointer}
 /* ══ 09 Rulers and guides ══ */
-#mQb{position:absolute;z-index:4;display:flex;align-items:center;gap:2px;height:30px;padding:0 4px;border:1px solid var(--btnb);border-radius:8px;background:var(--btn);box-shadow:var(--shm);user-select:none;-webkit-user-select:none}#mQb[hidden],#mQb [hidden]{display:none!important}
+#mQb{position:absolute;z-index:4;display:flex;align-items:center;gap:2px;max-width:calc(100% - 34px);height:30px;padding:0 4px;border:1px solid var(--btnb);border-radius:8px;background:var(--btn);box-shadow:var(--shm);overflow-x:auto;scrollbar-width:none;user-select:none;-webkit-user-select:none}#mQb::-webkit-scrollbar{display:none}.noR #mQb{max-width:calc(100% - 16px)}#mQb[hidden],#mQb [hidden]{display:none!important}
 #mQb>i{width:1px;height:14px;margin:0 2px;background:var(--line);flex:none}
 #mQb button{width:24px;height:24px;min-height:24px;padding:0;display:grid;place-items:center;border:1px solid transparent;background:transparent;border-radius:5px;color:var(--h4);flex:none}#mQb button:hover{background:var(--btnh);color:var(--fg)}#mQb button[data-qa=del]:hover{background:var(--erb);color:var(--er)}#mQb button.on{background:var(--on);color:var(--onac);border-color:var(--onb)}
 #mQb svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
@@ -813,7 +813,7 @@ body.smc #mSide{display:flex;flex-direction:column;padding-bottom:0}body.smc #mS
 .blkw.shut{resize:none;padding-bottom:0}.blkw.shut>section{display:none}.blkw.shut>header{margin-bottom:0;border-bottom:0}
 .blkw.na{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .12s,visibility 0s .12s}
 /* Layers, SVG Code, FigKit, Library, svgcase and SVG Chat floating */
-#mLay.flt,#mChat.flt,#mPs.flt,#mCode.flt,#mFg.flt,#mLib.flt,#mCase.flt{position:fixed;z-index:16;border:0;border-radius:10px;overflow:hidden;resize:both;box-shadow:var(--shm),0 18px 48px -12px #00000059;transition:opacity .12s}#mLay.flt{min-width:200px;min-height:160px}#mCode.flt{min-width:260px;min-height:240px}#mFg.flt{min-width:300px;min-height:360px;max-width:calc(100vw - 16px);max-height:calc(100vh - 16px)}#mLib.flt{min-width:240px;min-height:280px;max-width:calc(100vw - 16px);max-height:calc(100vh - 16px)}#mCase.flt{min-width:320px;min-height:300px;max-width:calc(100vw - 16px);max-height:calc(100vh - 16px);resize:none}#mChat.flt{min-width:280px;min-height:360px}
+#mLay.flt,#mChat.flt,#mPs.flt,#mCode.flt,#mFg.flt,#mLib.flt,#mCase.flt{position:fixed;z-index:16;border:0;border-radius:10px;overflow:hidden;resize:both;box-shadow:var(--shm),0 18px 48px -12px #00000059;transition:opacity .12s}#mLay.flt{min-width:min(200px,calc(100vw - 46px));min-height:160px}#mCode.flt{min-width:min(260px,calc(100vw - 46px));min-height:240px}#mFg.flt{min-width:min(300px,calc(100vw - 46px));min-height:360px;max-width:calc(100vw - 16px);max-height:calc(100vh - 16px)}#mLib.flt{min-width:min(240px,calc(100vw - 46px));min-height:280px;max-width:calc(100vw - 16px);max-height:calc(100vh - 16px)}#mCase.flt{min-width:min(320px,calc(100vw - 46px));min-height:300px;max-width:calc(100vw - 16px);max-height:calc(100vh - 16px);resize:none}#mChat.flt{min-width:min(280px,calc(100vw - 46px));min-height:360px}
 #mLay.flt>header,#mChat.flt>#mChH,#mPs.flt>header,#mCode.flt>header,#mFg.flt>header,#mLib.flt>header,#mCase.flt>header{background:var(--bar);cursor:move;touch-action:none;user-select:none;-webkit-user-select:none}:is(#mLay,#mChat,#mPs,#mCode,#mFg,#mLib,#mCase).flt.wbk{box-shadow:var(--sh)}:is(#mLay,#mChat,#mPs,#mCode,#mFg,#mLib,#mCase).flt.wbk>:is(header,#mChH){background:var(--side)}:is(#mLay,#mChat,#mPs,#mCode,#mFg,#mLib,#mCase).zm{resize:none}
 /* while the canvas is dragged the windows fade and let the pointer through */
 body.bkcd :is(.blkw,#mLay.flt,#mChat.flt,#mPs.flt,#mCode.flt,#mFg.flt,#mLib.flt,#mCase.flt){opacity:.25;pointer-events:none}
@@ -1445,6 +1445,14 @@ body:not(.bkLk,.sm) #mCase:not(.flt)>header :is(button,a){cursor:pointer}
 #mScBody{position:relative;flex:1;min-height:0;background:var(--side)}
 #mScFr{display:block;width:100%;height:100%;border:0;background:transparent}
 #mView.sc-drop::after{content:"";position:absolute;inset:4px;z-index:18;border:2px dashed var(--onb);border-radius:8px;background:color-mix(in srgb,var(--onb) 6%,transparent);pointer-events:none}
+#mScGhost{position:fixed;left:0;top:0;z-index:60;display:flex;align-items:center;gap:7px;max-width:210px;padding:4px 9px 4px 5px;border:1px solid var(--btnb);border-radius:8px;background:var(--side);color:var(--fg);box-shadow:var(--shm);font-size:11.5px;font-weight:500;line-height:1.25;opacity:.88;pointer-events:none;will-change:transform}
+#mScGhost.over{border-color:var(--onb);opacity:1;box-shadow:0 0 0 1px var(--onb),0 10px 26px -8px #00000059}
+#mScGhost .scg-th{flex:none;width:30px;height:30px;border-radius:5px;border:1px solid var(--line);background:#fff;display:grid;place-items:center;overflow:hidden}
+#mScGhost .scg-th img{display:block;width:26px;height:26px;object-fit:contain}
+#mScGhost .scg-th svg{display:block;width:16px;height:16px;fill:none;stroke:#6e6e6e;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+#mScGhost .scg-nm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#mScGhost .scg-add{flex:none;display:none;width:15px;height:15px;border-radius:50%;background:var(--onb);color:#fff;font-size:12px;font-weight:700;line-height:15px;text-align:center}
+#mScGhost.over .scg-add{display:block}
 #mScSt{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:20px;text-align:center;background:var(--side);color:var(--h4)}
 #mScSt[hidden]{display:none}
 #mScSt [hidden]{display:none!important}
@@ -1499,7 +1507,7 @@ select.sel-open{border-color:var(--onb);background-image:var(--sel-chu)}
 <!-- ══ 55 Menus ══ -->
 <div id="mBar">
 <div id="mMenuBar">
-<span id="mBrand" title="svguest v1.19.7"><svg viewBox="11 21 863 195" role="img" aria-label="svguest"><g fill="none" stroke="currentColor"><path d="M29 85.86L113 36.14M127 36.14L211 85.86" stroke-width="12"/><path d="M15 83h14v14H15zM113 25h14v14h-14zM211 83h14v14h-14z" stroke-width="9"/><path d="M98 111V101Q98 95 104 95H136Q142 95 142 101V111" stroke-width="10.5"/><rect x="44" y="111" width="152" height="100" rx="5" stroke-width="10.5"/></g><path fill="currentColor" d="M367.9 151.9Q367.9 164.4 357.7 171.5Q347.5 178.6 329.4 178.6Q311.7 178.6 302.3 173Q292.8 167.4 289.7 155.5L309.4 152.6Q311 158.7 315.1 161.3Q319.2 163.8 329.4 163.8Q338.8 163.8 343.1 161.4Q347.4 159 347.4 153.9Q347.4 149.8 343.9 147.4Q340.5 144.9 332.2 143.3Q313.3 139.5 306.7 136.3Q300.1 133.1 296.6 128Q293.1 122.8 293.1 115.4Q293.1 103 302.7 96.1Q312.2 89.3 329.6 89.3Q344.9 89.3 354.3 95.2Q363.6 101.2 365.9 112.5L346.1 114.6Q345.2 109.3 341.4 106.7Q337.7 104.1 329.6 104.1Q321.6 104.1 317.6 106.2Q313.7 108.2 313.7 113Q313.7 116.7 316.7 118.9Q319.8 121.1 327 122.5Q337.1 124.6 345 126.8Q352.8 129 357.5 132Q362.3 135 365.1 139.7Q367.9 144.5 367.9 151.9ZM428.7 177H401.9L371.2 90.9H394.8L409.8 139.1Q411 143 415.5 158.9Q416.3 155.7 418.7 147.5Q421.2 139.3 437 90.9H460.4ZM504.5 211.5Q488.7 211.5 479.1 205.5Q469.5 199.5 467.3 188.4L489.7 185.7Q490.9 190.9 494.8 193.9Q498.7 196.8 505.1 196.8Q514.4 196.8 518.7 191.1Q523 185.4 523 174.1V169.5L523.1 161H523Q515.6 176.8 495.3 176.8Q480.3 176.8 472 165.5Q463.7 154.3 463.7 133.3Q463.7 112.2 472.2 100.7Q480.8 89.3 497 89.3Q515.8 89.3 523 104.8H523.4Q523.4 102 523.7 97.2Q524.1 92.4 524.5 90.9H545.7Q545.2 99.5 545.2 110.8V174.4Q545.2 192.7 534.8 202.1Q524.3 211.5 504.5 211.5ZM523.1 132.8Q523.1 119.5 518.4 112.1Q513.7 104.6 504.9 104.6Q487 104.6 487 133.3Q487 161.3 504.8 161.3Q513.7 161.3 518.4 153.9Q523.1 146.5 523.1 132.8ZM584.9 90.9V139.2Q584.9 161.9 600.2 161.9Q608.3 161.9 613.3 154.9Q618.3 148 618.3 137.1V90.9H640.6V157.8Q640.6 168.7 641.3 177H619.9Q619 165.5 619 159.9H618.6Q614.1 169.7 607.2 174.1Q600.4 178.6 590.9 178.6Q577.2 178.6 569.9 170.2Q562.6 161.8 562.6 145.6V90.9ZM694.5 178.6Q675.1 178.6 664.7 167.1Q654.3 155.6 654.3 133.6Q654.3 112.3 664.9 100.8Q675.4 89.3 694.8 89.3Q713.4 89.3 723.2 101.6Q732.9 113.9 732.9 137.6V138.3H677.7Q677.7 150.8 682.4 157.2Q687.1 163.6 695.6 163.6Q707.5 163.6 710.6 153.4L731.7 155.2Q722.5 178.6 694.5 178.6ZM694.5 103.4Q686.7 103.4 682.4 108.9Q678.1 114.4 677.9 124.3H711.3Q710.7 113.8 706.3 108.6Q701.9 103.4 694.5 103.4ZM818.4 151.9Q818.4 164.4 808.1 171.5Q797.9 178.6 779.9 178.6Q762.1 178.6 752.7 173Q743.3 167.4 740.2 155.5L759.8 152.6Q761.5 158.7 765.6 161.3Q769.7 163.8 779.9 163.8Q789.2 163.8 793.5 161.4Q797.8 159 797.8 153.9Q797.8 149.8 794.4 147.4Q790.9 144.9 782.6 143.3Q763.7 139.5 757.1 136.3Q750.5 133.1 747 128Q743.6 122.8 743.6 115.4Q743.6 103 753.1 96.1Q762.6 89.3 780 89.3Q795.4 89.3 804.7 95.2Q814.1 101.2 816.4 112.5L796.6 114.6Q795.6 109.3 791.9 106.7Q788.1 104.1 780 104.1Q772.1 104.1 768.1 106.2Q764.1 108.2 764.1 113Q764.1 116.7 767.2 118.9Q770.2 121.1 777.5 122.5Q787.6 124.6 795.4 126.8Q803.2 129 808 132Q812.7 135 815.5 139.7Q818.4 144.5 818.4 151.9ZM854.4 178.4Q844.5 178.4 839.2 173.1Q833.9 167.7 833.9 156.8V106H823V90.9H835L842 70.7H856V90.9H872.3V106H856V150.8Q856 157 858.3 160Q860.7 163 865.7 163Q868.4 163 873.2 161.9V175.7Q865 178.4 854.4 178.4Z"/></svg></span><i></i>
+<span id="mBrand" title="svguest v1.19.8"><svg viewBox="11 21 863 195" role="img" aria-label="svguest"><g fill="none" stroke="currentColor"><path d="M29 85.86L113 36.14M127 36.14L211 85.86" stroke-width="12"/><path d="M15 83h14v14H15zM113 25h14v14h-14zM211 83h14v14h-14z" stroke-width="9"/><path d="M98 111V101Q98 95 104 95H136Q142 95 142 101V111" stroke-width="10.5"/><rect x="44" y="111" width="152" height="100" rx="5" stroke-width="10.5"/></g><path fill="currentColor" d="M367.9 151.9Q367.9 164.4 357.7 171.5Q347.5 178.6 329.4 178.6Q311.7 178.6 302.3 173Q292.8 167.4 289.7 155.5L309.4 152.6Q311 158.7 315.1 161.3Q319.2 163.8 329.4 163.8Q338.8 163.8 343.1 161.4Q347.4 159 347.4 153.9Q347.4 149.8 343.9 147.4Q340.5 144.9 332.2 143.3Q313.3 139.5 306.7 136.3Q300.1 133.1 296.6 128Q293.1 122.8 293.1 115.4Q293.1 103 302.7 96.1Q312.2 89.3 329.6 89.3Q344.9 89.3 354.3 95.2Q363.6 101.2 365.9 112.5L346.1 114.6Q345.2 109.3 341.4 106.7Q337.7 104.1 329.6 104.1Q321.6 104.1 317.6 106.2Q313.7 108.2 313.7 113Q313.7 116.7 316.7 118.9Q319.8 121.1 327 122.5Q337.1 124.6 345 126.8Q352.8 129 357.5 132Q362.3 135 365.1 139.7Q367.9 144.5 367.9 151.9ZM428.7 177H401.9L371.2 90.9H394.8L409.8 139.1Q411 143 415.5 158.9Q416.3 155.7 418.7 147.5Q421.2 139.3 437 90.9H460.4ZM504.5 211.5Q488.7 211.5 479.1 205.5Q469.5 199.5 467.3 188.4L489.7 185.7Q490.9 190.9 494.8 193.9Q498.7 196.8 505.1 196.8Q514.4 196.8 518.7 191.1Q523 185.4 523 174.1V169.5L523.1 161H523Q515.6 176.8 495.3 176.8Q480.3 176.8 472 165.5Q463.7 154.3 463.7 133.3Q463.7 112.2 472.2 100.7Q480.8 89.3 497 89.3Q515.8 89.3 523 104.8H523.4Q523.4 102 523.7 97.2Q524.1 92.4 524.5 90.9H545.7Q545.2 99.5 545.2 110.8V174.4Q545.2 192.7 534.8 202.1Q524.3 211.5 504.5 211.5ZM523.1 132.8Q523.1 119.5 518.4 112.1Q513.7 104.6 504.9 104.6Q487 104.6 487 133.3Q487 161.3 504.8 161.3Q513.7 161.3 518.4 153.9Q523.1 146.5 523.1 132.8ZM584.9 90.9V139.2Q584.9 161.9 600.2 161.9Q608.3 161.9 613.3 154.9Q618.3 148 618.3 137.1V90.9H640.6V157.8Q640.6 168.7 641.3 177H619.9Q619 165.5 619 159.9H618.6Q614.1 169.7 607.2 174.1Q600.4 178.6 590.9 178.6Q577.2 178.6 569.9 170.2Q562.6 161.8 562.6 145.6V90.9ZM694.5 178.6Q675.1 178.6 664.7 167.1Q654.3 155.6 654.3 133.6Q654.3 112.3 664.9 100.8Q675.4 89.3 694.8 89.3Q713.4 89.3 723.2 101.6Q732.9 113.9 732.9 137.6V138.3H677.7Q677.7 150.8 682.4 157.2Q687.1 163.6 695.6 163.6Q707.5 163.6 710.6 153.4L731.7 155.2Q722.5 178.6 694.5 178.6ZM694.5 103.4Q686.7 103.4 682.4 108.9Q678.1 114.4 677.9 124.3H711.3Q710.7 113.8 706.3 108.6Q701.9 103.4 694.5 103.4ZM818.4 151.9Q818.4 164.4 808.1 171.5Q797.9 178.6 779.9 178.6Q762.1 178.6 752.7 173Q743.3 167.4 740.2 155.5L759.8 152.6Q761.5 158.7 765.6 161.3Q769.7 163.8 779.9 163.8Q789.2 163.8 793.5 161.4Q797.8 159 797.8 153.9Q797.8 149.8 794.4 147.4Q790.9 144.9 782.6 143.3Q763.7 139.5 757.1 136.3Q750.5 133.1 747 128Q743.6 122.8 743.6 115.4Q743.6 103 753.1 96.1Q762.6 89.3 780 89.3Q795.4 89.3 804.7 95.2Q814.1 101.2 816.4 112.5L796.6 114.6Q795.6 109.3 791.9 106.7Q788.1 104.1 780 104.1Q772.1 104.1 768.1 106.2Q764.1 108.2 764.1 113Q764.1 116.7 767.2 118.9Q770.2 121.1 777.5 122.5Q787.6 124.6 795.4 126.8Q803.2 129 808 132Q812.7 135 815.5 139.7Q818.4 144.5 818.4 151.9ZM854.4 178.4Q844.5 178.4 839.2 173.1Q833.9 167.7 833.9 156.8V106H823V90.9H835L842 70.7H856V90.9H872.3V106H856V150.8Q856 157 858.3 160Q860.7 163 865.7 163Q868.4 163 873.2 161.9V175.7Q865 178.4 854.4 178.4Z"/></svg></span><i></i>
 <div class="dd"><button class="ddb">File<i class="ca"></i></button><div class="menu"><button data-a="new" title="New canvas">New</button><button data-a="open" title="Open an SVG, or a page of a PDF or an Illustrator .ai as editable paths, text and pictures; a PNG or JPG is placed on the canvas">Open<kbd>Ctrl+O</kbd></button><div class="sub" id="mRc"><button class="sb" title="The last 10 files, as you left them: copies, unsaved changes included, are kept in this browser">Open recent<i>›</i></button><div class="menu" id="mRm"></div></div><button data-a="auto" title="Copy the open file into this browser as you work, for Open recent. Your file on disk changes only when you export (Ctrl+S)">Auto-save</button><button data-a="autoDir" title="Chrome, Edge and other Chromium-based browsers only: also write the open file into a folder you pick as you work, as name_YYMMDD_HHMMSS.svg (from when it was first opened), so your original is never overwritten; click again to stop">Auto-save to a folder…<small>Chrome/Edge only</small></button><button data-a="imp" title="Place an SVG, a page of a PDF or .ai, a PNG or a JPG into this canvas (also Ctrl+I)">Import<kbd>Ctrl+Shift+P</kbd></button><hr><button data-a="svg" title="Save Inkscape-compatible SVG (on a multi-page PDF or .ai, opens Export)">Save SVG<kbd>Ctrl+S</kbd></button><button data-a="exp" title="Export as vector PDF, SVG, PNG, JPG or TIFF, with area crop, DPI, transparency and live preview">Export<kbd>Ctrl+Shift+E</kbd></button></div></div>
 <div class="dd"><button class="ddb">Edit<i class="ca"></i></button><div class="menu"><button data-a="undo">Undo<kbd>Ctrl+Z</kbd></button><button data-a="redo">Redo<kbd>Ctrl+Shift+Z</kbd></button><div class="sub" id="mHi"><button class="sb" title="Every step you can undo or redo; pick one to go back or forward to it">History<i>›</i></button><div class="menu" id="mHm"></div></div><hr><button data-a="copy">Copy<kbd>Ctrl+C</kbd></button><button data-a="paste" title="Paste copied objects at the cursor (Ctrl+V also pastes images)">Paste<kbd>Ctrl+V</kbd></button><button data-a="pfront" title="Paste where it was copied, just in front of the selection">Paste in front<kbd>Ctrl+F</kbd></button><button data-a="pback" title="Paste where it was copied, just behind the selection">Paste in back<kbd>Ctrl+B</kbd></button><button data-a="pplace" title="Paste where it was copied, on top">Paste in place<kbd>Ctrl+Shift+V</kbd></button><button data-a="del">Delete<kbd>Del</kbd></button><hr><button data-a="again" title="Repeat the last move, scale or rotation (with its copy, after an Alt+drag)">Transform again<kbd>Ctrl+D</kbd></button><hr><button data-a="find" title="Find text in the figure and replace it">Find and replace…<kbd>Ctrl+H</kbd></button></div></div>
 <div class="dd"><button class="ddb">Select<i class="ca"></i></button><div class="menu"><button data-a="all" title="Everything in the current group">All<kbd>Ctrl+A</kbd></button><button data-a="none">Deselect<kbd>Ctrl+Shift+A</kbd></button><button data-a="allText" title="Every text in the document">All text</button><hr><button data-a="sall" title="Every object identical in shape, size and style (and content for text)">Same identical</button><button data-a="ssh" title="Every object with the same contour shape, regardless of size or colour">Same shape</button><button data-a="sf" title="Every shape (or every text) with the fill of the selected one">Same fill</button><button data-a="ss" title="Every shape (or every text) with the same stroke colour, width, dash and heads">Same stroke</button><button data-a="sfs" title="Every shape (or every text) with both the same fill and stroke">Same fill &amp; stroke</button><hr><button data-a="lock" title="Locked objects can't be clicked or box-selected, so a box can be dragged over them; Inkscape keeps the lock">Lock<kbd>Ctrl+2</kbd></button><button data-a="unlock" title="Unlock every locked object and select them">Unlock all<kbd>Ctrl+Alt+2</kbd></button></div></div>
@@ -4729,7 +4737,7 @@ const ZH={
 };
 let LNG='en';
 const LGA=['title','placeholder','aria-label','data-ph'],
-  LGX='#mPnLbl,#mPnStat,#mPnCl,#mZiSt,#mFgZu,#mExTag,#mExDims,#mExPt,#mExPreMain,#mExPreSub,#mExSize,#mExSizeSub,#mExZoomVal,#mExPrintLbl,#mExGo,#mExPdfHint,#mExWarn,#mExStat,#mExExt,#mExCustomHint,#mExScale,#mExQualVal,#mPs,#mPsMore,#mPsCardMenu,#mPgBar,#mSelMenu,#mStage,#mCrS,.wbl,#mLog,#mChDr,#mChTn,#mChTc,#mTx,#mLl,#mLm,#mGst,#mSimSc,#mSimBar,#mSimN,#mSimGo,#mWnSmSc,#mCdIs,#mCdMenu,#mCdDoc,#mCdRefL,#mCdSrc,#mCdWho,#mCdEr,#mTabs,#mSpS0,#mSpS1,#mSpZ0,#mSpZ1,#mSpV,#mCf,#mPdH,#mPdTot,#mLbC,#mLbG,#mLbR>span,#mScVer,#mScCredN,#mScMsg,#mScSub,#mNdCards,#mNdMeta,#mNdDimW,#mNdDimH,#mNdMatch,#mNdSavedN,#mHn,#mHc,#mHFtK,#mAboutV,#mFgH,#mFgS,#mFgCi,#mFgBi,#mFgZi,#mFgKi,#mFgM,#mFgVs,#mFgVl,#mFgVm,#mFgC,#mFgLv,#mFgBv,#mFgNavBtn,#mFgCd>summary>i,#mFg .fgx>summary>i,#mDoc,#mMsg,#mPos,[contenteditable],textarea,script,style';
+  LGX='#mPnLbl,#mPnStat,#mPnCl,#mZiSt,#mFgZu,#mExTag,#mExDims,#mExPt,#mExPreMain,#mExPreSub,#mExSize,#mExSizeSub,#mExZoomVal,#mExPrintLbl,#mExGo,#mExPdfHint,#mExWarn,#mExStat,#mExExt,#mExCustomHint,#mExScale,#mExQualVal,#mPs,#mPsMore,#mPsCardMenu,#mPgBar,#mSelMenu,#mStage,#mCrS,.wbl,#mLog,#mChDr,#mChTn,#mChTc,#mTx,#mLl,#mLm,#mGst,#mSimSc,#mSimBar,#mSimN,#mSimGo,#mWnSmSc,#mCdIs,#mCdMenu,#mCdDoc,#mCdRefL,#mCdSrc,#mCdWho,#mCdEr,#mTabs,#mSpS0,#mSpS1,#mSpZ0,#mSpZ1,#mSpV,#mCf,#mPdH,#mPdTot,#mLbC,#mLbG,#mLbR>span,#mScVer,#mScCredN,#mScMsg,#mScSub,#mScGhost,#mNdCards,#mNdMeta,#mNdDimW,#mNdDimH,#mNdMatch,#mNdSavedN,#mHn,#mHc,#mHFtK,#mAboutV,#mFgH,#mFgS,#mFgCi,#mFgBi,#mFgZi,#mFgKi,#mFgM,#mFgVs,#mFgVl,#mFgVm,#mFgC,#mFgLv,#mFgBv,#mFgNavBtn,#mFgCd>summary>i,#mFg .fgx>summary>i,#mDoc,#mMsg,#mPos,[contenteditable],textarea,script,style';
 function lgZ(k,o){
   return ZH[o?k+'@'+o:k]||ZH[k]
 }
@@ -4858,6 +4866,7 @@ function lgSet(l){
   }
   if(typeof ziBar==='function'&&tool==='zinset')ziBar();
   if(typeof setTheme==='function')setTheme(document.documentElement.dataset.theme==='dark');
+  if(typeof bkPhone!=='undefined'&&bkPhone)$('mSide').style.top=$('mBar').offsetHeight+'px';
   const mEl=$('mMsg');
   if(mEl&&mEl._en)msg(mEl._en);
   // the first switch to Chinese says it is a beta (the user's rule: the core stays English, only the interface is translated)
@@ -16194,11 +16203,13 @@ function cancelDrag(){
 function down(e){
   if(!root||e.target.closest('.ed'))return;
   if(e.pointerType==='touch'){
+    if(e.isPrimary&&!PINCH&&TPT.size)TPT.clear();
     TPT.set(e.pointerId,vp(e));
     if(TPT.size===2){
       cancelDrag();
+      finish(true);
       const[a,b]=[...TPT.values()];
-      PINCH={d0:max(1,hypot(b[0]-a[0],b[1]-a[1])),z0:Z,mx0:(a[0]+b[0])/2,my0:(a[1]+b[1])/2,tx0:tx,ty0:ty};
+      PINCH={d0:max(1,hypot(b[0]-a[0],b[1]-a[1])),k0:k,mx0:(a[0]+b[0])/2,my0:(a[1]+b[1])/2,tx0:tx,ty0:ty};
       return;
     }
     if(TPT.size>2||PINCH)return;
@@ -16237,12 +16248,15 @@ function move(e){
       const[a,b]=[...TPT.values()];
       const mx1=(a[0]+b[0])/2,my1=(a[1]+b[1])/2;
       const d1=max(1,hypot(b[0]-a[0],b[1]-a[1]));
-      const z1=min(64,max(0.05,PINCH.z0*(d1/PINCH.d0)));
-      const s=z1/PINCH.z0;
-      Z=z1;
+      const kb=Z/U*2540/96;
+      const k1=min(2.5e5/kb,max(.04/kb,PINCH.k0*(d1/PINCH.d0)));
+      const s=k1/PINCH.k0;
+      k=k1;
       tx=mx1-(PINCH.mx0-PINCH.tx0)*s;
       ty=my1-(PINCH.my0-PINCH.ty0)*s;
       place();
+      clearTimeout(zt);
+      zt=setTimeout(grid,250);
       return;
     }
     if(PINCH)return;
@@ -16771,11 +16785,11 @@ function qbSync(){
       seenVis=true;
     }
   }
-  const a=toS({x:sb.x,y:sb.y}),c=toS({x:sb.x+sb.w,y:sb.y+sb.h}),w=q.offsetWidth,h=q.offsetHeight,W=view.clientWidth,Ht=view.clientHeight;
+  const a=toS({x:sb.x,y:sb.y}),c=toS({x:sb.x+sb.w,y:sb.y+sb.h}),w=q.offsetWidth,h=q.offsetHeight,W=view.clientWidth,Ht=view.clientHeight,o=opts.rulers?26:8;
   let y=a[1]-h-32;
-  if(y<26)y=c[1]+14;
-  if(y>Ht-h-8)y=max(26,Ht-h-8);
-  q.style.left=max(26,min(W-w-8,(a[0]+c[0]-w)/2))+'px';
+  if(y<o)y=c[1]+14;
+  if(y>Ht-h-8)y=max(o,Ht-h-8);
+  q.style.left=max(o,min(W-w-8,(a[0]+c[0]-w)/2))+'px';
   q.style.top=y+'px';
 }
 // qbQ(): refits the bar after this frame's selection and panel updates
@@ -23258,6 +23272,8 @@ const SVGC={
   drag:null,
   dragAt:0,
   dragT:0,
+  pdrag:null,
+  ghost:null,
   selKey:'',
   pendingSel:null,
   credSvn:-1,
@@ -23345,6 +23361,7 @@ function svgcFail(idx,run){
   svgcState('offline');
 }
 function svgcLoad(idx,bust){
+  svgcPdragEnd();
   clearTimeout(SVGC.timer);
   clearTimeout(SVGC.fastTimer);
   const run=++SVGC.run;
@@ -23408,6 +23425,7 @@ function svgcOpen(targetSel){
   }
 }
 function svgcClose(){
+  svgcPdragEnd();
   const W=$('mCase'),was=svgcOn();
   if(!was)return;
   if(W.contains(document.activeElement))svgcFocusHost(1);
@@ -23545,6 +23563,71 @@ function svgcRep(raw){
   svgcFocusHost(1);
   msg(`Replaced with svgcase element “${p.name}” (Ctrl+Z to undo)`);
   return true;
+}
+function svgcOverPt(x,y){
+  if(!root||dlgOpen())return false;
+  if(!Number.isFinite(x)||!Number.isFinite(y))return false;
+  const vr=view.getBoundingClientRect();
+  if(x<vr.left||x>vr.right||y<vr.top||y>vr.bottom)return false;
+  const W=$('mCase');
+  if(W&&!W.hidden){
+    const cr=W.getBoundingClientRect();
+    if(x>=cr.left&&x<=cr.right&&y>=cr.top&&y<=cr.bottom)return false;
+  }
+  const top=document.elementFromPoint(x,y);
+  if(top&&!view.contains(top))return false;
+  return true;
+}
+function svgcPdragPt(d){
+  const fr=$('mScFr');
+  if(!fr||!Number.isFinite(+d.x)||!Number.isFinite(+d.y))return null;
+  const r=fr.getBoundingClientRect();
+  return[r.left+Number(d.x),r.top+Number(d.y)];
+}
+function svgcGhostSvg(th,svg){
+  th.replaceChildren();
+  if(svg){
+    const img=document.createElement('img');
+    img.alt='';
+    img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+    th.append(img);
+    return;
+  }
+  const ic=$('mCase')?.querySelector('header .sc-ico');
+  if(ic)th.append(ic.cloneNode(true));
+}
+function svgcGhostShow(p){
+  svgcPdragEnd();
+  const g=document.createElement('div');
+  g.id='mScGhost';
+  const th=document.createElement('span');
+  th.className='scg-th';
+  svgcGhostSvg(th,p.svg);
+  const nm=document.createElement('span');
+  nm.className='scg-nm';
+  nm.textContent=p.name||p.id;
+  const add=document.createElement('span');
+  add.className='scg-add';
+  add.textContent='+';
+  g.append(th,nm,add);
+  document.body.append(g);
+  SVGC.ghost=g;
+}
+function svgcGhostPos(x,y,over){
+  const g=SVGC.ghost;
+  if(!g)return;
+  g.classList.toggle('over',!!over);
+  const gx=min(innerWidth-(g.offsetWidth||160)-8,max(8,round(x+14)));
+  const gy=min(innerHeight-(g.offsetHeight||40)-8,max(8,round(y+14)));
+  g.style.transform=`translate3d(${gx}px,${gy}px,0)`;
+}
+function svgcPdragEnd(){
+  SVGC.pdrag=null;
+  view.classList.remove('sc-drop');
+  if(SVGC.ghost){
+    SVGC.ghost.remove();
+    SVGC.ghost=null;
+  }
 }
 function svgcOverView(e){
   if($('mCase')&&$('mCase').contains(e.target))return false;
@@ -23702,6 +23785,45 @@ addEventListener('message',e=>{
   }else if(d.type==='replace'){
     const ok=svgcRep(d);
     svgcPost({type:'ack',action:'replace',id:d.id,ok});
+  }else if(d.type==='pdrag-start'){
+    const p=svgcDragInfo(d);
+    const pt=svgcPdragPt(d);
+    if(p&&pt){
+      svgcGhostShow(p);
+      SVGC.pdrag=p;
+      const over=svgcOverPt(pt[0],pt[1]);
+      view.classList.toggle('sc-drop',over);
+      svgcGhostPos(pt[0],pt[1],over);
+    }
+  }else if(d.type==='pdrag-svg'){
+    const p=svgcDragInfo(d);
+    if(p&&p.svg&&SVGC.pdrag&&SVGC.pdrag.id===p.id){
+      SVGC.pdrag=p;
+      const th=SVGC.ghost&&SVGC.ghost.querySelector('.scg-th');
+      if(th)svgcGhostSvg(th,p.svg);
+    }
+  }else if(d.type==='pdrag-move'){
+    if(!SVGC.pdrag)return;
+    const pt=svgcPdragPt(d);
+    if(!pt)return;
+    const over=svgcOverPt(pt[0],pt[1]);
+    view.classList.toggle('sc-drop',over);
+    svgcGhostPos(pt[0],pt[1],over);
+  }else if(d.type==='pdrag-drop'){
+    const prev=SVGC.pdrag;
+    const pt=svgcPdragPt(d);
+    svgcPdragEnd();
+    let p=svgcDragInfo(d)||prev;
+    if(p&&!p.svg&&prev&&prev.id===p.id&&prev.svg)p=Object.assign({},p,{svg:prev.svg});
+    if(!p||!pt||!svgcOverPt(pt[0],pt[1]))return;
+    if(p.svg){
+      const ok=svgcIns(p,pt);
+      svgcPost({type:'ack',action:'insert',id:p.id,ok});
+    }else if(SVGC.ready){
+      svgcPost({type:'drop-fetch',id:p.id,name:p.name,edition:p.edition,palette:p.palette,tiles:p.tiles,pt});
+    }
+  }else if(d.type==='pdrag-cancel'){
+    svgcPdragEnd();
   }else if(d.type==='drag'){
     const p=svgcDragInfo(d);
     if(p){
@@ -23737,7 +23859,8 @@ $('mScRs').onpointerdown=e=>{
   g.setPointerCapture(e.pointerId);
   g.onpointermove=m=>{
     const pad=innerWidth>=366?38:8;
-    const nw=max(320,min(innerWidth-W.offsetLeft-pad,round(w0+m.clientX-sx)));
+    const minW=min(320,bkMaxW());
+    const nw=max(minW,min(innerWidth-W.offsetLeft-pad,round(w0+m.clientX-sx)));
     const nh=max(300,min(innerHeight-W.offsetTop-8,round(h0+m.clientY-sy)));
     W.style.width=nw+'px';
     W.style.height=nh+'px';
@@ -27704,27 +27827,43 @@ function bkWin(id,on){
     w.style.zIndex='';
   }
 }
+// bkMaxW(): widest floating window that still clears the 30 px right dock rail when the viewport fits it
+const bkMaxW=()=>innerWidth>=286?innerWidth-46:innerWidth-16;
 // bkHome(id): where a block floats the first time: the canvas's top right; SVG Chat at its bottom right
 function bkHome(id){
-  const v=view.getBoundingClientRect(),t=v.top+(opts.rulers?RW:0)+8;
-  if(id==='pages')return{l:v.left+28,t,w:260,h:420};
-  if(id==='code')return{l:v.right-340-20,t,w:340,h:460};
+  const v=view.getBoundingClientRect(),t=v.top+(opts.rulers?RW:0)+8,mw=bkMaxW();
+  const lx=(w,gap)=>max(8,min(v.right-w-gap,innerWidth-w-(innerWidth>=w+46?38:8)));
+  if(id==='pages'){
+    const w=min(260,mw);
+    return{l:min(v.left+28,innerWidth-w-(innerWidth>=w+46?38:8)),t,w,h:min(420,innerHeight-90)};
+  }
+  if(id==='code'){
+    const w=min(340,mw);
+    return{l:lx(w,20),t,w,h:min(460,innerHeight-90)};
+  }
   if(id==='figkit'){
-    const w=bkSmall||$('mFg').classList.contains('fg-rail')?368:540;
-    return{l:max(8,v.right-w-20),t,w:min(w,innerWidth-16),h:min(600,innerHeight-90)};
+    const w=min(bkSmall||$('mFg').classList.contains('fg-rail')?368:540,mw);
+    return{l:lx(w,20),t,w,h:min(600,innerHeight-90)};
   }
   if(id==='lib'){
-    const w=min(348,innerWidth-16);
-    return{l:max(8,v.right-w-20),t,w,h:min(560,innerHeight-90)};
+    const w=min(348,mw);
+    return{l:lx(w,20),t,w,h:min(560,innerHeight-90)};
   }
   if(id==='svgcase'){
-    const w=min(760,innerWidth-16,max(360,round(v.width-32)));
-    return{l:max(8,v.right-w-16),t,w,h:min(560,innerHeight-90)};
+    const w=min(760,mw,max(min(360,mw),round(v.width-32)));
+    return{l:lx(w,16),t,w,h:min(560,innerHeight-90)};
   }
-  if(id==='chat')return{l:v.right-320-20,t:max(t,v.bottom-520-16),w:320,h:520};
-  if(id==='layers')return{l:v.right-260-20,t,w:260,h:420};
-  return{l:v.right-BW0-20,t,w:BW0}}
-// bkPlace(w,id): puts a window on its rectangle, clamped into view while clearing the 28 px right rail when room allows
+  if(id==='chat'){
+    const w=min(320,mw);
+    return{l:lx(w,20),t:max(t,v.bottom-520-16),w,h:min(520,innerHeight-90)};
+  }
+  if(id==='layers'){
+    const w=min(260,mw);
+    return{l:lx(w,20),t,w,h:min(420,innerHeight-90)};
+  }
+  const w=min(BW0,mw);
+  return{l:lx(w,20),t,w}}
+// bkPlace(w,id): puts a window on its rectangle, clamped into view while clearing the 30 px right rail when room allows
 function bkPlace(w,id){
   let r=BF.rect[id];
   if(!r||!(r.w>0)||r.l==null||r.t==null)r=BF.rect[id]={...r,...bkHome(id)};
@@ -27735,7 +27874,7 @@ function bkPlace(w,id){
     if(id==='svgcase')svgcSyncW(v.width);
     return;
   }
-  const big=id==='layers'||id==='code'||id==='figkit'||id==='lib'||id==='svgcase'||id==='chat'||id==='pages',W=min(r.w,innerWidth-16),H=big?min(r.h||420,innerHeight-16):0;
+  const big=id==='layers'||id==='code'||id==='figkit'||id==='lib'||id==='svgcase'||id==='chat'||id==='pages',W=min(r.w,bkMaxW()),H=big?min(r.h||420,innerHeight-16):0;
   w._w=W;
   w._h=H;
   w.style.width=W+'px';

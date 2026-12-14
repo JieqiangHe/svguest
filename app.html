@@ -1,12 +1,12 @@
 <!doctype html>
-<!-- svguest v1.20.3 © 2026 Jieqiang He, GPL-3.0-or-later -->
+<!-- svguest v1.20.4 © 2026 Jieqiang He, GPL-3.0-or-later -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='6 4.75 228 228'%3E%3Cg fill='none' stroke='%231c1c1c'%3E%3Cpath d='M29 85.86L113 36.14M127 36.14L211 85.86' stroke-width='19'/%3E%3Cpath d='M15 83h14v14H15zM113 25h14v14h-14zM211 83h14v14h-14z' stroke-width='14'/%3E%3Cpath d='M98 111V101Q98 95 104 95H136Q142 95 142 101V111' stroke-width='17'/%3E%3Crect x='44' y='111' width='152' height='100' rx='5' stroke-width='17'/%3E%3C/g%3E%3C/svg%3E">
+<link id="favIcon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='6 4.75 228 228'%3E%3Cstyle%3E@media(prefers-color-scheme:dark)%7Bg%7Bstroke:%23e6e6e6%7D%7D%3C/style%3E%3Cg fill='none' stroke='%231c1c1c'%3E%3Cpath d='M29 85.86L113 36.14M127 36.14L211 85.86' stroke-width='19'/%3E%3Cpath d='M15 83h14v14H15zM113 25h14v14h-14zM211 83h14v14h-14z' stroke-width='14'/%3E%3Cpath d='M98 111V101Q98 95 104 95H136Q142 95 142 101V111' stroke-width='17'/%3E%3Crect x='44' y='111' width='152' height='100' rx='5' stroke-width='17'/%3E%3C/g%3E%3C/svg%3E">
 <title>svguest</title>
-<script>document.documentElement.className='ld';try{const t=localStorage.sgTheme;(t?t==='dark':matchMedia('(prefers-color-scheme:dark)').matches)&&(document.documentElement.dataset.theme='dark')}catch(_){}</script>
+<script>document.documentElement.className='ld';try{const d=matchMedia('(prefers-color-scheme:dark)').matches,f=document.getElementById('favIcon');if(f&&d)f.href=f.href.replace("stroke='%231c1c1c'","stroke='%23e6e6e6'");const t=localStorage.sgTheme;(t?t==='dark':d)&&(document.documentElement.dataset.theme='dark')}catch(_){}</script>
 <style>
 /* Embedded interface fonts ("UI Sans" = Inter, "UI SC" = Noto Sans SC, both SIL OFL 1.1;
    see fonts/build-fonts.py). The interface stack below puts them first, so every platform draws the UI the same;
@@ -813,7 +813,7 @@ body.smc #mSide{display:flex;flex-direction:column;padding-bottom:0}body.smc #mS
 .blkw.shut{resize:none;padding-bottom:0}.blkw.shut>section{display:none}.blkw.shut>header{margin-bottom:0;border-bottom:0}
 .blkw.na{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .12s,visibility 0s .12s}
 /* Layers, SVG Code, FigKit, Library, svgcase and SVG Chat floating */
-#mLay.flt,#mChat.flt,#mPs.flt,#mCode.flt,#mFg.flt,#mLib.flt,#mCase.flt{position:fixed;z-index:16;border:0;border-radius:10px;overflow:hidden;resize:both;box-shadow:var(--shm),0 18px 48px -12px #00000059;transition:opacity .12s}#mLay.flt{min-width:min(200px,calc(100vw - 46px));min-height:160px}#mCode.flt{min-width:min(260px,calc(100vw - 46px));min-height:240px}#mFg.flt{min-width:min(300px,calc(100vw - 46px));min-height:360px;max-width:calc(100vw - 16px);max-height:calc(100vh - 16px)}#mLib.flt{min-width:min(240px,calc(100vw - 46px));min-height:280px;max-width:calc(100vw - 16px);max-height:calc(100vh - 16px)}#mCase.flt{min-width:min(320px,calc(100vw - 46px));min-height:300px;max-width:calc(100vw - 16px);max-height:calc(100vh - 16px);resize:none}#mChat.flt{min-width:min(280px,calc(100vw - 46px));min-height:360px}
+#mLay.flt,#mChat.flt,#mPs.flt,#mCode.flt,#mFg.flt,#mLib.flt,#mCase.flt{position:fixed;z-index:16;border:0;border-radius:10px;overflow:hidden;resize:both;box-shadow:var(--shm),0 18px 48px -12px #00000059;transition:opacity .12s}#mLay.flt{min-width:min(200px,calc(100vw - 46px));min-height:160px}#mCode.flt{min-width:min(260px,calc(100vw - 46px));min-height:240px}#mFg.flt{min-width:min(300px,calc(100vw - 46px));min-height:360px;max-width:calc(100vw - 16px);max-height:calc(100vh - 16px)}#mLib.flt{min-width:min(240px,calc(100vw - 46px));min-height:280px;max-width:calc(100vw - 16px);max-height:calc(100vh - 16px)}#mCase.flt{min-width:min(320px,calc(100vw - 46px));min-height:300px;max-width:calc(100vw - 16px);max-height:calc(100vh - 16px);resize:none}#mChat.flt{min-width:min(280px,calc(100vw - 46px));min-height:360px;max-width:calc(100vw - 16px);max-height:calc(100vh - 16px)}
 #mLay.flt>header,#mChat.flt>#mChH,#mPs.flt>header,#mCode.flt>header,#mFg.flt>header,#mLib.flt>header,#mCase.flt>header{background:var(--bar);cursor:move;touch-action:none;user-select:none;-webkit-user-select:none}:is(#mLay,#mChat,#mPs,#mCode,#mFg,#mLib,#mCase).flt.wbk{box-shadow:var(--sh)}:is(#mLay,#mChat,#mPs,#mCode,#mFg,#mLib,#mCase).flt.wbk>:is(header,#mChH){background:var(--side)}:is(#mLay,#mChat,#mPs,#mCode,#mFg,#mLib,#mCase).zm{resize:none}
 /* while the canvas is dragged the windows fade and let the pointer through */
 body.bkcd :is(.blkw,#mLay.flt,#mChat.flt,#mPs.flt,#mCode.flt,#mFg.flt,#mLib.flt,#mCase.flt){opacity:.25;pointer-events:none}
@@ -1224,7 +1224,7 @@ body.bkDr,body.bkMv{user-select:none;-webkit-user-select:none}body.bkDr *{cursor
 #mChH{position:relative;flex:none;display:flex;align-items:center;gap:4px;height:36px;padding:0 4px 0 8px;background:var(--side);border-bottom:1px solid var(--h4b);user-select:none;-webkit-user-select:none}body:not(.bkLk,.sm) #mChH{padding-left:2px}body:not(.bkLk,.sm) #mChat:not(.flt)>#mChH{cursor:grab}body:not(.bkLk,.sm) #mChat:not(.flt)>#mChH button{cursor:pointer}#mChat.flt:not(.wbk)>#mChH{background:var(--bar);border-bottom-color:var(--line)}#mChat.flt.wbk>#mChH b{color:var(--t3)}#mChH .ch-ico{flex:none;width:14px;height:14px;display:block;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;color:var(--h4)}#mChH b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12.5px;font-weight:600;letter-spacing:-.01em;color:var(--fg)}#mChX.ib{width:24px;height:24px;border-radius:6px}#mChBar{position:relative;z-index:3;flex:none;display:flex;align-items:center;gap:4px;height:30px;padding:3px 6px;border-bottom:1px solid var(--line);background:var(--bar)}#mChD{position:static;flex:1;min-width:0}#mChT{width:100%;height:24px;padding:0 7px;display:flex;align-items:center;gap:5px;border:1px solid transparent;border-radius:5px;background:transparent;color:var(--fg);font-size:11.5px;font-weight:500;text-align:left}#mChTn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#mChTc{flex:none;padding:0 4px;border-radius:4px;background:var(--btnh);color:var(--t3);font-style:normal;font-size:10px;line-height:15px;font-variant-numeric:tabular-nums}#mChTc:empty{display:none}#mChT::after{content:'';flex:none;width:7px;height:4px;background:var(--t3);clip-path:polygon(0 0,100% 0,50% 100%)}#mChT:hover,#mChD.open>#mChT{background:var(--btnh);background-image:none;border-color:var(--btnb)}#mChN{flex:none;height:24px;padding:0 7px;display:inline-flex;align-items:center;gap:4px;border:1px solid var(--btnb);border-radius:5px;background:var(--btn);color:var(--fg);font-size:11px;font-weight:500}#mChN:hover:not(:disabled){background:var(--btnh);background-image:none}#mChN .chg{width:12px;height:12px;stroke-width:1.6}#mChL{left:6px;right:6px;top:calc(100% + 2px);width:auto;max-height:55vh;overflow:auto}#mChL .ci{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:0 2px;padding:4px 6px;border-radius:6px;cursor:pointer}#mChL .ci:hover{background:var(--btnh)}#mChL .ci.on{background:var(--on);color:var(--onfg)}#mChL .ci.on small{color:inherit;opacity:.65}[data-theme=dark] #mChL .ci.on{background:#26344d;color:var(--fg)}[data-theme=dark] #mChL .ci.on small{color:var(--h4);opacity:1}#mChL .ci b{grid-column:1;grid-row:1;text-align:left;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#mChL .ci small{grid-column:1;grid-row:2;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--h4);font-size:11px}#mChL .ci button{grid-row:1/3;display:block;width:auto;min-width:0;padding:1px 5px;border:0;background:transparent;opacity:0}#mChL .ci [data-x=r]{grid-column:2}#mChL .ci [data-x=d]{grid-column:3}#mChL .ci:hover button{opacity:.75}#mChL .ci button:hover{opacity:1;background:var(--btn)}#mChL .ci input{min-width:0}#mChL .tm{padding:4px 6px;color:var(--h4)}#mChL hr{border:0;border-top:1px solid var(--line);margin:4px 2px}#mChL>button{display:block;width:100%;padding:4px 6px;border:0;background:transparent;text-align:left;color:var(--h4)}#mChL>button:hover{background:var(--btnh);color:var(--fg)}
 #mCb{position:relative;flex:1;min-height:0;display:flex;flex-direction:column}
 #mSetup{margin:10px 10px 0;padding:10px;border-radius:8px;background:var(--btn);box-shadow:inset 0 0 0 1px var(--btnb)}#mSetup p{margin:0 0 8px;color:var(--h4);line-height:1.45}#mSetup div{display:flex;flex-wrap:wrap;gap:4px}#mSetup button:first-child{border-color:transparent;background:var(--fg);color:var(--side)}
-#mLog{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:12px;padding:10px}#mLog>div{overflow-wrap:anywhere;white-space:pre-wrap}#mLog>.u{align-self:flex-end;max-width:88%;padding:6px 10px;border-radius:8px;background:var(--btn);box-shadow:inset 0 0 0 1px var(--h4b)}#mLog>.a{line-height:1.55}#mLog>.a.er{padding:6px 9px;border-radius:8px;background:var(--erb);box-shadow:inset 0 0 0 1px var(--btnb)}#mLog>.a.er>.tx{color:var(--er)}#mLog .tm{opacity:.6}
+#mLog{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:12px;padding:10px;-webkit-user-select:text;user-select:text}#mLog button,#mLog summary,#mLog .ai-pv,#mLog .ai-sc-warn{-webkit-user-select:none;user-select:none}#mLog>div{overflow-wrap:anywhere;white-space:pre-wrap}#mLog>.u{align-self:flex-end;max-width:88%;padding:6px 10px;border-radius:8px;background:var(--btn);box-shadow:inset 0 0 0 1px var(--h4b)}#mLog>.a{line-height:1.55}#mLog>.a.er{padding:6px 9px;border-radius:8px;background:var(--erb);box-shadow:inset 0 0 0 1px var(--btnb)}#mLog>.a.er>.tx{color:var(--er)}#mLog .tm{opacity:.6}
 #mLog .wt{display:flex;align-items:center;gap:0 6px;color:var(--h4)}#mLog .wt.w2{flex-wrap:wrap}#mLog .wt.w2 .wm{order:3;flex:1 0 100%;padding-left:21px}#mLog .wt svg{width:15px;height:15px;flex:none;fill:none;stroke:currentColor;animation:mBob 1.2s ease-in-out infinite}#mLog .wt .wm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--t3)}#mLog .wt .tm{flex:none;margin-left:auto;white-space:nowrap;opacity:1;color:var(--t3);font-variant-numeric:tabular-nums}#mLog .wt .sh{min-width:0;overflow:hidden;text-overflow:ellipsis}@keyframes mBob{50%{transform:translateY(-2px);opacity:.55}}
 #mLog .sh{white-space:nowrap;background:linear-gradient(90deg,var(--t3) 0 38%,var(--fg) 50%,var(--t3) 62% 100%);background-size:260% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:mShim 1.7s linear infinite}@keyframes mShim{from{background-position:100% 0}to{background-position:0 0}}@media(prefers-reduced-motion:reduce){#mLog .wt svg,#mLog .sh{animation:none}}
 #mLog details{margin-bottom:6px}#mLog summary{cursor:pointer;color:var(--h4);font-size:12px}#mLog .tk.ok>summary::before{content:'✓ ';color:var(--ok)}#mLog .th{max-height:180px;overflow:auto;margin-top:3px;padding-left:8px;border-left:2px solid var(--line);font-size:11px;color:var(--h4);white-space:pre-wrap}#mLog .u img{display:block;max-height:60px;max-width:100%;margin-top:4px;border-radius:4px}#mLog .u .f{display:block;width:fit-content;max-width:100%;margin-top:4px;padding:1px 6px;border-radius:5px;background:var(--side);box-shadow:inset 0 0 0 1px var(--btnb);font-size:11px;color:var(--h4)}
@@ -1579,7 +1579,7 @@ select.sel-open{border-color:var(--onb);background-image:var(--sel-chu)}
 <!-- ══ 55 Menus ══ -->
 <div id="mBar">
 <div id="mMenuBar">
-<span id="mBrand" title="svguest v1.20.3"><svg viewBox="11 21 863 195" role="img" aria-label="svguest"><g fill="none" stroke="currentColor"><path d="M29 85.86L113 36.14M127 36.14L211 85.86" stroke-width="12"/><path d="M15 83h14v14H15zM113 25h14v14h-14zM211 83h14v14h-14z" stroke-width="9"/><path d="M98 111V101Q98 95 104 95H136Q142 95 142 101V111" stroke-width="10.5"/><rect x="44" y="111" width="152" height="100" rx="5" stroke-width="10.5"/></g><path fill="currentColor" d="M367.9 151.9Q367.9 164.4 357.7 171.5Q347.5 178.6 329.4 178.6Q311.7 178.6 302.3 173Q292.8 167.4 289.7 155.5L309.4 152.6Q311 158.7 315.1 161.3Q319.2 163.8 329.4 163.8Q338.8 163.8 343.1 161.4Q347.4 159 347.4 153.9Q347.4 149.8 343.9 147.4Q340.5 144.9 332.2 143.3Q313.3 139.5 306.7 136.3Q300.1 133.1 296.6 128Q293.1 122.8 293.1 115.4Q293.1 103 302.7 96.1Q312.2 89.3 329.6 89.3Q344.9 89.3 354.3 95.2Q363.6 101.2 365.9 112.5L346.1 114.6Q345.2 109.3 341.4 106.7Q337.7 104.1 329.6 104.1Q321.6 104.1 317.6 106.2Q313.7 108.2 313.7 113Q313.7 116.7 316.7 118.9Q319.8 121.1 327 122.5Q337.1 124.6 345 126.8Q352.8 129 357.5 132Q362.3 135 365.1 139.7Q367.9 144.5 367.9 151.9ZM428.7 177H401.9L371.2 90.9H394.8L409.8 139.1Q411 143 415.5 158.9Q416.3 155.7 418.7 147.5Q421.2 139.3 437 90.9H460.4ZM504.5 211.5Q488.7 211.5 479.1 205.5Q469.5 199.5 467.3 188.4L489.7 185.7Q490.9 190.9 494.8 193.9Q498.7 196.8 505.1 196.8Q514.4 196.8 518.7 191.1Q523 185.4 523 174.1V169.5L523.1 161H523Q515.6 176.8 495.3 176.8Q480.3 176.8 472 165.5Q463.7 154.3 463.7 133.3Q463.7 112.2 472.2 100.7Q480.8 89.3 497 89.3Q515.8 89.3 523 104.8H523.4Q523.4 102 523.7 97.2Q524.1 92.4 524.5 90.9H545.7Q545.2 99.5 545.2 110.8V174.4Q545.2 192.7 534.8 202.1Q524.3 211.5 504.5 211.5ZM523.1 132.8Q523.1 119.5 518.4 112.1Q513.7 104.6 504.9 104.6Q487 104.6 487 133.3Q487 161.3 504.8 161.3Q513.7 161.3 518.4 153.9Q523.1 146.5 523.1 132.8ZM584.9 90.9V139.2Q584.9 161.9 600.2 161.9Q608.3 161.9 613.3 154.9Q618.3 148 618.3 137.1V90.9H640.6V157.8Q640.6 168.7 641.3 177H619.9Q619 165.5 619 159.9H618.6Q614.1 169.7 607.2 174.1Q600.4 178.6 590.9 178.6Q577.2 178.6 569.9 170.2Q562.6 161.8 562.6 145.6V90.9ZM694.5 178.6Q675.1 178.6 664.7 167.1Q654.3 155.6 654.3 133.6Q654.3 112.3 664.9 100.8Q675.4 89.3 694.8 89.3Q713.4 89.3 723.2 101.6Q732.9 113.9 732.9 137.6V138.3H677.7Q677.7 150.8 682.4 157.2Q687.1 163.6 695.6 163.6Q707.5 163.6 710.6 153.4L731.7 155.2Q722.5 178.6 694.5 178.6ZM694.5 103.4Q686.7 103.4 682.4 108.9Q678.1 114.4 677.9 124.3H711.3Q710.7 113.8 706.3 108.6Q701.9 103.4 694.5 103.4ZM818.4 151.9Q818.4 164.4 808.1 171.5Q797.9 178.6 779.9 178.6Q762.1 178.6 752.7 173Q743.3 167.4 740.2 155.5L759.8 152.6Q761.5 158.7 765.6 161.3Q769.7 163.8 779.9 163.8Q789.2 163.8 793.5 161.4Q797.8 159 797.8 153.9Q797.8 149.8 794.4 147.4Q790.9 144.9 782.6 143.3Q763.7 139.5 757.1 136.3Q750.5 133.1 747 128Q743.6 122.8 743.6 115.4Q743.6 103 753.1 96.1Q762.6 89.3 780 89.3Q795.4 89.3 804.7 95.2Q814.1 101.2 816.4 112.5L796.6 114.6Q795.6 109.3 791.9 106.7Q788.1 104.1 780 104.1Q772.1 104.1 768.1 106.2Q764.1 108.2 764.1 113Q764.1 116.7 767.2 118.9Q770.2 121.1 777.5 122.5Q787.6 124.6 795.4 126.8Q803.2 129 808 132Q812.7 135 815.5 139.7Q818.4 144.5 818.4 151.9ZM854.4 178.4Q844.5 178.4 839.2 173.1Q833.9 167.7 833.9 156.8V106H823V90.9H835L842 70.7H856V90.9H872.3V106H856V150.8Q856 157 858.3 160Q860.7 163 865.7 163Q868.4 163 873.2 161.9V175.7Q865 178.4 854.4 178.4Z"/></svg></span><i></i>
+<span id="mBrand" title="svguest v1.20.4"><svg viewBox="11 21 863 195" role="img" aria-label="svguest"><g fill="none" stroke="currentColor"><path d="M29 85.86L113 36.14M127 36.14L211 85.86" stroke-width="12"/><path d="M15 83h14v14H15zM113 25h14v14h-14zM211 83h14v14h-14z" stroke-width="9"/><path d="M98 111V101Q98 95 104 95H136Q142 95 142 101V111" stroke-width="10.5"/><rect x="44" y="111" width="152" height="100" rx="5" stroke-width="10.5"/></g><path fill="currentColor" d="M367.9 151.9Q367.9 164.4 357.7 171.5Q347.5 178.6 329.4 178.6Q311.7 178.6 302.3 173Q292.8 167.4 289.7 155.5L309.4 152.6Q311 158.7 315.1 161.3Q319.2 163.8 329.4 163.8Q338.8 163.8 343.1 161.4Q347.4 159 347.4 153.9Q347.4 149.8 343.9 147.4Q340.5 144.9 332.2 143.3Q313.3 139.5 306.7 136.3Q300.1 133.1 296.6 128Q293.1 122.8 293.1 115.4Q293.1 103 302.7 96.1Q312.2 89.3 329.6 89.3Q344.9 89.3 354.3 95.2Q363.6 101.2 365.9 112.5L346.1 114.6Q345.2 109.3 341.4 106.7Q337.7 104.1 329.6 104.1Q321.6 104.1 317.6 106.2Q313.7 108.2 313.7 113Q313.7 116.7 316.7 118.9Q319.8 121.1 327 122.5Q337.1 124.6 345 126.8Q352.8 129 357.5 132Q362.3 135 365.1 139.7Q367.9 144.5 367.9 151.9ZM428.7 177H401.9L371.2 90.9H394.8L409.8 139.1Q411 143 415.5 158.9Q416.3 155.7 418.7 147.5Q421.2 139.3 437 90.9H460.4ZM504.5 211.5Q488.7 211.5 479.1 205.5Q469.5 199.5 467.3 188.4L489.7 185.7Q490.9 190.9 494.8 193.9Q498.7 196.8 505.1 196.8Q514.4 196.8 518.7 191.1Q523 185.4 523 174.1V169.5L523.1 161H523Q515.6 176.8 495.3 176.8Q480.3 176.8 472 165.5Q463.7 154.3 463.7 133.3Q463.7 112.2 472.2 100.7Q480.8 89.3 497 89.3Q515.8 89.3 523 104.8H523.4Q523.4 102 523.7 97.2Q524.1 92.4 524.5 90.9H545.7Q545.2 99.5 545.2 110.8V174.4Q545.2 192.7 534.8 202.1Q524.3 211.5 504.5 211.5ZM523.1 132.8Q523.1 119.5 518.4 112.1Q513.7 104.6 504.9 104.6Q487 104.6 487 133.3Q487 161.3 504.8 161.3Q513.7 161.3 518.4 153.9Q523.1 146.5 523.1 132.8ZM584.9 90.9V139.2Q584.9 161.9 600.2 161.9Q608.3 161.9 613.3 154.9Q618.3 148 618.3 137.1V90.9H640.6V157.8Q640.6 168.7 641.3 177H619.9Q619 165.5 619 159.9H618.6Q614.1 169.7 607.2 174.1Q600.4 178.6 590.9 178.6Q577.2 178.6 569.9 170.2Q562.6 161.8 562.6 145.6V90.9ZM694.5 178.6Q675.1 178.6 664.7 167.1Q654.3 155.6 654.3 133.6Q654.3 112.3 664.9 100.8Q675.4 89.3 694.8 89.3Q713.4 89.3 723.2 101.6Q732.9 113.9 732.9 137.6V138.3H677.7Q677.7 150.8 682.4 157.2Q687.1 163.6 695.6 163.6Q707.5 163.6 710.6 153.4L731.7 155.2Q722.5 178.6 694.5 178.6ZM694.5 103.4Q686.7 103.4 682.4 108.9Q678.1 114.4 677.9 124.3H711.3Q710.7 113.8 706.3 108.6Q701.9 103.4 694.5 103.4ZM818.4 151.9Q818.4 164.4 808.1 171.5Q797.9 178.6 779.9 178.6Q762.1 178.6 752.7 173Q743.3 167.4 740.2 155.5L759.8 152.6Q761.5 158.7 765.6 161.3Q769.7 163.8 779.9 163.8Q789.2 163.8 793.5 161.4Q797.8 159 797.8 153.9Q797.8 149.8 794.4 147.4Q790.9 144.9 782.6 143.3Q763.7 139.5 757.1 136.3Q750.5 133.1 747 128Q743.6 122.8 743.6 115.4Q743.6 103 753.1 96.1Q762.6 89.3 780 89.3Q795.4 89.3 804.7 95.2Q814.1 101.2 816.4 112.5L796.6 114.6Q795.6 109.3 791.9 106.7Q788.1 104.1 780 104.1Q772.1 104.1 768.1 106.2Q764.1 108.2 764.1 113Q764.1 116.7 767.2 118.9Q770.2 121.1 777.5 122.5Q787.6 124.6 795.4 126.8Q803.2 129 808 132Q812.7 135 815.5 139.7Q818.4 144.5 818.4 151.9ZM854.4 178.4Q844.5 178.4 839.2 173.1Q833.9 167.7 833.9 156.8V106H823V90.9H835L842 70.7H856V90.9H872.3V106H856V150.8Q856 157 858.3 160Q860.7 163 865.7 163Q868.4 163 873.2 161.9V175.7Q865 178.4 854.4 178.4Z"/></svg></span><i></i>
 <div class="dd"><button class="ddb">File<i class="ca"></i></button><div class="menu"><button data-a="new" title="New canvas">New</button><button data-a="open" title="Open an SVG, or a page of a PDF or an Illustrator .ai as editable paths, text and pictures; a PNG or JPG is placed on the canvas">Open<kbd>Ctrl+O</kbd></button><div class="sub" id="mRc"><button class="sb" title="The last 10 files, as you left them: copies, unsaved changes included, are kept in this browser">Open recent<i>›</i></button><div class="menu" id="mRm"></div></div><button data-a="auto" title="Copy the open file into this browser as you work, for Open recent. Your file on disk changes only when you export (Ctrl+S)">Auto-save</button><button data-a="autoDir" title="Chrome, Edge and other Chromium-based browsers only: also write the open file into a folder you pick as you work, as name_YYMMDD_HHMMSS.svg (from when it was first opened), so your original is never overwritten; click again to stop">Auto-save to a folder…<small>Chrome/Edge only</small></button><button data-a="imp" title="Place an SVG, a page of a PDF or .ai, a PNG or a JPG into this canvas (also Ctrl+I)">Import<kbd>Ctrl+Shift+P</kbd></button><hr><button data-a="svg" title="Save Inkscape-compatible SVG (on a multi-page PDF or .ai, opens Export)">Save SVG<kbd>Ctrl+S</kbd></button><button data-a="exp" title="Export as vector PDF, SVG, PNG, JPG or TIFF, with area crop, DPI, transparency and live preview">Export<kbd>Ctrl+Shift+E</kbd></button></div></div>
 <div class="dd"><button class="ddb">Edit<i class="ca"></i></button><div class="menu"><button data-a="undo">Undo<kbd>Ctrl+Z</kbd></button><button data-a="redo">Redo<kbd>Ctrl+Shift+Z</kbd></button><div class="sub" id="mHi"><button class="sb" title="Every step you can undo or redo; pick one to go back or forward to it">History<i>›</i></button><div class="menu" id="mHm"></div></div><hr><button data-a="copy">Copy<kbd>Ctrl+C</kbd></button><button data-a="paste" title="Paste copied objects at the cursor (Ctrl+V also pastes images)">Paste<kbd>Ctrl+V</kbd></button><button data-a="pfront" title="Paste where it was copied, just in front of the selection">Paste in front<kbd>Ctrl+F</kbd></button><button data-a="pback" title="Paste where it was copied, just behind the selection">Paste in back<kbd>Ctrl+B</kbd></button><button data-a="pplace" title="Paste where it was copied, on top">Paste in place<kbd>Ctrl+Shift+V</kbd></button><button data-a="del">Delete<kbd>Del</kbd></button><hr><button data-a="again" title="Repeat the last move, scale or rotation (with its copy, after an Alt+drag)">Transform again<kbd>Ctrl+D</kbd></button><hr><button data-a="find" title="Find text in the figure and replace it">Find and replace…<kbd>Ctrl+H</kbd></button></div></div>
 <div class="dd"><button class="ddb">Select<i class="ca"></i></button><div class="menu"><button data-a="all" title="Everything in the current group">All<kbd>Ctrl+A</kbd></button><button data-a="none">Deselect<kbd>Ctrl+Shift+A</kbd></button><button data-a="allText" title="Every text in the document">All text</button><hr><button data-a="sall" title="Every object identical in shape, size and style (and content for text)">Same identical</button><button data-a="ssh" title="Every object with the same contour shape, regardless of size or colour">Same shape</button><button data-a="sf" title="Every shape (or every text) with the fill of the selected one">Same fill</button><button data-a="ss" title="Every shape (or every text) with the same stroke colour, width, dash and heads">Same stroke</button><button data-a="sfs" title="Every shape (or every text) with both the same fill and stroke">Same fill &amp; stroke</button><hr><button data-a="lock" title="Locked objects can't be clicked or box-selected, so a box can be dragged over them; Inkscape keeps the lock">Lock<kbd>Ctrl+2</kbd></button><button data-a="unlock" title="Unlock every locked object and select them">Unlock all<kbd>Ctrl+Alt+2</kbd></button></div></div>
@@ -1611,7 +1611,7 @@ select.sel-open{border-color:var(--onb);background-image:var(--sel-chu)}
 <!-- ══ 53a SVG code ══ -->
 <div id="mCode"><header><b title="Inspect and edit SVG markup">SVG Code</b><button type="button" id="mCdX" data-a="code" title="Close" aria-label="Close">×</button></header><div id="mCdMode"><span class="seg"><button type="button" id="mCdVs" class="on" title="Edit the selected object and what it references">Selection</button><button type="button" id="mCdVd" title="Browse the whole SVG document; click a tag to select it on the canvas">Whole SVG</button></span></div><div id="mCdBar" hidden><span class="sr" id="mCdSrc"></span><button type="button" class="is" id="mCdIs" hidden></button></div><div id="mCdMenu" hidden></div><div id="mCdSel"><div id="mCdTop"><b id="mCdWho"></b><button type="button" id="mCdWr" class="on" title="Wrap long lines">Wrap</button><button type="button" id="mCdEx" hidden title="Expand shortened paths and data URLs">Expand</button><button type="button" id="mCdBk" hidden title="Back to the selection">Back</button></div><textarea id="mCdEd" spellcheck="false" autocomplete="off"></textarea><p id="mCdEr" hidden></p><details id="mCdRefs" open hidden><summary id="mCdRefS"></summary><ul id="mCdRefL"></ul></details></div><div id="mCdDoc" hidden><div></div></div><div id="mCdFt"><button type="button" id="mCdCp" title="Copy the SVG code shown">Copy</button><button type="button" id="mCdAi" title="Ask SVG Chat to explain or fix this">Ask AI</button><span class="sp"></span><button type="button" id="mCdRv" disabled title="Discard unapplied edits (Esc)">Revert</button><button type="button" id="mCdAp" disabled title="Apply the edited XML to the figure (Ctrl+Enter)">Apply</button></div></div>
 <!-- ══ 45b Layout ══ -->
-<div id="mSideL" class="bkh e0"></div><div id="mBkSpL" class="bksp" hidden tabindex="0" role="separator" aria-orientation="vertical" title="Drag to resize the column; double-click resets it"></div><div id="mBkSpR" class="bksp" hidden tabindex="0" role="separator" aria-orientation="vertical" title="Drag to resize the column; double-click resets it"></div><div id="mBkZl" class="bkz" hidden></div><div id="mBkZr" class="bkz" hidden></div><div id="mBkIn" hidden></div><div id="mBkSx" class="bksn" hidden></div><div id="mBkSy" class="bksn" hidden></div><div id="mBkSpPages" class="bksp" hidden tabindex="0" role="separator" aria-orientation="vertical" title="Drag to resize the column; double-click resets it"></div><div id="mBkSpCode" class="bksp" hidden tabindex="0" role="separator" aria-orientation="vertical" title="Drag to resize the column; double-click resets it"></div><div id="mBkSpFg" class="bksp" hidden tabindex="0" role="separator" aria-orientation="vertical" title="Drag to resize the column; double-click resets it"></div><div id="mBkSpLib" class="bksp" hidden tabindex="0" role="separator" aria-orientation="vertical" title="Drag to resize the column; double-click resets it"></div><div id="mBkSpSc" class="bksp" hidden tabindex="0" role="separator" aria-orientation="vertical" title="Drag to resize the column; double-click resets it"></div><input type="file" id="mBkF" accept=".json,application/json" hidden>
+<div id="mSideL" class="bkh e0"></div><div id="mBkSpL" class="bksp" hidden tabindex="0" role="separator" aria-orientation="vertical" title="Drag to resize the column; double-click resets it"></div><div id="mBkSpR" class="bksp" hidden tabindex="0" role="separator" aria-orientation="vertical" title="Drag to resize the column; double-click resets it"></div><div id="mBkZl" class="bkz" hidden></div><div id="mBkZr" class="bkz" hidden></div><div id="mBkIn" hidden></div><div id="mBkSx" class="bksn" hidden></div><div id="mBkSy" class="bksn" hidden></div><div id="mBkSpPages" class="bksp" hidden tabindex="0" role="separator" aria-orientation="vertical" title="Drag to resize the column; double-click resets it"></div><div id="mBkSpCode" class="bksp" hidden tabindex="0" role="separator" aria-orientation="vertical" title="Drag to resize the column; double-click resets it"></div><div id="mBkSpFg" class="bksp" hidden tabindex="0" role="separator" aria-orientation="vertical" title="Drag to resize the column; double-click resets it"></div><div id="mBkSpLib" class="bksp" hidden tabindex="0" role="separator" aria-orientation="vertical" title="Drag to resize the column; double-click resets it"></div><div id="mBkSpSc" class="bksp" hidden tabindex="0" role="separator" aria-orientation="vertical" title="Drag to resize the column; double-click resets it"></div><div id="mBkSpChat" class="bksp" hidden tabindex="0" role="separator" aria-orientation="vertical" title="Drag to resize the column; double-click resets it"></div><input type="file" id="mBkF" accept=".json,application/json" hidden>
 <!-- ══ 13 Side panel ══ -->
 <div id="mSide" class="bkh">
 <header id="mPh"><b>Properties</b><small id="mKind"></small><button data-a="props" title="Hide; the Properties tab at the canvas's right edge shows it again" aria-label="Hide">×</button></header>
@@ -2267,23 +2267,55 @@ Rules:
    - Updating a <defs> paint server in place (e.g. <linearGradient id="...">...</linearGradient> or <marker id="...">...</marker>)
    - <delete refs="..."/> ONLY for specific unwanted elements — NEVER delete a container <g> that holds the figure's visible artwork, and NEVER replace an element whose attributes or children were abbreviated (…, <summary>, [data-image …]); use <op> or <set> instead.
     - <add after="@ref">...</add> to insert new annotations (real <text> in Arial).`+chSum(),
-  mcpSys:()=>`\n\nCRITICAL — svgcase scientific vector library (546+ editable Mineral Plate elements) is ACTIVE:
-- MANDATORY WORKFLOW: For any biological/scientific mechanism, organism, plant, soil, cell, membrane, organelle, nucleic acid, protein, molecule, labware, or omics figure, ALWAYS use matched svgcase elements instead of hand-drawing them. Call svgcase_search first (translating Chinese or non-English concepts into concise standard English terms, e.g. "casparian strip", "saline soil", "proton pump") for any needed biological entities not already listed in pre-matched candidates below.
-- STRICTLY PLACEHOLDER-ONLY: NEVER write, copy, or invent raw <path> artwork for any matched svgcase element. Place every matched element ONLY as a lightweight placeholder inside your <svg>:
-  <g data-svgcase-ref="<id>" data-box="x y w h" data-edition="color|mono" data-palette="<palette-id>" data-fit="bbox|canvas" data-tiles="1..4" data-flip="x|y|xy" data-rotate="deg" data-overrides='{"part-id":"#rrggbb"}'/>
-  (only data-svgcase-ref and data-box are required; svguest hydrates them locally in milliseconds into full editable vector groups).
-- BIOLOGICAL SPATIAL COMPOSITION & NATURAL EMBEDDING (avoid stiff, floating, or colliding layouts):
-  1. Plant-in-soil grounding: Plants grow IN soil, NEVER floating in empty air above it. Draw soil-* strips FIRST, then place the plant AFTER the soil aligning the plant's stem/rosette base (~78% down the plant data-box) flush with the soil's top horizon (top ~15-25% of soil data-box) so its entire root system extends DOWN INTO the soil cutaway. NEVER leave a gap or wedge text between roots and soil — put the species label ABOVE the plant and the soil caption BELOW the soil.
-  2. Membrane-embedded proteins: Draw membrane-bilayer or the cell membrane contour FIRST, then place transmembrane pumps/channels/antiporters AFTER it, centered directly across the membrane centerline (never floating above or detached). When combining membrane-bilayer (rendered width = (256+(tiles-1)*216)/256 * h) with lipid-bilayer proteins (proton-pump-atpase, cotransporter-symport-antiport, ion-channel-gated), use data-fit="canvas" with matching y and height and place each transporter inside the bilayer's horizontal span so it snaps seamlessly onto the bilayer.
-  3. Respect built-in icon text & internal structures: Check each icon's builtInText/dock notes (e.g. vacuole already draws a top V-ATPase, right TIP aquaporin, and interior "pH 5.5"/"H+"; proton-pump-atpase already draws "H+"/"P"/"ATP"). Place YOUR captions OUTSIDE each icon's data-box with clear margin — NEVER place text across an icon's interior or over its internal proteins.
-  4. Proportions & compact canvas balance: Pick a tight content-driven canvas (single-column ~85 mm, medium ~130 mm, or double-column landscape ~165-175 mm × 85-115 mm for two side-by-side panels; never a tall empty A4 column). Omit any full-canvas white background <rect>, wrap panel boxes snugly with 3-4 mm padding, give organelles realistic visual weight inside the cell (vacuole ~35-45% of cytosol, chloroplast ~20-25%), match each data-box aspect ratio closely to the icon's reported aspect, and use data-tiles="2..4" for tileable strips.
-  5. Custom connectors & backgrounds: Draw arrows, compartment frames, backgrounds, and Arial 6-8 pt labels in matching flat Mineral Plate style (muted fills, darker tonal outlines, no gradients or shadows).`,
+  mcpSys:()=>`\n\nCRITICAL — SCIENTIFIC MECHANISTIC MODEL & svgcase MINERAL PLATE CONTRACT (546+ editable vector elements ACTIVE):
+1. BIOLOGICAL MEANING & CAUSAL MODEL FIRST (Nature / Plant Cell caliber — NEVER a disconnected sticker collage):
+   - Organize the figure by true biological compartments and spatial hierarchy (e.g., Exterior/Apoplast/Rhizosphere at top -> Cell wall & Plasma membrane -> Cytosol -> Organelles/Vacuole/Chloroplast -> Nucleus -> Physiological outcome at bottom; for contrasts like WT vs Mutant or Normal vs Stress, use two parallel aligned side-by-side panels).
+   - Encode EVERY biological relationship with exact publication visual grammar (define every <marker> you reference inside <defs> matching its stroke colour):
+     • Activation / promotion / induction: solid line + pointed arrow (→).
+     • Inhibition / repression / degradation: solid line + flat blunt T-bar (⊣).
+     • Translocation / nuclear import / indirect signaling: dashed line (stroke-dasharray="4 3") + pointed arrow crossing the true compartment boundary.
+     • Ion / solute transport: directional arrows crossing the exact membrane in the true biological direction (e.g., PM H+-ATPase pumps H+ OUT to apoplast with ATP -> ADP + Pi; vacuolar V-ATPase pumps H+ IN to lumen pH 5.5; antiporters like SOS1/NHX1 show paired OPPOSITE colored arrows Na+ vs H+).
+     • Protein-protein binding / complex formation: place partners in direct physical edge contact (optionally inside a subtle dashed halo) — NEVER draw a long arrow for simple binding.
+     • Post-translational modification (P, Ub, Me, Ac): dock mark pins directly onto the substrate rim via data-anchor="x y" data-size="h".
+     • Transcriptional regulation: dock TF directly onto a labeled promoter cis-element box upstream of an italic gene coding block (font-style="italic"), with a bent right-angle start arrow (↱) for activation or blunt T-bar (⊣) for repression.
+   - Accurately supplement essential biological context implied by the mechanism (ATP -> ADP + Pi hydrolysis, pH/proton gradients, key ions/cofactors, cis-elements, italic gene vs upright protein typography, concise phenotypic readouts with ↑/↓). NEVER invent fake numeric experimental data.
+2. THREE-TIER ASSET POLICY (ZERO INVENTED svgcase IDs):
+   - Tier 1 (Verified svgcase match): Place ONLY verified IDs from the Blueprint or svgcase_search as lightweight placeholders — NEVER hand-draw raw <path> artwork for a matched icon and NEVER guess or invent an unverified data-svgcase-ref ID:
+     <g data-svgcase-ref="<id>" data-box="x y w h" data-edition="color|mono" data-palette="<pal>" data-fit="bbox|canvas" data-tiles="1..4" data-strip-membrane="1" data-text='{"part-id":"New"}' data-hide="id1,id2" data-anchor="x y" data-size="h" data-align="center|bottom|top" data-flip="x|y" data-rotate="deg" data-overrides='{"part-id":"#rrggbb"}'/>
+     (only data-svgcase-ref and data-box — or data-anchor + data-size for marks — are required; svguest hydrates them locally in milliseconds).
+   - Tier 2 (Structural archetype adaptation): For specific gene/family members (e.g. SOS1, NHX1, AHA2, MdNAC1, SnRK2), reuse the assigned structural archetype with data-strip-membrane="1" (when on a bilayer), data-text='{"label-id":"New"}' (or "" to clear stale built-in text), data-overrides, plus an external label carrying the exact gene/protein name.
+   - Tier 3 (Custom Mineral Plate native SVG): For entities NOT in svgcase (ions, small molecules, specific signaling proteins/complexes, cis-elements, compartment frames, outcomes), draw crisp clean native SVG primitives (<rect rx>, <circle>, <ellipse>, <polygon>, <path>) styled strictly in flat Mineral Plate T1 Herbarium tokens (NO gradients, drop shadows, or saturated neon colours):
+     • Green (chloroplast/shoot/positive): fill #c1dcc9, stroke #38764a | Teal (cytosolic protein/sensor): #c2dbd8 / #3a746d
+     • Blue (ion/water/transporter/nucleus): #c0cedd / #365678 | Violet (TF/kinase/nucleic acid): #ccc5d8 / #4f4169
+     • Red (stress/ROS/inhibition/lesion): #e2bfbb / #7f352d | Orange (PTM/ATP/activation/hormone): #e3caba / #834d2a
+     • Yellow (metabolite/energy/lipid): #e7dab6 / #8b6f22 | Earth (soil/cell wall/root): #d4c2a3 / #5a452b
+     • Neutral (structural/membrane): #cbcfd2 / #4c5c6c | Soft compartment backdrops: apoplast #ebedef, cytosol #f7f2e3, vacuole #e7edf3, chloroplast #e8f3eb, nucleus #f0edf5, stress #f5ece5.
+3. FOCAL-WEIGHTED COMPACTNESS (schematic context ultra-compact; focal mechanism clear yet tight, zero dead whitespace):
+   - Allocate 60-70% of the canvas to the PRIMARY FOCAL MECHANISM (key interacting proteins, ion exchange, signaling cascade, or promoter regulation) with crisp readable corridors (20-32u between interacting nodes — NEVER sprawling 80-120u empty voids).
+   - Keep ALL schematic/contextual zones (overview plant-in-soil, apoplast/rhizosphere bands, cue banners, outcome readouts, legends) ULTRA-COMPACT: snug 10-18u internal padding, narrow horizontal bands, and tucked corner compartment headers (small muted 6-6.5 pt text at top-left x+10, y+18 instead of tall empty title bars).
+   - Pack external labels tightly to their target (4-8u gap, strictly OUTSIDE non-container icon boxes and ≥5u off arrow strokes); wrap wide labels onto 2 stacked <tspan> lines rather than inflating panel width; wrap parallel panels tightly (25-35u gap) so artwork fills ≥88% of the viewBox with zero vacant corners.
+4. CREATIVE SEAM-BRIDGING & HYBRID SPLICING (actively craft transitional structures whenever icons cannot splice cleanly):
+   - Strict Z-order (back to front): (1) compartment backdrops & custom membrane contours -> (2) soil-* strips & membrane-bilayer -> (3) svgcase icons & custom Mineral Plate objects/bridges -> (4) corridor-routed arrows -> (5) external <text> labels.
+   - Aspect lock: Match every data-box w/h ratio within ±15% of the icon's aspect (or tiledAspects[tiles]) to eliminate letterbox dead margins.
+   - Standard direct splices: soil-* first + side-profile plant stem base (~78% down) flush with soil horizon (never put top-down rosettes in side-view soil); membrane-bilayer first + transmembrane proteins AFTER with data-strip-membrane="1" centered across the bilayer; PTM pins via data-anchor="x y" data-size="h".
+   - CRITICAL — When elements CANNOT splice directly cleanly, DO NOT stamp an awkward gap or crude overlap — actively craft custom flat Mineral Plate transitional structures:
+     • Cross-scale macro-to-micro (whole plant/root/leaf -> molecular cell): keep the macro plant-in-soil ultra-compact on one side/corner and bridge into the focal enlarged cell/membrane via a crisp zoom-box + two thin dashed tangent callout lines.
+     • Curved organelle/cell membranes + straight transporters: draw a clean custom Mineral Plate double-line membrane contour, embed stripped svgcase transporters with data-strip-membrane="1" and data-rotate="deg" aligned normal to the local curve, and add tiny Mineral Plate collar caps at the seam if needed.
+     • Rigid organelle icons that clash with custom payloads: if an icon like vacuole or chloroplast has fixed internal pumps/labels where your custom transporters (e.g. NHX1 + V-ATPase) must mount, DO NOT force overlapping stamps — draw a clean compact Mineral Plate compartment contour instead and embed the focal stripped svgcase transporters cleanly along its membrane.
+     • Protein interfaces, regulatory tails & functional states: extend custom Mineral Plate C-terminal regulatory tails (so a kinase/P pin docks cleanly without hitting the membrane), draw complementary ligand-receptor binding pockets + subtle dashed complex halos, draw poly-Ub chains + dissolving peptide fragments exiting proteasome-26s, add soft semi-transparent rhizosphere pH/ion halos in soil, or draw a custom flat cis-element promoter track when DNA icons cannot host a TF-promoter junction cleanly.`,
   mcpFix:()=>`\n\nsvgcase MCP is ACTIVE. Existing svgcase elements appear in the digest as collapsed <g data-svgcase="..." bbox="..." parts="..."/> nodes. You may call svgcase_search (always translate Chinese/non-English terms into concise standard English) / svgcase_details and wrap surgical edits in <patch>...</patch> using:
-- <svgcase-replace ref="@ref" id="new-icon-id" edition="color|mono" palette="..." tiles="1" flip="" rotate="0" overrides='{"part-id":"#rrggbb"}'/> (replaces an element in place, fitted to its current bbox)
-- <svgcase-insert after="@ref" id="icon-id" box="x y w h" fit="bbox|canvas" edition="color|mono" palette="..." tiles="1" overrides='...'/> (inserts a new svgcase element; box uses root coordinates matching digest bbox; supports after/before/inside)
-NEVER copy or hand-draw raw icon <path> XML inside <add> — always use <svgcase-insert> or <svgcase-replace>, and preserve natural physical contact (roots embedded in soil, transporters embedded across membranes, external labels outside icons).`,
-  mcpPre:cands=>`\n\nPre-matched svgcase candidates for this request (verified IDs — place directly via <g data-svgcase-ref="<id>" data-box="x y w h" .../>; call svgcase_search for any additional concepts not listed here):\n${cands}`,
-  mcpTb:cands=>`\n\nAvailable svgcase elements (ALWAYS use these via <g data-svgcase-ref="<id>" data-box="x y w h" data-edition="color" data-fit="bbox|canvas" data-tiles="1"/> instead of hand-drawing them; embed plant roots into soil top surface, center membrane proteins across membranes, and keep external labels outside icons):\n${cands}`,
+- <svgcase-replace ref="@ref" id="new-icon-id" edition="color|mono" palette="..." tiles="1" flip="" rotate="0" strip-membrane="1" text='{"id":"New"}' hide="id1,id2" overrides='{"part-id":"#rrggbb"}'/> (replaces an element in place, fitted to its current bbox)
+- <svgcase-insert after="@ref" id="icon-id" box="x y w h" fit="bbox|canvas" edition="color|mono" palette="..." tiles="1" strip-membrane="1" text='...' hide="..." anchor="x y" size="h" overrides='...'/> (inserts a new svgcase element; box uses root coordinates matching digest bbox; supports after/before/inside)
+NEVER copy or hand-draw raw icon <path> XML inside <add> — always use <svgcase-insert> or <svgcase-replace>, and preserve biological relationships, compact framing, seamless creative bridges, and clean non-overlapping external labels.`,
+  mcpPre:cands=>`\n\n${cands}\n\nFollow the Blueprint, focal-vs-compact density hierarchy, verified asset bindings, and creative splicing bridges above faithfully. Call svgcase_search only for any extra biological concept not already resolved here.`,
+  mcpTb:cands=>`\n\n${cands}\n\nFollow the Blueprint faithfully: keep [COMPACT] schematic/context zones ultra-compact and give the [FOCAL] core clean tight breathing room (zero dead whitespace); place Tier 1/2 icons via <g data-svgcase-ref="<id>" data-box="x y w h" .../> (use data-strip-membrane="1" on membranes, data-anchor="x y" data-size="h" for PTM pins); draw Tier 3 custom elements and any transitional splice bridges (zoom tangent lines, custom curved membrane contours, binding pockets, regulatory tails, complex halos) in flat Mineral Plate T1 colours (never invent unverified IDs); draw every biological relationship accurately with zero label collisions.`,
+  mcpRepair:(issues,boxes)=>`Your SVG was hydrated and inspected with real DOM geometry. Fix ONLY these layout/reference defects while keeping all biological content, compartments, and verified svgcase elements intact:
+${issues}
+
+Measured bounding boxes [x0, y0, x1, y1] in root viewBox units:
+${boxes}
+
+Return ONE complete corrected \`\`\`svg block (use <g data-svgcase-ref="..."/> placeholders ONLY for verified IDs; replace any missing_ref with custom Mineral Plate native SVG or a verified ID; define any missing <marker> in <defs>; move colliding labels cleanly outside icon boxes and apart from each other).`,
   ocr:'Read every text label in this cropped figure snippet so outlined glyph paths can be replaced with editable SVG <text>. Reply with JSON only: {"lines":[{"t":"exact text","b":[x0,y0,x1,y1],"bold":0,"italic":0,"rot":0}]}. Coordinates x0,y0,x1,y1 are 0-1000 of the snippet width and height (tight box around the letters). Keep exact spelling, case, Greek letters, minus signs and spaces; write superscripts as ^{...} and subscripts as _{...}; set "italic":1 for italic text (such as gene symbols) and "bold":1 for bold. Invent nothing.'};
 // KI: command palette icons by data-a, 'stroke path|fill path'; add one with every new menu command
 const KI={split:'M1.5 2.5h13v11h-13zM8 2.5v11',bkFloat:'M5.5 2.5h8v7.5h-8zM10.5 10v2.5a1 1 0 0 1-1 1h-6a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h2',bkLayout:'M1.5 2.5h13v11h-13zM10.5 2.5v11M10.5 6.5h4M10.5 10h4',bkExp:'M8 10V2M5 5l3-3 3 3M2.5 9.5v4h11v-4',bkImp:'M8 2v8M5 7l3 3 3-3M2.5 9.5v4h11v-4',bkApply:'M2.5 3.5h11v9h-11zM5 8l2 2 4-4',help:'M8 1.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM6.1 6.2a2 2 0 1 1 2.6 1.9c-.5.2-.7.6-.7 1.1v.6M8 11.5v.2',about:'M8 1.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM8 7v4.2M8 4.6v.2',chat:'M2.5 3h11v7.5H8L4.5 13v-2.5h-2z',code:'M5.5 4.5 2 8l3.5 3.5M10.5 4.5 14 8l-3.5 3.5M9 2.5l-2 11',drFix:'M9.8 2.2 13.8 6.2 6.2 13.8 2.2 9.8zM8.2 3.8l4 4M2.5 2.5v2.2M1.4 3.6h2.2',drOcr:'M2.5 4V2.5h11V4M8 2.5v11M5.5 13.5h5M2 9.5h2.5M11.5 9.5H14',props:'M1.5 4.5h3M7.5 4.5h7M4.5 3h3v3h-3zM1.5 11.5h7M11.5 11.5h3M8.5 10h3v3h-3z',lib:'M2 2.5h3v11H2zM6 2.5h3v11H6zM10.2 3.3l2.9-.8 2.4 10.4-2.9.8z',svgcase:'M2 5h12v8.5H2zM5.5 5V3.7A1.2 1.2 0 0 1 6.7 2.5h2.6a1.2 1.2 0 0 1 1.2 1.2V5',scCredit:'M5.5 2h5v2.5h-5zM5.5 3.2h-2v10.8h9V3.2h-2M5.5 8h5M5.5 10.5h3.5',news:'M8 1.5v3M8 11.5v3M1.5 8h3M11.5 8h3M3.4 3.4l2.1 2.1M10.5 10.5l2.1 2.1M3.4 12.6l2.1-2.1M10.5 5.5l2.1-2.1',lgEn:'M8 1.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM1.5 8h13M8 1.5c-2.2 2.2-2.2 10.8 0 13M8 1.5c2.2 2.2 2.2 10.8 0 13',lgZh:'M8 1.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM1.5 8h13M8 1.5c-2.2 2.2-2.2 10.8 0 13M8 1.5c2.2 2.2 2.2 10.8 0 13',libAdd:'M2.5 6h11v7.5h-11zM1.5 3.5h13V6h-13zM8 7.5v4.5M5.75 9.75h4.5',theme:'M8 2a6 6 0 1 0 0 12A6 6 0 0 0 8 2z|M8 2a6 6 0 0 0 0 12z',
@@ -3348,7 +3380,6 @@ const ZH={
  "Threshold":"阈值",
  "Remap greys, black and white too":"灰色、黑色和白色也重映射",
  "The colours are the fills and strokes the objects show (classes and inherited colours included); gradients, patterns and pictures are not measured, though the view shows them. Each pair is compared with CIEDE2000 after simulating the red, green and blue cone deficiencies at every severity from 10 % to 100 % (Machado et al. 2009); a pair that normal vision tells apart but some severity brings under the threshold is listed with the mildest severity where it happens, since most colour-blind readers are only mildly affected. Remapping gives each colour, most used first, its own palette colour, first avoiding pairs that run together at mild severities, then staying close to the original colours, and keeps greys, black and white. Click a colour to select what uses it. One undo step.":"颜色取自对象实际显示的填充和描边（含 class 样式和继承的颜色）；渐变、图案和图片不参与计算，但视图会显示它们。程序模拟红、绿、蓝三种视锥缺陷在 10 % 到 100 % 各档严重程度下的效果，再用 CIEDE2000 比较每一对颜色（Machado 等，2009）；正常视觉能区分、但在某一严重程度下低于阈值的颜色对会被列出，并标明最轻的出现档位，因为多数色盲读者只是轻度受影响。重映射会按使用频率从高到低，为每种颜色分配一个配色方案中的颜色：先避免在轻度下就混淆的颜色对，再尽量接近原色，并保留灰色、黑色和白色。点击一种颜色可选中使用它的对象。作为一个撤销步骤。",
- "Select a picture":"选择一张图片",
  "Enter its pixel size (from the microscope software or ImageJ) and click":"输入像素尺寸（来自显微镜软件或 ImageJ），然后点击",
  "Save calibration":"保存标定",
  "Set the length and click":"设定长度，然后点击",
@@ -4076,7 +4107,6 @@ const ZH={
  "Arrowheads":"端点箭头",
  "Start and end markers":"起点和终点箭头标记",
  "Font family":"字体",
- "Font size":"字号",
  "Visual font size in pt":"页面视觉字号 (pt)",
  "Bold / Italic":"粗体 / 斜体",
  "Bold, italic and underline":"粗体、斜体和下划线",
@@ -4843,7 +4873,6 @@ const ZH={
  "Only icon search terms and render specs are sent to svgcase. Your open figure and API keys stay local.":"仅向 svgcase 发送元素搜索关键词与渲染参数，当前画布图形与 API 密钥均保留在本地。",
  "MCP endpoint URL":"MCP 服务地址",
  "Test":"测试",
- "Reset":"重置",
  "Off":"已关闭",
  "Ready (on demand)":"就绪（按需连接）",
  "Checking":"检测中",
@@ -4853,6 +4882,20 @@ const ZH={
  "Reading svgcase element details":"正在读取 svgcase 元素详情",
  "Assembling svgcase elements":"正在组装 svgcase 矢量元素",
  "Preparing svgcase patch":"正在准备 svgcase 替换元素",
+ "Planning biological model":"正在规划生物学模型",
+ "Checking layout":"正在检查版面布局",
+ "Refining layout":"正在修复版面布局",
+ "Drawing":"正在绘制",
+ "Reading the image":"正在读取图片",
+ "Reading outlined text":"正在识别转曲文字",
+ "Waiting for the reply":"正在等待回复",
+ "Thinking":"正在思考",
+ "Attach for the AI (or paste / drop into this panel): an image (PNG, JPG, GIF, WebP, TIFF) to redraw or look at; or a text file (txt, csv, tsv, md, json, fasta…) to read":"为 AI 添加附件（或直接粘贴、拖入此面板）：用于重绘或识别的图片（PNG、JPG、GIF、WebP、TIFF），或用于读取的文本文件（txt、csv、tsv、md、json、fasta 等）",
+ "No recent files yet":"暂无最近文件",
+ "Not available in this browser":"当前浏览器不可用",
+ "Kept in this browser…":"保存在本浏览器中的内容",
+ "Where the copies and chats are kept, and how to save them as files":"查看本浏览器中保存的副本与对话，并将其保存为文件",
+ "Clear list":"清空列表",
  "svgcase MCP enabled":"已开启 svgcase MCP 素材检索",
  "svgcase MCP disabled":"已关闭 svgcase MCP 素材检索",
  "svgcase offline — drawing without library":"svgcase 离线，改用普通模式绘图",
@@ -26607,6 +26650,7 @@ function patch(t,dg,scMap){
         const rotate=Number(c.getAttribute('rotate')||c.getAttribute('data-rotate')||0)||0;
         const overrides=scmParseOverrides(c.getAttribute('overrides')||c.getAttribute('data-overrides'));
         const fit=(c.getAttribute('fit')||c.getAttribute('data-fit')||'bbox').trim().toLowerCase();
+        const extras=typeof scmParseRefExtras==='function'?scmParseRefExtras(c):{};
         const hit=scMap.get(scmCacheKey({id:iconId,edition,palette,tiles,overrides}));
         if(!hit||!hit.ok||!hit.data)continue;
         xns('inkscape');
@@ -26618,7 +26662,7 @@ function patch(t,dg,scMap){
           const ob=bbox(tgt);
           const tp=tgt.parentNode||curParent();
           const box=scmParseBox(c)||(ob&&ob.w>0&&ob.h>0?[ob.x,ob.y,ob.w,ob.h]:[vb.x+vb.w*0.35,vb.y+vb.h*0.35,vb.w*0.2,vb.h*0.2]);
-          const g=scmBuildGroup(document,hit.data,{id:iconId,edition,palette,tiles,flip,rotate,overrides,fit,box},upm,n+1,usedIds);
+          const g=scmBuildGroup(document,hit.data,{id:iconId,edition,palette,tiles,flip,rotate,overrides,fit,box,...extras},upm,n+1,usedIds);
           if(tp&&tp!==root)setT(g,ctm(tp).inverse().multiply(lm(g)));
           if(tgt.contains(ctx))ctx=tp;
           drop(tgt);
@@ -26631,8 +26675,8 @@ function patch(t,dg,scMap){
           const a=fid(c.getAttribute('after')),bf=fid(c.getAttribute('before')),ins=fid(c.getAttribute('inside'));
           const fallback=ins&&isGrp(ins)?ins:hostG||curParent();
           const tp=a&&a!==root&&a!==hostG?a.parentNode:bf&&bf!==root&&bf!==hostG?bf.parentNode:fallback;
-          const box=scmParseBox(c)||[vb.x+vb.w*0.35,vb.y+vb.h*0.35,vb.w*0.2,vb.h*0.2];
-          const g=scmBuildGroup(document,hit.data,{id:iconId,edition,palette,tiles,flip,rotate,overrides,fit,box},upm,n+1,usedIds);
+          const box=scmParseBox(c)||(extras.anchor?[extras.anchor[0]-(extras.size||48)/2,extras.anchor[1]-(extras.size||48),extras.size||48,extras.size||48]:[vb.x+vb.w*0.35,vb.y+vb.h*0.35,vb.w*0.2,vb.h*0.2]);
+          const g=scmBuildGroup(document,hit.data,{id:iconId,edition,palette,tiles,flip,rotate,overrides,fit,box,...extras},upm,n+1,usedIds);
           if(tp&&tp!==root)setT(g,ctm(tp).inverse().multiply(lm(g)));
           if(a&&a!==root&&a!==hostG)a.after(g);
           else if(bf&&bf!==root&&bf!==hostG)bf.before(g);
@@ -26657,17 +26701,19 @@ function patch(t,dg,scMap){
             const pal=(x.getAttribute('data-palette')||'').trim();
             const tl=max(1,min(4,Math.round(+(x.getAttribute('data-tiles')||1))||1));
             const ov=scmParseOverrides(x.getAttribute('data-overrides'));
+            const ex=typeof scmParseRefExtras==='function'?scmParseRefExtras(x):{};
             const hit=scMap.get(scmCacheKey({id:refId,edition:ed,palette:pal,tiles:tl,overrides:ov}));
             if(hit&&hit.ok&&hit.data){
               xns('inkscape');
-              const box=scmParseBox(x)||[vb.x+vb.w*0.35,vb.y+vb.h*0.35,vb.w*0.2,vb.h*0.2];
+              const box=scmParseBox(x)||(ex.anchor?[ex.anchor[0]-(ex.size||48)/2,ex.anchor[1]-(ex.size||48),ex.size||48,ex.size||48]:[vb.x+vb.w*0.35,vb.y+vb.h*0.35,vb.w*0.2,vb.h*0.2]);
               const g=scmBuildGroup(document,hit.data,{
                 id:refId,edition:ed,palette:pal,tiles:tl,overrides:ov,
                 fit:(x.getAttribute('data-fit')||'bbox').trim().toLowerCase(),
                 flip:(x.getAttribute('data-flip')||'').trim().toLowerCase(),
                 rotate:Number(x.getAttribute('data-rotate')||0)||0,
                 elTransform:(x.getAttribute('transform')||'').trim(),
-                box
+                box,
+                ...ex
               },upm,n+idx+1,usedIds);
               if(tp&&tp!==root)setT(g,ctm(tp).inverse().multiply(lm(g)));
               recSc(hit.data);
@@ -26968,7 +27014,7 @@ async function dgOutlineToText(targetEls,go){
   const B=items.reduce((a,x)=>un(a,x.b),null);
   const{png,cb}=await dgRenderCrop(items.map(x=>x.e),B);
   if(go.ui){
-    go.ui.stage('Reading outlined text');
+    go.ui.stage(aiT('Reading outlined text'));
     go.ui.who(vis);
   }
   const r=await call(vis,[{role:'system',content:PROMPT.ocr},{role:'user',content:[{type:'image_url',image_url:{url:png}},{type:'text',text:`Cropped snippet (${fm(cb.w*U)} × ${fm(cb.h*U)} mm). Return JSON {"lines":[...]}.`}]}],{...go,eff:'low',img:png,prompt:PROMPT.ocr,quiet:1,on:null});
@@ -27276,7 +27322,8 @@ async function probe(p){const R=PV(p),{key}=cfg(p),s=KT[p]={s:'wa'},cur=()=>cfg(
 const SCM_DEF_URL='https://svgcase.svguest.online/mcp'; // default remote Streamable HTTP MCP endpoint
 const SCM_TIMEOUT=8000; // per-request HTTP timeout (ms) before circuit breaker falls back to iframe bridge
 const SCM_BATCH_TIMEOUT=15000; // multi-icon JSON-RPC batch HTTP timeout (ms) for cold edge nodes
-const SCM_TRANS_TIMEOUT=4500; // timeout (ms) for TBtools Chinese->English keyword extraction before MCP prefetch
+const SCM_TRANS_TIMEOUT=4500; // timeout (ms) for legacy keyword translation
+const SCM_PLAN_TIMEOUT=7000; // timeout (ms) for fast non-thinking biological mechanism planner
 const SCM_COOLDOWN=60000; // circuit-breaker cooldown (ms) before retrying remote HTTP endpoint
 const SCM_MAX_ROUNDS=4; // max tool-calling rounds per chat turn
 const SCM_MAX_CALLS=12; // max individual MCP tool calls per chat turn
@@ -27284,6 +27331,75 @@ const SCM_MAX_REFS=30; // max data-svgcase-ref placeholders hydrated per figure
 const SCM_MAX_CACHE=200; // LRU session cache limit for rendered inline SVGs
 const SCM_HEX_RE=/^#[0-9a-f]{6}$/i; // strict 6-digit hex color guard
 const SCM_ID_RE=/^[a-z][a-z0-9]*(-[a-z0-9]+)*$/; // valid svgcase icon slug
+const SCM_MEM_STUBS=new Set(['pm-left','pm-left-mid','pm-right','pm-right-mid','thylakoid-left','thylakoid-left-mid','thylakoid-right','thylakoid-right-mid','er-mem-left','er-mem-left-mid','er-mem-right','er-mem-right-mid','fluid-bilayer-left','fluid-bilayer-right','membrane-strip','membrane-left','membrane-right','bilayer-left','bilayer-right','bilayer-top','bilayer-bottom','membrane-bar','membrane-top','membrane-bottom']); // stub element ids stripped when embedding transporters into membrane-bilayer or curved membranes
+const SCM_REL_VISUAL={
+  activate:'solid arrow (→)',
+  inhibit:'solid blunt T-bar (⊣)',
+  phosphorylate:'solid arrow (→) + dock mark-phospho (P) on target rim',
+  ubiquitinate:'solid arrow (→) + dock mark-ubiquitin (Ub) -> proteasome-26s',
+  bind:'physical edge contact / docking (NO long arrow)',
+  complex:'physical edge contact inside shared subtle dashed halo',
+  transport:'directional arrow crossing membrane in true biological direction',
+  antiporter:'paired opposite colored arrows (efflux / influx) across carrier',
+  symporter:'paired co-directional colored arrows across carrier',
+  translocate:'dashed arrow crossing compartment boundary',
+  transcribe:'TF touching promoter box upstream of italic gene CDS + bent ↱ arrow',
+  outcome:'summary arrow to physiological readout (↑ / ↓)'
+}; // deterministic mapping from biological relation types to publication visual grammar
+const SCM_ARCHETYPES=[
+  {re:/\b(?:[a-z]{2})?(?:sos1|nhx\d*|chx\d*|hkt\d*|nrt\d*|amt\d*|irt\d*|zip\d*|opt\d*|ysl\d*|nramp\d*|sut\d*|sweet\d*|antiporter|symporter|cotransporter|exchanger)\b/i,id:'cotransporter-symport-antiport',strip:1,note:'transmembrane antiporter/symporter archetype; relabel ions via data-text or clear built-in text with data-text=\'{"label-a":"","label-b":""}\''},
+  {re:/\b(?:[a-z]{2})?(?:aha\d*|pma\d*|h\+-?atpase|proton[- ]?pump)\b/i,id:'proton-pump-atpase',strip:1,note:'plasma-membrane H+-ATPase archetype; show ATP -> ADP + Pi hydrolysis and H+ efflux'},
+  {re:/\b(?:v-?atpase|v-?ppase|vacuolar[- ]?proton|vha-?[a-z0-9]*)\b/i,id:'v-atpase-vacuolar-pump',strip:1,note:'tonoplast vacuolar proton pump archetype; pumps H+ INTO vacuole lumen (pH 5.5)'},
+  {re:/\b(?:[a-z]{2})?(?:akt\d*|skor|gork|cngc\d*|glr\d*|slac\d*|osca\d*|msl\d*|tpk\d*|tpc\d*|ca2\+[- ]?channel|ion[- ]?channel)\b/i,id:'ion-channel-gated',strip:1,note:'gated transmembrane ion channel archetype'},
+  {re:/\b(?:[a-z]{2})?(?:pip\d*|tip\d*|nip\d*|aquaporin)\b/i,id:'aquaporin-channel',strip:1,note:'water/solute aquaporin channel archetype'},
+  {re:/\b(?:[a-z]{2})?(?:abc[a-g]\d*|pdr\d*|abc[- ]?transporter)\b/i,id:'abc-transporter',strip:1,note:'ABC transporter archetype; couple with ATP hydrolysis'},
+  {re:/\b(?:[a-z]{2})?(?:pin\d+|aux1|lax\d*|auxin[- ]?(?:efflux|influx))\b/i,id:'pin-auxin-efflux-carrier',strip:1,note:'polar auxin transporter archetype'},
+  {re:/\b(?:[a-z]{2})?(?:rlk|lrr-?rlk|fls2|bri1|feronia|bak1|efr|pepr\d*|receptor[- ]?kinase)\b/i,id:'receptor-kinase-lrr',strip:1,note:'transmembrane LRR receptor kinase archetype'},
+  {re:/\b(?:[a-z]{2})?(?:mapk\d*|mpk\d+|mkk\d+|mapkk\d*|mek\d+|kinase[- ]?cascade)\b/i,id:'mapk-kinase-cascade',strip:0,note:'3-tier MAPK phosphorylation cascade archetype'},
+  {re:/\b(?:[a-z]{2})?(?:nac\d*|wrky\d*|myb\d*|bzip\d*|bhlh\d*|erf\d*|dreb\d*|cbf\d*|abf\d*|areb\d*|arf\d*|ein3|bzr1|bes1|hy5|pif\d*|spl\d*|tcp\d*|mads\d*|hsf[a-z]?\d*|gata\d*|dof\d*|zat\d*|transcription[- ]?factor)\b/i,id:'transcription-factor',strip:0,note:'transcription factor archetype; place entering nucleus and binding target promoter'},
+  {re:/\b(?:[a-z]{2})?(?:tir1|coi1|cop1|pub\d*|sinat\d*|e3[- ]?ligase|scf[- ]?complex|ubiquitin[- ]?ligase|f-?box)\b/i,id:'scf-ubiquitin-ligase',strip:0,note:'E3 ubiquitin ligase complex archetype'},
+  {re:/\b(?:26s|proteasome)\b/i,id:'proteasome-26s',strip:0,note:'26S proteasome degradation archetype'},
+  {re:/\b(?:ros|h2o2|o2-|superoxide|oxidative[- ]?burst)\b/i,id:'mark-ros-burst',strip:0,note:'ROS burst mark archetype'},
+  {re:/\b(?:phospho|phosphorylation)\b/i,id:'mark-phospho',strip:0,note:'phosphorylation P pin; attach on target rim via data-anchor="x y" data-size="h"'},
+  {re:/\b(?:ubiquitin|ubiquitination)\b/i,id:'mark-ubiquitin',strip:0,note:'ubiquitin Ub pin; attach on target rim via data-anchor="x y" data-size="h"'},
+  {re:/\b(?:methyl|methylation|5mc|m6a)\b/i,id:'mark-methyl',strip:0,note:'methylation Me pin; attach on target via data-anchor="x y" data-size="h"'},
+  {re:/\b(?:acetyl|acetylation)\b/i,id:'mark-acetyl',strip:0,note:'acetylation Ac pin; attach on target via data-anchor="x y" data-size="h"'}
+]; // verified svgcase Tier-2 structural archetypes (fallback when remote server omits missing_guidance)
+const SCM_ROLE_TOKENS={
+  cue:{fill:'#e2bfbb',stroke:'#7f352d',motif:'rounded stress/stimulus pill or lightning badge'},
+  ion:{fill:'#c0cedd',stroke:'#365678',motif:'compact labeled ion circle/pill (e.g. Na+, K+, Ca2+, H+, Fe2+)'},
+  molecule:{fill:'#e7dab6',stroke:'#8b6f22',motif:'compact metabolite/cofactor badge (e.g. ATP, ABA, JA, SA)'},
+  kinase:{fill:'#ccc5d8',stroke:'#4f4169',motif:'rounded kinase domain node with active-site notch'},
+  protein:{fill:'#c2dbd8',stroke:'#3a746d',motif:'smooth rounded protein pill/oval with clean internal name'},
+  complex:{fill:'#c2dbd8',stroke:'#3a746d',motif:'docked partner shapes inside subtle dashed halo'},
+  tf:{fill:'#ccc5d8',stroke:'#4f4169',motif:'DNA-binding TF oval docked onto promoter cis-element'},
+  gene:{fill:'#c0cedd',stroke:'#365678',motif:'promoter box + bent ↱ start arrow + italic gene CDS block'},
+  ptm:{fill:'#e3caba',stroke:'#834d2a',motif:'small circular P/Ub/Me badge docked directly on substrate rim'},
+  outcome:{fill:'#c1dcc9',stroke:'#38764a',motif:'crisp physiological phenotype/outcome readout box with ↑ or ↓'},
+  soil:{fill:'#d4c2a3',stroke:'#5a452b',motif:'layered earth horizon strip'},
+  membrane:{fill:'#cbcfd2',stroke:'#4c5c6c',motif:'double-line or beaded phospholipid bilayer boundary'},
+  organelle:{fill:'#e8f3eb',stroke:'#38764a',motif:'clean double-walled organelle silhouette'}
+}; // Mineral Plate T1 Herbarium fill/outline tokens keyed by biological role
+const SCM_CUSTOM_ROLES=[
+  {re:/\b(?:na\+|k\+|ca2\+|fe2\+|fe3\+|h\+|cl-|mg2\+|zn2\+|no3-|po4|nh4\+|ion|cation|anion)\b/i,fill:'#c0cedd',stroke:'#365678',motif:'compact labeled ion circle/pill'},
+  {re:/\b(?:atp|adp|gtp|nadph|nadh|aba|iaa|auxin|ja|sa|ga|ethylene|cytokinin|hormone|metabolite|sugar|sucrose|proline)\b/i,fill:'#e7dab6',stroke:'#8b6f22',motif:'compact metabolite/hormone badge'},
+  {re:/\b(?:snrk\d*|cipk\d*|cdpk\d*|cpk\d*|pp2c|abi1|abi2|kinase|phosphatase)\b/i,fill:'#ccc5d8',stroke:'#4f4169',motif:'rounded signaling kinase/phosphatase pill'},
+  {re:/\b(?:cbl\d*|sos3|pyr|pyl|rcar|sensor|calmodulin|cam|14-3-3|chaperone|protein)\b/i,fill:'#c2dbd8',stroke:'#3a746d',motif:'rounded cytosolic protein pill'},
+  {re:/\b(?:abre|dre|crt|nacrs|w-?box|g-?box|cis-?element|motif|promoter|enhancer|gene)\b/i,fill:'#c0cedd',stroke:'#365678',motif:'labeled cis-element box on DNA line + italic gene CDS'},
+  {re:/\b(?:salt|drought|cold|heat|osmotic|alkali|heavy metal|stress|pathogen|toxicity)\b/i,fill:'#e2bfbb',stroke:'#7f352d',motif:'stress cue banner/pill'},
+  {re:/\b(?:tolerance|resistance|homeostasis|growth|yield|survival|stomatal|chlorosis|phenotype)\b/i,fill:'#c1dcc9',stroke:'#38764a',motif:'physiological outcome badge with ↑ or ↓'}
+]; // fallback custom Mineral Plate role matcher
+const SCM_PLAN_SYS=`You are a molecular & cellular biology figure architect. Analyze the user's request and output ONLY one valid JSON object (no markdown fences, no commentary).
+If the request is NOT a biological/scientific mechanism, pathway, cellular, organellar, plant, or physiological model (e.g., plain chart, UI diagram, generic flowchart), return:
+{"is_bio":false,"terms":["term1","term2"]}
+If it IS a biological mechanism or scientific model, return:
+{"is_bio":true,"title":"concise scientific title","layout":"cell_cascade|split_compare|plant_rhizosphere|nuclear_regulation|pathway_flow","focal":"short phrase naming the primary focal mechanism that deserves 60-70% space","compartments":[{"id":"short_id","label":"Compartment name","pos":"top|membrane|cytosol|vacuole|chloroplast|nucleus|bottom|left|right","weight":"focal|compact"}],"entities":[{"name":"Exact biological display name (keep gene/species symbols like MdNAC1, SOS1, NHX1, Fe2+)","search":"1-3 word standard English library query","role":"cue|plant|soil|membrane|organelle|receptor|transporter|kinase|tf|gene|protein|complex|ptm|ion|molecule|outcome","zone":"compartment_id"}],"relations":[{"from":"entity name","to":"entity name or zone","type":"activate|inhibit|phosphorylate|ubiquitinate|bind|complex|transport|antiporter|symporter|translocate|transcribe|outcome","detail":"exact biological direction & meaning (e.g. Na+ efflux / H+ influx, ATP -> ADP+Pi, binds ABRE promoter)"}],"supplements":["2-4 scientifically accurate mechanistic details implied by this biology (e.g. ATP->ADP+Pi hydrolysis, pH/proton gradient, cis-element motif, PTM site, physiological outcome up/down; NEVER invent numeric measurements)"],"splices":["1-3 concrete creative Mineral Plate bridges where stock icons cannot splice directly cleanly (e.g. dashed zoom callout from compact root-in-soil to enlarged membrane, clean custom Mineral Plate tonoplast contour hosting stripped V-ATPase + NHX1, C-terminal cytosolic tail on SOS1 for P dock, complementary ligand-receptor pocket + dashed complex halo, or poly-Ub + peptide fragments exiting proteasome-26s)"]}
+Rules:
+- Think biologically FIRST: place every entity in its true subcellular/tissue compartment (e.g. SOS1 & H+-ATPase on plasma membrane; NHX1 & V-ATPase on vacuole tonoplast; TFs entering nucleus to bind target gene promoters).
+- Density discipline: mark schematic/contextual zones (overview plant/soil, cue banners, apoplast strip, outcome readouts) weight="compact", and only the main mechanistic interaction zone weight="focal".
+- Keep 3-12 entities and 3-14 exact causal/physical relations.
+- Always write "search" in clean 1-3 word standard English (e.g. "proton pump", "Na+/H+ antiporter", "saline soil", "transcription factor", "vacuole", "phosphorylation mark").
+- For contrast/comparison prompts (WT vs mutant, normal vs stress, low vs high), set layout="split_compare" with parallel left/right compartments.`; // system prompt for fast biological mechanism planner
 const SCM_ZH_NOISE=/^(请|帮我|给我|帮忙|麻烦|画一个|画一张|画一幅|画个|画出|绘制一个|绘制一张|绘制|生成一个|生成|制作一个|制作|设计一个|设计|展示|显示|说明|示意图|机制图|模式图|通路图|流程图|结构图|原理图|插图|配图|图解|科研图|学术图|把|将|用|使用|加上|加入|添加|替换为|替换成|换成|改成|修改|调整|以及|还有|并且|或者|中的|里的|里面|上面|下面|旁边|一个|一张|一些|的|了|和|与|在|到|向|从|为|是|中|下|上)+/g;
 const SCM={
   on:ls('sgScMcp')!=='0',
@@ -27657,14 +27773,82 @@ function scmTools(){
 }
 function scmCompactHit(h){
   const c={id:h.id,name:h.name,aspect:h.aspect,bbox:h.bbox};
+  if(h.view)c.view=h.view;
   if(h.tileable&&h.tiling)c.tiling=h.tiling;
+  if(h.tiledAspects)c.tiledAspects=h.tiledAspects;
   if(h.portFamily)c.portFamily=h.portFamily;
+  if(h.hasMembraneStubs||scmHasMemStubs(h))c.hasMembraneStubs=true;
   if(Array.isArray(h.texts)&&h.texts.length)c.builtInText=h.texts;
+  if(h.textIds&&Object.keys(h.textIds).length)c.textIds=h.textIds;
+  if(h.anchorPort)c.anchorPort=h.anchorPort;
+  if(h.anchorNorm)c.anchorNorm=h.anchorNorm;
+  if(h.summary)c.summary=String(h.summary).slice(0,160);
+  if(h.relations&&typeof h.relations==='object')c.relations=h.relations;
+  else if(Array.isArray(h.pairsWith)&&h.pairsWith.length)c.pairsWith=h.pairsWith;
   if(h.dock)c.dock=h.dock;
   if(Array.isArray(h.palettes)&&h.palettes.length)c.palettes=h.palettes.map(p=>p.id);
   if(Array.isArray(h.matched_parts)&&h.matched_parts.length)c.matched_parts=h.matched_parts.slice(0,4);
   if(h.score!=null)c.score=h.score;
+  if(h.match_quality)c.match_quality=h.match_quality;
+  else if(h.score!=null)c.match_quality=h.score>=900?'exact':h.score>=550?'strong':h.score>=280?'moderate':'weak';
   return c;
+}
+function scmHasMemStubs(h){
+  if(!h)return false;
+  if(h.hasMembraneStubs)return true;
+  if(h.portFamily==='lipid-bilayer'&&h.id!=='membrane-bilayer')return true;
+  return /^(proton-pump|cotransporter|ion-channel|aquaporin|abc-transporter|pin-auxin|receptor-kinase|v-atpase)/.test(h.id||'');
+}
+function scmMissingGuidance(query,role){
+  const q=String(query||'').trim();
+  const low=q.toLowerCase();
+  const r=String(role||'').toLowerCase();
+  for(const rule of SCM_ARCHETYPES){
+    if(rule.re.test(q)){
+      return{
+        query:q,
+        tier:2,
+        strategy:'adapt_archetype',
+        archetype:rule.id,
+        stripMembrane:!!rule.strip,
+        note:rule.note
+      };
+    }
+  }
+  const byRole=SCM_ROLE_TOKENS[r];
+  if(byRole){
+    return{
+      query:q,
+      tier:3,
+      strategy:'draw_custom_mineral_plate',
+      fill:byRole.fill,
+      stroke:byRole.stroke,
+      motif:byRole.motif,
+      note:`NOT in svgcase; draw crisp native Mineral Plate SVG (${byRole.motif}; fill ${byRole.fill}, stroke ${byRole.stroke}; flat fill, no gradients/shadows). NEVER invent a data-svgcase-ref.`
+    };
+  }
+  for(const cr of SCM_CUSTOM_ROLES){
+    if(cr.re.test(low)){
+      return{
+        query:q,
+        tier:3,
+        strategy:'draw_custom_mineral_plate',
+        fill:cr.fill,
+        stroke:cr.stroke,
+        motif:cr.motif,
+        note:`NOT in svgcase; draw crisp native Mineral Plate SVG (${cr.motif}; fill ${cr.fill}, stroke ${cr.stroke}; flat fill, no gradients/shadows). NEVER invent a data-svgcase-ref.`
+      };
+    }
+  }
+  return{
+    query:q,
+    tier:3,
+    strategy:'draw_custom_mineral_plate',
+    fill:'#c2dbd8',
+    stroke:'#3a746d',
+    motif:'clean rounded Mineral Plate badge/shape',
+    note:'NOT in svgcase; draw crisp native Mineral Plate SVG (fill #c2dbd8, stroke #3a746d; flat fill, no gradients/shadows). NEVER invent a data-svgcase-ref.'
+  };
 }
 async function scmExecTool(fnName,rawArgs,signal,trace,ui){
   let args={};
@@ -27685,13 +27869,26 @@ async function scmExecTool(fnName,rawArgs,signal,trace,ui){
       const compact={};
       let totalHits=0;
       const topIds=[];
+      const unmatched=[];
+      const srvGuide=new Map();
+      if(Array.isArray(res.missing_guidance)){
+        for(const g of res.missing_guidance){
+          if(g&&g.query)srvGuide.set(g.query,g);
+        }
+      }
+      const missingGuidance=[];
       for(const q of qs){
         const entry=res.results_by_query&&res.results_by_query[q];
-        const hits=entry&&Array.isArray(entry.hits)?entry.hits.map(scmCompactHit):[];
+        const hits=entry&&Array.isArray(entry.hits)?entry.hits.filter(h=>h&&h.id&&(h.score==null||h.score>=160)).map(scmCompactHit):[];
         compact[q]=hits;
         if(hits.length){
           totalHits++;
           if(topIds.length<8&&!topIds.includes(hits[0].id))topIds.push(hits[0].id);
+        }
+        const bestScore=hits[0]&&hits[0].score!=null?hits[0].score:0;
+        if(!hits.length||bestScore<550){
+          unmatched.push(q);
+          missingGuidance.push(srvGuide.get(q)||scmMissingGuidance(q));
         }
       }
       const ms=round(performance.now()-t0);
@@ -27699,7 +27896,10 @@ async function scmExecTool(fnName,rawArgs,signal,trace,ui){
         trace.searches++;
         trace.steps.push(`search [${qs.join(', ')}] -> ${totalHits}/${qs.length} matched (${topIds.join(', ')||'none'}) · ${ms} ms`);
       }
-      return{results_by_query:compact};
+      const payload={results_by_query:compact};
+      if(unmatched.length)payload.unmatched_queries=unmatched;
+      if(missingGuidance.length)payload.missing_guidance=missingGuidance;
+      return payload;
     }
     if(fnName==='svgcase_details'){
       let ids=Array.isArray(args.ids)?args.ids:typeof args.id==='string'?[args.id]:[];
@@ -27712,8 +27912,13 @@ async function scmExecTool(fnName,rawArgs,signal,trace,ui){
         name:ic.name,
         bbox:ic.bbox,
         aspect:ic.aspect,
+        ...(ic.view?{view:ic.view}:{}),
         ...(ic.portFamily?{portFamily:ic.portFamily}:{}),
         ...(ic.tiling?{tiling:ic.tiling}:{}),
+        ...(ic.tiledAspects?{tiledAspects:ic.tiledAspects}:{}),
+        ...(ic.textIds?{textIds:ic.textIds}:{}),
+        ...(ic.hasMembraneStubs||scmHasMemStubs(ic)?{hasMembraneStubs:true}:{}),
+        ...(ic.biology?{biology:String(ic.biology).slice(0,220)}:{}),
         parts:ic.parts,
         palettes:(ic.palettes||[]).map(p=>({id:p.id,name:p.name})),
         ...(ic.relations?{relations:ic.relations}:{})
@@ -27764,109 +27969,322 @@ function scmExtractTerms(prompt){
   }
   return out.slice(0,14);
 }
-async function scmTbTranslateTerms(prompt,signal,rids,trace){
-  const B=tbBridge();
-  if(!B||!prompt||!/[\u3400-\u9fff]/.test(prompt))return[];
-  if(signal&&signal.aborted)throw new DOMException('Stopped','AbortError');
-  const t0=performance.now();
-  const msgs=[
-    {role:'system',content:'Extract 1 to 8 concrete biological or scientific visual elements from the user request and translate each into a concise standard English search term (1 to 3 words). Reply ONLY with comma-separated English terms, no numbering or explanation.'},
-    {role:'user',content:String(prompt).trim().slice(0,600)}
-  ];
-  let reqId=null;
-  let tm=0;
-  let timedOut=false;
-  const onAb=()=>{
-    if(reqId)B.abort(reqId);
+function scmNormPlan(raw){
+  if(!raw||typeof raw!=='object')return null;
+  if(!raw.is_bio){
+    const ts=Array.isArray(raw.terms)?raw.terms.map(x=>String(x||'').trim()).filter(v=>v.length>=2&&v.length<=38).slice(0,10):[];
+    return ts.length?{is_bio:false,terms:ts}:null;
+  }
+  const comps=Array.isArray(raw.compartments)?raw.compartments.filter(c=>c&&typeof c==='object'&&(c.id||c.label)).slice(0,8).map((c,i)=>({
+    id:String(c.id||'z'+(i+1)).trim().slice(0,28),
+    label:String(c.label||c.id||'Zone').trim().slice(0,64),
+    pos:String(c.pos||'middle').trim().slice(0,24),
+    weight:String(c.weight||'').trim().toLowerCase()==='focal'?'focal':'compact'
+  })):[];
+  const ents=Array.isArray(raw.entities)?raw.entities.filter(e=>e&&typeof e==='object'&&(e.name||e.search)).slice(0,12).map(e=>({
+    name:String(e.name||e.search).trim().slice(0,48),
+    search:String(e.search||e.name).trim().slice(0,40),
+    role:String(e.role||'protein').trim().toLowerCase().slice(0,20),
+    zone:String(e.zone||'').trim().slice(0,28)
+  })):[];
+  const rels=Array.isArray(raw.relations)?raw.relations.filter(r=>r&&typeof r==='object'&&r.from&&r.to).slice(0,14).map(r=>({
+    from:String(r.from).trim().slice(0,48),
+    to:String(r.to).trim().slice(0,48),
+    type:String(r.type||'activate').trim().toLowerCase().slice(0,20),
+    detail:String(r.detail||r.note||'').trim().slice(0,90)
+  })):[];
+  const sups=Array.isArray(raw.supplements)?raw.supplements.map(x=>String(x||'').trim()).filter(Boolean).slice(0,5).map(s=>s.slice(0,110)):[];
+  const splices=Array.isArray(raw.splices)?raw.splices.map(x=>String(x||'').trim()).filter(Boolean).slice(0,4).map(s=>s.slice(0,130)):[];
+  if(!ents.length)return null;
+  return{
+    is_bio:true,
+    title:String(raw.title||'').trim().slice(0,80),
+    layout:String(raw.layout||'cell_cascade').trim().slice(0,32),
+    focal:String(raw.focal||'').trim().slice(0,100),
+    compartments:comps,
+    entities:ents,
+    relations:rels,
+    supplements:sups,
+    splices
   };
-  if(signal)signal.addEventListener('abort',onAb,{once:true});
-  try{
-    const p=B.chat(msgs,{});
-    reqId=p&&p.requestId||null;
-    if(reqId&&rids)rids.add(reqId);
-    const guard=new Promise(resolve=>{
-      tm=setTimeout(()=>{
-        timedOut=true;
-        if(reqId)B.abort(reqId);
-        resolve('');
-      },SCM_TRANS_TIMEOUT);
-    });
-    const raw=await Promise.race([Promise.resolve(p).catch(()=>''),guard]);
-    if(signal&&signal.aborted)throw new DOMException('Stopped','AbortError');
-    if(timedOut||!raw||typeof raw!=='string'){
-      if(trace&&timedOut)trace.steps.push(`translate timed out (${SCM_TRANS_TIMEOUT} ms), using local terms`);
-      return[];
+}
+async function scmPlanBio(prompt,signal,rids,trace,to,ui){
+  const q=String(prompt||'').trim();
+  if(!q||q.length<3)return null;
+  const useDs=!!(to&&to.p==='Ds'&&cfg(to.p).key);
+  const B=!useDs&&rids?tbBridge():null;
+  if(!useDs&&!B)return null;
+  if(signal&&signal.aborted)throw new DOMException('Stopped','AbortError');
+  if(ui)ui.stage(aiT('Planning biological model'));
+  const t0=performance.now();
+  let ctxNote='';
+  if(hist.length){
+    const prevU=hist.filter(m=>m.role==='user').slice(-2).map(m=>flat(m.content).slice(0,140)).join(' | ');
+    if(prevU)ctxNote='\nPrior chat context: '+prevU;
+  }
+  const msgs=[
+    {role:'system',content:SCM_PLAN_SYS},
+    {role:'user',content:q.slice(0,900)+ctxNote}
+  ];
+  let raw='';
+  if(useDs){
+    const C=new AbortController();
+    let timedOut=false;
+    const onAb=()=>C.abort();
+    if(signal)signal.addEventListener('abort',onAb,{once:true});
+    const tm=setTimeout(()=>{
+      timedOut=true;
+      C.abort();
+    },SCM_PLAN_TIMEOUT);
+    try{
+      const{key,ep:savedEp}=cfg(to.p);
+      const url=savedEp||await ep(to.p);
+      if(C.signal.aborted)throw new DOMException('Stopped','AbortError');
+      const r=await apiPost(to.p,url,key,{model:to.m,messages:msgs,max_tokens:950,temperature:0.1,thinking:{type:'disabled'}},{signal:C.signal});
+      if(r.ok){
+        const j=await r.json();
+        raw=j?.choices?.[0]?.message?.content||'';
+      }
+    }catch(e){
+      if(signal&&signal.aborted)throw new DOMException('Stopped','AbortError');
+      if(trace&&timedOut)trace.steps.push(`bio-plan timed out (${SCM_PLAN_TIMEOUT} ms), using local terms`);
+    }finally{
+      clearTimeout(tm);
+      if(signal)signal.removeEventListener('abort',onAb);
     }
-    const clean=raw.replace(/```[\s\S]*?```/g,'').replace(/^\s*(?:terms?|keywords?|output|answer)\s*:\s*/i,'');
-    const out=[];
-    const seen=new Set();
-    for(const part of clean.split(/[,，;；、\n|]+/)){
-      const v=part.replace(/^[\s\-*•\d.)]+/,'').replace(/["'`()[\]]/g,'').trim();
-      if(!v||v.length<2||v.length>36||!/^[A-Za-z0-9][A-Za-z0-9'+# -]*$/.test(v))continue;
-      const k=v.toLowerCase();
-      if(seen.has(k))continue;
-      seen.add(k);
-      out.push(v);
-      if(out.length>=8)break;
+  }else if(B){
+    let reqId=null;
+    let tm=0;
+    let timedOut=false;
+    const onAb=()=>{
+      if(reqId)B.abort(reqId);
+    };
+    if(signal)signal.addEventListener('abort',onAb,{once:true});
+    try{
+      const p=B.chat(msgs,{});
+      reqId=p&&p.requestId||null;
+      if(reqId&&rids)rids.add(reqId);
+      const guard=new Promise(resolve=>{
+        tm=setTimeout(()=>{
+          timedOut=true;
+          if(reqId)B.abort(reqId);
+          resolve('');
+        },SCM_PLAN_TIMEOUT);
+      });
+      const res=await Promise.race([Promise.resolve(p).catch(()=>''),guard]);
+      if(signal&&signal.aborted)throw new DOMException('Stopped','AbortError');
+      if(!timedOut&&typeof res==='string')raw=res;
+      else if(trace&&timedOut)trace.steps.push(`bio-plan timed out (${SCM_PLAN_TIMEOUT} ms), using local terms`);
+    }finally{
+      clearTimeout(tm);
+      if(signal)signal.removeEventListener('abort',onAb);
+      if(reqId&&rids)rids.delete(reqId);
+    }
+  }
+  const parsed=scmNormPlan(json(raw));
+  const ms=round(performance.now()-t0);
+  if(parsed&&trace){
+    if(parsed.is_bio){
+      trace.steps.push(`bio-plan "${parsed.title||parsed.layout}" (${parsed.compartments.length} zones, ${parsed.entities.length} entities, ${parsed.relations.length} rels) · ${ms} ms`);
+    }else{
+      trace.steps.push(`terms -> [${parsed.terms.join(', ')}] · ${ms} ms`);
+    }
+  }
+  return parsed;
+}
+function scmFormatHitMeta(h){
+  const extras=[];
+  if(h.aspect)extras.push('aspect '+h.aspect);
+  if(h.view&&h.view!=='diagram')extras.push('view '+h.view);
+  if(h.tiledAspects){
+    extras.push('tiledAspects 2x='+h.tiledAspects['2']+',3x='+h.tiledAspects['3']);
+  }else if(h.tileable&&h.tiling){
+    extras.push('tileable '+h.tiling.axis+' step '+h.tiling.step);
+  }
+  if(h.hasMembraneStubs||scmHasMemStubs(h))extras.push('add data-strip-membrane="1" on bilayer');
+  if(h.textIds&&Object.keys(h.textIds).length){
+    const pairs=Object.entries(h.textIds).slice(0,4).map(([k,v])=>k+':"'+v+'"').join(',');
+    extras.push('textIds {'+pairs+'}');
+  }else if(Array.isArray(h.texts)&&h.texts.length){
+    extras.push('builtInText ['+h.texts.slice(0,4).join(', ')+']');
+  }
+  if(h.anchorPort)extras.push('attach via data-anchor="x y" data-size="h"');
+  if(h.palettes&&h.palettes[0])extras.push('palette '+h.palettes[0].id);
+  if(h.dock)extras.push('dock: '+h.dock);
+  if(h.summary)extras.push('bio: '+String(h.summary).slice(0,95));
+  return extras.join('; ');
+}
+function scmHitCompatible(h,role,layout){
+  if(!h||!h.id)return false;
+  if((role==='ion'||role==='outcome'||role==='cue')&&!/^(mark-|soil-|plant-|membrane-|water|atp|ros|saline|drought|cold|heat)/.test(h.id)){
+    if((h.score||0)<850)return false;
+  }
+  if(role==='plant'&&layout==='plant_rhizosphere'&&(h.view==='top-down'||/rosette/.test(h.id)))return false;
+  return true;
+}
+async function scmPrefetch(prompt,signal,trace,ui,rids,to){
+  const plan=await scmPlanBio(prompt,signal,rids,trace,to,ui);
+  const qs=[];
+  const seenQ=new Set();
+  const addQ=s=>{
+    const v=String(s||'').trim();
+    if(!v||v.length<2||seenQ.has(v.toLowerCase()))return;
+    seenQ.add(v.toLowerCase());
+    qs.push(v);
+  };
+  if(plan&&plan.is_bio){
+    for(const e of plan.entities)addQ(e.search);
+    const hasMem=plan.compartments.some(c=>/membrane|tonoplast|bilayer|pm\b/i.test(c.id+' '+c.label+' '+c.pos))||plan.entities.some(e=>e.role==='transporter'||e.role==='receptor');
+    if(hasMem&&!plan.entities.some(e=>/membrane|bilayer/i.test(e.search)))addQ('membrane bilayer');
+    if(plan.relations.some(r=>r.type==='transcribe')&&!plan.entities.some(e=>/promoter|gene|dna/i.test(e.search)))addQ('promoter');
+    if(plan.relations.some(r=>r.type==='phosphorylate')&&!plan.entities.some(e=>/phospho/i.test(e.search)))addQ('phosphorylation mark');
+    if(plan.relations.some(r=>r.type==='ubiquitinate')&&!plan.entities.some(e=>/ubiquitin/i.test(e.search)))addQ('ubiquitin mark');
+  }else if(plan&&plan.terms&&plan.terms.length){
+    for(const t of plan.terms)addQ(t);
+    for(const tok of scmExtractTerms(prompt)){
+      if(!/[\u3400-\u9fff]/.test(tok)&&qs.length<10)addQ(tok);
+    }
+  }else{
+    for(const tok of scmExtractTerms(prompt))addQ(tok);
+  }
+  const batchQs=qs.slice(0,12);
+  if(!batchQs.length)return'';
+  if(ui)ui.stage(aiT('Searching svgcase')+': '+batchQs.slice(0,4).join(', '));
+  const t0=performance.now();
+  try{
+    const res=await scmToolCall('batch_search_icons',{queries:batchQs,limit_per_query:3},signal);
+    const srvGuide=new Map();
+    if(Array.isArray(res.missing_guidance)){
+      for(const g of res.missing_guidance){
+        if(g&&g.query)srvGuide.set(g.query,g);
+      }
     }
     const ms=round(performance.now()-t0);
-    if(trace&&out.length)trace.steps.push(`translate -> [${out.join(', ')}] · ${ms} ms`);
-    return out;
-  }finally{
-    clearTimeout(tm);
-    if(signal)signal.removeEventListener('abort',onAb);
-    if(reqId&&rids)rids.delete(reqId);
-  }
-}
-async function scmPrefetch(prompt,signal,trace,ui,rids){
-  let qs=[];
-  if(rids&&/[\u3400-\u9fff]/.test(prompt||'')){
-    if(ui)ui.stage(aiT('Searching svgcase'));
-    const tr=await scmTbTranslateTerms(prompt,signal,rids,trace);
-    if(tr.length){
-      const seen=new Set(tr.map(x=>x.toLowerCase()));
-      qs=[...tr];
-      for(const tok of scmExtractTerms(prompt)){
-        if(/[\u3400-\u9fff]/.test(tok))continue;
-        if(!seen.has(tok.toLowerCase())&&qs.length<10){
-          seen.add(tok.toLowerCase());
-          qs.push(tok);
+    if(plan&&plan.is_bio){
+      const lines=[];
+      lines.push(`BIOLOGICAL MODEL BLUEPRINT — ${plan.title||'Mechanistic Model'} (layout: ${plan.layout})`);
+      if(plan.focal){
+        lines.push(`Density Hierarchy: FOCAL CORE ("${plan.focal}") gets primary 60-70% visual weight & clear tight corridors; keep all [COMPACT] schematic/context zones ultra-compact with zero dead whitespace.`);
+      }
+      if(plan.compartments.length){
+        lines.push('1. COMPARTMENTS (place spatially in biological order; tuck labels tightly in corners):');
+        for(const c of plan.compartments){
+          const wTag=c.weight==='focal'?'FOCAL':'COMPACT';
+          lines.push(`- [${c.id}] (${c.pos}, ${wTag}): ${c.label}`);
+        }
+      }
+      lines.push('2. ENTITY -> VERIFIED ASSET BINDING (use ONLY verified IDs listed here; NEVER invent an ID):');
+      let matchedN=0;
+      const usedExtra=new Set();
+      for(const ent of plan.entities){
+        const entry=res.results_by_query&&res.results_by_query[ent.search];
+        const rawHits=entry&&Array.isArray(entry.hits)?entry.hits:[];
+        const good=rawHits.filter(h=>h&&h.id&&(h.score||0)>=550&&scmHitCompatible(h,ent.role,plan.layout));
+        const mod=rawHits.filter(h=>h&&h.id&&(h.score||0)>=300&&scmHitCompatible(h,ent.role,plan.layout));
+        const zTag=ent.zone?`[${ent.zone}] `:'';
+        if(good.length){
+          const h=good[0];
+          matchedN++;
+          usedExtra.add(h.id);
+          lines.push(`- ${zTag}${ent.name} (${ent.role}) -> TIER 1 USE svgcase "${h.id}" (${scmFormatHitMeta(h)})`);
+        }else{
+          const g=srvGuide.get(ent.search)||scmMissingGuidance(ent.name+' '+ent.search,ent.role);
+          if(g.strategy==='adapt_archetype'&&g.archetype){
+            matchedN++;
+            usedExtra.add(g.archetype);
+            const strip=g.stripMembrane?' data-strip-membrane="1"':'';
+            lines.push(`- ${zTag}${ent.name} (${ent.role}) -> TIER 2 ADAPT svgcase "${g.archetype}"${strip} (${g.note}; add external label "${ent.name}")`);
+          }else if(mod.length&&!/^(ion|molecule|outcome|gene)$/.test(ent.role)){
+            const h=mod[0];
+            matchedN++;
+            usedExtra.add(h.id);
+            lines.push(`- ${zTag}${ent.name} (${ent.role}) -> TIER 1/2 CANDIDATE svgcase "${h.id}" (${scmFormatHitMeta(h)}) — or draw custom Mineral Plate if shapes differ`);
+          }else{
+            lines.push(`- ${zTag}${ent.name} (${ent.role}) -> TIER 3 DRAW CUSTOM Mineral Plate (${g.note})`);
+          }
+        }
+      }
+      // Include auto-queried structural helpers (membrane-bilayer, promoter, mark-phospho, mark-ubiquitin)
+      const helperLines=[];
+      for(const hq of batchQs){
+        if(plan.entities.some(e=>e.search===hq))continue;
+        const hits=res.results_by_query&&res.results_by_query[hq]&&res.results_by_query[hq].hits||[];
+        const top=hits.find(h=>h&&h.id&&(h.score||0)>=450&&!usedExtra.has(h.id));
+        if(top){
+          usedExtra.add(top.id);
+          helperLines.push(`- [helper] ${hq} -> svgcase "${top.id}" (${scmFormatHitMeta(top)})`);
+        }
+      }
+      if(helperLines.length){
+        lines.push('   Supporting svgcase structural helpers:');
+        lines.push(...helperLines);
+      }
+      if(plan.relations.length){
+        lines.push('3. BIOLOGICAL RELATIONSHIPS (draw EVERY interaction with exact causal/directional visual grammar):');
+        for(const r of plan.relations){
+          const vis=SCM_REL_VISUAL[r.type]||'solid arrow (→)';
+          lines.push(`- ${r.from} --[${r.type}: ${vis}]--> ${r.to}${r.detail?' ('+r.detail+')':''}`);
+        }
+      }
+      if(plan.supplements.length){
+        lines.push('4. SCIENTIFIC SUPPLEMENTS (include these accurate mechanistic details):');
+        for(const s of plan.supplements){
+          lines.push(`- ${s}`);
+        }
+      }
+      if(plan.splices.length){
+        lines.push('5. CREATIVE SPLICING & SEAM BRIDGING (craft clean Mineral Plate transitional structures here instead of awkward icon stamps):');
+        for(const sp of plan.splices){
+          lines.push(`- ${sp}`);
+        }
+      }
+      if(trace){
+        trace.searches++;
+        trace.steps.push(`prefetch [${batchQs.join(', ')}] -> ${matchedN}/${plan.entities.length} bound to svgcase · ${ms} ms`);
+      }
+      return lines.join('\n');
+    }
+    // Non-bio or fallback grouped resolution table
+    const matched=[];
+    const missing=[];
+    const seenId=new Set();
+    for(const q of batchQs){
+      const entry=res.results_by_query&&res.results_by_query[q];
+      const hits=entry&&Array.isArray(entry.hits)?entry.hits.filter(h=>h&&h.id&&(h.score==null||h.score>=220)):[];
+      if(hits.length&&(hits[0].score||0)>=550){
+        const top=hits[0];
+        if(!seenId.has(top.id)){
+          seenId.add(top.id);
+          matched.push(`- "${q}" -> svgcase "${top.id}" (${scmFormatHitMeta(top)}): ${top.name}`);
+        }
+      }else{
+        const g=srvGuide.get(q)||scmMissingGuidance(q);
+        if(hits.length&&g.strategy!=='adapt_archetype'){
+          const top=hits[0];
+          if(!seenId.has(top.id)){
+            seenId.add(top.id);
+            matched.push(`- "${q}" (moderate) -> svgcase "${top.id}" (${scmFormatHitMeta(top)}): ${top.name}`);
+          }
+        }else{
+          missing.push(`- "${q}" -> ${g.strategy==='adapt_archetype'?`ADAPT svgcase "${g.archetype}" (${g.note})`:`DRAW CUSTOM Mineral Plate (${g.note})`}`);
         }
       }
     }
-  }
-  if(!qs.length)qs=scmExtractTerms(prompt);
-  if(!qs.length)return'';
-  if(ui)ui.stage(aiT('Searching svgcase')+': '+qs.slice(0,4).join(', '));
-  const t0=performance.now();
-  try{
-    const res=await scmToolCall('batch_search_icons',{queries:qs,limit_per_query:3},signal);
-    const byId=new Map();
-    for(const q of qs){
-      const hits=res.results_by_query&&res.results_by_query[q]&&res.results_by_query[q].hits||[];
-      for(const h of hits){
-        if(!h||!h.id)continue;
-        const prev=byId.get(h.id);
-        if(!prev||(h.score||0)>(prev.score||0))byId.set(h.id,h);
-      }
-    }
-    const ranked=[...byId.values()].sort((a,b)=>(b.score||0)-(a.score||0)).slice(0,14);
-    const ms=round(performance.now()-t0);
     if(trace){
       trace.searches++;
-      trace.steps.push(`prefetch [${qs.join(', ')}] -> ${ranked.length} candidates · ${ms} ms`);
+      trace.steps.push(`prefetch [${batchQs.join(', ')}] -> ${matched.length} matched, ${missing.length} custom/archetype · ${ms} ms`);
     }
-    if(!ranked.length)return'';
-    return ranked.map(h=>{
-      const extras=[];
-      if(h.aspect)extras.push('aspect '+h.aspect);
-      if(h.palettes&&h.palettes[0])extras.push('palette '+h.palettes[0].id);
-      if(h.portFamily)extras.push('portFamily '+h.portFamily);
-      if(h.tileable&&h.tiling)extras.push('tileable '+h.tiling.axis+' step '+h.tiling.step);
-      if(Array.isArray(h.texts)&&h.texts.length)extras.push('builtInText ['+h.texts.join(', ')+']');
-      if(h.dock)extras.push('dock: '+h.dock);
-      return`- ${h.id} (${extras.join('; ')}): ${h.name}`;
-    }).join('\n');
+    if(!matched.length&&!missing.length)return'';
+    const out=[];
+    if(matched.length){
+      out.push('MATCHED IN SVGCASE (use verified IDs via <g data-svgcase-ref="..."/>):');
+      out.push(...matched.slice(0,12));
+    }
+    if(missing.length){
+      out.push('NOT DIRECTLY IN SVGCASE (adapt archetype or draw custom Mineral Plate; NEVER invent IDs):');
+      out.push(...missing.slice(0,8));
+    }
+    return out.join('\n');
   }catch(e){
     if(e.name==='AbortError')throw e;
     if(trace)trace.steps.push('prefetch offline: '+e.message);
@@ -27967,9 +28385,103 @@ function scmScaleStrokes(node,mult){
     }
   }
 }
+function scmParseHide(raw){
+  if(!raw||typeof raw!=='string')return null;
+  const list=raw.trim().split(/[\s,;]+/).map(x=>x.trim()).filter(Boolean);
+  return list.length?new Set(list):null;
+}
+function scmParseTextMap(raw){
+  if(!raw||typeof raw!=='string')return null;
+  const s=raw.trim();
+  if(!s)return null;
+  let obj=null;
+  if(s[0]==='{'){
+    try{obj=JSON.parse(s)}catch(_){
+      try{obj=JSON.parse(s.replace(/'/g,'"'))}catch(__){obj=null}
+    }
+  }
+  if(!obj){
+    obj={};
+    for(const part of s.split(/[;\n]+/)){
+      const i=part.indexOf(':');
+      if(i<=0)continue;
+      const k=part.slice(0,i).trim();
+      const v=part.slice(i+1).trim();
+      if(k)obj[k]=v;
+    }
+  }
+  if(!obj||typeof obj!=='object'||Array.isArray(obj))return null;
+  const clean={};
+  let n=0;
+  for(const[k,v]of Object.entries(obj)){
+    const key=String(k||'').trim();
+    if(!key)continue;
+    clean[key]=v==null?'':String(v).slice(0,80);
+    n++;
+  }
+  return n?clean:null;
+}
+function scmParseAnchor(el){
+  const raw=el.getAttribute('data-anchor')||el.getAttribute('anchor')||'';
+  if(!raw)return null;
+  const nums=raw.trim().split(/[\s,]+/).map(Number);
+  if(nums.length===2&&nums.every(Number.isFinite))return nums;
+  return null;
+}
+function scmParseRefExtras(el){
+  const stripRaw=(el.getAttribute('data-strip-membrane')||el.getAttribute('strip-membrane')||'').trim().toLowerCase();
+  const stripMembrane=stripRaw==='1'||stripRaw==='true'||stripRaw==='yes';
+  const hide=scmParseHide(el.getAttribute('data-hide')||el.getAttribute('hide'));
+  const text=scmParseTextMap(el.getAttribute('data-text')||el.getAttribute('text'));
+  const align=(el.getAttribute('data-align')||el.getAttribute('align')||'center').trim().toLowerCase();
+  const anchor=scmParseAnchor(el);
+  const szRaw=Number(el.getAttribute('data-size')||el.getAttribute('size')||0);
+  const size=Number.isFinite(szRaw)&&szRaw>0?szRaw:0;
+  return{stripMembrane,hide,text,align,anchor,size};
+}
+function scmApplyDomEdits(parsed,spec){
+  if(spec.stripMembrane){
+    for(const el of[...parsed.querySelectorAll('[id]')]){
+      const id=el.getAttribute('id');
+      if(id&&SCM_MEM_STUBS.has(id))el.remove();
+    }
+  }
+  if(spec.hide&&spec.hide.size){
+    for(const el of[...parsed.querySelectorAll('[id]')]){
+      const id=el.getAttribute('id');
+      if(id&&spec.hide.has(id))el.remove();
+    }
+  }
+  if(spec.text){
+    const texts=[...parsed.querySelectorAll('text')];
+    for(const[k,val]of Object.entries(spec.text)){
+      let matched=false;
+      for(const tx of texts){
+        if(!tx.parentNode)continue;
+        if(tx.getAttribute('id')===k){
+          matched=true;
+          if(val==='')tx.remove();
+          else tx.textContent=val;
+        }
+      }
+      if(!matched){
+        const kl=k.toLowerCase();
+        for(const tx of texts){
+          if(!tx.parentNode)continue;
+          const cur=(tx.textContent||'').trim();
+          if(k==='*'||cur===k||cur.toLowerCase()===kl){
+            if(val==='')tx.remove();
+            else tx.textContent=val;
+          }
+        }
+      }
+    }
+  }
+}
 function scmBuildGroup(targetDoc,rendered,spec,upm,seq,usedIds){
   const parsed=parse(rendered.svg,false).documentElement;
   scmSanitizeNode(parsed);
+  scmApplyDomEdits(parsed,spec);
   const vbNums=(rendered.viewBox||'0 0 256 256').trim().split(/[\s,]+/).map(Number);
   const vbW=vbNums.length===4&&vbNums[2]>0?vbNums[2]:256;
   const vbH=vbNums.length===4&&vbNums[3]>0?vbNums[3]:256;
@@ -27979,32 +28491,51 @@ function scmBuildGroup(targetDoc,rendered,spec,upm,seq,usedIds){
   const srcY=fit==='canvas'?0:rbBox[1];
   const srcW=max(1,fit==='canvas'?vbW:rbBox[2]-rbBox[0]);
   const srcH=max(1,fit==='canvas'?vbH:rbBox[3]-rbBox[1]);
-  const box=spec.box||[0,0,srcW,srcH];
-  const[bx,by,bw,bh]=box;
-  let sx,sy,effScale;
-  if(fit==='stretch'){
-    sx=bw/srcW;
-    sy=bh/srcH;
-    effScale=Math.sqrt(abs(sx*sy));
-  }else{
-    effScale=min(bw/srcW,bh/srcH);
+  const fl=spec.flip||'';
+  const rot=Number(spec.rotate)||0;
+  let sx,sy,effScale,srcPx,srcPy,dstPx,dstPy;
+  if(spec.anchor&&spec.anchor.length===2){
+    const hTarget=spec.size||(spec.box&&spec.box[3])||48;
+    effScale=hTarget/srcH;
     sx=effScale;
     sy=effScale;
+    if(fl.includes('x')||fl.includes('h'))sx=-sx;
+    if(fl.includes('y')||fl.includes('v'))sy=-sy;
+    const ap=rendered.anchorPort&&Number.isFinite(rendered.anchorPort.x)&&Number.isFinite(rendered.anchorPort.y)
+      ?rendered.anchorPort
+      :/^mark-/.test(rendered.id||'')?{x:128,y:200}:{x:srcX+srcW/2,y:srcY+srcH/2};
+    srcPx=ap.x;
+    srcPy=ap.y;
+    dstPx=spec.anchor[0];
+    dstPy=spec.anchor[1];
+  }else{
+    const box=spec.box||[0,0,srcW,srcH];
+    const[bx,by,bw,bh]=box;
+    if(fit==='stretch'){
+      sx=bw/srcW;
+      sy=bh/srcH;
+      effScale=Math.sqrt(abs(sx*sy));
+    }else{
+      effScale=min(bw/srcW,bh/srcH);
+      sx=effScale;
+      sy=effScale;
+    }
+    const renW=srcW*abs(sx);
+    const renH=srcH*abs(sy);
+    if(fl.includes('x')||fl.includes('h'))sx=-sx;
+    if(fl.includes('y')||fl.includes('v'))sy=-sy;
+    srcPx=srcX+srcW/2;
+    srcPy=srcY+srcH/2;
+    const al=spec.align||'center';
+    dstPx=al.includes('left')?bx+renW/2:al.includes('right')?bx+bw-renW/2:bx+bw/2;
+    dstPy=al.includes('top')?by+renH/2:al.includes('bottom')?by+bh-renH/2:by+bh/2;
   }
-  const fl=spec.flip||'';
-  if(fl.includes('x')||fl.includes('h'))sx=-sx;
-  if(fl.includes('y')||fl.includes('v'))sy=-sy;
-  const srcCx=srcX+srcW/2;
-  const srcCy=srcY+srcH/2;
-  const dstCx=bx+bw/2;
-  const dstCy=by+bh/2;
-  const rot=Number(spec.rotate)||0;
   const tfParts=[];
   if(spec.elTransform)tfParts.push(spec.elTransform);
-  tfParts.push(`translate(${fm(dstCx)} ${fm(dstCy)})`);
+  tfParts.push(`translate(${fm(dstPx)} ${fm(dstPy)})`);
   if(abs(rot)>0.01)tfParts.push(`rotate(${fm(rot)})`);
   tfParts.push(`scale(${fm(sx)} ${fm(sy)})`);
-  tfParts.push(`translate(${fm(-srcCx)} ${fm(-srcCy)})`);
+  tfParts.push(`translate(${fm(-srcPx)} ${fm(-srcPy)})`);
 
   const g=targetDoc.createElementNS(NS.svg,'g');
   let gid=spec.userId||'';
@@ -28102,11 +28633,12 @@ async function scmHydrate(svgText,signal,trace,ui){
     const flip=(el.getAttribute('data-flip')||'').trim().toLowerCase();
     const rotate=Number(el.getAttribute('data-rotate')||0)||0;
     const overrides=scmParseOverrides(el.getAttribute('data-overrides'));
-    const box=scmParseBox(el)||defBox;
+    const extras=scmParseRefExtras(el);
+    const box=scmParseBox(el)||(extras.anchor?[extras.anchor[0]-(extras.size||48)/2,extras.anchor[1]-(extras.size||48),extras.size||48,extras.size||48]:defBox);
     const userId=(el.getAttribute('id')||'').trim();
     const opacity=(el.getAttribute('opacity')||'').trim();
     const elTransform=(el.getAttribute('transform')||'').trim();
-    return{el,spec:{id:refId,edition:ed,palette:pal,fit,tiles,flip,rotate,overrides,box,userId,opacity,elTransform}};
+    return{el,spec:{id:refId,edition:ed,palette:pal,fit,tiles,flip,rotate,overrides,box,userId,opacity,elTransform,...extras}};
   });
 
   const validSpecs=items.filter(it=>SCM_ID_RE.test(it.spec.id)).map(it=>it.spec);
@@ -28176,6 +28708,292 @@ async function scmHydrate(svgText,signal,trace,ui){
     trace.steps.push(`hydrated ${seq} element${seq===1?'':'s'}${missing.length?` (${missing.length} missing)`:''} · ${ms} ms [${SCM.mode||'cache'}]`);
   }
   return{svg:new XMLSerializer().serializeToString(svgEl),used,missing,ms};
+}
+function aiIsContainerIcon(id){
+  return /^(?:plant-cell|animal-cell|prokaryote-cell|vacuole|chloroplast|mitochondrion|nucleus|soil-|membrane-bilayer|lipid-bilayer|petri-dish|beaker|flask|gel-|plate-)|-cross-section$/.test(id||'');
+}
+function aiIsDockPair(a,b){
+  if(aiIsContainerIcon(a)||aiIsContainerIcon(b))return true;
+  if(/^(?:mark-|tag-)/.test(a)||/^(?:mark-|tag-)/.test(b))return true;
+  const gen=/^(?:promoter|exon|intron|cds-arrow|terminator|utr-|dna-|rna-)/;
+  if(gen.test(a)&&gen.test(b))return true;
+  return false;
+}
+function aiInterRatio(a,b){
+  const ox=min(a[2],b[2])-max(a[0],b[0]);
+  const oy=min(a[3],b[3])-max(a[1],b[1]);
+  if(ox<=1||oy<=1)return 0;
+  const ia=ox*oy;
+  const ma=min((a[2]-a[0])*(a[3]-a[1]),(b[2]-b[0])*(b[3]-b[1]));
+  return ma>0?ia/ma:0;
+}
+// aiAuditSvg(svgText): measures real DOM bboxes in a hidden probe SVG to catch missing refs, broken markers, and text/icon collisions
+function aiAuditSvg(svgText){
+  if(!svgText||typeof document==='undefined'||!document.body)return null;
+  let doc;
+  try{doc=parse(svgText,false)}catch(_){return null}
+  const d=doc.documentElement;
+  if(!d||d.localName!=='svg')return null;
+  const vm=(d.getAttribute('viewBox')||'').trim().split(/[\s,]+/).map(Number);
+  const vw=vm.length===4&&vm[2]>0?vm[2]:1200;
+  const vh=vm.length===4&&vm[3]>0?vm[3]:800;
+  const wrap=document.createElement('div');
+  wrap.style.cssText='position:fixed;left:-99999px;top:-99999px;opacity:0;pointer-events:none;overflow:visible';
+  const probe=document.importNode(d,true);
+  probe.setAttribute('width',String(vw));
+  probe.setAttribute('height',String(vh));
+  probe.style.display='block';
+  wrap.appendChild(probe);
+  document.body.appendChild(wrap);
+  try{
+    const rCtm=probe.getScreenCTM();
+    if(!rCtm)return null;
+    const invR=rCtm.inverse();
+    const boxOf=el=>{
+      let bb;
+      try{bb=el.getBBox()}catch(_){return null}
+      if(!bb||!(bb.width>0&&bb.height>0))return null;
+      const ec=el.getScreenCTM();
+      if(!ec)return null;
+      const M=invR.multiply(ec);
+      const pts=[[bb.x,bb.y],[bb.x+bb.width,bb.y],[bb.x,bb.y+bb.height],[bb.x+bb.width,bb.y+bb.height]];
+      let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity;
+      for(const[px,py]of pts){
+        const nx=M.a*px+M.c*py+M.e;
+        const ny=M.b*px+M.d*py+M.f;
+        if(nx<x0)x0=nx;
+        if(nx>x1)x1=nx;
+        if(ny<y0)y0=ny;
+        if(ny>y1)y1=ny;
+      }
+      return[round(x0),round(y0),round(x1),round(y1)];
+    };
+    const allIds=new Set();
+    for(const el of probe.querySelectorAll('[id]')){
+      const id=el.getAttribute('id');
+      if(id)allIds.add(id);
+    }
+    const missing=[];
+    for(const el of probe.querySelectorAll('[data-svgcase-missing]')){
+      const id=el.getAttribute('data-svgcase-missing')||'unknown';
+      missing.push({id,b:boxOf(el)});
+    }
+    const brokenMarkers=[];
+    const seenMk=new Set();
+    for(const el of probe.querySelectorAll('[marker-start],[marker-end],[marker-mid],[style*="marker"]')){
+      const vals=[el.getAttribute('marker-start'),el.getAttribute('marker-end'),el.getAttribute('marker-mid'),el.getAttribute('style')];
+      for(const v of vals){
+        if(!v||!v.includes('url(#'))continue;
+        let m;
+        const re=/url\(\s*#([^)\s'"]+)\s*\)/g;
+        while((m=re.exec(v))){
+          const ref=m[1];
+          if(!allIds.has(ref)&&!seenMk.has(ref)){
+            seenMk.add(ref);
+            brokenMarkers.push(ref);
+          }
+        }
+      }
+    }
+    const icons=[];
+    for(const el of probe.querySelectorAll('[data-svgcase]')){
+      const b=boxOf(el);
+      if(!b)continue;
+      icons.push({id:el.getAttribute('data-svgcase')||'',gid:el.getAttribute('id')||'',b});
+    }
+    const extTexts=[];
+    const iconTexts=[];
+    for(const tx of probe.querySelectorAll('text')){
+      if(tx.closest('defs')||tx.closest('[data-svgcase-missing]'))continue;
+      const str=(tx.textContent||'').trim();
+      if(!str)continue;
+      const b=boxOf(tx);
+      if(!b)continue;
+      const host=tx.closest('[data-svgcase]');
+      if(host)iconTexts.push({t:str.slice(0,32),icon:host.getAttribute('data-svgcase')||'',b});
+      else extTexts.push({t:str.slice(0,36),b});
+    }
+    const issues=[];
+    const textOverlaps=[];
+    const iconCollisions=[];
+    let score=0;
+    for(const m of missing){
+      issues.push(`missing_ref: "${m.id}" does not exist in svgcase (replace with custom Mineral Plate native SVG or a verified ID)`);
+      score+=10;
+    }
+    for(const mk of brokenMarkers){
+      issues.push(`broken_marker: url(#${mk}) is not defined in <defs>`);
+      score+=8;
+    }
+    for(let i=0;i<extTexts.length;i++){
+      for(let j=i+1;j<extTexts.length;j++){
+        const r=aiInterRatio(extTexts[i].b,extTexts[j].b);
+        if(r>0.16){
+          const desc=`text_overlap: "${extTexts[i].t}" [${extTexts[i].b.join(',')}] overlaps "${extTexts[j].t}" [${extTexts[j].b.join(',')}]`;
+          textOverlaps.push(desc);
+          issues.push(desc);
+          score+=4;
+        }
+      }
+    }
+    for(const t of extTexts){
+      for(const it of iconTexts){
+        if(aiInterRatio(t.b,it.b)>0.16){
+          const desc=`text_on_icon_text: "${t.t}" [${t.b.join(',')}] overlaps built-in "${it.t}" of ${it.icon}`;
+          textOverlaps.push(desc);
+          issues.push(desc);
+          score+=5;
+        }
+      }
+      for(const ic of icons){
+        if(aiIsContainerIcon(ic.id))continue;
+        const cx=(t.b[0]+t.b[2])/2;
+        const cy=(t.b[1]+t.b[3])/2;
+        if(cx>ic.b[0]&&cx<ic.b[2]&&cy>ic.b[1]&&cy<ic.b[3]&&aiInterRatio(t.b,ic.b)>0.35){
+          const desc=`text_on_icon: "${t.t}" [${t.b.join(',')}] sits on top of ${ic.id} [${ic.b.join(',')}] (move outside icon box)`;
+          textOverlaps.push(desc);
+          issues.push(desc);
+          score+=3;
+        }
+      }
+    }
+    for(let i=0;i<icons.length;i++){
+      for(let j=i+1;j<icons.length;j++){
+        if(aiIsDockPair(icons[i].id,icons[j].id))continue;
+        if(aiInterRatio(icons[i].b,icons[j].b)>0.30){
+          const desc=`icon_collision: ${icons[i].id} [${icons[i].b.join(',')}] overlaps ${icons[j].id} [${icons[j].b.join(',')}]`;
+          iconCollisions.push(desc);
+          issues.push(desc);
+          score+=6;
+        }
+      }
+    }
+    const boxLines=[];
+    for(const ic of icons.slice(0,16))boxLines.push(`- icon ${ic.id}: [${ic.b.join(', ')}]`);
+    for(const t of extTexts.slice(0,20))boxLines.push(`- text "${t.t}": [${t.b.join(', ')}]`);
+    const severe=missing.length>0||brokenMarkers.length>0||(textOverlaps.length+iconCollisions.length)>=2||score>=8;
+    return{score,severe,issues,missing,brokenMarkers,textOverlaps,iconCollisions,iconCount:icons.length,textCount:extTexts.length+iconTexts.length,boxesSummary:boxLines.join('\n')};
+  }finally{
+    wrap.remove();
+  }
+}
+// aiNudgeTextOverlaps(svgText): gently separates small remaining overlaps between free-standing external <text> labels
+function aiNudgeTextOverlaps(svgText){
+  if(!svgText||typeof document==='undefined'||!document.body)return{svg:svgText,changed:false,moved:0};
+  let doc;
+  try{doc=parse(svgText,false)}catch(_){return{svg:svgText,changed:false,moved:0}}
+  const d=doc.documentElement;
+  if(!d||d.localName!=='svg')return{svg:svgText,changed:false,moved:0};
+  const vm=(d.getAttribute('viewBox')||'').trim().split(/[\s,]+/).map(Number);
+  const vw=vm.length===4&&vm[2]>0?vm[2]:1200;
+  const vh=vm.length===4&&vm[3]>0?vm[3]:800;
+  const wrap=document.createElement('div');
+  wrap.style.cssText='position:fixed;left:-99999px;top:-99999px;opacity:0;pointer-events:none;overflow:visible';
+  const probe=document.importNode(d,true);
+  probe.setAttribute('width',String(vw));
+  probe.setAttribute('height',String(vh));
+  probe.style.display='block';
+  wrap.appendChild(probe);
+  document.body.appendChild(wrap);
+  try{
+    const rCtm=probe.getScreenCTM();
+    if(!rCtm)return{svg:svgText,changed:false,moved:0};
+    const invR=rCtm.inverse();
+    const boxOf=el=>{
+      let bb;
+      try{bb=el.getBBox()}catch(_){return null}
+      if(!bb||!(bb.width>0&&bb.height>0))return null;
+      const ec=el.getScreenCTM();
+      if(!ec)return null;
+      const M=invR.multiply(ec);
+      const pts=[[bb.x,bb.y],[bb.x+bb.width,bb.y],[bb.x,bb.y+bb.height],[bb.x+bb.width,bb.y+bb.height]];
+      let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity;
+      for(const[px,py]of pts){
+        const nx=M.a*px+M.c*py+M.e;
+        const ny=M.b*px+M.d*py+M.f;
+        if(nx<x0)x0=nx;
+        if(nx>x1)x1=nx;
+        if(ny<y0)y0=ny;
+        if(ny>y1)y1=ny;
+      }
+      return[x0,y0,x1,y1];
+    };
+    const origTexts=[...d.querySelectorAll('text')];
+    const probeTexts=[...probe.querySelectorAll('text')];
+    if(origTexts.length!==probeTexts.length)return{svg:svgText,changed:false,moved:0};
+    const items=[];
+    for(let i=0;i<probeTexts.length;i++){
+      const ptx=probeTexts[i];
+      if(ptx.closest('defs')||ptx.closest('[data-svgcase]')||ptx.closest('[data-svgcase-missing]'))continue;
+      if(!(ptx.textContent||'').trim())continue;
+      const b=boxOf(ptx);
+      if(!b)continue;
+      // Skip labels enclosed inside a small badge/pill shape within the same parent <g>
+      let inBadge=false;
+      const par=ptx.parentElement;
+      if(par&&par.localName==='g'){
+        const tw=b[2]-b[0],th=b[3]-b[1];
+        for(const sib of par.children){
+          if(!/^(rect|circle|ellipse|polygon)$/.test(sib.localName))continue;
+          const sb=boxOf(sib);
+          if(!sb)continue;
+          const sw=sb[2]-sb[0],sh=sb[3]-sb[1];
+          if(sb[0]<=b[0]+4&&sb[2]>=b[2]-4&&sb[1]<=b[1]+4&&sb[3]>=b[3]-4&&sw<max(tw*2.6,tw+70)&&sh<max(th*3.2,th+44)){
+            inBadge=true;
+            break;
+          }
+        }
+      }
+      if(!inBadge){
+        let scaleY=1;
+        const pc=par&&typeof par.getScreenCTM==='function'?par.getScreenCTM():null;
+        if(pc){
+          const pm=invR.multiply(pc);
+          const sy=Math.hypot(pm.c,pm.d);
+          if(Number.isFinite(sy)&&sy>0.05)scaleY=sy;
+        }
+        const hasAbsTspan=!!origTexts[i].querySelector('tspan[y]');
+        items.push({idx:i,orig:origTexts[i],probe:ptx,b,dy:0,scaleY,hasAbsTspan});
+      }
+    }
+    const movedSet=new Set();
+    for(let pass=0;pass<3;pass++){
+      let any=false;
+      items.sort((a,c)=>a.b[1]-c.b[1]);
+      for(let i=0;i<items.length;i++){
+        for(let j=i+1;j<items.length;j++){
+          const A=items[i],B=items[j];
+          if(aiInterRatio(A.b,B.b)<=0.12)continue;
+          const oy=min(A.b[3],B.b[3])-max(A.b[1],B.b[1]);
+          if(!(oy>0))continue;
+          const shift=Math.ceil(oy+3);
+          const localShift=shift/B.scaleY;
+          const origY=parseFloat(B.orig.getAttribute('y'));
+          if(Number.isFinite(origY)&&!B.hasAbsTspan&&!B.orig.getAttribute('transform')){
+            B.orig.setAttribute('y',fm(origY+localShift));
+          }else{
+            const prevTf=(B.orig.getAttribute('transform')||'').trim();
+            const mTr=/^translate\(\s*0[\s,]+([-+]?\d*\.?\d+)\s*\)(?:\s+(.*))?$/.exec(prevTf);
+            if(mTr){
+              const nextDy=parseFloat(mTr[1])+localShift;
+              B.orig.setAttribute('transform',mTr[2]?`translate(0 ${fm(nextDy)}) ${mTr[2]}`:`translate(0 ${fm(nextDy)})`);
+            }else{
+              B.orig.setAttribute('transform',prevTf?`translate(0 ${fm(localShift)}) ${prevTf}`:`translate(0 ${fm(localShift)})`);
+            }
+          }
+          B.b=[B.b[0],B.b[1]+shift,B.b[2],B.b[3]+shift];
+          B.dy+=shift;
+          movedSet.add(B.idx);
+          any=true;
+        }
+      }
+      if(!any)break;
+    }
+    if(!movedSet.size)return{svg:svgText,changed:false,moved:0};
+    return{svg:new XMLSerializer().serializeToString(d),changed:true,moved:movedSet.size};
+  }finally{
+    wrap.remove();
+  }
 }
 async function scmPrepPatch(replyText,signal,trace,ui){
   if(!replyText||!/<(?:svgcase-replace|svgcase-insert)\b|data-svgcase-ref\s*=/i.test(replyText))return null;
@@ -28548,7 +29366,7 @@ async function draw(to,base,o){
       if(rd===SCM_MAX_ROUNDS-1||callsUsed>=SCM_MAX_CALLS){
         allowTools=false;
       }
-      if(o.ui)o.ui.stage('Drawing');
+      if(o.ui)o.ui.stage(aiT('Drawing'));
     }
   }
   let out='',cut=0;
@@ -28596,7 +29414,7 @@ function asm(rs,sp){const X=new XMLSerializer(),miss=[],gs=rs.map(({out,P},i)=>{
     for(const a of d.attributes)a.prefix||/^(id|width|height|viewBox|x|y|version|preserveAspectRatio|xmlns)$/.test(a.name)||g.setAttribute(a.name,a.value);
     g.append(...[...d.childNodes].map(c=>document.importNode(c,true)));return X.serializeToString(g)});
   return{miss,out:`<svg xmlns="${NS.svg}" xmlns:inkscape="${NS.inkscape}" width="${fm(sp.w/10)}mm" height="${fm(sp.h/10)}mm" viewBox="0 0 ${sp.w} ${sp.h}">${gs.join('')}</svg>`}}
-async function drawPanels(to,ps,sp,q,o){let done=0;const st=()=>o.ui.stage(`Drawing ${ps.length} panels at once, ${done} done`),hs=past(hist.slice(0,-1)),sys={role:'system',content:PROMPT.sys()};st();
+async function drawPanels(to,ps,sp,q,o){let done=0;const st=()=>o.ui.stage(LNG==='zh'?`正在同时绘制 ${ps.length} 个分图，已完成 ${done}`:`Drawing ${ps.length} panels at once, ${done} done`),hs=past(hist.slice(0,-1)),sys={role:'system',content:PROMPT.sys()};st();
   const rs=await Promise.allSettled(ps.map(async P=>{const r=await draw(to,[sys,...hs,{role:'user',content:q+'\n\n'+PROMPT.units(sp)+PROMPT.panel(P.name,P.b)+'\nDescription: '+JSON.stringify({items:P.items})}],{...o,eff:EFF,quiet:1});done++;st();return{...r,P}}));
   if(o.signal.aborted)throw new DOMException('Stopped','AbortError');const ok=rs.filter(r=>r.status==='fulfilled').map(r=>r.value);if(!ok.length)throw rs[0].reason;
   const a=asm(ok,sp),miss=[...ps.filter((P,i)=>rs[i].status!=='fulfilled').map(P=>P.name),...a.miss];if(miss.length===ps.length)throw Error('No panel could be drawn');
@@ -28604,9 +29422,9 @@ async function drawPanels(to,ps,sp,q,o){let done=0;const st=()=>o.ui.stage(`Draw
 function bubbleUI(d,r,ef){const b=bub('a',''),w=el('div','wt'),wl=el('span','sh'),wm=el('span','wm'),tm=el('span','tm'),tl=el('span','tx'),t0=Date.now(),secs=()=>round((Date.now()-t0)/1e3),
     near=e=>e.scrollHeight-e.scrollTop-e.clientHeight<30,fit=()=>{if(w.hidden)return;w.classList.remove('w2');(wl.scrollWidth>wl.clientWidth+1||wm.scrollWidth>wm.clientWidth+1)&&w.classList.add('w2')},iv=setInterval(()=>{tm.textContent=secs()+' s';fit()},1e3);w.innerHTML=IC.mark;w.append(wl,wm,tm);b.append(w,tl);
   let dt,sm,pr,rsn='',th=0,t1=0,t2=0,raf=0,txt='',lab='',fin='',shut=0,on=1,use=null,wh=r||d,mt=null,stk=0;
-  const sum=()=>dt&&(sm.textContent=on&&!shut?'Thinking…':`Thought for ${max(1,round(((t2||Date.now())-t1)/1e3))} s`),
+  const sum=()=>{if(!dt)return;const s=max(1,round(((t2||Date.now())-t1)/1e3));sm.textContent=on&&!shut?aiT('Thinking'):LNG==='zh'?`已思考 ${s} 秒`:`Thought for ${s} s`},
     upd=()=>{raf=0;const end=near(LG);if(rsn){const pe=near(pr),n=pr.firstChild||pr.appendChild(document.createTextNode(''));n.appendData(rsn);rsn='';n.length>25e3&&n.deleteData(0,n.length-2e4);pe&&(pr.scrollTop=pr.scrollHeight)}
-      wl.textContent=lab?lab:'Waiting for the reply…';wm.textContent=nameOf(wh);w.hidden=!on||!!txt||!!fin;fit();tl.textContent=fin||(txt?brief(txt):'');sum();end&&(LG.scrollTop=LG.scrollHeight)},
+      wl.textContent=lab?lab:aiT('Waiting for the reply');wm.textContent=nameOf(wh);w.hidden=!on||!!txt||!!fin;fit();tl.textContent=fin||(txt?brief(txt):'');sum();end&&(LG.scrollTop=LG.scrollHeight)},
     kick=()=>raf||(raf=requestAnimationFrame(upd));upd();
   return{b,
     text:s=>{txt=s;s&&!t2&&(t2=Date.now());s&&dt&&!shut&&(shut=1,dt.open=false);kick()},
@@ -28618,12 +29436,12 @@ function bubbleUI(d,r,ef){const b=bub('a',''),w=el('div','wt'),wl=el('span','sh'
     spec:(sp,by)=>{const x=el('details','tk ok'),n=sp.items.length;x.append(el('summary',0,`${by} read the image: ${n} item${n>1?'s':''}`),el('div','th',JSON.stringify(sp.items)));b.insertBefore(x,w)},
     trace:elTr=>{if(elTr)b.insertBefore(elTr,w)},
     say:s=>{fin=s;kick()},
-    fail:(s,p)=>{const e=near(LG);fin=s;b.classList.add('er');if(p){const q=el('p');q.append(btn('Models and keys',()=>openConn(p)));b.append(q)}upd();e&&(LG.scrollTop=LG.scrollHeight)},
+    fail:(s,p)=>{const e=near(LG);fin=s;b.classList.add('er');if(p){const q=el('p');q.append(btn(aiT('Models and keys'),()=>openConn(p)));b.append(q)}upd();e&&(LG.scrollTop=LG.scrollHeight)},
     end:()=>{clearInterval(iv);raf&&cancelAnimationFrame(raf);on=0;stk=near(LG);upd();mt=el('div','mt');
       mt.append(el('span',0,(r&&vOf(r)!==vOf(d)?nameOf(r)+' → ':'')+nameOf(d)+(ef&&thk(d)?' · '+ucf(ef):'')+` · ${secs()} s`+(use?` · ${fmtK(use.o)} tokens`+(use.r?` (${fmtK(use.r)} thinking)`:''):'')));b.append(mt);stk&&(LG.scrollTop=LG.scrollHeight)},
     fin:()=>{mt&&b.append(mt);stk&&(LG.scrollTop=LG.scrollHeight)},
     rt:Q=>{LG.querySelectorAll('.rtb').forEach(x=>x.remove());if(!mt)return;const x=el('button','rtb','Retry ');x.append(el('i','ca'));x.title='Ask again, with this model or another';b._q=Q;mt.append(x)}}}
-async function look(to,src,text,o){o.ui.stage('Reading the image');o.ui.who(to);
+async function look(to,src,text,o){o.ui.stage(aiT('Reading the image'));o.ui.who(to);
   const r=await call(to,[{role:'system',content:PROMPT.look},{role:'user',content:[{type:'image_url',image_url:{url:src}},{type:'text',text}]}],{...o,eff:EFFR,img:src,prompt:PROMPT.look+'\n\n'+text,on:null}),j=json(r.out);
   if(!j)throw Error('The reading model gave no readable description'+(r.out?': '+r.out.slice(0,200):''));return j}
 function tbPrompt(q,fl,sl,pd,pa,fn,see,pi,n){const y=PROMPT.sys();let x=q,h='';const ok=s=>y.length+x.length+s.length<=TBMAX;
@@ -28714,7 +29532,7 @@ async function ask(again,mo,rt,rtG){
         st='\n\n'+PROMPT.units(sp)+PROMPT.whole(sp)+(sent[1]?` Only the first of the ${sent.length} attached images was described.`:'')+'\nDescription: '+JSON.stringify({items:sp.items});
         qf+=st;
         ims=[];
-        ui.stage('Drawing');
+        ui.stage(aiT('Drawing'));
         ui.who(to);
       }else qf+=st=PROMPT.whole(ri.sp);
     }
@@ -28723,7 +29541,7 @@ async function ask(again,mo,rt,rtG){
     let mcpLive=useMcp;
     if(useMcp){
       if(!nativeTools){
-        const cands=await scmPrefetch(q,C.signal,scTrace,ui,viaTb?rids:null);
+        const cands=await scmPrefetch(q,C.signal,scTrace,ui,viaTb?rids:null,to);
         if(SCM.mode==='err'||scmIsOffline())mcpLive=false;
         else if(cands){
           prefetched=true;
@@ -28732,10 +29550,10 @@ async function ask(again,mo,rt,rtG){
             sysRun+=tbAdd;
           }
         }
-        ui.stage('Drawing');
+        ui.stage(aiT('Drawing'));
       }else if(!fixMode){
-        // Hybrid prefetch for DeepSeek Flash & Pro: ensures Flash uses svgcase even when it skips tool_calls in thinking mode, while keeping native svgcase_search available for any additional/untranslated terms
-        const cands=await scmPrefetch(q,C.signal,scTrace,ui,null);
+        // Biological blueprint + hybrid prefetch for DeepSeek Flash & Pro: ensures biological relationships and verified svgcase bindings are resolved upfront while keeping native svgcase_search available
+        const cands=await scmPrefetch(q,C.signal,scTrace,ui,null,to);
         if(SCM.mode==='err'||scmIsOffline()){
           mcpLive=false;
         }else{
@@ -28745,7 +29563,7 @@ async function ask(again,mo,rt,rtG){
             sysRun+=PROMPT.mcpPre(cands);
           }
         }
-        ui.stage('Drawing');
+        ui.stage(aiT('Drawing'));
       }else{
         sysRun+=PROMPT.mcpFix();
       }
@@ -28769,7 +29587,7 @@ async function ask(again,mo,rt,rtG){
         onToolsFallback:async(conv,err)=>{
           scTrace.steps.push(`tools fallback (${err.message||'400'})`);
           if(!prefetched&&!scmIsOffline()){
-            const cands=await scmPrefetch(q,C.signal,scTrace,ui,null);
+            const cands=await scmPrefetch(q,C.signal,scTrace,ui,null,to);
             if(cands&&conv[0]&&conv[0].role==='system'){
               prefetched=true;
               conv[0]=Object.assign({},conv[0],{content:conv[0].content+PROMPT.mcpTb(cands)});
@@ -28783,16 +29601,68 @@ async function ask(again,mo,rt,rtG){
     if(pt0(res.out)>=0){
       const scMap=useMcp?await scmPrepPatch(res.out,C.signal,scTrace,ui).catch(()=>null):null;
       pRes=patch(res.out,dg,scMap);
-    }else if(useMcp&&/data-svgcase-ref\s*=/i.test(res.out)){
+    }else{
       let rawSvg=null;
       try{rawSvg=svgOf(res.out,res.cut)}catch(_){}
-      if(rawSvg){
+      if(rawSvg&&useMcp&&/data-svgcase-ref\s*=/i.test(rawSvg)){
         try{
           hy=await scmHydrate(rawSvg,C.signal,scTrace,ui);
         }catch(hErr){
           if(hErr.name==='AbortError')throw hErr;
           scTrace.steps.push('hydrate fallback: '+hErr.message);
           ui.note(aiT('svgcase offline — drawing without library'));
+        }
+      }
+      // Browser-local geometric QA gate + monotonic 1-pass auto-repair + non-destructive text nudge
+      let curSvg=hy?.svg||rawSvg;
+      if(curSvg&&!fixMode&&!sent.length&&!res.cut){
+        if(ui)ui.stage(aiT('Checking layout'));
+        let audit=aiAuditSvg(curSvg);
+        if(audit&&audit.severe&&to.p==='Ds'&&!C.signal.aborted){
+          if(ui)ui.stage(aiT('Refining layout'));
+          try{
+            const repConv=[...base,{role:'assistant',content:res.out},{role:'user',content:PROMPT.mcpRepair(audit.issues.slice(0,10).join('\n'),audit.boxesSummary)}];
+            const rep=await draw(to,repConv,{...go,eff:'low',quiet:1,tools:null});
+            let repRaw=null;
+            try{repRaw=svgOf(rep.out,rep.cut)}catch(_){}
+            if(repRaw&&!rep.cut){
+              let repHy=null;
+              if(useMcp&&/data-svgcase-ref\s*=/i.test(repRaw)){
+                repHy=await scmHydrate(repRaw,C.signal,scTrace,ui).catch(()=>null);
+              }
+              const repSvg=repHy?.svg||repRaw;
+              const repAudit=aiAuditSvg(repSvg);
+              const keepContent=repAudit&&repAudit.iconCount>=Math.floor(audit.iconCount*0.7)&&repAudit.textCount>=Math.floor(audit.textCount*0.7);
+              if(keepContent&&repAudit.score<audit.score){
+                scTrace.steps.push(`QA: auto-repaired ${audit.issues.length} -> ${repAudit.issues.length} issue${repAudit.issues.length===1?'':'s'}`);
+                res.out=rep.out;
+                curSvg=repSvg;
+                hy=repHy||{svg:repSvg,used:[],missing:[],ms:0};
+                audit=repAudit;
+              }else{
+                scTrace.steps.push(`QA: kept original (${audit.issues.length} issue${audit.issues.length===1?'':'s'})`);
+              }
+            }
+          }catch(rErr){
+            if(rErr.name==='AbortError')throw rErr;
+            scTrace.steps.push('QA repair skipped: '+rErr.message);
+          }
+        }
+        if(audit&&audit.textOverlaps&&audit.textOverlaps.length){
+          const nudged=aiNudgeTextOverlaps(curSvg);
+          if(nudged&&nudged.changed){
+            curSvg=nudged.svg;
+            if(hy)hy.svg=curSvg;
+            else hy={svg:curSvg,used:[],missing:[],ms:0};
+            scTrace.steps.push(`QA: nudged ${nudged.moved} overlapping label${nudged.moved===1?'':'s'}`);
+            audit=aiAuditSvg(curSvg);
+          }
+        }
+        if(audit&&scTrace.steps.length){
+          const nIss=audit.issues.length;
+          if(!scTrace.steps.some(x=>x.startsWith('QA:'))){
+            scTrace.steps.push(nIss?`QA: ${nIss} minor layout note${nIss===1?'':'s'}`:'QA: 0 collisions');
+          }
         }
       }
     }
@@ -28881,7 +29751,7 @@ function land({out,cut,miss,hydratedSvg,scUsed,scMissing},sl,ri,ui,dg,pRes,ocrN,
     return;
   }
   if(!sl&&!ri&&!dg){
-    s=aiTightenSvg(s,3);
+    s=aiTightenSvg(s,2.5);
   }
   if(cut)b.append(el('div','tm','Showing the part that was drawn.'));
   const k=CH?CH.svgs.push(s)-1:-1;
@@ -29232,10 +30102,21 @@ async function rdOpen(id){if(id===DI)return msg('That file is already open');con
   if(!r){RL=RL.filter(x=>x.id!==id);rlS();return msg('That copy is no longer kept in this browser')}if(!tabFresh())return;
   try{const s=await ungz(r.z);await bzOn(s,`Opening ${m.n}…`);load(s,m.n)}catch(e){tabBack();return msg(`Cannot open ${m.n}: ${e.message}`)}finally{bzOff()}
   DI=id;asV=dv;dirty=!!m.u;gl=r.g||[];fh=r.h||null;vwSet(r.v);RL=[m,...RL.filter(x=>x!==m)];rlS();bar();hud();msg(`Opened ${m.n} from Open recent`+(m.u?', with its unsaved changes':''))}
-function rdL(){RL=rlR();const o=RL.map(m=>{const b=el('button',m.id===DI?'on':0);b.append(el('span',0,(m.u?'• ':'')+m.n),el('kbd',0,rdW(m.t)));b.dataset.r=m.id;
-    b.title=[m.u&&'Unsaved changes',(m.s/1048576).toFixed(1)+' MB',(m.e||0).toLocaleString('en-US')+' objects',new Date(m.t).toLocaleString('en-US')].filter(Boolean).join(' · ');return b});
-  const kb=el('button',0,'Kept in this browser…');kb.dataset.a='kept';kb.title='Where the copies and chats are kept, and how to save them as files';
-  $('mRm').replaceChildren(...(o.length?[...o,el('hr'),kb,Object.assign(el('button',0,'Clear list'),{onclick:rdClr})]:[Object.assign(el('button',0,asOk?'No recent files yet':'Not available in this browser'),{disabled:true}),el('hr'),kb]))}
+function rdL(){
+  RL=rlR();
+  const o=RL.map(m=>{
+    const b=el('button',m.id===DI?'on':0);
+    b.append(el('span',0,(m.u?'• ':'')+m.n),el('kbd',0,rdW(m.t)));
+    b.dataset.r=m.id;
+    b.title=[m.u&&'Unsaved changes',(m.s/1048576).toFixed(1)+' MB',(m.e||0).toLocaleString('en-US')+' objects',new Date(m.t).toLocaleString('en-US')].filter(Boolean).join(' · ');
+    return b;
+  });
+  const kb=el('button',0,aiT('Kept in this browser…'));
+  kb.dataset.a='kept';
+  kb.title=aiT('Where the copies and chats are kept, and how to save them as files');
+  const items=o.length?[...o,el('hr'),kb,Object.assign(el('button',0,aiT('Clear list')),{onclick:rdClr})]:[Object.assign(el('button',0,aiT(asOk?'No recent files yet':'Not available in this browser')),{disabled:true}),el('hr'),kb];
+  $('mRm').replaceChildren(...items);
+}
 async function rdClr(){if(!await cfm('Clear Open recent? The copies kept in this browser are deleted.','Clear'))return;rdb('readwrite',s=>s.clear());RL=[];rlS();DI=null;asV=-1;msg('Cleared Open recent')}
 // ══ 41 Kept in this browser ════
 // zipB writes a stored zip (CRC32 table in CRC).
@@ -29351,9 +30232,9 @@ const BK=['page','transform','align','arrange','text','appearance','similar','al
   BKW={}, // each section's window, made by bkInit
   BW0=236,BWMIN=200,BWMAX=360,BSM=1100,BPH=680, // a column's width: default, least, most; Small screen and phone breakpoints
   BPRE={bkMy:'my',bkDf:'def',bkTx:'txt',bkAi:'ai',bkSm:'sm'}, // View › Layout's presets
-  bkNew=()=>({v:1,pre:'def',r:BK.slice(),l:[],w:{l:BW0,r:BW0,pages:220,code:300,figkit:336,lib:280,svgcase:348},side:{layers:'r',code:'r',figkit:'r',lib:'r',svgcase:'r',chat:'r',pages:'l'},pin:[],hid:[],shut:[],lock:0,p:1,c:0}),
+  bkNew=()=>({v:1,pre:'def',r:BK.slice(),l:[],w:{l:BW0,r:BW0,pages:220,code:300,figkit:336,lib:280,svgcase:348,chat:300},side:{layers:'r',code:'r',figkit:'r',lib:'r',svgcase:'r',chat:'r',pages:'l'},pin:[],hid:[],shut:[],lock:0,p:1,c:0}),
   bkEl=id=>id==='layers'?$('mLay'):id==='code'?$('mCode'):id==='figkit'?$('mFg'):id==='lib'?$('mLib'):id==='svgcase'?$('mCase'):id==='chat'?$('mChat'):id==='pages'?$('mPs'):BKW[id], // what floats for a block
-  bkCl=(w,s)=>round(min(s==='figkit'||s==='lib'?560:s==='svgcase'?720:BWMAX,max(s==='figkit'||s==='svgcase'?300:s==='code'||s==='lib'?240:BWMIN,w))),
+  bkCl=(w,s)=>round(min(s==='figkit'||s==='lib'?560:s==='chat'?640:s==='svgcase'?720:BWMAX,max(s==='figkit'||s==='svgcase'?300:s==='chat'?260:s==='code'||s==='lib'?240:BWMIN,w))),
   bkT=k=>LNG==='zh'&&lgZ(k)||k, // text built after the language pass
   bkJ=o=>JSON.parse(JSON.stringify(o)),
   // a window's size, kept when the user resizes it from its corner (CSS resize writes the inline width and height)
@@ -29394,7 +30275,7 @@ function bkToolW(id,E){
   if(id==='figkit')return E.w.figkit||336;
   if(id==='lib')return E.w.lib||280;
   if(id==='svgcase')return E.w.svgcase||348;
-  if(id==='chat')return 300;
+  if(id==='chat')return E.w.chat||300;
   return 0;
 }
 // bkSlot(id): single-slot tool drawer per side; unpinned sibling docked tools on the same side close when a new tool opens
@@ -29504,6 +30385,7 @@ function bkOk(o,inner){
   d.w.figkit=bkCl(+o.w?.figkit||336,'figkit');
   d.w.lib=bkCl(+o.w?.lib||280,'lib');
   d.w.svgcase=bkCl(+o.w?.svgcase||348,'svgcase');
+  d.w.chat=bkCl(+o.w?.chat||300,'chat');
   d.pin=Array.isArray(o.pin)?DK_TOOLS.filter(b=>o.pin.includes(b)):[];
   d.hid=ok(o.hid);
   d.shut=ok(o.shut);
@@ -29637,7 +30519,7 @@ function bkGrid(){
     if(lbOn()&&!fk.includes('lib')&&E.side.lib===s&&!bkSmall)a.push([(E.w.lib||280)+'px',$('mLib')]);
     if(svgcOn()&&!fk.includes('svgcase')&&E.side.svgcase===s&&!bkSmall)a.push([(E.w.svgcase||348)+'px',$('mCase')]);
     if(!bkPhone&&(n&&!on('noP')||s==='r'&&on('smc')))a.push([E.w[s]+'px',c]);
-    if(on('chat')&&!fk.includes('chat')&&E.side.chat===s&&!bkSmall)a.push(['300px',$('mChat')]);
+    if(on('chat')&&!fk.includes('chat')&&E.side.chat===s&&!bkSmall)a.push([(E.w.chat||300)+'px',$('mChat')]);
     return a};
   cols.push(...side('l').reverse(),['minmax(0,1fr)',$('mWork')],...side('r'),['30px',$('mDk')]);
   b.style.gridTemplateColumns=cols.map(c=>c[0]).join(' ');
@@ -29653,11 +30535,11 @@ function bkGrid(){
 // bkSp(): the splitters on the columns' inner edges
 function bkSp(){
   requestAnimationFrame(()=>{
-    for(const s of['l','r','pages','code','figkit','lib','svgcase']){
-      const e=s==='pages'?$('mPs'):s==='code'?$('mCode'):s==='figkit'?$('mFg'):s==='lib'?$('mLib'):s==='svgcase'?$('mCase'):$(s==='l'?'mSideL':'mSide');
-      const p=$(s==='pages'?'mBkSpPages':s==='code'?'mBkSpCode':s==='figkit'?'mBkSpFg':s==='lib'?'mBkSpLib':s==='svgcase'?'mBkSpSc':s==='l'?'mBkSpL':'mBkSpR');
-      const r=e.getBoundingClientRect(),left=s==='pages'?bkLay().side.pages==='l':s==='code'?bkLay().side.code==='l':s==='figkit'?bkLay().side.figkit==='l':s==='lib'?bkLay().side.lib==='l':s==='svgcase'?bkLay().side.svgcase==='l':s==='l';
-      const v=r.width>0&&!bkSmall&&!BL.lock&&(s!=='pages'&&s!=='code'&&s!=='figkit'&&s!=='lib'&&s!=='svgcase'||!e.classList.contains('flt'));
+    for(const s of['l','r','pages','code','figkit','lib','svgcase','chat']){
+      const e=s==='pages'?$('mPs'):s==='code'?$('mCode'):s==='figkit'?$('mFg'):s==='lib'?$('mLib'):s==='svgcase'?$('mCase'):s==='chat'?$('mChat'):$(s==='l'?'mSideL':'mSide');
+      const p=$(s==='pages'?'mBkSpPages':s==='code'?'mBkSpCode':s==='figkit'?'mBkSpFg':s==='lib'?'mBkSpLib':s==='svgcase'?'mBkSpSc':s==='chat'?'mBkSpChat':s==='l'?'mBkSpL':'mBkSpR');
+      const r=e.getBoundingClientRect(),left=s==='pages'?bkLay().side.pages==='l':s==='code'?bkLay().side.code==='l':s==='figkit'?bkLay().side.figkit==='l':s==='lib'?bkLay().side.lib==='l':s==='svgcase'?bkLay().side.svgcase==='l':s==='chat'?bkLay().side.chat==='l':s==='l';
+      const v=r.width>0&&!bkSmall&&!BL.lock&&(s!=='pages'&&s!=='code'&&s!=='figkit'&&s!=='lib'&&s!=='svgcase'&&s!=='chat'||!e.classList.contains('flt'));
       p.hidden=!v;
       if(!v)continue;
       p.style.left=(left?r.right:r.left)-4+'px';
@@ -30059,6 +30941,8 @@ function bkSmNew(){
   SM.w.lib=BL.w.lib;
   SM.side.svgcase=BL.side.svgcase;
   SM.w.svgcase=BL.w.svgcase;
+  SM.side.chat=BL.side.chat;
+  SM.w.chat=BL.w.chat;
   if(document.body.classList.contains('chat'))SM.shut=BK.slice()}
 // bkResize(): Small screen below 1100 px; auto-float transitions on width changes; windows clamped back into view
 function bkResize(){
@@ -30246,10 +31130,10 @@ function bkInit(){
     KI['bkV'+id]=LI.eye;
     return b}));
   for(const[n,f]of[['Zl','l'],['Zr','r']])$('mBk'+n).dataset.s=f;
-  for(const s of['l','r','pages','code','figkit','lib','svgcase']){
-    const p=$(s==='pages'?'mBkSpPages':s==='code'?'mBkSpCode':s==='figkit'?'mBkSpFg':s==='lib'?'mBkSpLib':s==='svgcase'?'mBkSpSc':s==='l'?'mBkSpL':'mBkSpR');
-    const c=()=>s==='pages'?$('mPs'):s==='code'?$('mCode'):s==='figkit'?$('mFg'):s==='lib'?$('mLib'):s==='svgcase'?$('mCase'):$(s==='l'?'mSideL':'mSide');
-    const left=()=>s==='pages'?bkLay().side.pages==='l':s==='code'?bkLay().side.code==='l':s==='figkit'?bkLay().side.figkit==='l':s==='lib'?bkLay().side.lib==='l':s==='svgcase'?bkLay().side.svgcase==='l':s==='l';
+  for(const s of['l','r','pages','code','figkit','lib','svgcase','chat']){
+    const p=$(s==='pages'?'mBkSpPages':s==='code'?'mBkSpCode':s==='figkit'?'mBkSpFg':s==='lib'?'mBkSpLib':s==='svgcase'?'mBkSpSc':s==='chat'?'mBkSpChat':s==='l'?'mBkSpL':'mBkSpR');
+    const c=()=>s==='pages'?$('mPs'):s==='code'?$('mCode'):s==='figkit'?$('mFg'):s==='lib'?$('mLib'):s==='svgcase'?$('mCase'):s==='chat'?$('mChat'):$(s==='l'?'mSideL':'mSide');
+    const left=()=>s==='pages'?bkLay().side.pages==='l':s==='code'?bkLay().side.code==='l':s==='figkit'?bkLay().side.figkit==='l':s==='lib'?bkLay().side.lib==='l':s==='svgcase'?bkLay().side.svgcase==='l':s==='chat'?bkLay().side.chat==='l':s==='l';
     const done=()=>{bkMine();bkSave()};
     p.onpointerdown=e=>{
       if(e.button)return;
@@ -30267,7 +31151,7 @@ function bkInit(){
         done()};
     };
     p.ondblclick=()=>{
-      bkWidth(s,s==='code'?300:s==='figkit'?336:s==='lib'?280:s==='svgcase'?348:BW0);
+      bkWidth(s,s==='code'||s==='chat'?300:s==='figkit'?336:s==='lib'?280:s==='svgcase'?348:BW0);
       done()};
     p.onkeydown=e=>{
       const d={ArrowLeft:-1,ArrowRight:1}[e.key];
@@ -30577,7 +31461,7 @@ fgNavBuild();
 fgNavTip();
 fgTplUI();fgCset(Gf.cc.value);hxS(Gf.fc,Gf.fc.value);hxS(Gf.bc,Gf.bc.value);fgPickSync();
 for(const x of $('mFg').querySelectorAll('.fgx'))x.append(Object.assign(el('button','fgr','Reset to defaults'),{hidden:true,title:'Put the options above back to their starting values'}));
-for(const t of['pointerdown','keydown'])addEventListener(t,e=>FG.hit=$('mFg').contains(e.target),true);
+for(const t of['pointerdown','keydown'])addEventListener(t,e=>FG.hit=e.target instanceof Node&&$('mFg').contains(e.target),true);
 $('mFg').addEventListener('toggle',e=>{const x=e.target;x.classList&&x.classList.contains('fgx')&&!x.closest('section').hidden&&fgLw('sgFkMore',x.closest('section').dataset.p,x.open)},true);
 $('mFg').addEventListener('click',e=>{const b=e.target.closest('.fgr');if(!b)return;for(const f of fgCh(b.parentNode)){f.type==='checkbox'?f.checked=f.defaultChecked:f.localName==='select'?f.value=([...f.options].find(o=>o.defaultSelected)||f.options[0]).value:f.value=f.defaultValue;
   for(const t of['input','change'])f.dispatchEvent(new Event(t,{bubbles:true}))}fgRq()});
@@ -30595,8 +31479,8 @@ $('mFg').addEventListener('keydown',e=>{
   e.stopPropagation();
   adjRs();
 },true);
-addEventListener('pointerdown',e=>{if(AD&&!$('mFg').contains(e.target)&&!$('mSelMenu').contains(e.target))adjEnd()},true);
-addEventListener('keydown',e=>{if(AD&&!$('mFg').contains(e.target)&&!/^(Shift|Control|Alt|Meta)$/.test(e.key))adjEnd()},true);
+addEventListener('pointerdown',e=>{if(AD&&(!(e.target instanceof Node)||!$('mFg').contains(e.target)&&!$('mSelMenu').contains(e.target)))adjEnd()},true);
+addEventListener('keydown',e=>{if(AD&&(!(e.target instanceof Node)||!$('mFg').contains(e.target))&&!/^(Shift|Control|Alt|Meta)$/.test(e.key))adjEnd()},true);
 // the curve editor: a press on a point drags it, elsewhere adds a point there; a double-click on a point removes it (the end points stay)
 $('mFgCv').onpointerdown=e=>{
   const S=e.currentTarget,j=+Gf.ach.value,a=adjCv(),p=lvPts(a[j]),u=cvAt(e);
@@ -34457,6 +35341,11 @@ addEventListener('keydown',e=>{const tg=e.target,inBox=tg&&(tg.isContentEditable
   const isBtn=!!(tg&&tg.getClientRects?.().length&&(tg.matches?.('button,a[href],summary,[role=button]')||(tg.tagName==='INPUT'&&/^(checkbox|radio|button|submit|color|range|file)$/.test(tg.type))));
   if(!c&&isBtn&&(K===' '||K==='Enter'))return;
   if(K===' '){space=true;e.preventDefault();return}
+  if(c&&kl==='c'&&!e.shiftKey&&!e.altKey){
+    const txSel=window.getSelection();
+    const selEl=txSel?.anchorNode&&(txSel.anchorNode.nodeType===1?txSel.anchorNode:txSel.anchorNode.parentElement);
+    if(txSel&&!txSel.isCollapsed&&txSel.toString()&&selEl&&selEl.closest('#mLog,#mCode,#mConn,dialog,.ed'))return;
+  }
   if(c&&kl==='o')f=A.open;
   else if(!root)return;
   else if(c)f={Backslash:!e.shiftKey&&!e.altKey&&A.split,BracketRight:e.shiftKey?A.top:A.up,BracketLeft:e.shiftKey?A.bot:A.dn,Digit0:fit,Numpad0:fit,Digit1:A.z100,Numpad1:A.z100,Equal:A.zin,NumpadAdd:A.zin,Minus:A.zout,NumpadSubtract:A.zout,Quote:A.grid,
@@ -34468,7 +35357,7 @@ addEventListener('keydown',e=>{const tg=e.target,inBox=tg&&(tg.isContentEditable
   if(f){c&&kl==='v'&&!e.shiftKey||e.preventDefault();stp(AN.get(f)||'');f()}});
 let pdn=0;addEventListener('pointerdown',()=>pdn=1,true);addEventListener('pointerup',()=>pdn=0,true);addEventListener('pointercancel',()=>pdn=0,true);
 document.addEventListener('visibilitychange',()=>{view.style.willChange=document.hidden?'auto':'';document.hidden||requestAnimationFrame(()=>{place();hud()})});
-document.addEventListener('selectstart',e=>{const t=e.target.nodeType===1?e.target:e.target.parentElement;if(!t||t.closest('input,textarea,select,[contenteditable],.ed,#mLog,#mCode')||dlgOpen())return;e.preventDefault();pdn||!root||A.all()});
+document.addEventListener('selectstart',e=>{const t=e.target.nodeType===1?e.target:e.target.parentElement;if(!t||t.closest('input,textarea,select,[contenteditable],.ed,#mLog,#mCode,#mConn')||dlgOpen())return;e.preventDefault();pdn||!root||A.all()});
 // ══ 63 Paste ════
 // SVG on the clipboard: image/svg+xml (some design apps), plain text starting with <svg or <?xml, or an inline <svg> copied from a web page
 // (text/html). The page must hold nothing but the drawing, so copying ordinary text that merely contains an icon pastes as before.
@@ -34484,13 +35373,15 @@ let pv=0,lastOut='';addEventListener('paste',e=>{if(e.target.closest&&e.target.c
 const opts={rulers:ls('sgRulers')!=='0',grid:ls('sgGrid')==='1',touch:ls('sgTouch')!=='0',auto:ls('sgAuto')!=='0'};
 function views(){document.body.classList.toggle('noR',!opts.rulers);grid();for(const o in opts)qa(o).classList.toggle('on',opts[o]);rulers();bars()}
 function toggle(o){opts[o]=!opts[o];ls('sg'+o[0].toUpperCase()+o.slice(1),opts[o]?1:0);views()}
+function favSync(d){
+  const l=$('favIcon')||document.querySelector('link[rel=icon]');
+  if(l)l.href=l.getAttribute('href').replace(/stroke='%23\w{6}'/,d?"stroke='%23e6e6e6'":"stroke='%231c1c1c'");
+}
 function setTheme(d){
   document.documentElement.dataset.theme=d?'dark':'light';
-  const l=document.querySelector('link[rel=icon]');
-  l.href=l.getAttribute('href').replace(/%23\w{6}/,d?'%23e6e6e6':'%231c1c1c');
   RC=null;
   const sys=!ls('sgTheme');
-  qa('theme').title=LNG==='zh'?`主题：${d?'深色':'浅色'}${sys?'（跟随系统）':''}。点击切换为${d?'浅色':'深色'}界面`:`Theme: ${d?'dark':'light'}${sys?'':', as the system'}. Click for the ${d?'light':'dark'} interface`;
+  qa('theme').title=LNG==='zh'?`主题：${d?'深色':'浅色'}${sys?'（跟随系统）':''}。点击切换为${d?'浅色':'深色'}界面`:`Theme: ${d?'dark':'light'}${sys?', as the system':''}. Click for the ${d?'light':'dark'} interface`;
   rulers();
   if(typeof svgcThemeSync==='function')svgcThemeSync(d);
 }
@@ -34499,7 +35390,12 @@ function thFade(f){
   if(!document.startViewTransition||document.hidden||matchMedia('(prefers-reduced-motion:reduce)').matches)return f();
   document.startViewTransition(f);
 }
-const SD=matchMedia('(prefers-color-scheme:dark)');SD.addEventListener('change',e=>ls('sgTheme')||thFade(()=>setTheme(e.matches)));
+const SD=matchMedia('(prefers-color-scheme:dark)');
+SD.addEventListener('change',e=>{
+  favSync(e.matches);
+  if(!ls('sgTheme'))thFade(()=>setTheme(e.matches));
+});
+favSync(SD.matches);
 setTheme(document.documentElement.dataset.theme==='dark');
 // Static class marks and delegated focus-visible/checked state replace CSS :has() (any :has() rule triggers O(N^2) sibling walks in Chromium on large SVG moves).
 for(const i of document.querySelectorAll('.f>input[type=number]'))i.parentNode.classList.add('nf');

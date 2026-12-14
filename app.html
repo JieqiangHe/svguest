@@ -27005,7 +27005,8 @@ async function probe(p){const R=PV(p),{key}=cfg(p),s=KT[p]={s:'wa'},cur=()=>cfg(
 // Zero network requests at startup or panel open; requests fire only when the user sends a chat turn with svgcase on
 // (or clicks Test in Models and keys). Only icon search queries and render specs leave the browser; user canvas artwork never does.
 const SCM_DEF_URL='https://svgcase.svguest.online/mcp'; // default remote Streamable HTTP MCP endpoint
-const SCM_TIMEOUT=4500; // per-request HTTP timeout (ms) before circuit breaker falls back to iframe bridge
+const SCM_TIMEOUT=8000; // per-request HTTP timeout (ms) before circuit breaker falls back to iframe bridge
+const SCM_BATCH_TIMEOUT=15000; // multi-icon JSON-RPC batch HTTP timeout (ms) for cold edge nodes
 const SCM_COOLDOWN=60000; // circuit-breaker cooldown (ms) before retrying remote HTTP endpoint
 const SCM_MAX_ROUNDS=4; // max tool-calling rounds per chat turn
 const SCM_MAX_CALLS=12; // max individual MCP tool calls per chat turn
@@ -27156,7 +27157,7 @@ async function scmRpcIframe(payload,signal){
       SCM.pending.delete(reqId);
       if(signal)signal.removeEventListener('abort',onAb);
       no(Error('svgcase iframe MCP timed out'));
-    },8000);
+    },Array.isArray(payload)?SCM_BATCH_TIMEOUT:10000);
     SCM.pending.set(reqId,{
       tm,
       ok:v=>{
@@ -27181,7 +27182,7 @@ async function scmRpc(payload,signal){
   let httpErr=null;
   if(Date.now()>=SCM.remoteDownUntil){
     const C=new AbortController();
-    const tm=setTimeout(()=>C.abort(),SCM_TIMEOUT);
+    const tm=setTimeout(()=>C.abort(),Array.isArray(payload)?SCM_BATCH_TIMEOUT:SCM_TIMEOUT);
     const onAb=()=>C.abort();
     if(signal)signal.addEventListener('abort',onAb,{once:true});
     try{

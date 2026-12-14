@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- svguest v1.20.4 © 2026 Jieqiang He, GPL-3.0-or-later -->
+<!-- svguest v1.20.5 © 2026 Jieqiang He, GPL-3.0-or-later -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -713,7 +713,7 @@ kbd{font:11px ui-monospace,monospace;padding:0 4px;border:1px solid var(--line);
 #mDk button{position:relative;flex:none;width:22px;padding:5px 0 6px;display:flex;flex-direction:column;align-items:center;gap:3px;border:0;border-radius:2.5px;background:transparent;color:var(--h4);font-size:10.5px;line-height:1.1;transition:background-color .1s,color .1s}
 #mDk button:hover{background-image:none;background:var(--btnh);color:var(--fg)}
 #mDk button.on,#mDk button.on:hover{background:var(--on);background-image:none;color:var(--onac);font-weight:600;box-shadow:inset 0 0 0 1px var(--onb)}
-#mDk button.pin::after{content:"";position:absolute;top:2.5px;right:2.5px;width:4px;height:4px;border-radius:50%;background:var(--onb)}.sm #mDk button.pin::after{display:none}
+#mDk button.pin::after{content:"";position:absolute;top:2.5px;right:2.5px;width:4px;height:4px;border-radius:50%;background:var(--onb)}.ph #mDk button.pin::after{display:none}
 #mDk button:focus{outline:none}#mDk button:focus-visible{box-shadow:inset 0 0 0 1.5px var(--onb)}
 #mDk button span{writing-mode:vertical-rl;letter-spacing:.02em;white-space:nowrap}#mDk button svg{width:13px;height:13px;flex:none;fill:none;stroke:currentColor;stroke-width:1.35;stroke-linecap:round;stroke-linejoin:round}
 #mGc:hover,#mBk:hover{background-image:linear-gradient(var(--btnh),var(--btnh));color:var(--fg)}
@@ -794,17 +794,16 @@ kbd{font:11px ui-monospace,monospace;padding:0 4px;border:1px solid var(--line);
 /* the composable layout: sections dock in #mSide (right) or #mSideL (left), or float as .blkw windows; Layers and SVG Chat float as .flt; the grid's columns come from bkGrid */
 #mSideL{min-height:0;overflow:auto;padding:0 8px 8px;background:var(--side);border-right:1px solid var(--line);scrollbar-width:thin;scrollbar-color:var(--sbt) transparent}
 :is(#mSide,#mSideL).e0,.noP :is(#mSide,#mSideL){display:none}:is(#mSide,#mSideL).noph{padding-top:6px}
-body.ph #mSide:not(.e0){position:fixed;right:30px;bottom:24px;z-index:25;width:min(248px,calc(100vw - 78px));box-shadow:var(--shm)}
-body.ph.noP:not(.smc) #mSide{display:none}
-body.smc #mSide{display:flex;flex-direction:column;padding-bottom:0}body.smc #mSide>#mChat{flex:1;min-height:520px;margin:0 -8px;border-left:0;border-top:1px solid var(--h4b)}body.smc #mSide>section{flex:none}body.noP.smc #mSide>:not(#mChat){display:none}
+body.ph :is(#mSide:not(.e0),#mLay:not(.flt),#mCode:not(.flt),#mFg:not(.flt),#mLib:not(.flt),#mCase:not(.flt),#mChat:not(.flt)){position:fixed;right:30px;bottom:24px;z-index:25;max-width:calc(100vw - 78px);box-shadow:var(--shm)}
+body.ph .bksp{z-index:26}
 #mLay.bkl,#mChat.bkl,#mCode.bkl,#mFg.bkl,#mLib.bkl,#mCase.bkl{border-left:0;border-right:1px solid var(--line)}
 :is(#mSide,#mSideL)>section{position:relative}
 .grip{position:absolute;left:0;top:0;width:8.6px;height:30px;padding:0;display:grid;place-items:center;border:0;border-radius:0;background:none!important;color:var(--t3);opacity:.45;cursor:grab;touch-action:none}.grip svg{width:4.6px;height:7.6px;fill:currentColor;stroke:none}body:not(.bkLk,.sm) :is(#mSide,#mSideL)>section>h4{padding-left:5px}
 .grip:hover,.grip.pk,.grip:focus-visible{opacity:1;color:var(--fg)}.grip:focus{outline:none}.grip:focus-visible,.grip.pk{box-shadow:inset 0 0 0 1.5px var(--onb)}
-:is(.blkw>header,#mLay>header,#mCode>header,#mFg>header,#mLib>header,#mCase>header,#mChH,#mPs>header)>.grip{position:static;flex:none;width:10px;height:24px;margin:0;border-radius:4px;cursor:move}#mLay>header>.grip,#mCode>header>.grip,#mFg>header>.grip,#mLib>header>.grip,#mCase>header>.grip,#mChH>.grip{cursor:grab}#mLay.flt>header>.grip,#mCode.flt>header>.grip,#mFg.flt>header>.grip,#mLib.flt>header>.grip,#mCase.flt>header>.grip,#mChat.flt>#mChH>.grip{cursor:move}#mLay>header>.grip,#mCode>header>.grip,#mFg>header>.grip,#mLib>header>.grip,#mCase>header>.grip,#mChH>.grip{margin-right:-1px}body:not(.bkLk,.sm) #mLay>header,body:not(.bkLk,.sm) #mCode>header,body:not(.bkLk,.sm) #mFg>header,body:not(.bkLk,.sm) #mLib>header,body:not(.bkLk,.sm) #mCase>header{padding-left:0}
+:is(.blkw>header,#mLay>header,#mCode>header,#mFg>header,#mLib>header,#mCase>header,#mChH,#mPs>header)>.grip{position:static;flex:none;width:10px;height:24px;margin:0;border-radius:4px;cursor:move}#mLay>header>.grip,#mCode>header>.grip,#mFg>header>.grip,#mLib>header>.grip,#mCase>header>.grip,#mChH>.grip{cursor:grab}#mLay.flt>header>.grip,#mCode.flt>header>.grip,#mFg.flt>header>.grip,#mLib.flt>header>.grip,#mCase.flt>header>.grip,#mChat.flt>#mChH>.grip{cursor:move}#mLay>header>.grip,#mCode>header>.grip,#mFg>header>.grip,#mLib>header>.grip,#mCase>header>.grip,#mChH>.grip{margin-right:-1px}body:not(.bkLk,.ph) #mLay>header,body:not(.bkLk,.ph) #mCode>header,body:not(.bkLk,.ph) #mFg>header,body:not(.bkLk,.ph) #mLib>header,body:not(.bkLk,.ph) #mCase>header{padding-left:0}
 .fb,.pb,#mLay header :is(.fb,.pb),#mCode header :is(.fb,.pb),#mFg header :is(.fb,.pb),#mLib header :is(.fb,.pb),#mCase header :is(.fb,.pb){flex:none;width:22px;height:22px;padding:0;display:grid;place-items:center;border:0;border-radius:6px;background:none;color:var(--h4)}.fb:hover,.pb:hover,#mLay header :is(.fb,.pb):hover,#mCode header :is(.fb,.pb):hover,#mFg header :is(.fb,.pb):hover,#mLib header :is(.fb,.pb):hover,#mCase header :is(.fb,.pb):hover{background:var(--btnh);background-image:none;color:var(--fg)}.fb svg,.pb svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.3;stroke-linejoin:round;stroke-linecap:round}.pb svg{transform:rotate(35deg);transition:transform .12s}.pb.on svg{transform:none}.pb.on .pf{fill:currentColor;fill-opacity:.28}.fb.on,.fb.on:hover,.pb.on,.pb.on:hover,#mLay header :is(.fb,.pb).on,#mCode header :is(.fb,.pb).on,#mFg header :is(.fb,.pb).on,#mLib header :is(.fb,.pb).on,#mCase header :is(.fb,.pb).on{background:var(--on);background-image:none;color:var(--onb)}
 :is(#mSide,#mSideL)>section>h4 .fb{margin-left:auto}:is(#mSide,#mSideL)>section>h4.hfb::after{margin-left:4px}#mLay.flt .fb,#mChat.flt .fb,#mCode.flt .fb,#mFg.flt .fb,#mLib.flt .fb,#mCase.flt .fb{width:26px;height:24px}
-.bkLk .grip,.bkLk .fb,.bkLk .pb,.bkLk .blkw .wx,.sm .grip,.sm .fb,.sm .pb,.flt .pb{display:none!important}
+.bkLk .grip,.bkLk .fb,.bkLk .pb,.bkLk .blkw .wx,.ph .grip,.ph .fb,.ph .pb,.sm :is(#mSide,#mSideL) :is(.grip,.fb),.flt .pb{display:none!important}
 /* the windows of floating sections */
 .blkw{min-width:200px;max-width:480px;resize:horizontal;box-shadow:var(--shm),0 18px 48px -12px #00000059;transition:opacity .12s,visibility 0s}.blkw.wbk{box-shadow:var(--sh)}
 .blkw>header{padding-left:0}.bkLk .blkw>header{padding-left:12px}.blkw>header>button:last-child{margin-left:0}.blkw>header .fb{width:26px;height:24px;margin-left:auto}.blkw>header .au{font-size:11px;color:var(--t3)}
@@ -815,10 +814,11 @@ body.smc #mSide{display:flex;flex-direction:column;padding-bottom:0}body.smc #mS
 /* Layers, SVG Code, FigKit, Library, svgcase and SVG Chat floating */
 #mLay.flt,#mChat.flt,#mPs.flt,#mCode.flt,#mFg.flt,#mLib.flt,#mCase.flt{position:fixed;z-index:16;border:0;border-radius:10px;overflow:hidden;resize:both;box-shadow:var(--shm),0 18px 48px -12px #00000059;transition:opacity .12s}#mLay.flt{min-width:min(200px,calc(100vw - 46px));min-height:160px}#mCode.flt{min-width:min(260px,calc(100vw - 46px));min-height:240px}#mFg.flt{min-width:min(300px,calc(100vw - 46px));min-height:360px;max-width:calc(100vw - 16px);max-height:calc(100vh - 16px)}#mLib.flt{min-width:min(240px,calc(100vw - 46px));min-height:280px;max-width:calc(100vw - 16px);max-height:calc(100vh - 16px)}#mCase.flt{min-width:min(320px,calc(100vw - 46px));min-height:300px;max-width:calc(100vw - 16px);max-height:calc(100vh - 16px);resize:none}#mChat.flt{min-width:min(280px,calc(100vw - 46px));min-height:360px;max-width:calc(100vw - 16px);max-height:calc(100vh - 16px)}
 #mLay.flt>header,#mChat.flt>#mChH,#mPs.flt>header,#mCode.flt>header,#mFg.flt>header,#mLib.flt>header,#mCase.flt>header{background:var(--bar);cursor:move;touch-action:none;user-select:none;-webkit-user-select:none}:is(#mLay,#mChat,#mPs,#mCode,#mFg,#mLib,#mCase).flt.wbk{box-shadow:var(--sh)}:is(#mLay,#mChat,#mPs,#mCode,#mFg,#mLib,#mCase).flt.wbk>:is(header,#mChH){background:var(--side)}:is(#mLay,#mChat,#mPs,#mCode,#mFg,#mLib,#mCase).zm{resize:none}
+.flt-rz-l{display:none}:is(#mLay,#mChat,#mPs,#mCode,#mFg,#mLib,#mCase).flt:not(.zm)>.flt-rz-l,.blkw:not(.shut)>.flt-rz-l{display:block;position:absolute;left:0;top:0;bottom:0;width:6px;z-index:6;cursor:ew-resize;touch-action:none}.flt-rz-l::after{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--onb);opacity:0;transition:opacity .12s;pointer-events:none}.flt-rz-l:hover::after,.flt-rz-l.on::after{opacity:1}
 /* while the canvas is dragged the windows fade and let the pointer through */
 body.bkcd :is(.blkw,#mLay.flt,#mChat.flt,#mPs.flt,#mCode.flt,#mFg.flt,#mLib.flt,#mCase.flt){opacity:.25;pointer-events:none}
 /* dragging */
-body.bkDr,body.bkMv{user-select:none;-webkit-user-select:none}body.bkDr *{cursor:grabbing!important}body.bkMv *{cursor:move!important}
+body.bkDr,body.bkMv,body.bkSp{user-select:none;-webkit-user-select:none}body.bkDr *{cursor:grabbing!important}body.bkMv *{cursor:move!important}body.bkSp *{cursor:col-resize!important}
 .bkDr :is(#mSide,#mSideL)>section::after{content:"";position:absolute;inset:0}.bkSrc{opacity:.55}
 #mBkGh{position:fixed;z-index:45;display:flex;flex-direction:column;padding:0 8px 8px;border-radius:8px;background:var(--side);box-shadow:var(--shm);opacity:.92;pointer-events:none}#mBkGh b{display:flex;align-items:center;gap:7px;height:30px;font-size:12px;color:var(--fg)}#mBkGh svg{width:7px;height:12px;fill:var(--t3)}#mBkGh i{height:8px;border-radius:3px;background:var(--btnh)}
 #mBkIn{position:fixed;z-index:45;background:var(--onb);pointer-events:none}#mBkIn[hidden],.bkz[hidden],.bksn[hidden],.bksp[hidden]{display:none}#mBkIn:not(.v)::before,#mBkIn:not(.v)::after{content:"";position:absolute;top:-3px;width:8px;height:8px;border:2px solid var(--onb);border-radius:50%;background:var(--side)}#mBkIn::before{left:-8px}#mBkIn::after{right:-8px}
@@ -827,7 +827,7 @@ body.bkDr,body.bkMv{user-select:none;-webkit-user-select:none}body.bkDr *{cursor
 .bksp{position:fixed;z-index:5;width:9px;cursor:col-resize;touch-action:none}.bksp::after{content:"";position:absolute;left:3px;top:0;bottom:0;width:3px;background:var(--onb);opacity:0;transition:opacity .12s}.bksp:hover::after,.bksp.on::after,.bksp:focus-visible::after{opacity:1}.bksp:focus{outline:none}
 #mBkSm{flex:none;font-size:11px;color:var(--t3);cursor:pointer}#mBkSm:hover{color:var(--fg)}
 @media(pointer:coarse){.grip{opacity:.6}}
-@media(prefers-reduced-motion:reduce){.blkw,.blkw.na,.bksp::after,#mDk button,#mGrip::after,.pb svg,#mLay.flt,#mChat.flt,#mPs.flt,#mCode.flt,#mFg.flt,#mLib.flt,#mCase.flt{transition:none}}
+@media(prefers-reduced-motion:reduce){.blkw,.blkw.na,.bksp::after,.flt-rz-l::after,#mDk button,#mGrip::after,.pb svg,#mLay.flt,#mChat.flt,#mPs.flt,#mCode.flt,#mFg.flt,#mLib.flt,#mCase.flt{transition:none}}
 /* the What's new hero of v1.8: a canvas, a docked column and a floating window snapped beside it */
 #mWnG.ly{display:block;position:relative;height:104px;border-radius:7px;background:var(--view);overflow:hidden}#mWnG.ly>*{position:absolute;border-radius:4px}
 #mWnG.pgs{display:block;height:96px;border-radius:7px;overflow:hidden;background:var(--view)}#mWnG.pgs>svg{display:block;width:100%;height:100%}
@@ -1221,7 +1221,7 @@ body.bkDr,body.bkMv{user-select:none;-webkit-user-select:none}body.bkDr *{cursor
 /* ══ 38 SVG Chat panel ══ */
 #mChat{display:none;flex-direction:column;overflow:hidden;background:var(--side);border-left:1px solid var(--line)}.chat #mChat{display:flex}#mChat [hidden]{display:none!important}
 #mChat .chg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round}#mChat .ib{flex:none;width:26px;height:26px;padding:0;display:grid;place-items:center;border-color:transparent;background:transparent;color:var(--h4)}#mChat .ib:hover{background:var(--btnh);color:var(--fg)}
-#mChH{position:relative;flex:none;display:flex;align-items:center;gap:4px;height:36px;padding:0 4px 0 8px;background:var(--side);border-bottom:1px solid var(--h4b);user-select:none;-webkit-user-select:none}body:not(.bkLk,.sm) #mChH{padding-left:2px}body:not(.bkLk,.sm) #mChat:not(.flt)>#mChH{cursor:grab}body:not(.bkLk,.sm) #mChat:not(.flt)>#mChH button{cursor:pointer}#mChat.flt:not(.wbk)>#mChH{background:var(--bar);border-bottom-color:var(--line)}#mChat.flt.wbk>#mChH b{color:var(--t3)}#mChH .ch-ico{flex:none;width:14px;height:14px;display:block;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;color:var(--h4)}#mChH b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12.5px;font-weight:600;letter-spacing:-.01em;color:var(--fg)}#mChX.ib{width:24px;height:24px;border-radius:6px}#mChBar{position:relative;z-index:3;flex:none;display:flex;align-items:center;gap:4px;height:30px;padding:3px 6px;border-bottom:1px solid var(--line);background:var(--bar)}#mChD{position:static;flex:1;min-width:0}#mChT{width:100%;height:24px;padding:0 7px;display:flex;align-items:center;gap:5px;border:1px solid transparent;border-radius:5px;background:transparent;color:var(--fg);font-size:11.5px;font-weight:500;text-align:left}#mChTn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#mChTc{flex:none;padding:0 4px;border-radius:4px;background:var(--btnh);color:var(--t3);font-style:normal;font-size:10px;line-height:15px;font-variant-numeric:tabular-nums}#mChTc:empty{display:none}#mChT::after{content:'';flex:none;width:7px;height:4px;background:var(--t3);clip-path:polygon(0 0,100% 0,50% 100%)}#mChT:hover,#mChD.open>#mChT{background:var(--btnh);background-image:none;border-color:var(--btnb)}#mChN{flex:none;height:24px;padding:0 7px;display:inline-flex;align-items:center;gap:4px;border:1px solid var(--btnb);border-radius:5px;background:var(--btn);color:var(--fg);font-size:11px;font-weight:500}#mChN:hover:not(:disabled){background:var(--btnh);background-image:none}#mChN .chg{width:12px;height:12px;stroke-width:1.6}#mChL{left:6px;right:6px;top:calc(100% + 2px);width:auto;max-height:55vh;overflow:auto}#mChL .ci{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:0 2px;padding:4px 6px;border-radius:6px;cursor:pointer}#mChL .ci:hover{background:var(--btnh)}#mChL .ci.on{background:var(--on);color:var(--onfg)}#mChL .ci.on small{color:inherit;opacity:.65}[data-theme=dark] #mChL .ci.on{background:#26344d;color:var(--fg)}[data-theme=dark] #mChL .ci.on small{color:var(--h4);opacity:1}#mChL .ci b{grid-column:1;grid-row:1;text-align:left;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#mChL .ci small{grid-column:1;grid-row:2;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--h4);font-size:11px}#mChL .ci button{grid-row:1/3;display:block;width:auto;min-width:0;padding:1px 5px;border:0;background:transparent;opacity:0}#mChL .ci [data-x=r]{grid-column:2}#mChL .ci [data-x=d]{grid-column:3}#mChL .ci:hover button{opacity:.75}#mChL .ci button:hover{opacity:1;background:var(--btn)}#mChL .ci input{min-width:0}#mChL .tm{padding:4px 6px;color:var(--h4)}#mChL hr{border:0;border-top:1px solid var(--line);margin:4px 2px}#mChL>button{display:block;width:100%;padding:4px 6px;border:0;background:transparent;text-align:left;color:var(--h4)}#mChL>button:hover{background:var(--btnh);color:var(--fg)}
+#mChH{position:relative;flex:none;display:flex;align-items:center;gap:4px;height:36px;padding:0 4px 0 8px;background:var(--side);border-bottom:1px solid var(--h4b);user-select:none;-webkit-user-select:none}body:not(.bkLk,.ph) #mChH{padding-left:2px}body:not(.bkLk,.ph) #mChat:not(.flt)>#mChH{cursor:grab}body:not(.bkLk,.ph) #mChat:not(.flt)>#mChH button{cursor:pointer}#mChat.flt:not(.wbk)>#mChH{background:var(--bar);border-bottom-color:var(--line)}#mChat.flt.wbk>#mChH b{color:var(--t3)}#mChH .ch-ico{flex:none;width:14px;height:14px;display:block;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;color:var(--h4)}#mChH b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12.5px;font-weight:600;letter-spacing:-.01em;color:var(--fg)}#mChX.ib{width:24px;height:24px;border-radius:6px}#mChBar{position:relative;z-index:3;flex:none;display:flex;align-items:center;gap:4px;height:30px;padding:3px 6px;border-bottom:1px solid var(--line);background:var(--bar)}#mChD{position:static;flex:1;min-width:0}#mChT{width:100%;height:24px;padding:0 7px;display:flex;align-items:center;gap:5px;border:1px solid transparent;border-radius:5px;background:transparent;color:var(--fg);font-size:11.5px;font-weight:500;text-align:left}#mChTn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#mChTc{flex:none;padding:0 4px;border-radius:4px;background:var(--btnh);color:var(--t3);font-style:normal;font-size:10px;line-height:15px;font-variant-numeric:tabular-nums}#mChTc:empty{display:none}#mChT::after{content:'';flex:none;width:7px;height:4px;background:var(--t3);clip-path:polygon(0 0,100% 0,50% 100%)}#mChT:hover,#mChD.open>#mChT{background:var(--btnh);background-image:none;border-color:var(--btnb)}#mChN{flex:none;height:24px;padding:0 7px;display:inline-flex;align-items:center;gap:4px;border:1px solid var(--btnb);border-radius:5px;background:var(--btn);color:var(--fg);font-size:11px;font-weight:500}#mChN:hover:not(:disabled){background:var(--btnh);background-image:none}#mChN .chg{width:12px;height:12px;stroke-width:1.6}#mChL{left:6px;right:6px;top:calc(100% + 2px);width:auto;max-height:55vh;overflow:auto}#mChL .ci{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:0 2px;padding:4px 6px;border-radius:6px;cursor:pointer}#mChL .ci:hover{background:var(--btnh)}#mChL .ci.on{background:var(--on);color:var(--onfg)}#mChL .ci.on small{color:inherit;opacity:.65}[data-theme=dark] #mChL .ci.on{background:#26344d;color:var(--fg)}[data-theme=dark] #mChL .ci.on small{color:var(--h4);opacity:1}#mChL .ci b{grid-column:1;grid-row:1;text-align:left;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#mChL .ci small{grid-column:1;grid-row:2;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--h4);font-size:11px}#mChL .ci button{grid-row:1/3;display:block;width:auto;min-width:0;padding:1px 5px;border:0;background:transparent;opacity:0}#mChL .ci [data-x=r]{grid-column:2}#mChL .ci [data-x=d]{grid-column:3}#mChL .ci:hover button{opacity:.75}#mChL .ci button:hover{opacity:1;background:var(--btn)}#mChL .ci input{min-width:0}#mChL .tm{padding:4px 6px;color:var(--h4)}#mChL hr{border:0;border-top:1px solid var(--line);margin:4px 2px}#mChL>button{display:block;width:100%;padding:4px 6px;border:0;background:transparent;text-align:left;color:var(--h4)}#mChL>button:hover{background:var(--btnh);color:var(--fg)}
 #mCb{position:relative;flex:1;min-height:0;display:flex;flex-direction:column}
 #mSetup{margin:10px 10px 0;padding:10px;border-radius:8px;background:var(--btn);box-shadow:inset 0 0 0 1px var(--btnb)}#mSetup p{margin:0 0 8px;color:var(--h4);line-height:1.45}#mSetup div{display:flex;flex-wrap:wrap;gap:4px}#mSetup button:first-child{border-color:transparent;background:var(--fg);color:var(--side)}
 #mLog{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:12px;padding:10px;-webkit-user-select:text;user-select:text}#mLog button,#mLog summary,#mLog .ai-pv,#mLog .ai-sc-warn{-webkit-user-select:none;user-select:none}#mLog>div{overflow-wrap:anywhere;white-space:pre-wrap}#mLog>.u{align-self:flex-end;max-width:88%;padding:6px 10px;border-radius:8px;background:var(--btn);box-shadow:inset 0 0 0 1px var(--h4b)}#mLog>.a{line-height:1.55}#mLog>.a.er{padding:6px 9px;border-radius:8px;background:var(--erb);box-shadow:inset 0 0 0 1px var(--btnb)}#mLog>.a.er>.tx{color:var(--er)}#mLog .tm{opacity:.6}
@@ -1317,9 +1317,9 @@ body.bkDr,body.bkMv{user-select:none;-webkit-user-select:none}body.bkDr *{cursor
 :root[data-theme=dark] #mFg.flt:not(.wbk){box-shadow:var(--shm),0 22px 54px -14px #00000080}
 #mFg>header{position:static;flex:none;display:flex;align-items:center;height:36px;margin:0;padding:0 4px 0 8px;gap:4px;background:var(--side);border-bottom:1px solid var(--h4b);user-select:none;-webkit-user-select:none}
 #mFg.flt:not(.wbk)>header{background:var(--bar);border-bottom-color:var(--line)}
-body:not(.bkLk,.sm) #mFg>header{padding-left:2px}
-body:not(.bkLk,.sm) #mFg:not(.flt)>header{cursor:grab}
-body:not(.bkLk,.sm) #mFg:not(.flt)>header :is(button,select){cursor:pointer}
+body:not(.bkLk,.ph) #mFg>header{padding-left:2px}
+body:not(.bkLk,.ph) #mFg:not(.flt)>header{cursor:grab}
+body:not(.bkLk,.ph) #mFg:not(.flt)>header :is(button,select){cursor:pointer}
 #mFg.flt.wbk>header b{color:var(--t3)}
 #mFgMg{display:flex;flex-direction:column;gap:7px}
 #mFg>header b{margin-right:2px;font-size:12.5px;font-weight:600;letter-spacing:-.01em;color:var(--fg);white-space:nowrap}
@@ -1460,9 +1460,9 @@ body:not(.bkLk,.sm) #mFg:not(.flt)>header :is(button,select){cursor:pointer}
 :root[data-theme=dark] #mLib.flt:not(.wbk){box-shadow:var(--shm),0 22px 54px -14px #00000080}
 #mLib>header{position:static;flex:none;display:flex;align-items:center;gap:4px;height:36px;padding:0 4px 0 8px;background:var(--side);border-bottom:1px solid var(--h4b);user-select:none;-webkit-user-select:none}
 #mLib.flt:not(.wbk)>header{background:var(--bar);border-bottom-color:var(--line)}
-body:not(.bkLk,.sm) #mLib>header{padding-left:2px}
-body:not(.bkLk,.sm) #mLib:not(.flt)>header{cursor:grab}
-body:not(.bkLk,.sm) #mLib:not(.flt)>header button{cursor:pointer}
+body:not(.bkLk,.ph) #mLib>header{padding-left:2px}
+body:not(.bkLk,.ph) #mLib:not(.flt)>header{cursor:grab}
+body:not(.bkLk,.ph) #mLib:not(.flt)>header button{cursor:pointer}
 #mLib.flt.wbk>header b{color:var(--t3)}
 #mLib>header .lb-ico{flex:none;width:14px;height:14px;display:block;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;color:var(--h4)}
 #mLib>header b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12.5px;font-weight:600;letter-spacing:-.01em;color:var(--fg)}
@@ -1494,9 +1494,9 @@ body:not(.bkLk,.sm) #mLib:not(.flt)>header button{cursor:pointer}
 body.bkDr #mCase iframe,body.bkMv #mCase iframe,body.bkSp #mCase iframe,#mCase.sc-drag iframe{pointer-events:none}
 #mCase>header{position:static;flex:none;display:flex;align-items:center;height:36px;margin:0;padding:0 4px 0 8px;gap:4px;background:var(--side);border-bottom:1px solid var(--h4b);user-select:none;-webkit-user-select:none}
 #mCase.flt:not(.wbk)>header{background:var(--bar);border-bottom-color:var(--line)}
-body:not(.bkLk,.sm) #mCase>header{padding-left:2px}
-body:not(.bkLk,.sm) #mCase:not(.flt)>header{cursor:grab}
-body:not(.bkLk,.sm) #mCase:not(.flt)>header :is(button,a){cursor:pointer}
+body:not(.bkLk,.ph) #mCase>header{padding-left:2px}
+body:not(.bkLk,.ph) #mCase:not(.flt)>header{cursor:grab}
+body:not(.bkLk,.ph) #mCase:not(.flt)>header :is(button,a){cursor:pointer}
 #mCase.flt.wbk>header b{color:var(--t3)}
 #mCase>header .sc-ico{flex:none;width:14px;height:14px;display:block;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;color:var(--h4)}
 #mCase>header b{margin-right:0;font-size:12.5px;font-weight:600;letter-spacing:-.01em;color:var(--fg);white-space:nowrap}
@@ -1579,7 +1579,7 @@ select.sel-open{border-color:var(--onb);background-image:var(--sel-chu)}
 <!-- ══ 55 Menus ══ -->
 <div id="mBar">
 <div id="mMenuBar">
-<span id="mBrand" title="svguest v1.20.4"><svg viewBox="11 21 863 195" role="img" aria-label="svguest"><g fill="none" stroke="currentColor"><path d="M29 85.86L113 36.14M127 36.14L211 85.86" stroke-width="12"/><path d="M15 83h14v14H15zM113 25h14v14h-14zM211 83h14v14h-14z" stroke-width="9"/><path d="M98 111V101Q98 95 104 95H136Q142 95 142 101V111" stroke-width="10.5"/><rect x="44" y="111" width="152" height="100" rx="5" stroke-width="10.5"/></g><path fill="currentColor" d="M367.9 151.9Q367.9 164.4 357.7 171.5Q347.5 178.6 329.4 178.6Q311.7 178.6 302.3 173Q292.8 167.4 289.7 155.5L309.4 152.6Q311 158.7 315.1 161.3Q319.2 163.8 329.4 163.8Q338.8 163.8 343.1 161.4Q347.4 159 347.4 153.9Q347.4 149.8 343.9 147.4Q340.5 144.9 332.2 143.3Q313.3 139.5 306.7 136.3Q300.1 133.1 296.6 128Q293.1 122.8 293.1 115.4Q293.1 103 302.7 96.1Q312.2 89.3 329.6 89.3Q344.9 89.3 354.3 95.2Q363.6 101.2 365.9 112.5L346.1 114.6Q345.2 109.3 341.4 106.7Q337.7 104.1 329.6 104.1Q321.6 104.1 317.6 106.2Q313.7 108.2 313.7 113Q313.7 116.7 316.7 118.9Q319.8 121.1 327 122.5Q337.1 124.6 345 126.8Q352.8 129 357.5 132Q362.3 135 365.1 139.7Q367.9 144.5 367.9 151.9ZM428.7 177H401.9L371.2 90.9H394.8L409.8 139.1Q411 143 415.5 158.9Q416.3 155.7 418.7 147.5Q421.2 139.3 437 90.9H460.4ZM504.5 211.5Q488.7 211.5 479.1 205.5Q469.5 199.5 467.3 188.4L489.7 185.7Q490.9 190.9 494.8 193.9Q498.7 196.8 505.1 196.8Q514.4 196.8 518.7 191.1Q523 185.4 523 174.1V169.5L523.1 161H523Q515.6 176.8 495.3 176.8Q480.3 176.8 472 165.5Q463.7 154.3 463.7 133.3Q463.7 112.2 472.2 100.7Q480.8 89.3 497 89.3Q515.8 89.3 523 104.8H523.4Q523.4 102 523.7 97.2Q524.1 92.4 524.5 90.9H545.7Q545.2 99.5 545.2 110.8V174.4Q545.2 192.7 534.8 202.1Q524.3 211.5 504.5 211.5ZM523.1 132.8Q523.1 119.5 518.4 112.1Q513.7 104.6 504.9 104.6Q487 104.6 487 133.3Q487 161.3 504.8 161.3Q513.7 161.3 518.4 153.9Q523.1 146.5 523.1 132.8ZM584.9 90.9V139.2Q584.9 161.9 600.2 161.9Q608.3 161.9 613.3 154.9Q618.3 148 618.3 137.1V90.9H640.6V157.8Q640.6 168.7 641.3 177H619.9Q619 165.5 619 159.9H618.6Q614.1 169.7 607.2 174.1Q600.4 178.6 590.9 178.6Q577.2 178.6 569.9 170.2Q562.6 161.8 562.6 145.6V90.9ZM694.5 178.6Q675.1 178.6 664.7 167.1Q654.3 155.6 654.3 133.6Q654.3 112.3 664.9 100.8Q675.4 89.3 694.8 89.3Q713.4 89.3 723.2 101.6Q732.9 113.9 732.9 137.6V138.3H677.7Q677.7 150.8 682.4 157.2Q687.1 163.6 695.6 163.6Q707.5 163.6 710.6 153.4L731.7 155.2Q722.5 178.6 694.5 178.6ZM694.5 103.4Q686.7 103.4 682.4 108.9Q678.1 114.4 677.9 124.3H711.3Q710.7 113.8 706.3 108.6Q701.9 103.4 694.5 103.4ZM818.4 151.9Q818.4 164.4 808.1 171.5Q797.9 178.6 779.9 178.6Q762.1 178.6 752.7 173Q743.3 167.4 740.2 155.5L759.8 152.6Q761.5 158.7 765.6 161.3Q769.7 163.8 779.9 163.8Q789.2 163.8 793.5 161.4Q797.8 159 797.8 153.9Q797.8 149.8 794.4 147.4Q790.9 144.9 782.6 143.3Q763.7 139.5 757.1 136.3Q750.5 133.1 747 128Q743.6 122.8 743.6 115.4Q743.6 103 753.1 96.1Q762.6 89.3 780 89.3Q795.4 89.3 804.7 95.2Q814.1 101.2 816.4 112.5L796.6 114.6Q795.6 109.3 791.9 106.7Q788.1 104.1 780 104.1Q772.1 104.1 768.1 106.2Q764.1 108.2 764.1 113Q764.1 116.7 767.2 118.9Q770.2 121.1 777.5 122.5Q787.6 124.6 795.4 126.8Q803.2 129 808 132Q812.7 135 815.5 139.7Q818.4 144.5 818.4 151.9ZM854.4 178.4Q844.5 178.4 839.2 173.1Q833.9 167.7 833.9 156.8V106H823V90.9H835L842 70.7H856V90.9H872.3V106H856V150.8Q856 157 858.3 160Q860.7 163 865.7 163Q868.4 163 873.2 161.9V175.7Q865 178.4 854.4 178.4Z"/></svg></span><i></i>
+<span id="mBrand" title="svguest v1.20.5"><svg viewBox="11 21 863 195" role="img" aria-label="svguest"><g fill="none" stroke="currentColor"><path d="M29 85.86L113 36.14M127 36.14L211 85.86" stroke-width="12"/><path d="M15 83h14v14H15zM113 25h14v14h-14zM211 83h14v14h-14z" stroke-width="9"/><path d="M98 111V101Q98 95 104 95H136Q142 95 142 101V111" stroke-width="10.5"/><rect x="44" y="111" width="152" height="100" rx="5" stroke-width="10.5"/></g><path fill="currentColor" d="M367.9 151.9Q367.9 164.4 357.7 171.5Q347.5 178.6 329.4 178.6Q311.7 178.6 302.3 173Q292.8 167.4 289.7 155.5L309.4 152.6Q311 158.7 315.1 161.3Q319.2 163.8 329.4 163.8Q338.8 163.8 343.1 161.4Q347.4 159 347.4 153.9Q347.4 149.8 343.9 147.4Q340.5 144.9 332.2 143.3Q313.3 139.5 306.7 136.3Q300.1 133.1 296.6 128Q293.1 122.8 293.1 115.4Q293.1 103 302.7 96.1Q312.2 89.3 329.6 89.3Q344.9 89.3 354.3 95.2Q363.6 101.2 365.9 112.5L346.1 114.6Q345.2 109.3 341.4 106.7Q337.7 104.1 329.6 104.1Q321.6 104.1 317.6 106.2Q313.7 108.2 313.7 113Q313.7 116.7 316.7 118.9Q319.8 121.1 327 122.5Q337.1 124.6 345 126.8Q352.8 129 357.5 132Q362.3 135 365.1 139.7Q367.9 144.5 367.9 151.9ZM428.7 177H401.9L371.2 90.9H394.8L409.8 139.1Q411 143 415.5 158.9Q416.3 155.7 418.7 147.5Q421.2 139.3 437 90.9H460.4ZM504.5 211.5Q488.7 211.5 479.1 205.5Q469.5 199.5 467.3 188.4L489.7 185.7Q490.9 190.9 494.8 193.9Q498.7 196.8 505.1 196.8Q514.4 196.8 518.7 191.1Q523 185.4 523 174.1V169.5L523.1 161H523Q515.6 176.8 495.3 176.8Q480.3 176.8 472 165.5Q463.7 154.3 463.7 133.3Q463.7 112.2 472.2 100.7Q480.8 89.3 497 89.3Q515.8 89.3 523 104.8H523.4Q523.4 102 523.7 97.2Q524.1 92.4 524.5 90.9H545.7Q545.2 99.5 545.2 110.8V174.4Q545.2 192.7 534.8 202.1Q524.3 211.5 504.5 211.5ZM523.1 132.8Q523.1 119.5 518.4 112.1Q513.7 104.6 504.9 104.6Q487 104.6 487 133.3Q487 161.3 504.8 161.3Q513.7 161.3 518.4 153.9Q523.1 146.5 523.1 132.8ZM584.9 90.9V139.2Q584.9 161.9 600.2 161.9Q608.3 161.9 613.3 154.9Q618.3 148 618.3 137.1V90.9H640.6V157.8Q640.6 168.7 641.3 177H619.9Q619 165.5 619 159.9H618.6Q614.1 169.7 607.2 174.1Q600.4 178.6 590.9 178.6Q577.2 178.6 569.9 170.2Q562.6 161.8 562.6 145.6V90.9ZM694.5 178.6Q675.1 178.6 664.7 167.1Q654.3 155.6 654.3 133.6Q654.3 112.3 664.9 100.8Q675.4 89.3 694.8 89.3Q713.4 89.3 723.2 101.6Q732.9 113.9 732.9 137.6V138.3H677.7Q677.7 150.8 682.4 157.2Q687.1 163.6 695.6 163.6Q707.5 163.6 710.6 153.4L731.7 155.2Q722.5 178.6 694.5 178.6ZM694.5 103.4Q686.7 103.4 682.4 108.9Q678.1 114.4 677.9 124.3H711.3Q710.7 113.8 706.3 108.6Q701.9 103.4 694.5 103.4ZM818.4 151.9Q818.4 164.4 808.1 171.5Q797.9 178.6 779.9 178.6Q762.1 178.6 752.7 173Q743.3 167.4 740.2 155.5L759.8 152.6Q761.5 158.7 765.6 161.3Q769.7 163.8 779.9 163.8Q789.2 163.8 793.5 161.4Q797.8 159 797.8 153.9Q797.8 149.8 794.4 147.4Q790.9 144.9 782.6 143.3Q763.7 139.5 757.1 136.3Q750.5 133.1 747 128Q743.6 122.8 743.6 115.4Q743.6 103 753.1 96.1Q762.6 89.3 780 89.3Q795.4 89.3 804.7 95.2Q814.1 101.2 816.4 112.5L796.6 114.6Q795.6 109.3 791.9 106.7Q788.1 104.1 780 104.1Q772.1 104.1 768.1 106.2Q764.1 108.2 764.1 113Q764.1 116.7 767.2 118.9Q770.2 121.1 777.5 122.5Q787.6 124.6 795.4 126.8Q803.2 129 808 132Q812.7 135 815.5 139.7Q818.4 144.5 818.4 151.9ZM854.4 178.4Q844.5 178.4 839.2 173.1Q833.9 167.7 833.9 156.8V106H823V90.9H835L842 70.7H856V90.9H872.3V106H856V150.8Q856 157 858.3 160Q860.7 163 865.7 163Q868.4 163 873.2 161.9V175.7Q865 178.4 854.4 178.4Z"/></svg></span><i></i>
 <div class="dd"><button class="ddb">File<i class="ca"></i></button><div class="menu"><button data-a="new" title="New canvas">New</button><button data-a="open" title="Open an SVG, or a page of a PDF or an Illustrator .ai as editable paths, text and pictures; a PNG or JPG is placed on the canvas">Open<kbd>Ctrl+O</kbd></button><div class="sub" id="mRc"><button class="sb" title="The last 10 files, as you left them: copies, unsaved changes included, are kept in this browser">Open recent<i>›</i></button><div class="menu" id="mRm"></div></div><button data-a="auto" title="Copy the open file into this browser as you work, for Open recent. Your file on disk changes only when you export (Ctrl+S)">Auto-save</button><button data-a="autoDir" title="Chrome, Edge and other Chromium-based browsers only: also write the open file into a folder you pick as you work, as name_YYMMDD_HHMMSS.svg (from when it was first opened), so your original is never overwritten; click again to stop">Auto-save to a folder…<small>Chrome/Edge only</small></button><button data-a="imp" title="Place an SVG, a page of a PDF or .ai, a PNG or a JPG into this canvas (also Ctrl+I)">Import<kbd>Ctrl+Shift+P</kbd></button><hr><button data-a="svg" title="Save Inkscape-compatible SVG (on a multi-page PDF or .ai, opens Export)">Save SVG<kbd>Ctrl+S</kbd></button><button data-a="exp" title="Export as vector PDF, SVG, PNG, JPG or TIFF, with area crop, DPI, transparency and live preview">Export<kbd>Ctrl+Shift+E</kbd></button></div></div>
 <div class="dd"><button class="ddb">Edit<i class="ca"></i></button><div class="menu"><button data-a="undo">Undo<kbd>Ctrl+Z</kbd></button><button data-a="redo">Redo<kbd>Ctrl+Shift+Z</kbd></button><div class="sub" id="mHi"><button class="sb" title="Every step you can undo or redo; pick one to go back or forward to it">History<i>›</i></button><div class="menu" id="mHm"></div></div><hr><button data-a="copy">Copy<kbd>Ctrl+C</kbd></button><button data-a="paste" title="Paste copied objects at the cursor (Ctrl+V also pastes images)">Paste<kbd>Ctrl+V</kbd></button><button data-a="pfront" title="Paste where it was copied, just in front of the selection">Paste in front<kbd>Ctrl+F</kbd></button><button data-a="pback" title="Paste where it was copied, just behind the selection">Paste in back<kbd>Ctrl+B</kbd></button><button data-a="pplace" title="Paste where it was copied, on top">Paste in place<kbd>Ctrl+Shift+V</kbd></button><button data-a="del">Delete<kbd>Del</kbd></button><hr><button data-a="again" title="Repeat the last move, scale or rotation (with its copy, after an Alt+drag)">Transform again<kbd>Ctrl+D</kbd></button><hr><button data-a="find" title="Find text in the figure and replace it">Find and replace…<kbd>Ctrl+H</kbd></button></div></div>
 <div class="dd"><button class="ddb">Select<i class="ca"></i></button><div class="menu"><button data-a="all" title="Everything in the current group">All<kbd>Ctrl+A</kbd></button><button data-a="none">Deselect<kbd>Ctrl+Shift+A</kbd></button><button data-a="allText" title="Every text in the document">All text</button><hr><button data-a="sall" title="Every object identical in shape, size and style (and content for text)">Same identical</button><button data-a="ssh" title="Every object with the same contour shape, regardless of size or colour">Same shape</button><button data-a="sf" title="Every shape (or every text) with the fill of the selected one">Same fill</button><button data-a="ss" title="Every shape (or every text) with the same stroke colour, width, dash and heads">Same stroke</button><button data-a="sfs" title="Every shape (or every text) with both the same fill and stroke">Same fill &amp; stroke</button><hr><button data-a="lock" title="Locked objects can't be clicked or box-selected, so a box can be dragged over them; Inkscape keeps the lock">Lock<kbd>Ctrl+2</kbd></button><button data-a="unlock" title="Unlock every locked object and select them">Unlock all<kbd>Ctrl+Alt+2</kbd></button></div></div>
@@ -1611,7 +1611,7 @@ select.sel-open{border-color:var(--onb);background-image:var(--sel-chu)}
 <!-- ══ 53a SVG code ══ -->
 <div id="mCode"><header><b title="Inspect and edit SVG markup">SVG Code</b><button type="button" id="mCdX" data-a="code" title="Close" aria-label="Close">×</button></header><div id="mCdMode"><span class="seg"><button type="button" id="mCdVs" class="on" title="Edit the selected object and what it references">Selection</button><button type="button" id="mCdVd" title="Browse the whole SVG document; click a tag to select it on the canvas">Whole SVG</button></span></div><div id="mCdBar" hidden><span class="sr" id="mCdSrc"></span><button type="button" class="is" id="mCdIs" hidden></button></div><div id="mCdMenu" hidden></div><div id="mCdSel"><div id="mCdTop"><b id="mCdWho"></b><button type="button" id="mCdWr" class="on" title="Wrap long lines">Wrap</button><button type="button" id="mCdEx" hidden title="Expand shortened paths and data URLs">Expand</button><button type="button" id="mCdBk" hidden title="Back to the selection">Back</button></div><textarea id="mCdEd" spellcheck="false" autocomplete="off"></textarea><p id="mCdEr" hidden></p><details id="mCdRefs" open hidden><summary id="mCdRefS"></summary><ul id="mCdRefL"></ul></details></div><div id="mCdDoc" hidden><div></div></div><div id="mCdFt"><button type="button" id="mCdCp" title="Copy the SVG code shown">Copy</button><button type="button" id="mCdAi" title="Ask SVG Chat to explain or fix this">Ask AI</button><span class="sp"></span><button type="button" id="mCdRv" disabled title="Discard unapplied edits (Esc)">Revert</button><button type="button" id="mCdAp" disabled title="Apply the edited XML to the figure (Ctrl+Enter)">Apply</button></div></div>
 <!-- ══ 45b Layout ══ -->
-<div id="mSideL" class="bkh e0"></div><div id="mBkSpL" class="bksp" hidden tabindex="0" role="separator" aria-orientation="vertical" title="Drag to resize the column; double-click resets it"></div><div id="mBkSpR" class="bksp" hidden tabindex="0" role="separator" aria-orientation="vertical" title="Drag to resize the column; double-click resets it"></div><div id="mBkZl" class="bkz" hidden></div><div id="mBkZr" class="bkz" hidden></div><div id="mBkIn" hidden></div><div id="mBkSx" class="bksn" hidden></div><div id="mBkSy" class="bksn" hidden></div><div id="mBkSpPages" class="bksp" hidden tabindex="0" role="separator" aria-orientation="vertical" title="Drag to resize the column; double-click resets it"></div><div id="mBkSpCode" class="bksp" hidden tabindex="0" role="separator" aria-orientation="vertical" title="Drag to resize the column; double-click resets it"></div><div id="mBkSpFg" class="bksp" hidden tabindex="0" role="separator" aria-orientation="vertical" title="Drag to resize the column; double-click resets it"></div><div id="mBkSpLib" class="bksp" hidden tabindex="0" role="separator" aria-orientation="vertical" title="Drag to resize the column; double-click resets it"></div><div id="mBkSpSc" class="bksp" hidden tabindex="0" role="separator" aria-orientation="vertical" title="Drag to resize the column; double-click resets it"></div><div id="mBkSpChat" class="bksp" hidden tabindex="0" role="separator" aria-orientation="vertical" title="Drag to resize the column; double-click resets it"></div><input type="file" id="mBkF" accept=".json,application/json" hidden>
+<div id="mSideL" class="bkh e0"></div><div id="mBkSpL" class="bksp" hidden tabindex="0" role="separator" aria-orientation="vertical" title="Drag to resize the column; double-click resets it"></div><div id="mBkSpR" class="bksp" hidden tabindex="0" role="separator" aria-orientation="vertical" title="Drag to resize the column; double-click resets it"></div><div id="mBkZl" class="bkz" hidden></div><div id="mBkZr" class="bkz" hidden></div><div id="mBkIn" hidden></div><div id="mBkSx" class="bksn" hidden></div><div id="mBkSy" class="bksn" hidden></div><div id="mBkSpPages" class="bksp" hidden tabindex="0" role="separator" aria-orientation="vertical" title="Drag to resize the column; double-click resets it"></div><div id="mBkSpLay" class="bksp" hidden tabindex="0" role="separator" aria-orientation="vertical" title="Drag to resize the column; double-click resets it"></div><div id="mBkSpCode" class="bksp" hidden tabindex="0" role="separator" aria-orientation="vertical" title="Drag to resize the column; double-click resets it"></div><div id="mBkSpFg" class="bksp" hidden tabindex="0" role="separator" aria-orientation="vertical" title="Drag to resize the column; double-click resets it"></div><div id="mBkSpLib" class="bksp" hidden tabindex="0" role="separator" aria-orientation="vertical" title="Drag to resize the column; double-click resets it"></div><div id="mBkSpSc" class="bksp" hidden tabindex="0" role="separator" aria-orientation="vertical" title="Drag to resize the column; double-click resets it"></div><div id="mBkSpChat" class="bksp" hidden tabindex="0" role="separator" aria-orientation="vertical" title="Drag to resize the column; double-click resets it"></div><input type="file" id="mBkF" accept=".json,application/json" hidden>
 <!-- ══ 13 Side panel ══ -->
 <div id="mSide" class="bkh">
 <header id="mPh"><b>Properties</b><small id="mKind"></small><button data-a="props" title="Hide; the Properties tab at the canvas's right edge shows it again" aria-label="Hide">×</button></header>
@@ -5056,7 +5056,7 @@ function lgSet(l){
   }
   if(typeof ziBar==='function'&&tool==='zinset')ziBar();
   if(typeof setTheme==='function')setTheme(document.documentElement.dataset.theme==='dark');
-  if(typeof bkPhone!=='undefined'&&bkPhone)$('mSide').style.top=$('mBar').offsetHeight+'px';
+  if(typeof bkPhTop==='function')bkPhTop();
   const mEl=$('mMsg');
   if(mEl&&mEl._en)msg(mEl._en);
   // the first switch to Chinese says it is a beta (the user's rule: the core stays English, only the interface is translated)
@@ -22773,7 +22773,7 @@ function fgNavSyncW(w){
 }
 function fgLayoutSync(){
   const W=$('mFg');
-  const w=W.classList.contains('flt')?(BF.rect.figkit?.w||368):(bkLay().w.figkit||336);
+  const w=W.classList.contains('flt')?(BF.rect.figkit?.w||368):bkToolW('figkit',bkLay());
   fgNavSyncW(w);
 }
 function fgNavToggle(){
@@ -22785,18 +22785,15 @@ function fgNavToggle(){
     r.w=nw;
     fgNavSyncW(nw);
     bkPlace(W,'figkit');
-    if(!bkSmall){
+    if(!bkPhone){
       bkMine();
       bkSave();
     }
     return;
   }
-  BL.w.figkit=bkCl(toWide?468:336,'figkit');
-  fgNavSyncW(BL.w.figkit);
+  bkWidth('figkit',toWide?468:336);
   bkMine();
-  bkGrid();
   bkSave();
-  if(root)place();
 }
 function fgHead(){
   const p=$('mFgT').value;
@@ -23479,7 +23476,7 @@ function svgcSyncW(w){
 }
 function svgcLayoutSync(){
   const W=$('mCase');
-  const w=W.classList.contains('flt')?(BF.rect.svgcase?.w||680):(bkLay().w.svgcase||348);
+  const w=W.classList.contains('flt')?(BF.rect.svgcase?.w||680):bkToolW('svgcase',bkLay());
   svgcSyncW(w);
 }
 function svgcSelTarget(){
@@ -24072,7 +24069,7 @@ $('mScRs').onpointerdown=e=>{
     W._w=r.w=round(W.offsetWidth);
     W._h=r.h=round(W.offsetHeight);
     svgcSyncW(W._w);
-    if(!bkSmall){
+    if(!bkPhone){
       bkMine();
       bkSaveSoon();
     }
@@ -30226,15 +30223,17 @@ addEventListener('pointerdown',e=>{
 const BK=['page','transform','align','arrange','text','appearance','similar','alltext'], // the sections, in their default order
   DK_TOOLS=['layers','code','figkit','lib','svgcase','chat'], // switchable sidebar tool drawers (Properties stays independent)
   DK_BTN={layers:'mLb',figkit:'mFb',lib:'mLibDk',svgcase:'mScDk',chat:'mAb',code:'mXb'}, // right rail button per tool drawer
+  BK_SP=[['l','mSideL','mBkSpL'],['r','mSide','mBkSpR'],['pages','mPs','mBkSpPages'],['layers','mLay','mBkSpLay'],['code','mCode','mBkSpCode'],['figkit','mFg','mBkSpFg'],['lib','mLib','mBkSpLib'],['svgcase','mCase','mBkSpSc'],['chat','mChat','mBkSpChat']], // [width key, panel id, splitter id]
   DK_MIN=320, // minimum canvas (#mWork) width preserved before auto-floating overflowing docked tools
   BX=[...BK,'layers','code','figkit','lib','svgcase','chat','pages'], // every block
   BKS=Object.fromEntries(BK.map(b=>[b,document.querySelector(`#mSide>section[data-b=${b}]`)])), // each section
   BKW={}, // each section's window, made by bkInit
   BW0=236,BWMIN=200,BWMAX=360,BSM=1100,BPH=680, // a column's width: default, least, most; Small screen and phone breakpoints
   BPRE={bkMy:'my',bkDf:'def',bkTx:'txt',bkAi:'ai',bkSm:'sm'}, // View › Layout's presets
-  bkNew=()=>({v:1,pre:'def',r:BK.slice(),l:[],w:{l:BW0,r:BW0,pages:220,code:300,figkit:336,lib:280,svgcase:348,chat:300},side:{layers:'r',code:'r',figkit:'r',lib:'r',svgcase:'r',chat:'r',pages:'l'},pin:[],hid:[],shut:[],lock:0,p:1,c:0}),
+  bkNew=()=>({v:1,pre:'def',r:BK.slice(),l:[],w:{l:BW0,r:BW0,pages:220,layers:220,code:300,figkit:336,lib:280,svgcase:348,chat:300},side:{layers:'r',code:'r',figkit:'r',lib:'r',svgcase:'r',chat:'r',pages:'l'},pin:[],hid:[],shut:[],lock:0,p:1,c:0}),
   bkEl=id=>id==='layers'?$('mLay'):id==='code'?$('mCode'):id==='figkit'?$('mFg'):id==='lib'?$('mLib'):id==='svgcase'?$('mCase'):id==='chat'?$('mChat'):id==='pages'?$('mPs'):BKW[id], // what floats for a block
-  bkCl=(w,s)=>round(min(s==='figkit'||s==='lib'?560:s==='chat'?640:s==='svgcase'?720:BWMAX,max(s==='figkit'||s==='svgcase'?300:s==='chat'?260:s==='code'||s==='lib'?240:BWMIN,w))),
+  bkCl=(w,s)=>round(min(s==='layers'?420:s==='code'||s==='figkit'||s==='lib'?560:s==='chat'?640:s==='svgcase'?720:BWMAX,max(s==='layers'?180:s==='figkit'||s==='svgcase'?300:s==='code'||s==='lib'||s==='chat'?240:BWMIN,w))),
+  bkMinC=()=>bkSmall?240:DK_MIN, // minimum canvas width kept beside docked panels (compact below 1100 px so every single tool docks cleanly down to 680 px)
   bkT=k=>LNG==='zh'&&lgZ(k)||k, // text built after the language pass
   bkJ=o=>JSON.parse(JSON.stringify(o)),
   // a window's size, kept when the user resizes it from its corner (CSS resize writes the inline width and height)
@@ -30270,26 +30269,54 @@ function bkToolOff(id){
   else if(id==='chat')A.chat();
 }
 function bkToolW(id,E){
-  if(id==='layers')return 220;
-  if(id==='code')return E.w.code||300;
-  if(id==='figkit')return E.w.figkit||336;
-  if(id==='lib')return E.w.lib||280;
-  if(id==='svgcase')return E.w.svgcase||348;
-  if(id==='chat')return E.w.chat||300;
-  return 0;
+  const raw=id==='layers'?(E.w.layers||220):id==='code'?(E.w.code||300):id==='figkit'?(E.w.figkit||336):id==='lib'?(E.w.lib||280):id==='svgcase'?(E.w.svgcase||348):id==='chat'?(E.w.chat||300):0;
+  if(!raw)return 0;
+  if(bkPhone)return min(raw,max(180,innerWidth-78));
+  return min(raw,max(bkCl(0,id),innerWidth-78-bkMinC()));
 }
-// bkSlot(id): single-slot tool drawer per side; unpinned sibling docked tools on the same side close when a new tool opens
+// bkSlot(id): single-slot tool drawer per side across all viewport widths; on phone or narrow windows where Properties + tool would crush the canvas, Properties steps aside so the opened tool docks cleanly
 function bkSlot(id){
   if(!DK_TOOLS.includes(id))return;
   bkTouch(id);
-  if(bkSlotting||bkSmall||BF.keys.includes(id))return;
-  const s=BL.side[id];
+  if(bkSlotting||!bkPhone&&BF.keys.includes(id))return;
+  const E=bkLay(),s=E.side[id];
   bkSlotting=1;
   try{
     for(const other of DK_TOOLS){
       if(other===id||!bkToolOn(other))continue;
-      if(BF.keys.includes(other)||BL.side[other]!==s||BL.pin.includes(other))continue;
+      if(!bkPhone&&(BF.keys.includes(other)||E.side[other]!==s||BL.pin.includes(other)))continue;
       bkToolOff(other);
+    }
+    if(!document.body.classList.contains('noP')){
+      const propW=(E.r.some(k=>!E.hid.includes(k))?E.w.r:0)+(E.l.some(k=>!E.hid.includes(k))?E.w.l:0);
+      if(bkPhone||innerWidth-(48+30+propW+bkToolW(id,E))<bkMinC())sideOn(false);
+    }
+  }finally{
+    bkSlotting=0;
+  }
+}
+// bkSlotProps(): symmetric partner to bkSlot when Properties opens on phone or narrow viewports where Properties + docked tool cannot coexist beside bkMinC()
+function bkSlotProps(){
+  if(bkSlotting)return;
+  const E=bkLay();
+  const docked=DK_TOOLS.filter(id=>bkToolOn(id)&&(bkPhone||!BF.keys.includes(id)));
+  if(!docked.length)return;
+  bkSlotting=1;
+  try{
+    if(bkPhone){
+      for(const id of docked)bkToolOff(id);
+      return;
+    }
+    const propW=(E.r.some(k=>!E.hid.includes(k))?E.w.r:0)+(E.l.some(k=>!E.hid.includes(k))?E.w.l:0);
+    let toolW=0;
+    for(const id of docked)toolW+=bkToolW(id,E);
+    if(innerWidth-(48+30+propW+toolW)<bkMinC()){
+      const unpinned=docked.filter(id=>!BL.pin.includes(id)).sort((a,c)=>bkMru.indexOf(a)-bkMru.indexOf(c));
+      for(const id of unpinned){
+        if(innerWidth-(48+30+propW+toolW)>=bkMinC())break;
+        toolW-=bkToolW(id,E);
+        bkToolOff(id);
+      }
     }
   }finally{
     bkSlotting=0;
@@ -30297,10 +30324,6 @@ function bkSlot(id){
 }
 // bkSync(): runs bkApply() whenever any panel switches between docked and floating (e.g. canvas-width guard), else fast bkGrid()
 function bkSync(){
-  if(bkSmall){
-    bkApply();
-    return;
-  }
   const fk=bkFloats();
   for(const id of[...DK_TOOLS,'pages']){
     const e=bkEl(id);
@@ -30313,7 +30336,7 @@ function bkSync(){
 }
 // bkPin(id): toggles pinning a docked tool drawer open alongside other tools
 function bkPin(id){
-  if(BL.lock||bkSmall||!DK_TOOLS.includes(id))return;
+  if(BL.lock||bkPhone||!DK_TOOLS.includes(id))return;
   const on=!BL.pin.includes(id);
   BL.pin=on?[...BL.pin,id]:BL.pin.filter(k=>k!==id);
   if(on)bkTouch(id);
@@ -30322,51 +30345,49 @@ function bkPin(id){
   bkSave();
   msg(on?`${bkT(BN[id])}: ${bkT('pinned open alongside other tools')}`:`${bkT(BN[id])}: ${bkT('unpinned')}`);
 }
-// bkOtherW(skip): width of fixed rails + docked columns other than skip, for clamping column resize against DK_MIN
+// bkOtherW(skip): width of fixed rails + docked columns other than skip, for clamping column resize against bkMinC()
 function bkOtherW(skip){
   const b=document.body,E=bkLay(),fk=bkFloats();
   let w=48+30;
+  if(bkPhone)return w;
   for(const side of['l','r']){
     const n=E[side].some(id=>!E.hid.includes(id));
-    if(side!==skip&&!bkPhone&&(n&&!b.classList.contains('noP')||side==='r'&&b.classList.contains('smc')))w+=E.w[side];
+    if(side!==skip&&n&&!b.classList.contains('noP'))w+=E.w[side];
   }
   if(skip!=='pages'&&PSUI.shown&&pdfActiveMultiSource()&&!fk.includes('pages'))w+=(E.w.pages||BW0);
   for(const id of DK_TOOLS)if(id!==skip&&bkToolOn(id)&&!fk.includes(id))w+=bkToolW(id,E);
   return w;
 }
-// bkFloats(): floating panels, plus temporary auto-floating when docked tools or Pages would crush the canvas below DK_MIN
+// bkFloats(): floating panels, plus temporary auto-floating when multiple docked tools or Pages would crush the canvas below bkMinC()
 function bkFloats(){
   const E=bkLay(),b=document.body;
-  const ids=bkSmall?[]:BF.keys.slice();
-  if(bkPhone&&b.classList.contains('lay')&&!ids.includes('layers'))ids.push('layers');
-  if(bkSmall&&b.classList.contains('code')&&!ids.includes('code'))ids.push('code');
-  if(bkSmall&&fgOn()&&!ids.includes('figkit'))ids.push('figkit');
-  if(bkSmall&&lbOn()&&!ids.includes('lib'))ids.push('lib');
-  if(bkSmall&&svgcOn()&&!ids.includes('svgcase'))ids.push('svgcase');
+  if(bkPhone){
+    const ids=[];
+    if(PSUI.shown&&pdfActiveMultiSource())ids.push('pages');
+    return ids;
+  }
+  const ids=bkSmall?BF.keys.filter(k=>!BK.includes(k)):BF.keys.slice();
   let used=48+30;
   for(const side of['l','r']){
     const n=E[side].some(id=>!E.hid.includes(id));
-    if(!bkPhone&&(n&&!b.classList.contains('noP')||side==='r'&&b.classList.contains('smc')))used+=E.w[side];
+    if(n&&!b.classList.contains('noP'))used+=E.w[side];
   }
-  if(!bkSmall){
-    const docked=DK_TOOLS.filter(id=>bkToolOn(id)&&!ids.includes(id));
-    let toolW=0;
-    for(const id of docked)toolW+=bkToolW(id,E);
-    if(docked.length&&innerWidth-(used+toolW)<DK_MIN){
-      const order=docked.slice().sort((a,c)=>bkMru.indexOf(a)-bkMru.indexOf(c));
-      for(const id of order){
-        if(innerWidth-(used+toolW)>=DK_MIN)break;
-        ids.push(id);
-        toolW-=bkToolW(id,E);
-      }
+  const docked=DK_TOOLS.filter(id=>bkToolOn(id)&&!ids.includes(id));
+  let toolW=0;
+  for(const id of docked)toolW+=bkToolW(id,E);
+  const minC=bkMinC();
+  if(docked.length&&innerWidth-(used+toolW)<minC){
+    const order=docked.slice().sort((a,c)=>bkMru.indexOf(a)-bkMru.indexOf(c));
+    for(const id of order){
+      if(innerWidth-(used+toolW)>=minC)break;
+      ids.push(id);
+      toolW-=bkToolW(id,E);
     }
-    used+=toolW;
-  }else if(b.classList.contains('lay')&&!ids.includes('layers')){
-    used+=220;
   }
+  used+=toolW;
   if(!PSUI.shown||!pdfActiveMultiSource())return ids.filter(id=>id!=='pages');
   const workspace=$('mWork').getBoundingClientRect();
-  if(BF.keys.includes('pages')||innerWidth-used<(E.w.pages||BW0)+(bkSmall?220:DK_MIN)||workspace.bottom>innerHeight-8){
+  if(BF.keys.includes('pages')||innerWidth-used<(E.w.pages||BW0)+minC||workspace.bottom>innerHeight-8){
     if(!ids.includes('pages'))ids.push('pages');
   }
   return ids;
@@ -30381,6 +30402,7 @@ function bkOk(o,inner){
   for(const b of['layers','code','figkit','lib','svgcase','chat'])d.side[b]=o.side&&o.side[b]==='l'?'l':'r';
   d.side.pages=o.side?.pages==='r'?'r':'l';
   d.w.pages=bkCl(+o.w?.pages||220);
+  d.w.layers=bkCl(+o.w?.layers||220,'layers');
   d.w.code=bkCl(+o.w?.code||300,'code');
   d.w.figkit=bkCl(+o.w?.figkit||336,'figkit');
   d.w.lib=bkCl(+o.w?.lib||280,'lib');
@@ -30493,6 +30515,7 @@ function bkUse(n){
   Object.assign(BL,keep);
   BL.pre=n;
   bkFix();
+  if(bkSmall)bkSmNew();
   bkApply();
   bkSave();
   if(n==='ai'&&!document.body.classList.contains('chat'))A.chat();
@@ -30502,44 +30525,65 @@ function bkUse(n){
 function bkReset(){
   BL={...bkNew(),c:BL.c,my:BL.my};
   BF={keys:[],rect:{}};
+  if(bkSmall)bkSmNew();
   bkApply();
   bkSave();
   if(document.body.classList.contains('noP'))A.props();
   msg('Layout reset: every section is back in the right column')}
+// bkPhTop(): keeps all phone-mode fixed right drawers aligned under the top bar
+function bkPhTop(){
+  if(!bkPhone)return;
+  const top=$('mBar').offsetHeight+'px';
+  for(const e of[$('mSide'),$('mLay'),$('mCode'),$('mFg'),$('mLib'),$('mCase'),$('mChat')]){
+    if(!e.classList.contains('flt'))e.style.top=top;
+  }
+}
 // bkGrid(): the grid's columns, from the canvas outwards: Pages, Layers, SVG Code, FigKit, Library, svgcase, the sections' column, SVG Chat (mirrored on the left), plus the permanent right dock rail (#mDk)
 function bkGrid(){
   const b=document.body,E=bkLay(),fk=bkFloats(),on=c=>b.classList.contains(c),cols=[['48px',$('mTools')]];
   const side=s=>{
     const a=[],c=$(s==='l'?'mSideL':'mSide'),n=E[s].some(id=>!E.hid.includes(id)||fk.includes(id));
     c.classList.toggle('e0',!E[s].some(id=>!E.hid.includes(id)));
-    if(PSUI.shown&&pdfActiveMultiSource()&&!fk.includes('pages')&&E.side.pages===s)a.push([(E.w.pages||BW0)+'px',$('mPs')]);
-    if(on('lay')&&!fk.includes('layers')&&E.side.layers===s)a.push(['220px',$('mLay')]);
-    if(on('code')&&!fk.includes('code')&&E.side.code===s&&!bkSmall)a.push([(E.w.code||300)+'px',$('mCode')]);
-    if(fgOn()&&!fk.includes('figkit')&&E.side.figkit===s&&!bkSmall)a.push([(E.w.figkit||336)+'px',$('mFg')]);
-    if(lbOn()&&!fk.includes('lib')&&E.side.lib===s&&!bkSmall)a.push([(E.w.lib||280)+'px',$('mLib')]);
-    if(svgcOn()&&!fk.includes('svgcase')&&E.side.svgcase===s&&!bkSmall)a.push([(E.w.svgcase||348)+'px',$('mCase')]);
-    if(!bkPhone&&(n&&!on('noP')||s==='r'&&on('smc')))a.push([E.w[s]+'px',c]);
-    if(on('chat')&&!fk.includes('chat')&&E.side.chat===s&&!bkSmall)a.push([(E.w.chat||300)+'px',$('mChat')]);
+    if(!bkPhone){
+      if(PSUI.shown&&pdfActiveMultiSource()&&!fk.includes('pages')&&E.side.pages===s)a.push([(E.w.pages||BW0)+'px',$('mPs')]);
+      if(on('lay')&&!fk.includes('layers')&&E.side.layers===s)a.push([bkToolW('layers',E)+'px',$('mLay')]);
+      if(on('code')&&!fk.includes('code')&&E.side.code===s)a.push([bkToolW('code',E)+'px',$('mCode')]);
+      if(fgOn()&&!fk.includes('figkit')&&E.side.figkit===s)a.push([bkToolW('figkit',E)+'px',$('mFg')]);
+      if(lbOn()&&!fk.includes('lib')&&E.side.lib===s)a.push([bkToolW('lib',E)+'px',$('mLib')]);
+      if(svgcOn()&&!fk.includes('svgcase')&&E.side.svgcase===s)a.push([bkToolW('svgcase',E)+'px',$('mCase')]);
+      if(n&&!on('noP'))a.push([E.w[s]+'px',c]);
+      if(on('chat')&&!fk.includes('chat')&&E.side.chat===s)a.push([bkToolW('chat',E)+'px',$('mChat')]);
+    }
     return a};
   cols.push(...side('l').reverse(),['minmax(0,1fr)',$('mWork')],...side('r'),['30px',$('mDk')]);
   b.style.gridTemplateColumns=cols.map(c=>c[0]).join(' ');
   cols.forEach(([,e],i)=>e.style.gridArea='2/'+(i+1));
-  const ms=$('mSide');
+  const phPanels=[['r',$('mSide')],['layers',$('mLay')],['code',$('mCode')],['figkit',$('mFg')],['lib',$('mLib')],['svgcase',$('mCase')],['chat',$('mChat')]];
   if(bkPhone){
-    ms.style.gridArea='';
-    ms.style.top=$('mBar').offsetHeight+'px';
+    const top=$('mBar').offsetHeight+'px',cap=max(180,innerWidth-78);
+    for(const[k,e]of phPanels){
+      if(e.classList.contains('flt'))continue;
+      e.style.gridArea='';
+      e.style.top=top;
+      e.style.width=(k==='r'?min(E.w.r||BW0,cap):bkToolW(k,E))+'px';
+    }
   }else{
-    ms.style.top='';
+    for(const[,e]of phPanels){
+      if(e.classList.contains('flt'))continue;
+      e.style.top='';
+      e.style.width='';
+    }
   }
   bkSp()}
-// bkSp(): the splitters on the columns' inner edges
+// bkSp(): the splitters on the columns' inner edges (active at all viewport widths unless locked or floating)
 function bkSp(){
   requestAnimationFrame(()=>{
-    for(const s of['l','r','pages','code','figkit','lib','svgcase','chat']){
-      const e=s==='pages'?$('mPs'):s==='code'?$('mCode'):s==='figkit'?$('mFg'):s==='lib'?$('mLib'):s==='svgcase'?$('mCase'):s==='chat'?$('mChat'):$(s==='l'?'mSideL':'mSide');
-      const p=$(s==='pages'?'mBkSpPages':s==='code'?'mBkSpCode':s==='figkit'?'mBkSpFg':s==='lib'?'mBkSpLib':s==='svgcase'?'mBkSpSc':s==='chat'?'mBkSpChat':s==='l'?'mBkSpL':'mBkSpR');
-      const r=e.getBoundingClientRect(),left=s==='pages'?bkLay().side.pages==='l':s==='code'?bkLay().side.code==='l':s==='figkit'?bkLay().side.figkit==='l':s==='lib'?bkLay().side.lib==='l':s==='svgcase'?bkLay().side.svgcase==='l':s==='chat'?bkLay().side.chat==='l':s==='l';
-      const v=r.width>0&&!bkSmall&&!BL.lock&&(s!=='pages'&&s!=='code'&&s!=='figkit'&&s!=='lib'&&s!=='svgcase'&&s!=='chat'||!e.classList.contains('flt'));
+    const E=bkLay();
+    for(const[s,eid,pid]of BK_SP){
+      const e=$(eid),p=$(pid),r=e.getBoundingClientRect();
+      const isSide=s==='l'||s==='r';
+      const left=bkPhone?false:isSide?s==='l':E.side[s]==='l';
+      const v=r.width>0&&!BL.lock&&(isSide||!e.classList.contains('flt'));
       p.hidden=!v;
       if(!v)continue;
       p.style.left=(left?r.right:r.left)-4+'px';
@@ -30622,7 +30666,7 @@ function bkApply(){
   const E=bkLay(),fk=bkFloats(),b=document.body,shut=E.shut,host={r:$('mSide'),l:$('mSideL')};
   if(ed&&ed.sd)finish(true);
   for(const s of['r','l']){
-    const c=host[s],now=[...c.children].filter(n=>n.dataset.b).map(n=>n.dataset.b).join();
+    const c=host[s],now=[...c.children].filter(n=>n.tagName==='SECTION'&&n.dataset.b).map(n=>n.dataset.b).join();
     if(now!==E[s].join())for(const id of E[s])c.append(BKS[id]);
   }
   for(const id of BK){
@@ -30634,10 +30678,6 @@ function bkApply(){
     W.classList.toggle('shut',!!r.shut);
     W.querySelector('.au').hidden=!r.auto;
   }
-  const cc=bkSmall&&b.classList.contains('chat'),ch=$('mChat');
-  if(cc&&ch.parentNode!==host.r)host.r.append(ch);
-  if(!cc&&ch.parentNode===host.r)$('mSt').before(ch);
-  b.classList.toggle('smc',cc);
   const ph=$('mPh'),pc=E.l.includes('transform')||!E.r.some(id=>!E.hid.includes(id))&&E.l.length?host.l:host.r;
   if(ph.parentNode!==pc)pc.prepend(ph);
   host.l.classList.toggle('noph',pc!==host.l);
@@ -30645,7 +30685,7 @@ function bkApply(){
   for(const id of['layers','code','figkit','lib','svgcase','chat','pages']){
     const e=bkEl(id),f=fk.includes(id);
     e.classList.toggle('flt',f);
-    e.classList.toggle('bkl',!f&&E.side[id]==='l');
+    e.classList.toggle('bkl',!f&&!bkPhone&&E.side[id]==='l');
     if(!f){
       e.classList.remove('zm');
       for(const p of['left','top','width','height'])e.style[p]='';
@@ -30657,7 +30697,7 @@ function bkApply(){
     e.querySelector('.fb')?.classList.toggle('on',fk.includes(id));
   }
   for(const id of DK_TOOLS){
-    const pin=!bkSmall&&BL.pin.includes(id),e=bkEl(id),pb=e.querySelector('.pb');
+    const pin=!bkPhone&&BL.pin.includes(id),e=bkEl(id),pb=e.querySelector('.pb');
     if(pb){
       pb.classList.toggle('on',pin);
       pb.setAttribute('aria-pressed',pin?'true':'false');
@@ -30712,7 +30752,7 @@ function bkAuto(){
 }
 // bkFloat(id,at): lifts a block into a window, 28 px right and down of where it was (plsig), or at the point it was dropped
 function bkFloat(id,at){
-  if(BF.keys.includes(id)||BL.lock||bkSmall&&id!=='pages'&&id!=='code'&&id!=='figkit'&&id!=='lib'&&id!=='svgcase'||id==='pages'&&!pdfActiveMultiSource())return;
+  if(BF.keys.includes(id)||BL.lock||bkPhone&&id!=='pages'||bkSmall&&BK.includes(id)||id==='pages'&&!pdfActiveMultiSource())return;
   const pageView=id==='pages'?psUiView():null;
   const sec=BK.includes(id),src=sec?BKS[id]:bkEl(id),r=src.getBoundingClientRect(),o=BF.rect[id]||{};
   if(sec){
@@ -30740,7 +30780,7 @@ function bkFloat(id,at){
   if(id==='chat'&&!document.body.classList.contains('chat'))A.chat()}
 // bkDock(id,s,before,i): docks a block in column s, before the section before (or at index i, or last)
 function bkDock(id,s,before,i){
-  if(bkSmall&&id!=='pages')return;
+  if(bkPhone&&id!=='pages'||bkSmall&&BK.includes(id))return;
   const pageView=id==='pages'?psUiView():null;
   const w=bkEl(id),f=BF.keys.includes(id),af=!f&&!!w&&w.classList.contains('flt'),was=JSON.stringify([BL.r,BL.l,BL.side,BL.hid]);
   BF.keys=BF.keys.filter(k=>k!==id);
@@ -30752,7 +30792,8 @@ function bkDock(id,s,before,i){
     a.splice(j<0?a.length:j,0,id);
   }else{
     BL.side[id]=s;
-    if(DK_TOOLS.includes(id)&&bkToolOn(id)&&!bkSmall)bkSlot(id);
+    if(SM)SM.side[id]=s;
+    if(DK_TOOLS.includes(id)&&bkToolOn(id))bkSlot(id);
   }
   if((f||af)&&w.contains(document.activeElement))document.activeElement.blur();
   if(!f&&!af&&was===JSON.stringify([BL.r,BL.l,BL.side,BL.hid]))return;
@@ -30928,58 +30969,70 @@ function bkMoveOff(){
 function bkZoom(w){
   w.classList.toggle('zm');
   bkPlace(w,w.dataset.b)}
-// bkSmNew(): Small screen's layout, from the user's hidden blocks; with SVG Chat open every section starts collapsed
+// bkSmNew(): Small screen's layout, keeping Properties sections compact in one column while preserving all tool column widths and sides
 function bkSmNew(){
   SM={...bkPreset('sm')[0],hid:BL.hid.slice()};
-  SM.side.pages=BL.side.pages;
-  SM.w.pages=BL.w.pages;
-  SM.side.code=BL.side.code;
-  SM.w.code=BL.w.code;
-  SM.side.figkit=BL.side.figkit;
-  SM.w.figkit=BL.w.figkit;
-  SM.side.lib=BL.side.lib;
-  SM.w.lib=BL.w.lib;
-  SM.side.svgcase=BL.side.svgcase;
-  SM.w.svgcase=BL.w.svgcase;
-  SM.side.chat=BL.side.chat;
-  SM.w.chat=BL.w.chat;
-  if(document.body.classList.contains('chat'))SM.shut=BK.slice()}
-// bkResize(): Small screen below 1100 px; auto-float transitions on width changes; windows clamped back into view
+  SM.w.r=BL.w.r===BW0?220:BL.w.r;
+  for(const k of['pages',...DK_TOOLS]){
+    SM.side[k]=BL.side[k];
+    SM.w[k]=BL.w[k];
+  }
+}
+// bkResize(): breakpoint and width transitions; keeps active tools docked cleanly without force-floating or piling up
 function bkResize(){
   const s=innerWidth<BSM;
   const ph=innerWidth<BPH;
+  const fitProps=()=>{
+    if(bkPhone)return;
+    const E=bkLay();
+    const open=DK_TOOLS.filter(id=>bkToolOn(id)&&!BF.keys.includes(id));
+    let toolW=0;
+    for(const id of open)toolW+=bkToolW(id,E);
+    const propW=(E.r.some(k=>!E.hid.includes(k))?E.w.r:0)+(E.l.some(k=>!E.hid.includes(k))?E.w.l:0);
+    const fits=!open.length||innerWidth-(48+30+propW+toolW)>=bkMinC();
+    if(BL.p&&fits&&document.body.classList.contains('noP'))sideOn(true);
+    else if(!fits&&!document.body.classList.contains('noP'))sideOn(false);
+  };
   if(s!==bkSmall||ph!==bkPhone){
     bkSmall=s;
-    if(ph!==bkPhone){
-      bkPhone=ph;
-      sideOn(ph?false:!!BL.p);
-    }
+    bkPhone=ph;
     if(s)bkSmNew();
+    if(ph){
+      sideOn(false);
+      const open=DK_TOOLS.filter(id=>bkToolOn(id));
+      if(open.length>1){
+        const keep=open.slice().sort((a,c)=>bkMru.indexOf(a)-bkMru.indexOf(c)).pop();
+        bkSlotting=1;
+        try{
+          for(const id of open)if(id!==keep)bkToolOff(id);
+        }finally{
+          bkSlotting=0;
+        }
+      }
+    }else{
+      fitProps();
+    }
     bkApply();
     return;
   }
-  if(bkPhone)$('mSide').style.top=$('mBar').offsetHeight+'px';
-  const fk=bkFloats();
-  for(const id of[...DK_TOOLS,'pages']){
-    const e=bkEl(id);
-    if(e&&e.classList.contains('flt')!==fk.includes(id)){
-      bkApply();
-      return;
-    }
-  }
-  for(const id of fk)bkPlace(bkEl(id),id);
-  bkSp()}
+  fitProps();
+  bkSync();
+  for(const id of bkFloats())bkPlace(bkEl(id),id);
+  fgLayoutSync();
+  svgcLayoutSync();
+  if(root)place()}
 // bkCM(e,id): the right-click menu of a block's title
 function bkCM(e,id){
   menuOff();
-  const E=bkLay(),f=BF.keys.includes(id)&&!bkSmall,af=!f&&bkFloats().includes(id)&&!bkSmall,fl=f||af,sec=BK.includes(id),lk=!!BL.lock||bkSmall,s=fl?'':sec?E.l.includes(id)?'l':'r':E.side[id],r=BF.rect[id]||{},I=[];
+  const E=bkLay(),sec=BK.includes(id),noOp=sec?bkSmall:bkPhone;
+  const f=BF.keys.includes(id)&&!noOp,af=!f&&bkFloats().includes(id)&&!noOp,fl=f||af,lk=!!BL.lock||noOp,s=fl?'':sec?E.l.includes(id)?'l':'r':E.side[id],r=BF.rect[id]||{},I=[];
   if(!fl)I.push(['Float',()=>bkFloat(id),0,lk]);
   if(!fl&&DK_TOOLS.includes(id))I.push([BL.pin.includes(id)?'Unpin panel':'Pin panel',()=>bkPin(id),BL.pin.includes(id),lk]);
   I.push(['Dock left',()=>bkDock(id,'l'),s==='l',lk||s==='l'],['Dock right',()=>bkDock(id,'r'),s==='r',lk||s==='r'],0);
   if(sec)I.push([(f?r.shut:E.shut.includes(id))?'Expand':'Collapse',()=>bkShut(id),0,0]);
   I.push(['Hide',()=>bkHide(id),0,lk],0);
   if(sec)I.push(['Show only when it applies',()=>bkAutoT(id),f&&r.auto,!f,f?'':'For floating blocks'],0);
-  I.push(['Lock layout',A.bkLock,!!BL.lock,bkSmall]);
+  I.push(['Lock layout',A.bkLock,!!BL.lock,noOp]);
   if(!fl)I.push(['Reset layout',bkReset,0,0]);
   const m=$('mCM');
   m.replaceChildren(...I.map(x=>{
@@ -31083,6 +31136,57 @@ function bkPb(id){
   p.innerHTML='<svg viewBox="0 0 16 16" aria-hidden="true"><path class="pf" d="M5.5 2.5h5l-.8 4.2 1.8 1.8v1H4.5v-1l1.8-1.8z"/><path d="M8 9.5v4.5"/></svg>';
   p.onclick=()=>bkPin(id);
   return p}
+// bkFltMinW(id), bkFltMaxW(id), bkFltRz(W,id): left-edge resize handle on every floating window, anchored on its right edge
+function bkFltMinW(id){
+  if(id==='svgcase')return 320;
+  if(id==='figkit')return 300;
+  if(id==='chat')return 280;
+  if(id==='code')return 260;
+  if(id==='lib')return 240;
+  return 200;
+}
+function bkFltMaxW(id){
+  return BK.includes(id)?min(480,bkMaxW()):bkMaxW();
+}
+function bkFltRz(W,id){
+  const rz=el('div','flt-rz-l');
+  rz.title='Resize window';
+  rz.onpointerdown=e=>{
+    if(e.button||W.classList.contains('zm')||W.classList.contains('shut'))return;
+    e.preventDefault();
+    e.stopPropagation();
+    if(WINS.includes(W.id))winTop(W.id);
+    const sx=e.clientX,w0=W.offsetWidth,l0=W.offsetLeft,rightEdge=l0+w0;
+    rz.classList.add('on');
+    document.body.classList.add('bkSp');
+    rz.setPointerCapture(e.pointerId);
+    rz.onpointermove=m=>{
+      const minW=min(bkFltMinW(id),bkMaxW());
+      const maxW=max(minW,min(bkFltMaxW(id),rightEdge-8));
+      const nw=max(minW,min(maxW,round(w0-(m.clientX-sx))));
+      W._w=nw;
+      W.style.width=nw+'px';
+      W.style.left=(rightEdge-nw)+'px';
+      if(id==='figkit')fgNavSyncW(nw);
+      if(id==='svgcase')svgcSyncW(nw);
+    };
+    rz.onpointerup=rz.onpointercancel=()=>{
+      rz.classList.remove('on');
+      document.body.classList.remove('bkSp');
+      rz.onpointermove=rz.onpointerup=rz.onpointercancel=null;
+      const r=BF.rect[id]||(BF.rect[id]=bkHome(id));
+      W._w=r.w=round(W.offsetWidth);
+      r.l=round(W.offsetLeft);
+      if(id==='figkit')fgNavSyncW(W._w);
+      if(id==='svgcase')svgcSyncW(W._w);
+      if(!bkPhone){
+        bkMine();
+        bkSave();
+      }
+    };
+  };
+  W.append(rz);
+}
 // bkInit(): at startup: the saved layout, the handles and windows, the listeners, View › Layout › Blocks
 function bkInit(){
   bkActs();
@@ -31107,6 +31211,7 @@ function bkInit(){
     x.onclick=()=>bkHide(id);
     H.append(bkGrip(id,1),el('b',0,BN[id]),u,bkFb(id),c,x);
     W.append(H);
+    bkFltRz(W,id);
     $('mPop').before(W);
     BKW[id]=W;
     bkRO.observe(W);
@@ -31118,6 +31223,7 @@ function bkInit(){
     h.prepend(bkGrip(id));
     if(DK_TOOLS.includes(id))before.before(bkPb(id));
     before.before(bkFb(id));
+    bkFltRz(e,id);
     bkRO.observe(e);
   }
   $('mBkB').replaceChildren(...BX.map(id=>{
@@ -31130,10 +31236,10 @@ function bkInit(){
     KI['bkV'+id]=LI.eye;
     return b}));
   for(const[n,f]of[['Zl','l'],['Zr','r']])$('mBk'+n).dataset.s=f;
-  for(const s of['l','r','pages','code','figkit','lib','svgcase','chat']){
-    const p=$(s==='pages'?'mBkSpPages':s==='code'?'mBkSpCode':s==='figkit'?'mBkSpFg':s==='lib'?'mBkSpLib':s==='svgcase'?'mBkSpSc':s==='chat'?'mBkSpChat':s==='l'?'mBkSpL':'mBkSpR');
-    const c=()=>s==='pages'?$('mPs'):s==='code'?$('mCode'):s==='figkit'?$('mFg'):s==='lib'?$('mLib'):s==='svgcase'?$('mCase'):s==='chat'?$('mChat'):$(s==='l'?'mSideL':'mSide');
-    const left=()=>s==='pages'?bkLay().side.pages==='l':s==='code'?bkLay().side.code==='l':s==='figkit'?bkLay().side.figkit==='l':s==='lib'?bkLay().side.lib==='l':s==='svgcase'?bkLay().side.svgcase==='l':s==='chat'?bkLay().side.chat==='l':s==='l';
+  for(const[s,eid,pid]of BK_SP){
+    const p=$(pid);
+    const c=()=>$(eid);
+    const left=()=>bkPhone?false:(s==='l'||s==='r')?s==='l':bkLay().side[s]==='l';
     const done=()=>{bkMine();bkSave()};
     p.onpointerdown=e=>{
       if(e.button)return;
@@ -31151,14 +31257,16 @@ function bkInit(){
         done()};
     };
     p.ondblclick=()=>{
-      bkWidth(s,s==='code'||s==='chat'?300:s==='figkit'?336:s==='lib'?280:s==='svgcase'?348:BW0);
+      const def=s==='pages'||s==='layers'?220:s==='code'||s==='chat'?300:s==='figkit'?336:s==='lib'?280:s==='svgcase'?348:bkSmall?220:BW0;
+      bkWidth(s,def);
       done()};
     p.onkeydown=e=>{
       const d={ArrowLeft:-1,ArrowRight:1}[e.key];
       if(!d)return;
       e.preventDefault();
       e.stopPropagation();
-      bkWidth(s,BL.w[s]+(e.shiftKey?80:20)*d*(left()?1:-1));
+      const cur=bkLay().w[s]||(s==='layers'||s==='pages'?220:BW0);
+      bkWidth(s,cur+(e.shiftKey?80:20)*d*(left()?1:-1));
       done()};
   }
   $('mBkSm').onclick=e=>{
@@ -31177,35 +31285,35 @@ function bkInit(){
     BL={...L,p:BL.p,c:BL.c,my:BL.my};
     BF=bfOk(o.sgFloat);
     bkFix();
+    if(bkSmall)bkSmNew();
     bkApply();
     bkSave();
     msg('Layout imported')};
   bkSmall=innerWidth<BSM;
   bkPhone=innerWidth<BPH;
+  if(bkSmall)bkSmNew();
   sideOn(bkPhone?false:!!BL.p);
   if(BL.c){
     document.body.classList.add('chat');
     qa('chat').classList.add('on');
     $('mAb').classList.add('on');
-    bkTouch('chat');
+    bkSlot('chat');
   }
-  if(bkSmall)bkSmNew();
   bkApply()}
 function bkWidth(s,w){
-  let nw=bkCl(w,s);
-  if(!bkSmall){
-    const avail=innerWidth-bkOtherW(s)-DK_MIN;
-    nw=min(nw,max(bkCl(0,s),avail));
-  }
+  const minW=bkPhone?min(bkCl(0,s),max(180,innerWidth-78)):bkCl(0,s);
+  const cap=bkPhone?max(180,innerWidth-78):max(minW,innerWidth-bkOtherW(s)-bkMinC());
+  const nw=max(minW,min(bkCl(w,s),round(cap)));
   BL.w[s]=nw;
-  if(s==='figkit')fgNavSyncW(BL.w.figkit);
-  if(s==='svgcase')svgcSyncW(BL.w.svgcase);
+  if(SM)SM.w[s]=nw;
+  if(s==='figkit')fgNavSyncW(bkToolW('figkit',bkLay()));
+  if(s==='svgcase')svgcSyncW(bkToolW('svgcase',bkLay()));
   bkSync();
   if(root)place()}
 // bkSized(w): a window resized from its corner keeps its new size
 function bkSized(w){
   const id=w.dataset.b,r=BF.rect[id];
-  if(!r||!bkFloats().includes(id)||bkSmall&&id!=='pages'&&id!=='code'&&id!=='figkit'&&id!=='lib'&&id!=='svgcase'||w.classList.contains('zm')||!w.offsetWidth)return;
+  if(!r||!bkFloats().includes(id)||bkPhone&&id!=='pages'||bkSmall&&BK.includes(id)||w.classList.contains('zm')||!w.offsetWidth)return;
   const W=parseFloat(w.style.width),H=parseFloat(w.style.height),big=id==='layers'||id==='code'||id==='figkit'||id==='lib'||id==='svgcase'||id==='chat'||id==='pages';
   if(!(abs(W-w._w)>1||big&&abs(H-w._h)>1))return;
   w._w=r.w=round(W);
@@ -31232,12 +31340,12 @@ A.bkImp=()=>{
   f.click()};
 A.bkDockAll=()=>{
   for(const id of BF.keys.slice().reverse())bkBack(id); // the last floated first, so each goes back where it was
-  if(!bkSmall)for(const id of bkFloats().filter(k=>DK_TOOLS.includes(k)))bkDock(id,BL.side[id]);
+  if(!bkPhone)for(const id of bkFloats().filter(k=>DK_TOOLS.includes(k)))bkDock(id,BL.side[id]);
 };
 }
 // the drags: pointer events on the document, so a drag goes on over any panel
 document.addEventListener('pointerdown',e=>{
-  if(e.button||!e.target.closest||bkSmall&&!e.target.closest('#mPs.flt,#mCode.flt,#mFg.flt,#mLib.flt,#mCase.flt'))return;
+  if(e.button||!e.target.closest||bkPhone&&!e.target.closest('#mPs.flt'))return;
   const t=e.target,g=t.closest('.grip'),hd=t.closest('.blkw>header,#mLay.flt>header,#mCode.flt>header,#mFg.flt>header,#mLib.flt>header,#mCase.flt>header,#mChat.flt>#mChH,#mPs.flt>header');
   if(hd&&(g||!t.closest('button,a,input,select,.menu'))){
     const w=hd.parentNode;
@@ -31250,7 +31358,7 @@ document.addEventListener('pointerdown',e=>{
   }
   const fgHd=!g&&!BL.lock&&!t.closest('button,a,input,select,.menu')&&t.closest('#mFg:not(.flt)>header,#mLib:not(.flt)>header,#mCase:not(.flt)>header,#mChat:not(.flt)>#mChH');
   const dg=g||(fgHd&&fgHd.querySelector('.grip'));
-  if(dg&&!BL.lock){
+  if(dg&&!BL.lock&&!(bkSmall&&BK.includes(dg.dataset.b))){
     e.preventDefault();
     BD={id:dg.dataset.b,g:dg,x0:e.clientX,y0:e.clientY,on:0};
     (fgHd||dg).setPointerCapture(e.pointerId);
@@ -31358,8 +31466,9 @@ function bkCmds(){
   for(const a in BPRE)o.push([qa(a),bkT('Layout')+': '+qa(a).firstChild.data.trim()]);
   for(const id of BX){
     if(id==='pages'&&!pdfActiveMultiSource())continue;
-    const fl=BF.keys.includes(id),af=!fl&&!bkSmall&&fk.includes(id),flt=fl||af;
-    f('bkF'+id,bkT(flt?'Dock':'Float')+' '+bkT(BN[id]),'bkFloat',()=>flt?bkBack(id):bkFloat(id),flt,BL.lock||bkSmall);
+    const noOp=BK.includes(id)?bkSmall:bkPhone;
+    const fl=BF.keys.includes(id),af=!fl&&!noOp&&fk.includes(id),flt=fl||af;
+    f('bkF'+id,bkT(flt?'Dock':'Float')+' '+bkT(BN[id]),'bkFloat',()=>flt?bkBack(id):bkFloat(id),flt,BL.lock||noOp);
   }
   for(const id of BX){
     if(id==='pages'&&!pdfActiveMultiSource())continue;
@@ -31370,8 +31479,8 @@ function bkCmds(){
     const fl=BF.keys.includes(id);
     f('bkA'+id,bkT(BN[id])+': '+bkT('show only when it applies'),'bkApply',()=>bkAutoT(id),fl&&BF.rect[id]?.auto,!fl);
   }
-  const anyF=!!BF.keys.length||!bkSmall&&fk.some(id=>DK_TOOLS.includes(id));
-  f('bkDockAll',bkT('Dock all floating blocks'),'bkFloat',A.bkDockAll,0,!anyF||BL.lock||bkSmall);
+  const anyF=!!BF.keys.length||!bkPhone&&fk.some(id=>DK_TOOLS.includes(id));
+  f('bkDockAll',bkT('Dock all floating blocks'),'bkFloat',A.bkDockAll,0,!anyF||BL.lock||bkPhone);
   for(const a of['bkLock','bkReset','bkExp','bkImp'])o.push([qa(a),qa(a).firstChild.data.trim()]);
   return o}
 for(const a in BPRE)KI[a]=KI.bkLayout;
@@ -31517,7 +31626,6 @@ A.chat=()=>{
   qa('chat').classList.toggle('on',on);
   $('mAb').classList.toggle('on',on);
   if(on)bkSlot('chat');
-  if(bkSmall&&on)SM.shut=BK.slice();
   bkSync();
   bkMenu();
   if(on&&bkFloats().includes('chat')){
@@ -31633,11 +31741,13 @@ A.props=()=>{
   const sd={contains:n=>$('mSide').contains(n)||$('mSideL').contains(n)};
   const tb=$('mTx');
   sideOn(on);
+  if(on)bkSlotProps();
   if(!bkPhone){
     BL.p=on?1:0;
     bkSave();
   }
   bkSync();
+  bkMenu();
   if(on){
     if(sd.contains(tb))tb._v=-1;
     panel();

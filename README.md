@@ -10,6 +10,14 @@ A tiny SVG editor for scientific figures, in one HTML file. Touch up figures fro
 
 [TBtools-II](https://github.com/CJ-Chen/TBtools-II) users can use `svguest.plugin` directly. Inside TBtools, SVG Chat can use TBtools' model for free, without an API key, or your own paid ChatGPT plan (Sign in with ChatGPT).
 
+<h2>
+  <a href="https://github.com/JieqiangHe/svgcase"><picture><source media="(prefers-color-scheme: dark)" srcset="asset/svgcase-lockup-dark.svg"><img src="asset/svgcase-lockup.svg" alt="svgcase" height="26"></picture></a>
+</h2>
+
+The companion scientific vector library for svguest ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). Each element is a standalone **Mineral Plate** SVG with named, editable parts in grayscale and color editions — browse it directly inside svguest, or let SVG Chat search and insert elements via MCP.
+
+**Catalog: https://svgcase.svguest.online** · [GitHub](https://github.com/JieqiangHe/svgcase)
+
 ## The name
 
 “Another roof, another proof.” Paul Erdős (1913–1996) travelled with a suitcase, staying with fellow mathematicians and working on proofs together. svguest borrows that spirit, and its logo: a small guest with a briefcase that moves in for a while, as a tab in your browser or a plugin in TBtools, and works on your figures with you.

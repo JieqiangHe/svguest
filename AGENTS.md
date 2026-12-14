@@ -12,7 +12,7 @@ svguest, a one-file SVG editor for touching up ggplot2/svglite/Inkscape figures.
 - `index.html` — the cover page (static, English only, not shipped in the plugin).
 - `svguest.plugin` — TBtools plugin; it carries its own copy of `app.html` as `svguest/index.html`.
 - `fonts/` — `build-fonts.py`, the two subset woff2 files and their SIL OFL texts. `fonts/src/` holds the downloaded originals and is gitignored.
-- `asset/` contains `logo.svg`, `logo-dark.svg`, `tbtools.svg`, `bioanno.svg` and the cover video `story.mp4`.
+- `asset/` contains `logo.svg`, `logo-dark.svg`, `svgcase-lockup.svg`, `svgcase-lockup-dark.svg`, `tbtools.svg`, `bioanno.svg` and the cover video `story.mp4`.
 - `README.md`, `LICENSE`, `CLAUDE.md`.
 - Live at https://www.svguest.online and https://jieqianghe.github.io/svguest/, both deployed from the `release` branch, which moves only when a version ships.
 
@@ -126,7 +126,7 @@ What every change should be checked against (all established practice, see CLAUD
 - Commit and push straight to `main`; do not create branches or PRs unless asked.
 - `app.html` is the product and `svguest.plugin` carries a copy of it — a change to one without the other is a bug.
 - Every claim on the cover page and in the README must match what the app actually does.
-- Keep the README short: title image, quote, description ending "Nothing is uploaded.", the Live line, the TBtools note, The name, Using others' graphics.
+- Keep the README short: title image, quote, description ending "Nothing is uploaded.", the Live line, the TBtools note, svgcase, The name, Using others' graphics.
 - Do not bring back features that were removed at the user's request (Watermark check, edit record, Modern look, celebration animation, plugin-only free AI trial `svguest-gift.js`); their reasons are in CLAUDE.md. Do not add migration code for the old minisvg `msb` prefix either.
 
 ## Preferences in localStorage (name → meaning)

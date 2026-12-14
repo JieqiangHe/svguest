@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- svguest v1.20.1 © 2026 Jieqiang He, GPL-3.0-or-later -->
+<!-- svguest v1.20.2 © 2026 Jieqiang He, GPL-3.0-or-later -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -1260,6 +1260,7 @@ body.bkDr,body.bkMv{user-select:none;-webkit-user-select:none}body.bkDr *{cursor
 #mScMcp{flex:none;height:24px;padding:0 6px;display:inline-flex;align-items:center;gap:3.5px;border:1px solid var(--btnb);border-radius:6px;background:transparent;color:var(--h4);font-size:11px;font-weight:500;white-space:nowrap}
 #mScMcp:hover{background:var(--btnh);background-image:none;color:var(--fg)}
 #mScMcp.on,#mScMcp.on:hover{background:var(--on);background-image:none;border-color:var(--onb);color:var(--onac);font-weight:600}
+#mScMcp.err,#mScMcp.err:hover{background:transparent;border-color:var(--btnb);border-style:dashed;color:var(--t3);opacity:.72;font-weight:500}
 #mScMcp .chg{width:12.5px;height:12.5px;stroke-width:1.5}
 #mCuM{left:0;right:0;top:auto;bottom:100%;margin:0 0 6px;width:auto;padding:8px 10px;white-space:normal}#mCuM b{font-weight:600}#mCuM p{margin:4px 0 0;color:var(--h4);font-size:11.5px;line-height:1.45}#mCuM p:last-child{color:var(--t3)}#mCuM .bar{height:4px;margin-top:6px;border-radius:2px;background:var(--btnh);overflow:hidden}#mCuI{display:block;width:0;height:100%;background:var(--h4)}#mCuB.wa~#mCuM #mCuI{background:var(--wa)}#mCuB.w~#mCuM #mCuI{background:var(--er)}
 #mMdD{position:static;min-width:0;margin-left:auto}#mMd{display:flex;align-items:center;gap:4px;max-width:100%;height:26px;padding:0 6px 0 8px;border-color:transparent;background:transparent;color:var(--fg)}#mMd span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#mMd em{flex:none;font-style:normal;color:var(--t3)}#mMd em:empty{display:none}#mMd::after{content:'';width:6px;height:3.5px;margin-left:4px;background:currentColor;clip-path:polygon(0 0,100% 0,50% 100%);color:var(--t3)}#mMd:hover,#mMdD.open>#mMd{background:var(--btnh)}#mMd.need{color:var(--onb);box-shadow:inset 0 0 0 1px var(--onb)}
@@ -1578,7 +1579,7 @@ select.sel-open{border-color:var(--onb);background-image:var(--sel-chu)}
 <!-- ══ 55 Menus ══ -->
 <div id="mBar">
 <div id="mMenuBar">
-<span id="mBrand" title="svguest v1.20.1"><svg viewBox="11 21 863 195" role="img" aria-label="svguest"><g fill="none" stroke="currentColor"><path d="M29 85.86L113 36.14M127 36.14L211 85.86" stroke-width="12"/><path d="M15 83h14v14H15zM113 25h14v14h-14zM211 83h14v14h-14z" stroke-width="9"/><path d="M98 111V101Q98 95 104 95H136Q142 95 142 101V111" stroke-width="10.5"/><rect x="44" y="111" width="152" height="100" rx="5" stroke-width="10.5"/></g><path fill="currentColor" d="M367.9 151.9Q367.9 164.4 357.7 171.5Q347.5 178.6 329.4 178.6Q311.7 178.6 302.3 173Q292.8 167.4 289.7 155.5L309.4 152.6Q311 158.7 315.1 161.3Q319.2 163.8 329.4 163.8Q338.8 163.8 343.1 161.4Q347.4 159 347.4 153.9Q347.4 149.8 343.9 147.4Q340.5 144.9 332.2 143.3Q313.3 139.5 306.7 136.3Q300.1 133.1 296.6 128Q293.1 122.8 293.1 115.4Q293.1 103 302.7 96.1Q312.2 89.3 329.6 89.3Q344.9 89.3 354.3 95.2Q363.6 101.2 365.9 112.5L346.1 114.6Q345.2 109.3 341.4 106.7Q337.7 104.1 329.6 104.1Q321.6 104.1 317.6 106.2Q313.7 108.2 313.7 113Q313.7 116.7 316.7 118.9Q319.8 121.1 327 122.5Q337.1 124.6 345 126.8Q352.8 129 357.5 132Q362.3 135 365.1 139.7Q367.9 144.5 367.9 151.9ZM428.7 177H401.9L371.2 90.9H394.8L409.8 139.1Q411 143 415.5 158.9Q416.3 155.7 418.7 147.5Q421.2 139.3 437 90.9H460.4ZM504.5 211.5Q488.7 211.5 479.1 205.5Q469.5 199.5 467.3 188.4L489.7 185.7Q490.9 190.9 494.8 193.9Q498.7 196.8 505.1 196.8Q514.4 196.8 518.7 191.1Q523 185.4 523 174.1V169.5L523.1 161H523Q515.6 176.8 495.3 176.8Q480.3 176.8 472 165.5Q463.7 154.3 463.7 133.3Q463.7 112.2 472.2 100.7Q480.8 89.3 497 89.3Q515.8 89.3 523 104.8H523.4Q523.4 102 523.7 97.2Q524.1 92.4 524.5 90.9H545.7Q545.2 99.5 545.2 110.8V174.4Q545.2 192.7 534.8 202.1Q524.3 211.5 504.5 211.5ZM523.1 132.8Q523.1 119.5 518.4 112.1Q513.7 104.6 504.9 104.6Q487 104.6 487 133.3Q487 161.3 504.8 161.3Q513.7 161.3 518.4 153.9Q523.1 146.5 523.1 132.8ZM584.9 90.9V139.2Q584.9 161.9 600.2 161.9Q608.3 161.9 613.3 154.9Q618.3 148 618.3 137.1V90.9H640.6V157.8Q640.6 168.7 641.3 177H619.9Q619 165.5 619 159.9H618.6Q614.1 169.7 607.2 174.1Q600.4 178.6 590.9 178.6Q577.2 178.6 569.9 170.2Q562.6 161.8 562.6 145.6V90.9ZM694.5 178.6Q675.1 178.6 664.7 167.1Q654.3 155.6 654.3 133.6Q654.3 112.3 664.9 100.8Q675.4 89.3 694.8 89.3Q713.4 89.3 723.2 101.6Q732.9 113.9 732.9 137.6V138.3H677.7Q677.7 150.8 682.4 157.2Q687.1 163.6 695.6 163.6Q707.5 163.6 710.6 153.4L731.7 155.2Q722.5 178.6 694.5 178.6ZM694.5 103.4Q686.7 103.4 682.4 108.9Q678.1 114.4 677.9 124.3H711.3Q710.7 113.8 706.3 108.6Q701.9 103.4 694.5 103.4ZM818.4 151.9Q818.4 164.4 808.1 171.5Q797.9 178.6 779.9 178.6Q762.1 178.6 752.7 173Q743.3 167.4 740.2 155.5L759.8 152.6Q761.5 158.7 765.6 161.3Q769.7 163.8 779.9 163.8Q789.2 163.8 793.5 161.4Q797.8 159 797.8 153.9Q797.8 149.8 794.4 147.4Q790.9 144.9 782.6 143.3Q763.7 139.5 757.1 136.3Q750.5 133.1 747 128Q743.6 122.8 743.6 115.4Q743.6 103 753.1 96.1Q762.6 89.3 780 89.3Q795.4 89.3 804.7 95.2Q814.1 101.2 816.4 112.5L796.6 114.6Q795.6 109.3 791.9 106.7Q788.1 104.1 780 104.1Q772.1 104.1 768.1 106.2Q764.1 108.2 764.1 113Q764.1 116.7 767.2 118.9Q770.2 121.1 777.5 122.5Q787.6 124.6 795.4 126.8Q803.2 129 808 132Q812.7 135 815.5 139.7Q818.4 144.5 818.4 151.9ZM854.4 178.4Q844.5 178.4 839.2 173.1Q833.9 167.7 833.9 156.8V106H823V90.9H835L842 70.7H856V90.9H872.3V106H856V150.8Q856 157 858.3 160Q860.7 163 865.7 163Q868.4 163 873.2 161.9V175.7Q865 178.4 854.4 178.4Z"/></svg></span><i></i>
+<span id="mBrand" title="svguest v1.20.2"><svg viewBox="11 21 863 195" role="img" aria-label="svguest"><g fill="none" stroke="currentColor"><path d="M29 85.86L113 36.14M127 36.14L211 85.86" stroke-width="12"/><path d="M15 83h14v14H15zM113 25h14v14h-14zM211 83h14v14h-14z" stroke-width="9"/><path d="M98 111V101Q98 95 104 95H136Q142 95 142 101V111" stroke-width="10.5"/><rect x="44" y="111" width="152" height="100" rx="5" stroke-width="10.5"/></g><path fill="currentColor" d="M367.9 151.9Q367.9 164.4 357.7 171.5Q347.5 178.6 329.4 178.6Q311.7 178.6 302.3 173Q292.8 167.4 289.7 155.5L309.4 152.6Q311 158.7 315.1 161.3Q319.2 163.8 329.4 163.8Q338.8 163.8 343.1 161.4Q347.4 159 347.4 153.9Q347.4 149.8 343.9 147.4Q340.5 144.9 332.2 143.3Q313.3 139.5 306.7 136.3Q300.1 133.1 296.6 128Q293.1 122.8 293.1 115.4Q293.1 103 302.7 96.1Q312.2 89.3 329.6 89.3Q344.9 89.3 354.3 95.2Q363.6 101.2 365.9 112.5L346.1 114.6Q345.2 109.3 341.4 106.7Q337.7 104.1 329.6 104.1Q321.6 104.1 317.6 106.2Q313.7 108.2 313.7 113Q313.7 116.7 316.7 118.9Q319.8 121.1 327 122.5Q337.1 124.6 345 126.8Q352.8 129 357.5 132Q362.3 135 365.1 139.7Q367.9 144.5 367.9 151.9ZM428.7 177H401.9L371.2 90.9H394.8L409.8 139.1Q411 143 415.5 158.9Q416.3 155.7 418.7 147.5Q421.2 139.3 437 90.9H460.4ZM504.5 211.5Q488.7 211.5 479.1 205.5Q469.5 199.5 467.3 188.4L489.7 185.7Q490.9 190.9 494.8 193.9Q498.7 196.8 505.1 196.8Q514.4 196.8 518.7 191.1Q523 185.4 523 174.1V169.5L523.1 161H523Q515.6 176.8 495.3 176.8Q480.3 176.8 472 165.5Q463.7 154.3 463.7 133.3Q463.7 112.2 472.2 100.7Q480.8 89.3 497 89.3Q515.8 89.3 523 104.8H523.4Q523.4 102 523.7 97.2Q524.1 92.4 524.5 90.9H545.7Q545.2 99.5 545.2 110.8V174.4Q545.2 192.7 534.8 202.1Q524.3 211.5 504.5 211.5ZM523.1 132.8Q523.1 119.5 518.4 112.1Q513.7 104.6 504.9 104.6Q487 104.6 487 133.3Q487 161.3 504.8 161.3Q513.7 161.3 518.4 153.9Q523.1 146.5 523.1 132.8ZM584.9 90.9V139.2Q584.9 161.9 600.2 161.9Q608.3 161.9 613.3 154.9Q618.3 148 618.3 137.1V90.9H640.6V157.8Q640.6 168.7 641.3 177H619.9Q619 165.5 619 159.9H618.6Q614.1 169.7 607.2 174.1Q600.4 178.6 590.9 178.6Q577.2 178.6 569.9 170.2Q562.6 161.8 562.6 145.6V90.9ZM694.5 178.6Q675.1 178.6 664.7 167.1Q654.3 155.6 654.3 133.6Q654.3 112.3 664.9 100.8Q675.4 89.3 694.8 89.3Q713.4 89.3 723.2 101.6Q732.9 113.9 732.9 137.6V138.3H677.7Q677.7 150.8 682.4 157.2Q687.1 163.6 695.6 163.6Q707.5 163.6 710.6 153.4L731.7 155.2Q722.5 178.6 694.5 178.6ZM694.5 103.4Q686.7 103.4 682.4 108.9Q678.1 114.4 677.9 124.3H711.3Q710.7 113.8 706.3 108.6Q701.9 103.4 694.5 103.4ZM818.4 151.9Q818.4 164.4 808.1 171.5Q797.9 178.6 779.9 178.6Q762.1 178.6 752.7 173Q743.3 167.4 740.2 155.5L759.8 152.6Q761.5 158.7 765.6 161.3Q769.7 163.8 779.9 163.8Q789.2 163.8 793.5 161.4Q797.8 159 797.8 153.9Q797.8 149.8 794.4 147.4Q790.9 144.9 782.6 143.3Q763.7 139.5 757.1 136.3Q750.5 133.1 747 128Q743.6 122.8 743.6 115.4Q743.6 103 753.1 96.1Q762.6 89.3 780 89.3Q795.4 89.3 804.7 95.2Q814.1 101.2 816.4 112.5L796.6 114.6Q795.6 109.3 791.9 106.7Q788.1 104.1 780 104.1Q772.1 104.1 768.1 106.2Q764.1 108.2 764.1 113Q764.1 116.7 767.2 118.9Q770.2 121.1 777.5 122.5Q787.6 124.6 795.4 126.8Q803.2 129 808 132Q812.7 135 815.5 139.7Q818.4 144.5 818.4 151.9ZM854.4 178.4Q844.5 178.4 839.2 173.1Q833.9 167.7 833.9 156.8V106H823V90.9H835L842 70.7H856V90.9H872.3V106H856V150.8Q856 157 858.3 160Q860.7 163 865.7 163Q868.4 163 873.2 161.9V175.7Q865 178.4 854.4 178.4Z"/></svg></span><i></i>
 <div class="dd"><button class="ddb">File<i class="ca"></i></button><div class="menu"><button data-a="new" title="New canvas">New</button><button data-a="open" title="Open an SVG, or a page of a PDF or an Illustrator .ai as editable paths, text and pictures; a PNG or JPG is placed on the canvas">Open<kbd>Ctrl+O</kbd></button><div class="sub" id="mRc"><button class="sb" title="The last 10 files, as you left them: copies, unsaved changes included, are kept in this browser">Open recent<i>›</i></button><div class="menu" id="mRm"></div></div><button data-a="auto" title="Copy the open file into this browser as you work, for Open recent. Your file on disk changes only when you export (Ctrl+S)">Auto-save</button><button data-a="autoDir" title="Chrome, Edge and other Chromium-based browsers only: also write the open file into a folder you pick as you work, as name_YYMMDD_HHMMSS.svg (from when it was first opened), so your original is never overwritten; click again to stop">Auto-save to a folder…<small>Chrome/Edge only</small></button><button data-a="imp" title="Place an SVG, a page of a PDF or .ai, a PNG or a JPG into this canvas (also Ctrl+I)">Import<kbd>Ctrl+Shift+P</kbd></button><hr><button data-a="svg" title="Save Inkscape-compatible SVG (on a multi-page PDF or .ai, opens Export)">Save SVG<kbd>Ctrl+S</kbd></button><button data-a="exp" title="Export as vector PDF, SVG, PNG, JPG or TIFF, with area crop, DPI, transparency and live preview">Export<kbd>Ctrl+Shift+E</kbd></button></div></div>
 <div class="dd"><button class="ddb">Edit<i class="ca"></i></button><div class="menu"><button data-a="undo">Undo<kbd>Ctrl+Z</kbd></button><button data-a="redo">Redo<kbd>Ctrl+Shift+Z</kbd></button><div class="sub" id="mHi"><button class="sb" title="Every step you can undo or redo; pick one to go back or forward to it">History<i>›</i></button><div class="menu" id="mHm"></div></div><hr><button data-a="copy">Copy<kbd>Ctrl+C</kbd></button><button data-a="paste" title="Paste copied objects at the cursor (Ctrl+V also pastes images)">Paste<kbd>Ctrl+V</kbd></button><button data-a="pfront" title="Paste where it was copied, just in front of the selection">Paste in front<kbd>Ctrl+F</kbd></button><button data-a="pback" title="Paste where it was copied, just behind the selection">Paste in back<kbd>Ctrl+B</kbd></button><button data-a="pplace" title="Paste where it was copied, on top">Paste in place<kbd>Ctrl+Shift+V</kbd></button><button data-a="del">Delete<kbd>Del</kbd></button><hr><button data-a="again" title="Repeat the last move, scale or rotation (with its copy, after an Alt+drag)">Transform again<kbd>Ctrl+D</kbd></button><hr><button data-a="find" title="Find text in the figure and replace it">Find and replace…<kbd>Ctrl+H</kbd></button></div></div>
 <div class="dd"><button class="ddb">Select<i class="ca"></i></button><div class="menu"><button data-a="all" title="Everything in the current group">All<kbd>Ctrl+A</kbd></button><button data-a="none">Deselect<kbd>Ctrl+Shift+A</kbd></button><button data-a="allText" title="Every text in the document">All text</button><hr><button data-a="sall" title="Every object identical in shape, size and style (and content for text)">Same identical</button><button data-a="ssh" title="Every object with the same contour shape, regardless of size or colour">Same shape</button><button data-a="sf" title="Every shape (or every text) with the fill of the selected one">Same fill</button><button data-a="ss" title="Every shape (or every text) with the same stroke colour, width, dash and heads">Same stroke</button><button data-a="sfs" title="Every shape (or every text) with both the same fill and stroke">Same fill &amp; stroke</button><hr><button data-a="lock" title="Locked objects can't be clicked or box-selected, so a box can be dragged over them; Inkscape keeps the lock">Lock<kbd>Ctrl+2</kbd></button><button data-a="unlock" title="Unlock every locked object and select them">Unlock all<kbd>Ctrl+Alt+2</kbd></button></div></div>
@@ -2266,18 +2267,23 @@ Rules:
    - Updating a <defs> paint server in place (e.g. <linearGradient id="...">...</linearGradient> or <marker id="...">...</marker>)
    - <delete refs="..."/> ONLY for specific unwanted elements — NEVER delete a container <g> that holds the figure's visible artwork, and NEVER replace an element whose attributes or children were abbreviated (…, <summary>, [data-image …]); use <op> or <set> instead.
     - <add after="@ref">...</add> to insert new annotations (real <text> in Arial).`+chSum(),
-  mcpSys:()=>`\n\nsvgcase scientific vector library (546+ editable Mineral Plate elements) is enabled via MCP tools:
-- For any biological/scientific mechanism, organelle, plant/crop, cell, nucleic acid, protein, molecule, labware, or pathway schematic, call svgcase_search first with all needed concepts in one queries array before drawing. Always translate Chinese or other non-English biological concepts into concise standard English scientific terms in queries (e.g. "casparian strip", "saline soil", "proton pump") because catalog metadata is English-only and newly added elements match immediately in English.
-- Call svgcase_details only when you need part #ids for custom recolouring (data-overrides) or exact docking ports.
-- NEVER copy raw icon paths. Place every matched svgcase icon as a lightweight placeholder inside your <svg>:
+  mcpSys:()=>`\n\nCRITICAL — svgcase scientific vector library (546+ editable Mineral Plate elements) is ACTIVE:
+- MANDATORY WORKFLOW: For any biological/scientific mechanism, organism, plant, soil, cell, membrane, organelle, nucleic acid, protein, molecule, labware, or omics figure, ALWAYS use matched svgcase elements instead of hand-drawing them. Call svgcase_search first (translating Chinese or non-English concepts into concise standard English terms, e.g. "casparian strip", "saline soil", "proton pump") for any needed biological entities not already listed in pre-matched candidates below.
+- STRICTLY PLACEHOLDER-ONLY: NEVER write, copy, or invent raw <path> artwork for any matched svgcase element. Place every matched element ONLY as a lightweight placeholder inside your <svg>:
   <g data-svgcase-ref="<id>" data-box="x y w h" data-edition="color|mono" data-palette="<palette-id>" data-fit="bbox|canvas" data-tiles="1..4" data-flip="x|y|xy" data-rotate="deg" data-overrides='{"part-id":"#rrggbb"}'/>
-  (only data-svgcase-ref and data-box are required; omit default attributes).
-- Match data-box width/height ratio closely to each icon's reported aspect. Use data-fit="canvas" for port-locked families (genomic-track, lipid-bilayer, soil-strip, plant-strip) so adjacent modules snap seamlessly; use data-tiles="2..4" for tileable strips.
-- Draw arrows, membranes/compartments, backgrounds, Arial 6-8 pt labels, and any concepts not in svgcase in matching flat Mineral Plate style (muted fills, darker tonal outlines, no gradients or shadows). svguest hydrates placeholders locally into editable groups.`,
-  mcpFix:()=>`\n\nsvgcase MCP is enabled. Existing svgcase elements appear in the digest as collapsed <g data-svgcase="..." bbox="..." parts="..."/> nodes. You may call svgcase_search (always translate Chinese/non-English concepts into concise standard English scientific terms in queries) / svgcase_details and wrap surgical edits in <patch>...</patch> with two extra directives:
-- <svgcase-replace ref="@ref" id="new-icon-id" edition="color|mono" palette="..." tiles="1" flip="" rotate="0" overrides='{"part-id":"#rrggbb"}'/> (replaces an element in place, fitted to its current bounding box)
-- <svgcase-insert after="@ref" id="icon-id" box="x y w h" fit="bbox|canvas" edition="color|mono" palette="..." tiles="1" overrides='...'/> (inserts a new svgcase element; box uses root coordinates matching digest bbox; supports after/before/inside)`,
-  mcpTb:cands=>`\n\nAvailable svgcase elements (place with <g data-svgcase-ref="<id>" data-box="x y w h" data-edition="color" data-fit="bbox|canvas" data-tiles="1"/>; svguest hydrates them locally into editable vectors):\n${cands}`,
+  (only data-svgcase-ref and data-box are required; svguest hydrates them locally in milliseconds into full editable vector groups).
+- BIOLOGICAL SPATIAL COMPOSITION & NATURAL EMBEDDING (avoid stiff, floating, or colliding layouts):
+  1. Plant-in-soil grounding: Plants grow IN soil, NEVER floating in empty air above it. Draw soil-* strips FIRST, then place the plant AFTER the soil aligning the plant's stem/rosette base (~78% down the plant data-box) flush with the soil's top horizon (top ~15-25% of soil data-box) so its entire root system extends DOWN INTO the soil cutaway. NEVER leave a gap or wedge text between roots and soil — put the species label ABOVE the plant and the soil caption BELOW the soil.
+  2. Membrane-embedded proteins: Draw membrane-bilayer or the cell membrane contour FIRST, then place transmembrane pumps/channels/antiporters AFTER it, centered directly across the membrane centerline (never floating above or detached). When combining membrane-bilayer (rendered width = (256+(tiles-1)*216)/256 * h) with lipid-bilayer proteins (proton-pump-atpase, cotransporter-symport-antiport, ion-channel-gated), use data-fit="canvas" with matching y and height and place each transporter inside the bilayer's horizontal span so it snaps seamlessly onto the bilayer.
+  3. Respect built-in icon text & internal structures: Check each icon's builtInText/dock notes (e.g. vacuole already draws a top V-ATPase, right TIP aquaporin, and interior "pH 5.5"/"H+"; proton-pump-atpase already draws "H+"/"P"/"ATP"). Place YOUR captions OUTSIDE each icon's data-box with clear margin — NEVER place text across an icon's interior or over its internal proteins.
+  4. Proportions & canvas balance: Size the figure cleanly to its content (e.g. double-column landscape width="175mm" height="108mm" viewBox="0 0 1750 1080" for two side-by-side panels; never a tall empty A4 column). Give organelles realistic visual weight inside the cell (vacuole ~35-45% of cytosol, chloroplast ~20-25%), match each data-box aspect ratio closely to the icon's reported aspect, and use data-tiles="2..4" for tileable strips.
+  5. Custom connectors & backgrounds: Draw arrows, compartment frames, backgrounds, and Arial 6-8 pt labels in matching flat Mineral Plate style (muted fills, darker tonal outlines, no gradients or shadows).`,
+  mcpFix:()=>`\n\nsvgcase MCP is ACTIVE. Existing svgcase elements appear in the digest as collapsed <g data-svgcase="..." bbox="..." parts="..."/> nodes. You may call svgcase_search (always translate Chinese/non-English terms into concise standard English) / svgcase_details and wrap surgical edits in <patch>...</patch> using:
+- <svgcase-replace ref="@ref" id="new-icon-id" edition="color|mono" palette="..." tiles="1" flip="" rotate="0" overrides='{"part-id":"#rrggbb"}'/> (replaces an element in place, fitted to its current bbox)
+- <svgcase-insert after="@ref" id="icon-id" box="x y w h" fit="bbox|canvas" edition="color|mono" palette="..." tiles="1" overrides='...'/> (inserts a new svgcase element; box uses root coordinates matching digest bbox; supports after/before/inside)
+NEVER copy or hand-draw raw icon <path> XML inside <add> — always use <svgcase-insert> or <svgcase-replace>, and preserve natural physical contact (roots embedded in soil, transporters embedded across membranes, external labels outside icons).`,
+  mcpPre:cands=>`\n\nPre-matched svgcase candidates for this request (verified IDs — place directly via <g data-svgcase-ref="<id>" data-box="x y w h" .../>; call svgcase_search for any additional concepts not listed here):\n${cands}`,
+  mcpTb:cands=>`\n\nAvailable svgcase elements (ALWAYS use these via <g data-svgcase-ref="<id>" data-box="x y w h" data-edition="color" data-fit="bbox|canvas" data-tiles="1"/> instead of hand-drawing them; embed plant roots into soil top surface, center membrane proteins across membranes, and keep external labels outside icons):\n${cands}`,
   ocr:'Read every text label in this cropped figure snippet so outlined glyph paths can be replaced with editable SVG <text>. Reply with JSON only: {"lines":[{"t":"exact text","b":[x0,y0,x1,y1],"bold":0,"italic":0,"rot":0}]}. Coordinates x0,y0,x1,y1 are 0-1000 of the snippet width and height (tight box around the letters). Keep exact spelling, case, Greek letters, minus signs and spaces; write superscripts as ^{...} and subscripts as _{...}; set "italic":1 for italic text (such as gene symbols) and "bold":1 for bold. Invent nothing.'};
 // KI: command palette icons by data-a, 'stroke path|fill path'; add one with every new menu command
 const KI={split:'M1.5 2.5h13v11h-13zM8 2.5v11',bkFloat:'M5.5 2.5h8v7.5h-8zM10.5 10v2.5a1 1 0 0 1-1 1h-6a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h2',bkLayout:'M1.5 2.5h13v11h-13zM10.5 2.5v11M10.5 6.5h4M10.5 10h4',bkExp:'M8 10V2M5 5l3-3 3 3M2.5 9.5v4h11v-4',bkImp:'M8 2v8M5 7l3 3 3-3M2.5 9.5v4h11v-4',bkApply:'M2.5 3.5h11v9h-11zM5 8l2 2 4-4',help:'M8 1.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM6.1 6.2a2 2 0 1 1 2.6 1.9c-.5.2-.7.6-.7 1.1v.6M8 11.5v.2',about:'M8 1.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM8 7v4.2M8 4.6v.2',chat:'M2.5 3h11v7.5H8L4.5 13v-2.5h-2z',code:'M5.5 4.5 2 8l3.5 3.5M10.5 4.5 14 8l-3.5 3.5M9 2.5l-2 11',drFix:'M9.8 2.2 13.8 6.2 6.2 13.8 2.2 9.8zM8.2 3.8l4 4M2.5 2.5v2.2M1.4 3.6h2.2',drOcr:'M2.5 4V2.5h11V4M8 2.5v11M5.5 13.5h5M2 9.5h2.5M11.5 9.5H14',props:'M1.5 4.5h3M7.5 4.5h7M4.5 3h3v3h-3zM1.5 11.5h7M11.5 11.5h3M8.5 10h3v3h-3z',lib:'M2 2.5h3v11H2zM6 2.5h3v11H6zM10.2 3.3l2.9-.8 2.4 10.4-2.9.8z',svgcase:'M2 5h12v8.5H2zM5.5 5V3.7A1.2 1.2 0 0 1 6.7 2.5h2.6a1.2 1.2 0 0 1 1.2 1.2V5',scCredit:'M5.5 2h5v2.5h-5zM5.5 3.2h-2v10.8h9V3.2h-2M5.5 8h5M5.5 10.5h3.5',news:'M8 1.5v3M8 11.5v3M1.5 8h3M11.5 8h3M3.4 3.4l2.1 2.1M10.5 10.5l2.1 2.1M3.4 12.6l2.1-2.1M10.5 5.5l2.1-2.1',lgEn:'M8 1.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM1.5 8h13M8 1.5c-2.2 2.2-2.2 10.8 0 13M8 1.5c2.2 2.2 2.2 10.8 0 13',lgZh:'M8 1.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM1.5 8h13M8 1.5c-2.2 2.2-2.2 10.8 0 13M8 1.5c2.2 2.2 2.2 10.8 0 13',libAdd:'M2.5 6h11v7.5h-11zM1.5 3.5h13V6h-13zM8 7.5v4.5M5.75 9.75h4.5',theme:'M8 2a6 6 0 1 0 0 12A6 6 0 0 0 8 2z|M8 2a6 6 0 0 0 0 12z',
@@ -26910,7 +26916,7 @@ async function placeImg(f,u){if(isTif(f)){try{f=await tifPng(f)}catch(e){return 
 let skip=[],skipFig=0,skipFigDoc=null;
 const same=(a,b)=>a.length===b.length&&a.every((e,i)=>e===b[i]),
   selOn=()=>!!(sel.length&&!skip.length&&!(sel.length===1&&sel[0]===aiG)),
-  figOn=()=>!!(!sel.length&&!skipFig&&root&&!tabBlank()&&!(aiG&&root.contains(aiG)&&cands(root,1).length===1)),
+  figOn=()=>!!(!sel.length&&!skipFig&&root&&!tabBlank()&&!aiCanvasEmpty()&&!(aiG&&root.contains(aiG)&&cands(root,1).length===1)),
   nObj=n=>n+' object'+(n>1?'s':'');
 function selChip(){
   const c=$('mSelC'),dr=$('mChDr'),drB=$('mChDrB'),fxM=$('mChFxM');
@@ -27114,12 +27120,20 @@ const SCM={
 function scmUrl(){
   return SCM.url||SCM_DEF_URL;
 }
+function scmIsOffline(){
+  return(typeof navigator!=='undefined'&&navigator.onLine===false)||SCM.mode==='off';
+}
 function scmSyncBtn(){
   const b=$('mScMcp');
   if(!b)return;
-  b.classList.toggle('on',SCM.on);
+  const off=scmIsOffline();
+  b.hidden=off;
+  if(off)return;
+  const bad=SCM.on&&SCM.mode==='err';
+  b.classList.toggle('on',SCM.on&&!bad);
+  b.classList.toggle('err',bad);
   b.setAttribute('aria-pressed',SCM.on?'true':'false');
-  b.title=aiT('svgcase MCP: search and insert editable scientific elements (only search terms are sent; your canvas stays local)');
+  b.title=bad?aiT('Unavailable'):aiT('svgcase MCP: search and insert editable scientific elements (only search terms are sent; your canvas stays local)');
 }
 function scmSetOn(v,quiet){
   SCM.on=!!v;
@@ -27258,6 +27272,8 @@ async function scmRpc(payload,signal){
   if(typeof navigator!=='undefined'&&navigator.onLine===false){
     SCM.mode='off';
     SCM.err='Offline';
+    scmSyncBtn();
+    scmSyncCard();
     throw Error('Offline');
   }
   let httpErr=null;
@@ -27281,6 +27297,7 @@ async function scmRpc(payload,signal){
       const data=await r.json();
       SCM.mode='http';
       SCM.err='';
+      scmSyncBtn();
       return data;
     }catch(e){
       if(signal&&signal.aborted)throw new DOMException('Stopped','AbortError');
@@ -27295,11 +27312,14 @@ async function scmRpc(payload,signal){
     const data=await scmRpcIframe(payload,signal);
     SCM.mode='iframe';
     SCM.err='';
+    scmSyncBtn();
     return data;
   }catch(e2){
     if(signal&&signal.aborted)throw new DOMException('Stopped','AbortError');
     SCM.mode='err';
     SCM.err=(httpErr&&httpErr.message?httpErr.message:e2.message)||'svgcase MCP unavailable';
+    scmSyncBtn();
+    scmSyncCard();
     throw Error(SCM.err);
   }
 }
@@ -27449,23 +27469,6 @@ function scmTools(){
           required:['section']
         }
       }
-    },
-    {
-      type:'function',
-      function:{
-        name:'svgcase_render',
-        description:'Render raw inline-CSS SVG markup of one svgcase icon. Use ONLY when modifying or inspecting internal paths of a single element; for normal figures use <g data-svgcase-ref="..."/> placeholders instead.',
-        parameters:{
-          type:'object',
-          properties:{
-            id:{type:'string'},
-            edition:{type:'string',enum:['color','mono']},
-            palette:{type:'string'},
-            tiles:{type:'integer'}
-          },
-          required:['id']
-        }
-      }
     }
   ];
 }
@@ -27473,6 +27476,8 @@ function scmCompactHit(h){
   const c={id:h.id,name:h.name,aspect:h.aspect,bbox:h.bbox};
   if(h.tileable&&h.tiling)c.tiling=h.tiling;
   if(h.portFamily)c.portFamily=h.portFamily;
+  if(Array.isArray(h.texts)&&h.texts.length)c.builtInText=h.texts;
+  if(h.dock)c.dock=h.dock;
   if(Array.isArray(h.palettes)&&h.palettes.length)c.palettes=h.palettes.map(p=>p.id);
   if(Array.isArray(h.matched_parts)&&h.matched_parts.length)c.matched_parts=h.matched_parts.slice(0,4);
   if(h.score!=null)c.score=h.score;
@@ -27543,20 +27548,7 @@ async function scmExecTool(fnName,rawArgs,signal,trace,ui){
       return res;
     }
     if(fnName==='svgcase_render'){
-      const id=String(args.id||'').trim();
-      if(!id)return{error:'id is required'};
-      if(ui)ui.stage(aiT('Assembling svgcase elements')+': '+id);
-      const res=await scmToolCall('render_icon_svg',{
-        id,
-        edition:args.edition==='mono'?'mono':'color',
-        ...(args.palette?{palette:args.palette}:{}),
-        tiles:max(1,min(4,Number(args.tiles)||1)),
-        css_mode:'inline',
-        include_attribution:false
-      },signal);
-      const ms=round(performance.now()-t0);
-      if(trace)trace.steps.push(`render(${id}) · ${ms} ms`);
-      return{id:res.id,name:res.name,viewBox:res.viewBox,bbox:res.bbox,svg:res.svg};
+      return{error:'Do not fetch raw SVG markup; place <g data-svgcase-ref="<id>" data-box="x y w h"/> placeholders (or <svgcase-insert>/<svgcase-replace> in <patch>) and svguest hydrates them locally.'};
     }
     return{error:'Unknown tool: '+fnName};
   }catch(e){
@@ -27577,17 +27569,17 @@ function scmExtractTerms(prompt){
     out.push(v);
   };
   const enStop=new Set(['the','and','for','with','from','into','onto','that','this','these','those','draw','make','create','figure','diagram','schematic','illustration','pathway','mechanism','show','showing','using','use','svg','color','colour','mono','grayscale','replace','change','edit','add','move','make','panel','chart','plot','scientific','vector','style','left','right','top','bottom','side','model']);
+  const zhChunks=text.split(/[\s,，。；;、：:（）()【】\[\]！？!?“”"'/\\|与和及在把将用对从到向中下上的]+/);
+  for(const raw of zhChunks){
+    const cl=raw.replace(SCM_ZH_NOISE,'').replace(/(示意图|机制图|模式图|通路图|流程图|结构图|原理图|分布图|过程图|的变化|的过程|的作用|的|图)$/,'').trim();
+    if(/[\u3400-\u9fff]/.test(cl)&&cl.length>=2&&cl.length<=16)addTerm(cl);
+  }
   const enMatches=text.match(/[A-Za-z0-9][A-Za-z0-9'+-]{1,28}/g)||[];
   for(const tok of enMatches){
     if(enStop.has(tok.toLowerCase()))continue;
     addTerm(tok);
   }
-  const zhChunks=text.split(/[\s,，。；;、：:（）()【】\[\]！？!?“”"'/\\|与和及在把将用对从到向中下上的]+/);
-  for(const raw of zhChunks){
-    const cl=raw.replace(SCM_ZH_NOISE,'').replace(/(示意图|机制图|模式图|通路图|流程图|结构图|原理图|分布图|过程图|的变化|的过程|的作用|的|图)$/,'').trim();
-    if(/[\u3400-\u9fff]/.test(cl)&&cl.length>=2&&cl.length<=12)addTerm(cl);
-  }
-  return out.slice(0,10);
+  return out.slice(0,14);
 }
 async function scmTbTranslateTerms(prompt,signal,rids,trace){
   const B=tbBridge();
@@ -27675,7 +27667,7 @@ async function scmPrefetch(prompt,signal,trace,ui,rids){
         if(!prev||(h.score||0)>(prev.score||0))byId.set(h.id,h);
       }
     }
-    const ranked=[...byId.values()].sort((a,b)=>(b.score||0)-(a.score||0)).slice(0,12);
+    const ranked=[...byId.values()].sort((a,b)=>(b.score||0)-(a.score||0)).slice(0,14);
     const ms=round(performance.now()-t0);
     if(trace){
       trace.searches++;
@@ -27688,7 +27680,9 @@ async function scmPrefetch(prompt,signal,trace,ui,rids){
       if(h.palettes&&h.palettes[0])extras.push('palette '+h.palettes[0].id);
       if(h.portFamily)extras.push('portFamily '+h.portFamily);
       if(h.tileable&&h.tiling)extras.push('tileable '+h.tiling.axis+' step '+h.tiling.step);
-      return`- ${h.id} (${extras.join(', ')}): ${h.name}`;
+      if(Array.isArray(h.texts)&&h.texts.length)extras.push('builtInText ['+h.texts.join(', ')+']');
+      if(h.dock)extras.push('dock: '+h.dock);
+      return`- ${h.id} (${extras.join('; ')}): ${h.name}`;
     }).join('\n');
   }catch(e){
     if(e.name==='AbortError')throw e;
@@ -28211,8 +28205,33 @@ function scmInit(){
   scmSyncBtn();
   const b=$('mScMcp');
   if(b){
-    b.onclick=()=>scmSetOn(!SCM.on);
+    b.onclick=()=>{
+      if(SCM.on&&SCM.mode==='err'){
+        SCM.remoteDownUntil=0;
+        SCM.mode='';
+        SCM.err='';
+        scmSyncBtn();
+        scmTest();
+        return;
+      }
+      scmSetOn(!SCM.on);
+    };
   }
+  window.addEventListener('offline',()=>{
+    SCM.mode='off';
+    SCM.err='Offline';
+    scmSyncBtn();
+    scmSyncCard();
+  });
+  window.addEventListener('online',()=>{
+    SCM.remoteDownUntil=0;
+    if(SCM.mode==='off'||SCM.mode==='err'){
+      SCM.mode='';
+      SCM.err='';
+    }
+    scmSyncBtn();
+    scmSyncCard();
+  });
 }
 // ══ 37 SVG Chat requests ════
 // call(to,msgs,o) is the single path to every model: TBtools through its bridge, DeepSeek through its
@@ -28304,31 +28323,37 @@ async function call(to,msgs,o){
 }
 const join=(o,c)=>{c=c.replace(/^\s*(```\w*\s*)?/,'');if(openP(o)){const i=pt0(c);if(i>=0)return o.slice(0,pt0(o))+c.slice(i)}else{const i=sv(c);if(i>=0)return o.slice(0,sv(o))+c.slice(i)}
   for(let n=min(c.length,o.length,4e3);n>15;n--)if(c[n-1]==='>'&&o.endsWith(c.slice(0,n))&&/<[a-z]/i.test(c.slice(0,n)))return o+c.slice(n);return o+c};
-// draw(to,base,o): runs optional MCP tool loop, then continues truncated SVG/patch replies up to 3 times; returns {out,cut}
+// draw(to,base,o): runs optional MCP tool loop, then continues truncated SVG/patch replies up to 3 times; returns {out,cut,reasoning}
 async function draw(to,base,o){
   let conv=base.slice();
   let firstRes=null;
+  let lastRsn='';
   if(o.tools&&o.tools.length&&o.onTool&&to.p!=='Tb'&&to.p!=='Gpt'){
     let callsUsed=0;
     let allowTools=true;
     for(let rd=0;rd<=SCM_MAX_ROUNDS;rd++){
+      // DeepSeek thinking + tools requires reasoning_content on every assistant message in the request
+      const reqMsgs=to.p==='Ds'&&allowTools?conv.map(m=>m.role==='assistant'&&m.reasoning_content===undefined?Object.assign({},m,{reasoning_content:m.reasoning||''}):m):conv;
       let r;
       try{
-        r=await call(to,conv,{...o,tools:allowTools?o.tools:null,on:o.quiet?null:s=>o.ui.text(s)});
+        r=await call(to,reqMsgs,{...o,tools:allowTools?o.tools:null,on:o.quiet?null:s=>o.ui.text(s)});
       }catch(err){
-        if(allowTools&&err.status===400&&/tool|function/i.test(err.message||'')){
+        if(allowTools&&err.status===400&&/tool|function|reasoning/i.test(err.message||'')){
           allowTools=false;
+          if(o.onToolsFallback){
+            await o.onToolsFallback(conv,err);
+          }
           r=await call(to,conv,{...o,tools:null,on:o.quiet?null:s=>o.ui.text(s)});
         }else{
           throw err;
         }
       }
+      if(r.reasoning)lastRsn=r.reasoning;
       if(!r.toolCalls||!r.toolCalls.length||!allowTools||rd>=SCM_MAX_ROUNDS||callsUsed>=SCM_MAX_CALLS){
         firstRes=r;
         break;
       }
-      const am={role:'assistant',content:r.out||'',tool_calls:r.toolCalls};
-      if(r.reasoning)am.reasoning_content=r.reasoning;
+      const am={role:'assistant',content:r.out||'',tool_calls:r.toolCalls,reasoning_content:r.reasoning||''};
       conv.push(am);
       for(const tc of r.toolCalls){
         if(o.signal?.aborted)throw new DOMException('Stopped','AbortError');
@@ -28359,6 +28384,7 @@ async function draw(to,base,o){
         o.ui.note('The token limit was reached while thinking; trying again with less thinking');
       }
     }
+    if(r.reasoning)lastRsn=r.reasoning;
     cut=r.cut;
     out=n?join(prev,r.out):r.out;
     if(!out)throw Error(cut?'The token limit was reached while thinking. Ask for less.':'Empty reply');
@@ -28369,7 +28395,7 @@ async function draw(to,base,o){
     if(j>(openP(out)?pt0(out):sv(out)))out=out.slice(0,j+1);
     o.ui.note(`The reply was cut off at the token limit; continuing (${n+1}/3)`);
   }
-  return{out,cut};
+  return{out,cut,reasoning:lastRsn};
 }
 // past(h,see,kl): the history to resend: images only for models that see, only the live figure's SVG in full
 const past=(h,vis,kl)=>{const live=aiG&&root.contains(aiG)&&!kl;let ks=-1,im=-1;
@@ -28439,16 +28465,13 @@ async function ask(again,mo,rt,rtG){
     return msg(`${nameOf(to)} can't read images, and no connected model can: add a key for one that can`);
   }
   const onS=!rt&&selOn(),onF=!rt&&!onS&&!sent.length&&figOn(),fixMode=!sent.length&&(onS||onF);
-  const useMcp=SCM.on&&!sent.length;
+  const useMcp=SCM.on&&!sent.length&&!scmIsOffline();
   const nativeTools=useMcp&&to.p==='Ds';
   const curHasSc=!fixMode&&!onS&&!sent.length&&live&&!!aiG.querySelector('[data-svgcase]');
   const dg=fixMode?dgBuild(onS?order(sel):[],viaTb?15e3:42e3):curHasSc&&useMcp?dgBuild([aiG],viaTb?15e3:42e3):null;
   const sl=!rt&&onS&&(!fixMode||sel.length<300)?selPart():null;
   if(!fixMode&&sl&&sl.x.length>SELMAX)return msg(`The selection is too large to send (${round(sl.x.length/1e3)}k characters). Select fewer objects, or click × on the selection to send without it.`);
   let sysP=fixMode?PROMPT.fix():PROMPT.sys();
-  if(nativeTools){
-    sysP+=fixMode?PROMPT.mcpFix():curHasSc?PROMPT.mcpSys()+PROMPT.mcpFix():PROMPT.mcpSys();
-  }
   const pd=sl&&!fixMode?`\n\nSelected part of the figure (${nObj(sl.els.length)}, ${fm(sl.b.w*U)} × ${fm(sl.b.h*U)} mm at x ${fm((sl.b.x-vb.x)*U)}, y ${fm((sl.b.y-vb.y)*U)} mm on the page)`:'';
   const pa='If the user asks to change it, reply with an SVG of only this part that keeps the same width, height and viewBox, so it can replace the selection in place.';
   const fn=sl&&!fixMode?`\`\`\`svg\n${sl.x}\n\`\`\``:'';
@@ -28513,15 +28536,36 @@ async function ask(again,mo,rt,rtG){
       }else qf+=st=PROMPT.whole(ri.sp);
     }
     let sysRun=sysP;
-    if(useMcp&&!nativeTools){
-      const cands=await scmPrefetch(q,C.signal,scTrace,ui,viaTb?rids:null);
-      if(cands){
-        const tbAdd=PROMPT.mcpTb(cands)+(fixMode||curHasSc?PROMPT.mcpFix():'');
-        if(!viaTb||tbFit([{role:'system',content:sysRun+tbAdd},...past([...hist,{role:'user',content:qf+cx}],0,kl)])){
-          sysRun+=tbAdd;
+    let prefetched=false;
+    let mcpLive=useMcp;
+    if(useMcp){
+      if(!nativeTools){
+        const cands=await scmPrefetch(q,C.signal,scTrace,ui,viaTb?rids:null);
+        if(SCM.mode==='err'||scmIsOffline())mcpLive=false;
+        else if(cands){
+          prefetched=true;
+          const tbAdd=PROMPT.mcpTb(cands)+(fixMode||curHasSc?PROMPT.mcpFix():'');
+          if(!viaTb||tbFit([{role:'system',content:sysRun+tbAdd},...past([...hist,{role:'user',content:qf+cx}],0,kl)])){
+            sysRun+=tbAdd;
+          }
         }
+        ui.stage('Drawing');
+      }else if(!fixMode){
+        // Hybrid prefetch for DeepSeek Flash & Pro: ensures Flash uses svgcase even when it skips tool_calls in thinking mode, while keeping native svgcase_search available for any additional/untranslated terms
+        const cands=await scmPrefetch(q,C.signal,scTrace,ui,null);
+        if(SCM.mode==='err'||scmIsOffline()){
+          mcpLive=false;
+        }else{
+          sysRun+=curHasSc?PROMPT.mcpSys()+PROMPT.mcpFix():PROMPT.mcpSys();
+          if(cands){
+            prefetched=true;
+            sysRun+=PROMPT.mcpPre(cands);
+          }
+        }
+        ui.stage('Drawing');
+      }else{
+        sysRun+=PROMPT.mcpFix();
       }
-      ui.stage('Drawing');
     }
     const all=pi?[...ims,pi]:ims;
     hist.push({role:'user',content:all.length&&sees?[...all.map(url=>({type:'image_url',image_url:{url}})),{type:'text',text:qf+cx}]:qf+cx});
@@ -28533,12 +28577,22 @@ async function ask(again,mo,rt,rtG){
       const pk=!ims.length&&tbFit(base),see=ims[0]||!pk&&pi;
       if(!see&&!pk)throw Error('too_large');
       res=await draw(to,base,{...go,img:see||null,prompt:see&&tbPrompt(q+st,fl,sl,pd,pa,fn,see,pi,sent.length)});
-    }else if(nativeTools){
+    }else if(nativeTools&&mcpLive){
       res=await draw(to,base,{
         ...go,
         eff:EFF,
         tools:scmTools(),
-        onTool:tc=>scmExecTool(tc.function.name,tc.function.arguments,C.signal,scTrace,ui)
+        onTool:tc=>scmExecTool(tc.function.name,tc.function.arguments,C.signal,scTrace,ui),
+        onToolsFallback:async(conv,err)=>{
+          scTrace.steps.push(`tools fallback (${err.message||'400'})`);
+          if(!prefetched&&!scmIsOffline()){
+            const cands=await scmPrefetch(q,C.signal,scTrace,ui,null);
+            if(cands&&conv[0]&&conv[0].role==='system'){
+              prefetched=true;
+              conv[0]=Object.assign({},conv[0],{content:conv[0].content+PROMPT.mcpTb(cands)});
+            }
+          }
+        }
       });
     }else{
       res=await draw(to,base,{...go,eff:EFF});
@@ -28590,7 +28644,7 @@ async function ask(again,mo,rt,rtG){
     };
     u.content=Array.isArray(u.content)?u.content.filter(c=>c.image_url?.url!==pi).map(c=>c.type==='text'?{...c,text:f(c.text)}:c):f(u.content);
   }
-  hist.push({role:'assistant',content:res.out});
+  hist.push({role:'assistant',content:res.out,...(res.reasoning?{reasoning:res.reasoning}:{})});
   const pl=land({...res,hydratedSvg:hy?.svg||null,scUsed:hy?.used||[],scMissing:hy?.missing||[]},sl,ri,ui,fixMode?dg:null,pRes,ocrN,rt,rtG);
   ui.fin();
   if(pl&&!sl&&!cur&&!fixMode)ui.rt({t,sent,fl});
@@ -28681,10 +28735,14 @@ function chipsUI(){$('mChips').hidden=!$('mSelC').childElementCount&&!$('mImgs')
 function setupUI(){$('mSetup').hidden=REG.some(r=>hasP(r.p))||!!LG.childElementCount}
 function route(){const R=$('mRoute'),d=drawTo();R.hidden=!imgs.length||!rdy(d);if(R.hidden)return;const r=reader(d),ok=!!r||canSee(d),s=el('span'),c=btn(ok?'Change':'Add a key',e=>{e.stopPropagation();ok?mmOpen('r'):openConn()});
   ok?s.append(el('b',0,nameOf(r||d)),r?' reads the image, then ':' reads the image and draws.',...r?[el('b',0,nameOf(d)),' draws.']:[]):s.append('No connected model can read images.');R.className=ok?'':'wa';R.innerHTML=ok?IC.img:IC.warn;R.append(s,c)}
+function shortModel(t){
+  const n=nameOf(t);
+  return n.replace(/^DeepSeek\s+/i,'');
+}
 function cfgSync(){if(PEND){const t=who(PEND.v),q=PV(t.p),v=t.m==='*'?q&&q.ms[0]&&vOf({p:t.p,m:q.ms[0].id}):PEND.v;
     if(v&&conn(t.p)==='ok'&&rdy(who(v))){const r=PEND.r;PEND=null;r?(RD=v,ls('sgVis',v)):(DRAW=v,ls('sgDraw',v));$('mConn').hidden=true;msg(`Connected: ${r?'images are read by':'SVG Chat draws with'} ${nameOf(who(v))}`)}}
   const d=drawTo(),ok=rdy(d),M=$('mMd');
-  $('mMdN').textContent=ok?nameOf(d):(LNG==='zh'?'选择模型':'Choose a model');
+  $('mMdN').textContent=ok?shortModel(d):(LNG==='zh'?'选择模型':'Choose a model');
   $('mMdE').textContent=ok&&thk(d)?ucf(EFF):'';
   M.classList.toggle('need',!ok);
   M.title=ok?(LNG==='zh'?`${nameOf(d)} 负责绘图。点击可切换模型、识图方式或密钥`:`${nameOf(d)} draws. Change the model, how images are read, or the keys`):(LNG==='zh'?'尚无可用模型：请在「模型与密钥」中添加密钥':'No model is ready: add a key under Models and keys');
@@ -28828,7 +28886,7 @@ const chNone=()=>({id:'c'+Date.now().toString(36),t:'New chat',c:Date.now(),u:Da
   chSave=()=>{
     if(!CH||!hist.length&&!CH.sum&&!CL.some(c=>c.id===CH.id))return;
     CH.html=LG.innerHTML.replace(/\s+src="blob:[^"]*"/g,'');
-    CH.hist=hist;
+    CH.hist=hist.map(m=>m.reasoning!==undefined?{role:m.role,content:m.content}:m);
     if(aiG&&root&&root.contains(aiG))CH.fig=aiG.id;
     CH.u=Date.now();
     CH.n=hist.filter(m=>m.role==='user').length;

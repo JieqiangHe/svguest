@@ -75,6 +75,15 @@ What every change should be checked against (all established practice, see CLAUD
 - Pages must load offline with zero network requests (`page.route` aborting everything but `file:`).
 - Only headless Chromium is available here. Safari, Firefox and real TBtools are explicitly untested in most notes — say so rather than implying coverage.
 
+### Bug checks and second repair pass
+
+1. Record the requested commit, working tree status and runtime versions. Save the baseline HTML outside the checkout. Reproduce each symptom with a small SVG and an assertion for the expected result.
+2. Rebuild fonts after copy changes, repack the plugin, then compile all non-empty inline scripts in both pages and the plugin's extracted `svguest/index.html`. Run `node --check edge-functions/report.js` and compare the staged HTML with the plugin entry. Keep the original version and What's new data for an unversioned fix.
+3. Run the baseline and edited pages with the same offline Playwright fixtures under `/tmp`. Record external requests, console errors and `pageerror`. Exercise empty, single, large and cross-parent selections, both languages at startup and after switching, mouse, touch, Ctrl+click and Escape. Test dialog cancellation, failed requests with allowed and denied origins, and preview replacement before the previous job finishes. Mock network failures locally.
+4. After each completed operation, assert `pend.length === 0` and `mo.takeRecords().length === 0` before calling helpers that might commit changes. Compare untouched subtrees byte for byte. Save the original and final SVG, undo every step, then redo every step and compare the corresponding exports. Report any difference, including attribute order.
+5. Repeat the same large-figure benchmark on both pages. Record the selection size, proxy state, synchronous time and longest event-loop delay after opening Export. Check that an estimate never starts a large vector export, a real export can be cancelled, and optimized selection results match uncached results on position-dependent CSS.
+6. Review the diff for stale caches, pending timers, leaked URLs, detached nodes, name collisions and missing translations. Run a seeded mix of actions and interrupted edits. Turn each newly found failure into a temporary regression case, fix it and rerun the build and checks. Delete temporary scripts and inspect `git diff --check` and `git status --short` before handing off. State any browser, host or device coverage gaps.
+
 ## Code conventions in app.html
 
 - One statement per line. A function body of more than three statements is spread over several lines. No `&&`, `||` or comma chains for side effects — use `if`.

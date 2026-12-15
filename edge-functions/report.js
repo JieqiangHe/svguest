@@ -385,6 +385,17 @@ function isLocalOrigin(origin) {
   return /^https?:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?$/i.test(origin);
 }
 
+function reportCors(request, env) {
+  const reqUrl = new URL(request.url);
+  const allowedOrigins = parseAllowedOrigins(env, reqUrl);
+  const origin = (request.headers.get('origin') || '').replace(/\/+$/, '');
+  const isNullOrigin = origin === 'null';
+  const originAllowed = !origin || isNullOrigin || allowedOrigins.has(origin) || origin === reqUrl.origin || isLocalOrigin(origin);
+  const allowOriginHeader = !origin ? '' : (isNullOrigin ? '*' : (originAllowed ? origin : ''));
+  const cors = corsHeaders(allowOriginHeader);
+  return { originAllowed, cors };
+}
+
 function corsHeaders(allowOriginValue) {
   const h = {
     'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
@@ -507,13 +518,7 @@ export function createReportHandler(options = {}) {
   }
 
   return async function handleReportRequest(request, env = {}) {
-    const reqUrl = new URL(request.url);
-    const allowedOrigins = parseAllowedOrigins(env, reqUrl);
-    const origin = (request.headers.get('origin') || '').replace(/\/+$/, '');
-    const isNullOrigin = origin === 'null';
-    const originAllowed = !origin || isNullOrigin || allowedOrigins.has(origin) || origin === reqUrl.origin || isLocalOrigin(origin);
-    const allowOriginHeader = !origin ? '' : (isNullOrigin ? '*' : (originAllowed ? origin : ''));
-    const cors = corsHeaders(allowOriginHeader);
+    const { originAllowed, cors } = reportCors(request, env);
 
     if (request.method === 'OPTIONS') {
       if (!originAllowed) {
@@ -709,10 +714,16 @@ export async function onRequest(context) {
   try {
     return await defaultHandler(context.request, context.env || {});
   } catch (err) {
+    let cors = {};
+    try {
+      cors = reportCors(context.request, context.env).cors;
+    } catch (_) {
+      // A malformed request may have caused the original error.
+    }
     return jsonResponse(500, {
       ok: false,
       code: 'INTERNAL_ERROR',
       message: err && err.message ? err.message : 'Unexpected server error.'
-    });
+    }, cors);
   }
 }

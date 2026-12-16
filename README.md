@@ -32,6 +32,8 @@ Do not use or trace figures from BioRender, Figdraw, icon sites, papers or textb
 
 <p align="left">Thanks to <a href="https://github.com/CJ-Chen/TBtools-II">TBtools-II</a> and its author, Chengjie Chen (<a href="https://github.com/CJ-Chen">@CJ-Chen</a>), for hosting svguest as a plugin and for opening TBtools' model to SVG Chat, and to <a href="https://bioanno.com/index">BioAnno</a> for its support.</p>
 
+Thanks to the maintainers of scientific-agent-skills, nature-skills, academic-figure-skill and fireworks-tech-graph for inspiring the publication checks and layout rules in svguest.
+
 ## Similar software
 
 You may also like these open-source vector editors:

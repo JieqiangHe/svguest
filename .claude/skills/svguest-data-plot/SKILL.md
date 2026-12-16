@@ -72,7 +72,7 @@ journal_lancet <- c("#00468B","#ED0000","#42B540","#0099B4","#925E9F","#FDAF91",
 svguest_mineral_plate <- c("#9CCF9F","#B6A6DE","#F0B062","#8EC2DE","#E79480","#D8A3BE")
 ```
 
-Inspect the exported XML for editable `<text>`, missing glyphs, raster `<image>` and clipping. For ordinary panel exports, if the companion script is installed, run `python3 scripts/clean_svg.py panel_b.svg B > B.clean.svg`. Use a distinct panel ID per import. Compare the rendering before merging, especially for documents with custom CSS. Never redirect onto the input file.
+Inspect the exported XML for editable `<text>`, missing glyphs, raster `<image>` and clipping. Import each panel into the same svguest page to keep its IDs and internal references separate. Compare the rendering before and after import, especially for documents with custom CSS.
 
 <!--
 MIT License

@@ -330,14 +330,14 @@ input,select{font:inherit}
 /* ══ 60 Dialogs ══ */
 /* ══ 33b AI Contract ══ */
 #mContract{width:min(480px,95vw);padding:16px 18px;font-size:12px}
-#mContract :is(header,footer,label,div){display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+#mContract>:is(header,footer,label,:where(.contractSize)){display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
 #mContract header{font-size:15px}
 #mContract header button{border:0;background:none;font-size:20px;color:var(--h4)}
 #mContract label{color:var(--h4)}
 #mContract select{width:72%;min-width:0;height:28px}
-#mContract div{flex-wrap:wrap;margin:16px 0 9px}
-#mContract span{display:flex;gap:3px}
-#mContract i{width:15px;height:15px;border-radius:4px}
+#mContract>.contractSize{flex-wrap:wrap;margin:16px 0 9px}
+#mContract>.contractSize>span{display:flex;gap:3px}
+#mContract>.contractSize i{width:15px;height:15px;border-radius:4px}
 #mContract textarea{box-sizing:border-box;width:100%;height:clamp(100px,28vh,202px);border:1px solid var(--line);background:var(--seg);padding:10px;color:var(--fg);font:12px/1.55 "UI Sans","UI SC",sans-serif;border-radius:7px;resize:vertical}
 #mContract footer{justify-content:flex-end;flex-wrap:wrap;margin:12px 0 0}
 #mContract footer button{padding:5px 12px}
@@ -1965,7 +1965,7 @@ select.sel-open{border-color:var(--onb);background-image:var(--sel-chu)}
 <dialog id="mContract" aria-labelledby="mContractTitle"><header><b id="mContractTitle">AI Contract</b><button type="button" title="Close" aria-label="Close">×</button></header>
 <label>Figure type<select><option>Python / R Statistical Plot</option><option>Native SVG Mechanism / Workflow</option></select></label>
 <label>Target width<select><option value="0">Current selection / page</option><option>Single column (89 mm)</option><option>1.5-column (120 mm)</option><option>Double column (183 mm)</option></select></label>
-<div><strong></strong><span></span></div><textarea aria-label="Drawing prompt" spellcheck="false" readonly></textarea>
+<div class="contractSize"><strong></strong><span></span></div><textarea aria-label="Drawing prompt" spellcheck="false" readonly></textarea>
 <footer><button>Download SKILL.md</button><button class="pri">Copy prompt</button></footer></dialog>
 <template id="mSkill0">---
 name: svguest-data-plot
@@ -2041,7 +2041,7 @@ journal_lancet &lt;- c("#00468B","#ED0000","#42B540","#0099B4","#925E9F","#FDAF9
 svguest_mineral_plate &lt;- c("#9CCF9F","#B6A6DE","#F0B062","#8EC2DE","#E79480","#D8A3BE")
 ```
 
-Inspect the exported XML for editable `&lt;text&gt;`, missing glyphs, raster `&lt;image&gt;` and clipping. For ordinary panel exports, if the companion script is installed, run `python3 scripts/clean_svg.py panel_b.svg B &gt; B.clean.svg`. Use a distinct panel ID per import. Compare the rendering before merging, especially for documents with custom CSS. Never redirect onto the input file.
+Inspect the exported XML for editable `&lt;text&gt;`, missing glyphs, raster `&lt;image&gt;` and clipping. Import each panel into the same svguest page to keep its IDs and internal references separate. Compare the rendering before and after import, especially for documents with custom CSS.
 
 &lt;!--
 MIT License

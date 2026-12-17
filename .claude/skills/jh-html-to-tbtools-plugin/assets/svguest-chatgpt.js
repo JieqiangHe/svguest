@@ -31,21 +31,91 @@ sb.onclick=so.onclick=async e=>{e.preventDefault();const s=G.st||{};
   if(!r||!r.ok)return G.km='Could not start sign-in: '+why(j),ui();
   G.km=j.opened?'':'Your web browser didn\'t open: copy this link into it.';G.st={...G.st,waiting:true,error:null};ui();j.opened||(lk.value=j.url,lk.hidden=false);poll()};
 px.onchange=async()=>{const v=px.value.trim();G.tm=1;G.st={...G.st,proxy:v};G.pm='Testing the proxy…';ui();try{const r=await rqs('/siwc/proxy',v),j=await rj(r);r.ok?(G.st=j,G.pm=''):(G.pm=why(j),await st())}catch(_){G.pm='TBtools is not answering'}ui()};
-const call0=call;call=async function(to,msgs,o){if(to.p!=='Gpt')return call0(to,msgs,o);
-  if(o.signal?.aborted)throw new DOMException('Stopped','AbortError');const m=to.m==='auto'?G.ms[0]:to.m;if(!m)throw Error('Sign in with ChatGPT under Models and keys first');
-  const sy=msgs.filter(x=>x.role==='system').map(x=>x.content).join('\n\n'),E={low:'low',high:'high',max:'xhigh'}[o.eff]||'medium',
-    inp=msgs.filter(x=>x.role!=='system').map(x=>({role:x.role,content:typeof x.content=='string'?x.content:x.content.map(c=>c.image_url?{type:'input_image',image_url:c.image_url.url}:{type:'input_text',text:c.text||''})}));
-  let r;for(const x of[{reasoning:{effort:E,summary:'auto'}},{reasoning:{effort:E==='xhigh'?'high':E}},{}]){r=await rqs('/siwc/responses',JSON.stringify({model:m,instructions:sy,input:inp,...x,store:false,stream:true}));
-    if(r.status!==400||!x.reasoning||!/reason|summar|effort/i.test(await r.clone().text()))break}
-  if(!r.ok)throw Error(`${r.status} ${why(await rj(r))}`);
-  let out='',cut=0,u=null;
-  for await(const j of sse(r)){const t=j.type;if(o.signal?.aborted)throw new DOMException('Stopped','AbortError');
-    if(t==='response.output_text.delta'){out+=j.delta||'';o.on&&o.on(out)}
-    else if(/^response\.reasoning(_summary)?_text\.delta$/.test(t))o.quiet||o.ui.think(j.delta||'');
-    else if(t==='response.completed')u=j.response?.usage;
-    else if(t==='response.incomplete'){u=j.response?.usage;const w=j.response?.incomplete_details?.reason;if(w!=='max_output_tokens')throw Error('The reply stopped early'+(w?': '+w:''));cut=1}
-    else if(t==='response.failed'||t==='error')throw Error(why(j.response||j))}
-  o.ui.use(u&&{prompt_tokens:u.input_tokens,completion_tokens:u.output_tokens,completion_tokens_details:{reasoning_tokens:u.output_tokens_details?.reasoning_tokens||0}});return{out,cut}};
+const call0=call;
+call=async function(to,msgs,o){
+  if(to.p!=='Gpt'){
+    return call0(to,msgs,o);
+  }
+  if(o.signal?.aborted){
+    throw new DOMException('Stopped','AbortError');
+  }
+  const model=to.m==='auto'?G.ms[0]:to.m;
+  if(!model){
+    throw Error('Sign in with ChatGPT under Models and keys first');
+  }
+  const instructions=msgs.filter(x=>x.role==='system').map(x=>x.content).join('\n\n');
+  const effort={low:'low',high:'high',max:'xhigh'}[o.eff]||'medium';
+  const input=[];
+  for(const x of msgs){
+    if(x.role==='system'){
+      continue;
+    }
+    if(x.role==='tool'){
+      input.push({type:'function_call_output',call_id:x.tool_call_id,output:x.content});
+      continue;
+    }
+    if(x.content){
+      const content=typeof x.content==='string'?x.content:x.content.map(c=>c.image_url?{type:'input_image',image_url:c.image_url.url}:{type:'input_text',text:c.text||''});
+      input.push({role:x.role,content});
+    }
+    for(const tc of x.tool_calls||[]){
+      input.push({type:'function_call',call_id:tc.id,name:tc.function.name,arguments:tc.function.arguments});
+    }
+  }
+  const body={model,instructions,input,store:false,stream:true};
+  if(o.tools?.length){
+    body.tools=o.tools.map(t=>({type:'function',...t.function}));
+  }
+  let r;
+  for(const reasoning of [{effort,summary:'auto'},{effort:effort==='xhigh'?'high':effort},undefined]){
+    r=await rqs('/siwc/responses',JSON.stringify({...body,reasoning}));
+    if(r.status!==400||!reasoning||!/reason|summar|effort/i.test(await r.clone().text())){
+      break;
+    }
+  }
+  if(!r.ok){
+    throw Object.assign(Error(`${r.status} ${why(await rj(r))}`),{status:r.status});
+  }
+  let out='';
+  let cut=0;
+  let u=null;
+  const calls=new Map();
+  const record=x=>{
+    if(x?.type==='function_call'&&x.call_id){
+      calls.set(x.call_id,{type:'function',id:x.call_id,function:{name:x.name,arguments:x.arguments}});
+    }
+  };
+  for await(const j of sse(r)){
+    if(o.signal?.aborted){
+      throw new DOMException('Stopped','AbortError');
+    }
+    const t=j.type;
+    if(t==='response.output_text.delta'){
+      out+=j.delta||'';
+      o.on?.(out);
+    }else if(/^response\.reasoning(_summary)?_text\.delta$/.test(t)){
+      if(!o.quiet){
+        o.ui.think(j.delta||'');
+      }
+    }else if(t==='response.output_item.done'){
+      record(j.item);
+    }else if(t==='response.completed'){
+      u=j.response?.usage;
+      j.response?.output?.forEach(record);
+    }else if(t==='response.incomplete'){
+      u=j.response?.usage;
+      const w=j.response?.incomplete_details?.reason;
+      if(w!=='max_output_tokens'){
+        throw Error('The reply stopped early'+(w?': '+w:''));
+      }
+      cut=1;
+    }else if(t==='response.failed'||t==='error'){
+      throw Error(why(j.response||j));
+    }
+  }
+  o.ui.use(u&&{prompt_tokens:u.input_tokens,completion_tokens:u.output_tokens,completion_tokens_details:{reasoning_tokens:u.output_tokens_details?.reasoning_tokens||0}});
+  return {out,cut,toolCalls:[...calls.values()]};
+};
 try{put(JSON.parse(ls('sgGptModels')||'[]'))}catch(_){put([])}poll();
 })();
 (()=>{const S=window.TBSIWC;if(!S||!S.url||!MAC||typeof placeImg!=='function')return;

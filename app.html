@@ -2419,6 +2419,7 @@ const ZH={
  "The figure changed. Send the request again.":"图形已更改，请重新发送请求。",
  "AI patch blocked. Target outside the request scope or unavailable.":"已阻止 AI 修改，目标超出本次请求范围或不可用。",
  "Apply the entire AI patch? Original objects removed or replaced":"是否应用整批 AI 修改？将删除或替换的原对象数为",
+ "Check BioScene compartments and relations":"请检查 BioScene 区室和关系",
  "Allow connection relay":"允许连接中继",
  "Manual editing is local. SVG Chat may automatically send selection or figure data with messages and attachments, depending on mode. A separate vision provider may receive images and pass descriptions to the drawing model. Relay is on by default. After a direct connection fails, www.svguest.online may forward requests and keys to supported providers and reuse that route. Uncheck to disable.":"手动编辑在本机完成。SVG Chat 可能按模式随消息和附件自动发送选区或图形信息。独立识图服务可能接收图片，绘图模型再接收描述。默认允许中继。直连失败后，www.svguest.online 可向支持的服务商转发请求内容和密钥，后续可复用此路径。取消勾选即可关闭。",
  "Via relay":"中继连接",
@@ -28581,7 +28582,7 @@ function scmBlockMark(d){
   const p=line.getPointAtLength(line.getTotalLength()/2);
   return `<path class="sc-block-x" transform="translate(${fm(p.x)} ${fm(p.y)})" d="M-7 -7L7 7M-7 7L7 -7" fill="none" stroke="#c94a38" stroke-width="2.2"/>`;
 }
-function scmNormBioScene(raw){
+function scmNormBioScene(raw,issues=[]){
   if(!raw||raw.is_bio===false||raw.layout==='experimental_workflow'||raw.genre&&raw.genre!=='bio_mechanism'){
     return null;
   }
@@ -28623,9 +28624,10 @@ function scmNormBioScene(raw){
   }
   zones.sort((a,b)=>(+a.order||0)-(+b.order||0));
   for(const e of [...tracks,...nodes]){
-    e.zone=key(e.zone||e.compartment);
+    const zone=name(e.zone)||name(e.compartment);
+    e.zone=zone?key(zone):zones[0].id;
     if(!zoneIds.has(e.zone)){
-      e.zone=zones[0].id;
+      issues.push('unknown_zone '+e.id+' → '+zone);
     }
   }
   for(const t of tracks){
@@ -28742,7 +28744,11 @@ function scmNormBioScene(raw){
   const endpoints=new Set([...tracks,...tracks.flatMap(t=>t.features),...nodes].map(v=>v.id));
   for(const e of edges){
     const type=name(e.type).toLowerCase();
-    e.type=SCM_REL_VISUAL[type]?.type||type||'unknown';
+    const rule=SCM_REL_VISUAL[type];
+    if(!rule){
+      issues.push((type?'unknown_relation '+type:'missing_relation')+' ('+name(e.from)+' → '+name(e.to)+')');
+    }
+    e.type=rule?.type||'unknown';
     e.show_blocked=e.type==='blocked_activate'&&e.show_blocked===true;
     if(SCM_BIO_COPY.test(name(e.label))&&!/^(branch_readout|converge_outcome|outcome)$/.test(e.type)){
       e.label='';
@@ -28753,7 +28759,7 @@ function scmNormBioScene(raw){
       return null;
     }
   }
-  if(bad||ids.size>240||edges.length>180||arcs.length>100){
+  if(issues.length||bad||ids.size>240||edges.length>180||arcs.length>100){
     return null;
   }
   const keep=nodes.filter(n=>!consumed.has(n.id)||edges.some(e=>[e.from,e.to].includes(n.id))||attachments.some(a=>[a.host,a.child].includes(n.id)));
@@ -30061,13 +30067,14 @@ function scmTopology(probe,plan,texts,inv,boxOf,issues){
   }
   return score;
 }
-function scmNormPlan(raw){
+function scmNormPlan(raw,issues=[]){
   if(!raw||typeof raw!=='object')return null;
   if(raw.layout==='experimental_workflow'){
     raw={...raw,is_bio:false,genre:'tech_workflow'};
   }
   if(raw.is_bio||raw.genre==='bio_mechanism'||raw.nodes||raw.tracks){
-    const scene=scmNormBioScene(raw);
+    const scene=scmNormBioScene(raw,issues);
+    if(issues.length)return null;
     if(scene){
       return scene;
     }
@@ -30257,7 +30264,13 @@ async function scmPlanBio(prompt,signal,rids,trace,to,ui,fresh=false){
       if(reqId&&rids)rids.delete(reqId);
     }
   }
-  const parsed=scmNormPlan(scmExtractPlanJson(raw));
+  const issues=[];
+  const parsed=scmNormPlan(scmExtractPlanJson(raw),issues);
+  if(issues.length){
+    const err=Error(aiT('Check BioScene compartments and relations')+' · '+issues.join(', '));
+    err.name='BioSceneError';
+    throw err;
+  }
   const ms=round(performance.now()-t0);
   if(!parsed&&trace){
     trace.steps.push(aiT('Bio-plan fallback')+' ('+aiT('unparsed JSON')+' · '+ms+' ms), '+aiT('using local terms'));
@@ -31962,7 +31975,9 @@ function scmSemanticAudit(probe,plan,texts,inv,boxOf,issues,scale,vh,coverage){
 function aiAuditSvg(svgText,plan){
   if(!svgText||typeof document==='undefined'||!document.body)return null;
   if(plan?.is_bio!==false&&(plan?.nodes||plan?.tracks)){
-    plan=scmNormBioScene(plan)||plan;
+    const issues=[];
+    plan=scmNormBioScene(plan,issues)||plan;
+    if(issues.length)return {issues,score:5*issues.length};
   }
   let d=svgText;
   if(typeof svgText==='string'){
@@ -33239,7 +33254,7 @@ async function ask(again,mo,rt,rtG){
         try{
           cands=await scmPrefetch(qb,C.signal,scTrace,ui,rids,to,patchMode,freshAsk);
         }catch(e){
-          if(e.name==='AbortError')throw e;
+          if(e.name==='AbortError'||e.name==='BioSceneError')throw e;
           scTrace.steps.push('prefetch offline: '+e.message);
         }
         mcpLive=!scmIsOffline()&&(nativeTools||SCM.mode!=='err');

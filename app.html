@@ -5016,6 +5016,7 @@ function linkedToggle(img){
       img.setAttribute('href',target);
     }else linkedBlock(img,linkedUrl(img));
     svgSources.delete(root);
+    dv++;
   }finally{
     mo.observe(root,MOO);
   }
@@ -25564,9 +25565,9 @@ function drInlineStyles(scope,whole){
 }
 const DR_ORDER=['fixOverlay','unlinkUse','convForeign','unwrapGroup','inlineCss','syncPaint','splitPath','mergeText'];
 const DR_STEPS={...PUB_FIX,fixOverlay:'Remove blocking overlay',unlinkUse:'Unlink clone',inlineCss:'Inline CSS styles',splitPath:'Split compound path',unwrapGroup:'Unwrap group',syncPaint:'Sync arrowhead colour',mergeText:'Merge fragmented text',convForeign:'Convert HTML text'};
-function drApplyKind(kind,els,whole,newSel,palette){
+function drApplyKind(kind,els,whole,newSel,palette,keepDefs=false){
   if(Object.hasOwn(PUB_FIX,kind)){
-    return pubRun(kind,whole?[]:els,palette,newSel);
+    return pubRun(kind,whole?[]:els,palette,newSel,keepDefs);
   }
   let n=0;
   if(kind==='fixOverlay'){
@@ -25611,7 +25612,7 @@ function drApplyKind(kind,els,whole,newSel,palette){
         n++;
       }
     }
-    for(const sym of syms){
+    if(!keepDefs)for(const sym of syms){
       if(!sym.id||!root.contains(sym))continue;
       const esc=window.CSS&&CSS.escape?CSS.escape(sym.id):sym.id.replace(/([^\w-])/g,'\\$1');
       if(!root.querySelector(`[href="#${esc}"],[*|href="#${esc}"]`))sym.remove();
@@ -25658,7 +25659,7 @@ function drApplyKind(kind,els,whole,newSel,palette){
         n++;
       }
     }
-    if(oldMk.size)mgc(oldMk);
+    if(!keepDefs&&oldMk.size)mgc(oldMk);
   }else if(kind==='mergeText'){
     n=drMergeTextRun(els.length?els:sel.length?selTexts():null);
   }else if(kind==='convForeign'){
@@ -25955,7 +25956,7 @@ function pubScan(nodes){
   jobs.count=colors.size;
   return jobs;
 }
-function pubRun(kind,scope,palette,touched){
+function pubRun(kind,scope,palette,touched,keepDefs=false){
   const nodes=new Set();
   for(const g of scope.length?scope:[root]){
     nodes.add(g);
@@ -25999,7 +26000,7 @@ function pubRun(kind,scope,palette,touched){
       touched.push(e);
     }
   }
-  if(old.size){
+  if(!keepDefs&&old.size){
     mgc(old);
   }
   return jobs.length;
@@ -26504,6 +26505,10 @@ function patch(t,dg,scMap){
   const P=d.getElementsByTagName('patch')[0];
   if(!P)return{n:0,ocr:[]};
   P.querySelectorAll('script').forEach(e=>e.remove());
+  for(const img of P.querySelectorAll('image')){
+    const url=linkedUrl(img);
+    if(url)linkedBlock(img,url);
+  }
   const pool=new Map(),reg=x=>{
     if(!x||x.nodeType!==1)return;
     for(const y of[x,...x.querySelectorAll('[id]')])if(y.id&&!pool.has(y.id))pool.set(y.id,y);
@@ -26524,7 +26529,7 @@ function patch(t,dg,scMap){
     msg(diagnostic);
     return {n:0,blocked:1,ocr:[],diagnostic};
   };
-  if(dg&&(dg.canvas!==root||dg.revision!==dv||dg.selection&&!baseScope.length)||baseScope.some(e=>!root.contains(e))){
+  if(dg&&(dg.canvas!==root||dg.revision!==dv||flush()||dg.selection&&!baseScope.length)||baseScope.some(e=>!root.contains(e))){
     return deny('The figure changed. Send the request again.');
   }
   const writable=new Set();
@@ -26560,7 +26565,7 @@ function patch(t,dg,scMap){
     return n;
   };
   const SAFE_SET=new Set(['fill','stroke','stroke-width','fill-opacity','stroke-opacity','opacity','fill-rule','stroke-dasharray','stroke-dashoffset','stroke-linecap','stroke-linejoin','font-family','font-size','font-weight','font-style','text-decoration','text-anchor','letter-spacing','marker-start','marker-mid','marker-end','display','visibility']);
-  let n=0,blocked=0;
+  let n=0;
   const ocr=[],touched=[],oldMk=new Set(),scUsedMap=new Map();
   const recSc=dat=>{
     const uk=`${dat.id}|${dat.tiles||1}`;
@@ -26586,7 +26591,55 @@ function patch(t,dg,scMap){
     if(original.has(e))removed.add(e);
     for(const x of klea(e))if(original.has(x))removed.add(x);
   };
-  const insertions=new Map();
+  // Match against the request revision, before any earlier command can change a selector.
+  const matchSet=c=>{
+    const tgs=splitRefs((c.getAttribute('refs')||'')+' '+(c.getAttribute('ref')||'')+' '+(c.getAttribute('ids')||''));
+    const inRef=c.getAttribute('inside'),mSel=(c.getAttribute('match')||'').trim();
+    let mTag=(c.getAttribute('tag')||'').trim().toLowerCase(),mFill=(c.getAttribute('old-fill')||'').trim().toLowerCase(),mStroke=(c.getAttribute('old-stroke')||'').trim().toLowerCase(),mCss='';
+    if(mSel){
+      let rest=mSel;
+      const fmM=/\[\s*(?:c-)?fill\s*=\s*['"]?([^'"\]]+)['"]?\s*\]/i.exec(rest);
+      if(fmM){
+        mFill=fmM[1].trim().toLowerCase();
+        rest=rest.replace(fmM[0],'');
+      }
+      const smM=/\[\s*(?:c-)?stroke\s*=\s*['"]?([^'"\]]+)['"]?\s*\]/i.exec(rest);
+      if(smM){
+        mStroke=smM[1].trim().toLowerCase();
+        rest=rest.replace(smM[0],'');
+      }
+      rest=rest.trim();
+      if(/^[a-z][\w-]*$/i.test(rest))mTag=rest.toLowerCase();
+      else if(rest)mCss=rest;
+    }
+    if(!tgs.length&&(inRef||mTag||mFill||mStroke||mCss)){
+      const box=inRef&&inRef!=='root'?fid(inRef):root;
+      if(box){
+        let qEls;
+        try{qEls=[...box.querySelectorAll(mTag||LEAF)]}catch(_){return []}
+        for(const x of qEls){
+          if(!allowed(x)||x.closest('defs,clipPath,mask,marker,pattern,symbol')||lkd(x))continue;
+          if(mCss){
+            let ok=0;
+            try{ok=x.matches(mCss)}catch(_){}
+            if(!ok)continue;
+          }
+          if(mFill){
+            const cf=gcs(x).fill,hx=/^rgb/.test(cf)?hex(cf):cf;
+            if(hx.toLowerCase()!==mFill)continue;
+          }
+          if(mStroke){
+            const cs=gcs(x).stroke,hx=/^rgb/.test(cs)?hex(cs):cs;
+            if(hx.toLowerCase()!==mStroke)continue;
+          }
+          tgs.push(x);
+        }
+      }
+    }
+    return tgs;
+  };
+  const sets=new Map(),insertions=new Map();
+  let truncates=false;
   for(const c of P.children){
     const tag=c.localName;
     const insert=tag==='add'||tag==='svgcase-insert';
@@ -26609,7 +26662,11 @@ function patch(t,dg,scMap){
         targets.push(e);
       }
     }
-    if(insert){
+    if(tag==='set'){
+      const matches=matchSet(c);
+      if(limited&&!matches.length)return deny(outside,c.getAttribute('match')||tag);
+      sets.set(c,matches);
+    }else if(insert){
       const a=fid(c.getAttribute('after')),bf=fid(c.getAttribute('before'));
       const fallback=c.getAttribute('inside')==='root'?root:fid(c.getAttribute('inside'))||parent;
       const tp=(a||bf)?.parentNode||fallback;
@@ -26621,16 +26678,21 @@ function patch(t,dg,scMap){
       const e=targets[0]||lookup(c.id);
       if(e&&(!allowed(e)||e===root)||!e&&(icon||!parent||!allowed(parent)))return deny(outside,c.id||tag);
       if(e){
+        if(limited&&e.querySelector(protectedNode))return deny(outside,e.id);
         // A shrinking replacement discards the original subtree. New nodes
         // never offset those losses. A normal one-for-one redraw is neutral.
         const before=klea(e).length+Number(original.has(e));
         const after=icon?1:klea(c).length+Number(LF.test(tag));
         if(after<before)countRemoval(e);
+        if(!icon&&isGrp(e)&&(before>=2&&!after||before>=5&&after<before*.2))truncates=true;
       }
     }
-    if(limited&&targets.some(e=>e.querySelector(protectedNode)&&tag!=='set'))return deny(outside,tag);
+    if(limited&&tag!=='set'&&!insert){
+      const scope=tag==='op'&&!targets.length?baseScope:targets;
+      if(scope.some(e=>!allowed(e)||e.querySelector(protectedNode)))return deny(outside,tag);
+    }
   }
-  if(removed.size&&removed.size>=original.size*.85){
+  if(truncates||removed.size&&removed.size>=original.size*.85){
     const question=drT('Apply the entire AI patch? Original objects removed or replaced')+' '+removed.size+' / '+original.size;
     if(!window.confirm(question))return deny(unsafe);
   }
@@ -26645,7 +26707,8 @@ function patch(t,dg,scMap){
         const kind=(c.getAttribute('kind')||'').trim();
         const tgs=splitRefs((c.getAttribute('refs')||'')+' '+(c.getAttribute('ref')||'')+' '+(c.getAttribute('ids')||''));
         if(kind==='outlineToText'){
-          ocr.push(tgs.length?tgs:limited?lv(baseScope):[]);
+          const paths=tgs.length?tgs:limited?lv(baseScope):[];
+          if(!limited||paths.length)ocr.push(paths);
           continue;
         }
         const scoped=tgs.length>0||baseScope.length>0;
@@ -26656,7 +26719,7 @@ function patch(t,dg,scMap){
           if(!tgs.length&&['refs','ref','ids'].some(k=>c.getAttribute(k)?.trim())){
             continue;
           }
-          n+=drApplyKind(pub,curSc,false,touched,c.getAttribute('palette'));
+          n+=drApplyKind(pub,curSc,false,touched,c.getAttribute('palette'),limited);
           continue;
         }
         if(kind==='fixAll'){
@@ -26671,7 +26734,7 @@ function patch(t,dg,scMap){
               els2=els2.filter(p=>{const ps=drPathParts(p);return ps&&ps.length<=500});
               if(!els2.length)continue;
             }else if(k2==='mergeText'&&!scoped)els2=[];
-            n+=drApplyKind(k2,els2,!scoped,touched);
+            n+=drApplyKind(k2,els2,!scoped,touched,null,limited);
           }
         }else if(DR_ORDER.includes(kind)){
           DR_CACHE.k='';
@@ -26680,60 +26743,18 @@ function patch(t,dg,scMap){
             let els2=it.els;
             if(kind==='splitPath')els2=els2.filter(p=>{const ps=drPathParts(p);return ps&&ps.length<=500});
             else if(kind==='mergeText'&&!scoped)els2=[];
-            if(els2.length||kind==='mergeText'&&!scoped)n+=drApplyKind(kind,els2,!scoped,touched);
+            if(els2.length||kind==='mergeText'&&!scoped)n+=drApplyKind(kind,els2,!scoped,touched,null,limited);
           }else if(kind==='inlineCss'&&curSc.length){
-            n+=drApplyKind(kind,curSc,false,touched);
+            n+=drApplyKind(kind,curSc,false,touched,null,limited);
           }else if(kind==='unwrapGroup'&&tgs.length){
             const gs=tgs.filter(e=>e.localName==='svg'&&e!==root||isGrp(e));
-            if(gs.length)n+=drApplyKind(kind,gs,false,touched);
+            if(gs.length)n+=drApplyKind(kind,gs,false,touched,null,limited);
           }
         }
         continue;
       }
       if(tg==='set'){
-        let tgs=splitRefs((c.getAttribute('refs')||'')+' '+(c.getAttribute('ref')||'')+' '+(c.getAttribute('ids')||''));
-        const inRef=c.getAttribute('inside'),mSel=(c.getAttribute('match')||'').trim();
-        let mTag=(c.getAttribute('tag')||'').trim().toLowerCase(),mFill=(c.getAttribute('old-fill')||'').trim().toLowerCase(),mStroke=(c.getAttribute('old-stroke')||'').trim().toLowerCase(),mCss='';
-        if(mSel){
-          let rest=mSel;
-          const fmM=/\[\s*(?:c-)?fill\s*=\s*['"]?([^'"\]]+)['"]?\s*\]/i.exec(rest);
-          if(fmM){
-            mFill=fmM[1].trim().toLowerCase();
-            rest=rest.replace(fmM[0],'');
-          }
-          const smM=/\[\s*(?:c-)?stroke\s*=\s*['"]?([^'"\]]+)['"]?\s*\]/i.exec(rest);
-          if(smM){
-            mStroke=smM[1].trim().toLowerCase();
-            rest=rest.replace(smM[0],'');
-          }
-          rest=rest.trim();
-          if(/^[a-z][\w-]*$/i.test(rest))mTag=rest.toLowerCase();
-          else if(rest)mCss=rest;
-        }
-        if(!tgs.length&&(inRef||mTag||mFill||mStroke||mCss)){
-          const box=inRef&&inRef!=='root'?fid(inRef):root;
-          if(box){
-            let qEls=[];
-            try{qEls=[...box.querySelectorAll(mTag||LEAF)]}catch(_){qEls=[...box.querySelectorAll(LEAF)]}
-            for(const x of qEls){
-              if(!allowed(x)||x.closest('defs,clipPath,mask,marker,pattern,symbol')||lkd(x))continue;
-              if(mCss){
-                let ok=0;
-                try{ok=x.matches(mCss)}catch(_){}
-                if(!ok)continue;
-              }
-              if(mFill){
-                const cf=gcs(x).fill,hx=/^rgb/.test(cf)?hex(cf):cf;
-                if(hx.toLowerCase()!==mFill)continue;
-              }
-              if(mStroke){
-                const cs=gcs(x).stroke,hx=/^rgb/.test(cs)?hex(cs):cs;
-                if(hx.toLowerCase()!==mStroke)continue;
-              }
-              tgs.push(x);
-            }
-          }
-        }
+        const tgs=sets.get(c);
         for(const e of tgs){
           if(!root.contains(e)||e===root||lkd(e))continue;
           let chg=0;
@@ -26893,10 +26914,6 @@ function patch(t,dg,scMap){
         n+=ns.length;
         continue;
       }
-      if(tg==='svg'){
-        blocked++;
-        continue;
-      }
       const refKey=c.getAttribute('ref')||c.id;
       const e=fid(refKey);
       if(e&&e.closest('defs')&&/^(linearGradient|radialGradient|marker|pattern|clipPath|filter|mask)$/.test(tg)){
@@ -26906,10 +26923,6 @@ function patch(t,dg,scMap){
         e.replaceWith(x);
         reg(x);
         n++;
-        continue;
-      }
-      if(rmap&&hasDigestStub(c)){
-        blocked++;
         continue;
       }
       const keepSet=e?ids(e):new Set();
@@ -26936,7 +26949,7 @@ function patch(t,dg,scMap){
       reg(x);
       n++;
     }
-    if(oldMk.size)mgc(oldMk);
+    if(!limited&&oldMk.size)mgc(oldMk);
     sel=sel.filter(e=>root.contains(e));
     if(n)commit();
   });
@@ -26954,10 +26967,9 @@ function patch(t,dg,scMap){
     }
     sizesQ();
     if(typeof svgcCreditUI==='function')svgcCreditUI(1);
-    msg(blocked?`Changed ${nObj(n)} in the figure; blocked ${blocked} unsafe change${blocked>1?'s':''} (Ctrl+Z to undo)`:`Changed ${nObj(n)} in the figure (Ctrl+Z to undo)`);
-  }else if(blocked)msg('Blocked an unsafe AI patch that would remove or truncate the figure');
-  else if(!ocr.length)msg('The AI sent no changes');
-  return{n,ocr,blocked,scUsed:[...scUsedMap.values()]};
+    msg(`Changed ${nObj(n)} in the figure (Ctrl+Z to undo)`);
+  }else if(!ocr.length)msg('The AI sent no changes');
+  return{n,ocr,blocked:0,scUsed:[...scUsedMap.values()]};
 }
 // ══ 34a Canvas digest ════
 // ── Builds a token-bounded XML digest of the open figure or selection with ephemeral @ref handles (zero DOM mutations),

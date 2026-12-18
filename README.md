@@ -40,3 +40,9 @@ You may also like these open-source vector editors:
 
 - [VectorCraft](https://github.com/storytold/vectorcraft) — an open-source vector illustration app by the ArtCraft team, for desktop and the web.
 - [Vector Studio](https://ves.puter.com/) — a browser-based vector editor from the [Everything project](https://github.com/HeyPuter/everything/tree/main/src/vector-studio).
+
+### Linked images and AI changes
+
+Opening or inserting an SVG asks before loading external SVG `image` links. Cancel keeps each URL in `data-sg-linked-image` and shows a crossed placeholder. Long lists and unsupported URLs stay blocked. Use **Blocked images** or **Linked images** in the status bar to inspect each link, allow HTTP(S) for this document, stop future loads, or embed a local PNG, JPEG, GIF or WebP. Blocking cannot undo a request already sent. Saved blocked links stay inactive on reopening. Allowed links may load in other viewers and require a fresh decision here. Fonts, stylesheets and other SVG resources can still use the network.
+
+AI selection patches use the original request scope. Shared definitions are read-only in selection mode. Resend after editing the document. The editor asks before deleting or replacing at least 85% of original leaves in scope, counting each once and counting shrinking replacements as removal of the old subtree. For BioScene, omitted or blank compartments use the first ordered zone. Unknown explicit compartments and missing or unsupported edge types require correction. Legacy compartment names and supported relation aliases remain valid.

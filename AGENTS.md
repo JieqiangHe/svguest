@@ -140,4 +140,4 @@ What every change should be checked against (all established practice, see CLAUD
 
 ## Preferences in localStorage (name → meaning)
 
-`sgTheme`, `sgRulers`, `sgGrid`, `sgTouch`, `sgRecent`, `sgLayout` and `sgFloat` (v1.8; they replaced `sgShut`, `sgProps` and `sgChat`, migrated once), `sgChatList`, `sgAuto`, `sgDocs`, `sgDocCrash`, `sgFkTpl`, `sgFkPal`, `sgFkSeen`, `sgFkMore`, `sgSeen`, `sgCpRec`, `sgCpPal`, `sgCpMd`, `sgLangNote`, `sgLang`, `sgLib*`, `sgDraw`, `sgVis`, `sgThink`, `sgThinkR`, `sg<Ds>{Key,Ep}`. IndexedDB: `sgDocs`, `sgChats`, `sgLib`, `sgDir`. Full meanings in CLAUDE.md › Preferences.
+`sgTheme`, `sgRulers`, `sgGrid`, `sgTouch`, `sgRecent`, `sgLayout` and `sgFloat` (v1.8; they replaced `sgShut`, `sgProps` and `sgChat`, migrated once), `sgChatList`, `sgAuto`, `sgDocs`, `sgDocCrash`, `sgFkTpl`, `sgFkPal`, `sgFkSeen`, `sgFkMore`, `sgSeen`, `sgCpRec`, `sgCpPal`, `sgCpMd`, `sgLangNote`, `sgLang`, `sgLib*`, `sgKetSrc`, `sgKetUrl`, `sgDraw`, `sgVis`, `sgThink`, `sgThinkR`, `sg<Ds>{Key,Ep}`. IndexedDB: `sgDocs`, `sgChats`, `sgLib`, `sgDir`, `sgKet`. Full meanings in CLAUDE.md › Preferences.

@@ -31079,11 +31079,6 @@ function scmCompareSize(plan){
   const side=plan.orientation==='side_by_side';
   return [plan.width*10||(side?1800:1830),plan.height*10||(side?960:1180)];
 }
-function scmSizeError(){
-  const err=Error(aiT('The specified canvas cannot fit the mechanism legibly. Increase the dimensions or split the figure.'));
-  err.name='BioSizeError';
-  throw err;
-}
 function scmCopyBindings(source,target){
   for(const a of source.attributes){
     if(/^data-(bio-|from$|to$|relation$|zone-title$)/.test(a.name)&&!target.hasAttribute(a.name)){
@@ -31122,8 +31117,7 @@ function scmBioTone(e){
   const pool=SCM_BIO_TONE_CLASS[e.role]||SCM_BIO_TONES;
   return pool[h%pool.length];
 }
-// Topology picks the comparison axis: a membrane flux that crosses a panel top to bottom, or a comparison no deeper
-// than two stages, reads best side by side; a long horizontal chain reads best stacked. No organelle or gene is named.
+// A deep causal chain needs the whole row, even when a membrane band spans the panel.
 function scmAutoOrientation(scene){
   const panels=scene.zones.filter(z=>z.kind==='split_panel');
   if(panels.length<2){
@@ -31165,11 +31159,7 @@ function scmAutoOrientation(scene){
       }
     }
   }
-  let stacked=false;
   for(const p of panels){
-    if(scene.zones.some(z=>z!==p&&z.kind==='cutaway_dome'&&panelOf(z.id)===p)){
-      return 'side_by_side';
-    }
     const members=[...scene.nodes,...scene.tracks].filter(n=>panelOf(n.zone)===p);
     const ranks=members.map(n=>rank.get(n.id)||0);
     const span=ranks.length?max(...ranks)-min(...ranks):0;
@@ -31177,10 +31167,10 @@ function scmAutoOrientation(scene){
     const trackRank=lanes.length?min(...lanes.map(t=>rank.get(t.id)||0)):Infinity;
     const stages=lanes.length>0&&ranks.some(r=>r<trackRank)&&ranks.some(r=>r>trackRank);
     if(span>=3||stages){
-      stacked=true;
+      return 'stacked';
     }
   }
-  return stacked?'stacked':'side_by_side';
+  return 'side_by_side';
 }
 function scmNormBioScene(raw,issues=[]){
   if(!raw||raw.is_bio===false||raw.layout==='experimental_workflow'||raw.genre&&raw.genre!=='bio_mechanism'){
@@ -31755,7 +31745,7 @@ function scmMeasureTextArial(value,size=22,weight=400,style='normal'){
   scmArial.font=style+' '+weight+' '+size+'px Arial';
   return scmArial.measureText(String(value)).width;
 }
-// Geometry lives in tenth-mm units. Keep IDs distinct from document IDs and escape every model label.
+// Geometry defaults to tenth-mm units. Keep IDs distinct from document IDs and escape every model label.
 function scmBioEsc(v){
   return String(v??'').replace(/[\u0000-\u001f]/g,' ').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 }
@@ -31947,10 +31937,8 @@ function scmCompileBioScene(input,refs=new Map(),opts=scmSizeOptions(input||{}))
   const split=scene.layout==='split_compare'&&zones.filter(z=>z.kind==='split_panel').length>=2;
   const [panelWidth,panelHeight]=scmCompareSize(scene);
   const side=scene.orientation==='side_by_side';
-  const narrow=split&&(side||!!opts.compact);
-  if(opts.explicitWidth&&panelWidth>2400||opts.explicitHeight&&panelHeight>2600){
-    scmSizeError();
-  }
+  const dense=!!opts.dense;
+  const narrow=split&&(side||!!opts.compact||dense);
   const readIds=new Set(edges.filter(e=>e.type==='branch_readout').map(e=>e.to));
   const multiStage=split&&!side&&edges.some(e=>e.type==='branch_readout'&&readIds.has(e.from)&&!/^(phenotype|outcome)$/.test(byId.get(e.to)?.role));
   const displayName=e=>e.name+(e.abundance==='high'&&!/[↑↓]$/.test(e.name)?' ↑':'');
@@ -31975,7 +31963,7 @@ function scmCompileBioScene(input,refs=new Map(),opts=scmSizeOptions(input||{}))
     const ghost=e.state==='inactive'||e.state==='depleted';
     const outline=ghost?'stroke-dasharray="4 3"':shape==='condensate'&&!e.state?'stroke-dasharray="6 4"':'';
     const paint=`fill="${grad.get(tone)}" stroke="${color}" stroke-width="1.6" ${outline}`;
-    const size=/^[-–]A{4,}$/.test(e.name)?15:small||narrow?20:23;
+    const size=/^[-–]A{4,}$/.test(e.name)?15:dense?18:small||narrow?20:23;
     // Terminal sink: a quiet pill. Downstream readouts start at their arrow tip, so they are left aligned.
     const left=pill||/^(?:readout|phenotype|outcome)$/.test(e.role);
     const label=external?'':labelSvg(e,p.lines,size,!small||e.state==='active',left?-w+(pill?16:0):0,left?'text-anchor="start"':'');
@@ -32051,7 +32039,7 @@ function scmCompileBioScene(input,refs=new Map(),opts=scmSizeOptions(input||{}))
     const external=ref||vessel||/^(custom_motif|channel_barrel|jaw_clamp)$/.test(shape);
     const pill=!external&&!bead&&shape==='unboxed_text'&&/^(outcome|phenotype)$/.test(e.role)&&!edges.some(u=>u.from===e.id);
     const lines=[];
-    const f=small||narrow?20:23;
+    const f=dense?18:small||narrow?20:23;
     const widthOf=v=>measure(v,f,!small||e.state==='active',!e.state&&!!e.italic);
     let wrapWidth=split&&shape==='unboxed_text'?(side?panelWidth*.098:panelWidth*.145):Infinity;
     if(multiStage&&shape==='unboxed_text'){
@@ -32077,9 +32065,9 @@ function scmCompileBioScene(input,refs=new Map(),opts=scmSizeOptions(input||{}))
     const ligand=attachments.find(t=>t.host===e.id&&t.mode==='cradle');
     const groove=a.mode==='cradle'?host.h/2:ligand?max(20,Math.ceil(measure(byId.get(ligand.child).name,20)/2+6)):0;
     const compact=split&&shape!=='condensate';
-    const fittedH=max(compact?66:74,Math.ceil(2*(eh+11)),groove?78+groove:0);
-    const rx=Math.ceil((ew+10)/Math.sqrt(max(.36,1-(eh/(fittedH/2))**2)));
-    const fittedW=max(96,2*rx,groove*2+56);
+    const fittedH=max(dense?58:compact?66:74,Math.ceil(2*(eh+(dense?8:11))),groove?78+groove:0);
+    const rx=Math.ceil((ew+(dense?7:10))/Math.sqrt(max(.36,1-(eh/(fittedH/2))**2)));
+    const fittedW=max(dense?82:96,2*rx,groove*2+56);
     let w;
     let h;
     if(ref){
@@ -32271,7 +32259,11 @@ function scmCompileBioScene(input,refs=new Map(),opts=scmSizeOptions(input||{}))
       const flanked=mount&&coupled.length===0&&a.flux?.length>1&&!a.tail_ptm&&!attachments.some(b=>b.host===e.id&&/^touch_[ew]$/.test(b.mode));
       const wide=measure(label,20);
       const lx=flanked?p.x+wide/2+14:p.x;
-      const y0=p.y+dy*(p.h/2+(mount?56:vessel?34:20)+(flanked?16:0)+(coupled.some(v=>v.side===(top?'n':'s'))?42:0)+(tail?2*tail+6:0));
+      const offset=mount?56:vessel?34:20;
+      let distance=p.h/2+offset+(flanked?16:0)+(coupled.some(v=>v.side===(top?'n':'s'))?42:0)+(tail?2*tail+6:0);
+      // Keep an inward pump label clear of the bottom of the dome.
+      if(split&&mount&&dy>0&&mounted.get(e.id)==='up'&&distance>98&&distance<132)distance=98;
+      const y0=p.y+dy*distance;
       note(c,lx,y0,label,20);
       if(external&&e.subtitle){
         note(c,p.x,y0+dy*28,e.subtitle);
@@ -32329,7 +32321,7 @@ function scmCompileBioScene(input,refs=new Map(),opts=scmSizeOptions(input||{}))
         const lines=wrap?splitMotif(label):[label];
         featureLines.set(f,lines);
         const widest=max(...lines.map(v=>measure(v,20,gene,slanted)));
-        cols[i]=max(cols[i]||0,widest+26,f.kind==='cds'?110:narrow?40:64);
+        cols[i]=max(cols[i]||0,widest+(dense?18:26),f.kind==='cds'?(dense?94:110):dense?34:narrow?40:64);
       });
     }
     for(const t of lane){
@@ -32361,7 +32353,7 @@ function scmCompileBioScene(input,refs=new Map(),opts=scmSizeOptions(input||{}))
       }
       for(const [i,f] of t.features.entries()){
         if(startMark&&f.kind==='cds'&&line.cds==null)x+=40;
-        const w=cols[i]-14;
+        const w=cols[i]-(dense?10:14);
         const label=f.label||'';
         symbols.add(f.kind);
         const lines=featureLines.get(f);
@@ -32496,12 +32488,33 @@ function scmCompileBioScene(input,refs=new Map(),opts=scmSizeOptions(input||{}))
   const horizontal=!zones.some(z=>/arch|dome|split_panel/.test(z.kind));
   const sum=(a,f)=>a.reduce((n,x)=>n+f(x),0);
   const panels=zones.filter(z=>z.kind==='split_panel');
-  const slot=new Map();
+  const rankHeights=new Map();
+  const slots=new Map();
+  const metrics=new Map();
+  // Measure the union around each host before laying out either a closed compartment or a panel.
+  for(const c of clusters){
+    if(!split||!c.key||c.mount)continue;
+    const host=c.ports.get(c.id);
+    const hx=host?host.x:(c.l+c.r)/2;
+    const hy=host?host.y:(c.t+c.b)/2;
+    const dx=(c.l+c.r)/2-hx;
+    const dy=(c.t+c.b)/2-hy;
+    const slot=slots.get(c.key)||{l:0,r:0,t:0,b:0,w:0,h:0};
+    slot.l=max(slot.l,hx-c.l);
+    slot.r=max(slot.r,c.r-hx);
+    slot.t=max(slot.t,hy-c.t);
+    slot.b=max(slot.b,c.b-hy);
+    slot.w=slot.l+slot.r;
+    slot.h=slot.t+slot.b;
+    slots.set(c.key,slot);
+    metrics.set(c,{slot,dx,dy});
+  }
+  const footprint=c=>metrics.get(c)?.slot||c;
   for(const c of clusters){
     c.rank=ranks.get(c.key)??c.rank;
     const zone=zones.find(z=>z.id===c.zone);
     if(zone?.kind==='split_panel'){
-      slot.set(c.rank,max(slot.get(c.rank)||0,c.h));
+      rankHeights.set(c.rank,max(rankHeights.get(c.rank)||0,footprint(c).h));
     }
   }
   const layout=z=>{
@@ -32510,15 +32523,15 @@ function scmCompileBioScene(input,refs=new Map(),opts=scmSizeOptions(input||{}))
     const parts=clusters.filter(c=>c.zone===z.id);
     const membrane=parts.filter(p=>p.mount);
     const cells=[...parts.filter(p=>!p.mount),...kids];
-    const axis=z.kind==='tissue_zoom'||horizontal&&!panel;
-    const vertical=!axis||!kids.length&&sum(cells,p=>p.w+86)>1750;
+    const axis=z.kind==='tissue_zoom'||(horizontal||split&&!!z.id)&&!panel;
+    const vertical=!axis||!split&&!kids.length&&sum(cells,p=>p.w+86)>1750;
     z.rank=min(...[...parts,...kids].map(c=>c.rank),1000);
     if(z.rank===1000){
       z.rank=+z.order||0;
     }
     const levels=new Map();
     if(panel){
-      for(const k of slot.keys()){
+      for(const k of rankHeights.keys()){
         levels.set(k,[]);
       }
     }
@@ -32543,27 +32556,34 @@ function scmCompileBioScene(input,refs=new Map(),opts=scmSizeOptions(input||{}))
     }
     const dim=vertical?'h':'w';
     const cross=vertical?'w':'h';
-    const gap=panel?88:74;
+    const gap=dense?48:panel?88:74;
+    const step=dense?42:split?60:100;
     let advance=0;
     let span=0;
     for(const [k,row] of rows){
       if(!row.length){
         continue;
       }
-      const length=max(0,...row.map(p=>p[dim]),panel?slot.get(k)||0:0);
-      const breadth=sum(row,p=>p[cross]+gap)-gap;
+      const length=max(0,...row.map(p=>footprint(p)[dim]),panel?rankHeights.get(k)||0:0);
+      const breadth=sum(row,p=>footprint(p)[cross]+gap)-gap;
       let start=-breadth/2;
       for(const p of row){
         p[vertical?'y':'x']=advance+length/2;
-        p[vertical?'x':'y']=start+p[cross]/2;
-        start+=p[cross]+gap;
+        const size=footprint(p)[cross];
+        p[vertical?'x':'y']=start+size/2;
+        start+=size+gap;
       }
       span=max(span,breadth);
-      advance+=length+(split?60:100);
+      advance+=length+step;
     }
-    advance=max(0,advance-(split?60:100));
+    advance=max(0,advance-step);
     for(const p of cells){
       p[vertical?'y':'x']-=advance/2;
+      const m=metrics.get(p);
+      if(m){
+        p.x+=(m.slot.l-m.slot.r)/2+m.dx;
+        p.y+=(m.slot.t-m.slot.b)/2+m.dy;
+      }
     }
     let width=vertical?span:advance;
     let height=vertical?advance:span;
@@ -32602,7 +32622,8 @@ function scmCompileBioScene(input,refs=new Map(),opts=scmSizeOptions(input||{}))
     z.children=[...membrane,...cells];
     z.oval=z.kind==='double_organelle';
     z.round=z.kind==='porous_oval';
-    const padding=z.id?(z.oval?124:z.round?96:panel?120:/arch|dome/.test(z.kind)?144:28)+(z.weight==='focal'?20:0):0;
+    const padding=!z.id?0:dense?(z.oval?96:z.round?72:panel?92:/arch|dome/.test(z.kind)?116:22):
+      (z.oval?124:z.round?96:panel?120:/arch|dome/.test(z.kind)?144:28)+(z.weight==='focal'?20:0);
     // A closed organelle is the smallest ellipse that still encloses its content box and padding, not a
     // square-root-of-two enlargement of both axes.
     let fit=1;
@@ -32624,34 +32645,54 @@ function scmCompileBioScene(input,refs=new Map(),opts=scmSizeOptions(input||{}))
   const extra=edges.some(e=>e.is_feedback)?160:56;
   const legend=activeLegend.length?60:0;
   const preferred=clusters.length<=3?890:clusters.length<=5?1200:1650;
-  const canvas=(current,required,locked,limit)=>{
-    if(locked){
-      return current;
+  const lockW=opts.explicitWidth&&scene.width>0;
+  const lockH=opts.explicitHeight&&scene.height>0;
+  const limitW=lockW?scene.width*10:2200;
+  const limitH=lockH?scene.height*10:2400;
+  let vw,vh,outWmm,outHmm,available;
+  // Try tighter spacing before scaling. Only the requested dimensions fix the physical page.
+  const fitCanvas=(needW,needH)=>{
+    if(!dense&&(needW>limitW||needH>limitH)){
+      return scmCompileBioScene(input,refs,{...opts,compact:true,dense:!!opts.compact});
     }
-    return max(min(current,limit),Math.ceil(required));
+    const targetW=split?panelWidth:scene.width*10||preferred;
+    const baseW=max(min(targetW,2200),needW);
+    const targetH=split?panelHeight:scene.height*10||round((lockW?targetW:baseW)*.42)+legend;
+    const tall=split&&!side&&nodes.length+tracks.length>=8;
+    if(!lockW&&!lockH){
+      vw=baseW;
+      vh=max(min(targetH,2400),needH);
+      const upm=vw<=2200?10:min(13.5,vw/183);
+      if(tall)vh=max(vh,Math.ceil(96*upm));
+      outWmm=round(vw/upm*10)/10;
+      outHmm=round(vh/upm*10)/10;
+    }else{
+      const k=max(1,lockW?needW/targetW:1,lockH?needH/targetH:1);
+      vw=lockW?Math.ceil(targetW*k):max(Math.ceil(targetW*k*.85),needW);
+      vh=lockH?Math.ceil(targetH*k):max(Math.ceil(targetH*k*.85),needH);
+      const upm=lockW?vw/scene.width:vh/scene.height;
+      if(tall&&!lockH)vh=max(vh,Math.ceil(96*upm));
+      outWmm=lockW?scene.width:round(vw/upm*10)/10;
+      outHmm=lockH?scene.height:round(vh/upm*10)/10;
+    }
+    // Integer bounds and tenth-mm rounding can disagree by a fraction of a unit. Expand the shorter axis only.
+    if(vw*outHmm<vh*outWmm){
+      vw=vh*outWmm/outHmm;
+    }else if(vw*outHmm>vh*outWmm){
+      vh=vw*outHmm/outWmm;
+    }
+    available=vh-legend;
   };
-  let vw=canvas(scene.width*10||preferred,rootZone.w+extra,opts.explicitWidth,2200);
-  let vh=canvas(scene.height*10||round(vw*.42)+legend,rootZone.h+extra+legend,opts.explicitHeight,2400);
-  let available=vh-legend;
-  if(split){
-    const retry=scmArrangePanels();
-    if(retry){
-      return retry;
-    }
-  }else if(rootZone.w>vw||rootZone.h>available||vw>2400||vh>2600){
-    scmSizeError();
-  }
+  const retry=split?scmArrangePanels():fitCanvas(Math.ceil(rootZone.w+extra),Math.ceil(rootZone.h+extra)+legend);
+  if(retry)return retry;
   // Measure the actual contact trees, transcripts and TSS marks before choosing the canvas.
   // Panels read left to right along the causal DAG: one column per rank, clusters and compartment boxes sharing a
   // column stack on either side of one another, membranes spanning the panel as bands. There is no figure template:
   // a nucleus with one track, two organelles and a vacuole, or no compartment at all are all just ranks and boxes.
   function scmArrangePanels(){
     const across=side?panels.length:1;
-    const down=side?1:panels.length;
-    const gap=opts.compact?28:48;
-    const pad=opts.compact?16:side?36:22;
-    const slots=new Map();
-    const metrics=new Map();
+    const gap=dense?20:opts.compact?28:48;
+    const pad=dense?14:opts.compact?16:side?36:22;
     const itemOf=new Map();
     const adjacency=new Map();
     for(const [a,b] of links){
@@ -32731,28 +32772,11 @@ function scmCompileBioScene(input,refs=new Map(),opts=scmSizeOptions(input||{}))
       });
       return {panel,items,arch,dome,opens,top:0,bottom:0};
     });
-    // Homologous clusters reserve the same slot in every panel, centred on their own root.
     for(const plan of plans){
       for(const it of plan.items){
-        const c=it.box;
-        if(it.zone||!c.key){
-          continue;
-        }
-        const host=c.ports.get(c.id);
-        const dx=host?(c.l+c.r)/2-host.x:0;
-        const dy=host?(c.t+c.b)/2-host.y:0;
-        const slot=slots.get(c.key)||{w:0,h:0};
-        slot.w=max(slot.w,c.w+2*abs(dx));
-        slot.h=max(slot.h,c.h+2*abs(dy));
-        slots.set(c.key,slot);
-        metrics.set(c,{slot,dx,dy});
-      }
-    }
-    for(const plan of plans){
-      for(const it of plan.items){
-        const m=metrics.get(it.box);
-        it.w=m?max(it.box.w,m.slot.w):it.box.w;
-        it.h=m?max(it.box.h,m.slot.h):it.box.h;
+        const size=footprint(it.box);
+        it.w=size.w;
+        it.h=size.h;
       }
     }
     const R=max(0,...plans.flatMap(plan=>plan.items.map(it=>it.k1)));
@@ -32814,7 +32838,11 @@ function scmCompileBioScene(input,refs=new Map(),opts=scmSizeOptions(input||{}))
       }
       return n?total/n:NaN;
     };
-    for(const plan of plans){
+    // Side-by-side comparisons share a vertical reference. Start with the busier panel, then fit
+    // matching hosts before their unpaired neighbours so the latter can move out of the way.
+    const aligned=new Map();
+    const order=side?[...plans].sort((a,b)=>b.items.length-a.items.length):plans;
+    for(const plan of order){
       const occ=Array.from({length:R+1},()=>[]);
       const clear=it=>{
         for(let k=it.k0;k<=it.k1;k++){
@@ -32886,6 +32914,24 @@ function scmCompileBioScene(input,refs=new Map(),opts=scmSizeOptions(input||{}))
           }
         }
       }
+      if(side){
+        const hosts=plan.items.flatMap(it=>it.zone?it.inner:[it.box]).filter(c=>c.key);
+        if(aligned.size){
+          const targets=new Map();
+          for(const c of hosts){
+            const it=itemOf.get(c);
+            if(aligned.has(c.key))targets.set(it,it.y+aligned.get(c.key)-anchor(c));
+          }
+          for(const it of plan.items)clear(it);
+          for(const [it,y] of targets)put(it,fitY(it,y));
+          for(const it of plan.items){
+            if(!targets.has(it))put(it,fitY(it,it.y));
+          }
+        }
+        for(const c of hosts){
+          if(!aligned.has(c.key))aligned.set(c.key,anchor(c));
+        }
+      }
       plan.top=min(0,...plan.items.map(it=>it.y-it.h/2));
       plan.bottom=max(0,...plan.items.map(it=>it.y+it.h/2));
     }
@@ -32914,41 +32960,52 @@ function scmCompileBioScene(input,refs=new Map(),opts=scmSizeOptions(input||{}))
         plan.bottom=z.y+z.h/2;
       }
     }
+    if(side&&aligned.size){
+      const top=min(...plans.map(p=>p.top));
+      const bottom=max(...plans.map(p=>p.bottom));
+      for(const plan of plans){
+        plan.top=top;
+        plan.bottom=bottom;
+      }
+    }
     const requiredWidth=max(sum(colW,v=>v)+R*gap,bandMin)+2*pad;
-    const opensTitle=plans.some(plan=>plan.opens.some(z=>z.label&&!/^(cytosol|cytoplasm|胞质|细胞质)$/i.test(z.label)))?40:0;
-    const requiredHeight=max(...plans.map(plan=>plan.bottom-plan.top))+112+opensTitle;
+    const panelHs=plans.map(plan=>{
+      const ot=plan.opens.some(z=>z.label&&!/^(cytosol|cytoplasm|胞质|细胞质)$/i.test(z.label))?40:0;
+      return Math.ceil(plan.bottom-plan.top)+112+ot;
+    });
+    const requiredHeight=max(...panelHs);
+    const totalH=sum(panelHs,v=>v);
     const needW=Math.ceil(requiredWidth*across);
-    const needH=Math.ceil(requiredHeight*down)+legend;
-    const overWidth=needW>(opts.explicitWidth?panelWidth:2400);
-    const overHeight=needH>(opts.explicitHeight?panelHeight:2600);
-    if(side&&!opts.switched&&(overWidth||!opts.explicitWidth&&needW>2100)){
-      try{
-        return scmCompileBioScene({...input,orientation:'stacked',explicitOrientation:true},refs,{...opts,switched:true});
-      }catch(e){
-        if(e.name!=='BioSizeError')throw e;
+    const needH=(side?requiredHeight:totalH)+legend;
+    // Compare the measured panel footprints before trying the other axis, at most once.
+    if(!scene.explicitOrientation&&!opts.switched){
+      const stackedFit=max(requiredWidth/limitW,(totalH+legend)/limitH);
+      const sideFit=max(requiredWidth*panels.length/limitW,(requiredHeight+legend)/limitH);
+      const switchAxis=side?(needW>(lockW?limitW:2100)&&stackedFit<sideFit):
+        dense&&needH>limitH&&sideFit<stackedFit;
+      if(switchAxis){
+        const orientation=side?'stacked':'side_by_side';
+        return scmCompileBioScene({...input,orientation,explicitOrientation:true},refs,{...opts,switched:true});
       }
     }
-    if(overWidth||overHeight){
-      if(!opts.compact){
-        return scmCompileBioScene(input,refs,{...opts,compact:true});
-      }
-      if(!side&&!opts.switched&&overHeight){
-        return scmCompileBioScene({...input,orientation:'side_by_side',explicitOrientation:true},refs,{...opts,switched:true});
-      }
-      scmSizeError();
-    }
-    vw=canvas(panelWidth,needW,opts.explicitWidth,2200);
-    vh=canvas(panelHeight,needH,opts.explicitHeight,2400);
-    available=vh-legend;
+    const retry=fitCanvas(needW,needH);
+    if(retry)return retry;
     const pw=vw/across;
-    const ph=available/down;
+    const allocHs=panelHs.map(h=>side?available:available*h/totalH);
+    const panelBounds=[];
+    let yCursor=-available/2;
     const w=pw-2*pad;
     const left=-w/2+max(0,w-(sum(colW,v=>v)+R*gap))/2;
     const colLeft=k=>left+sum(colW.slice(0,k),v=>v)+k*gap;
     for(const [i,plan] of plans.entries()){
       const panel=plan.panel;
+      const ph=allocHs[i];
       panel.x=side?(i-(across-1)/2)*pw:0;
-      panel.y=side?0:(i-(down-1)/2)*ph;
+      panel.y=side?0:yCursor+ph/2;
+      if(!side){
+        yCursor+=ph;
+        panelBounds.push(yCursor+available/2);
+      }
       panel.w=w;
       panel.h=ph-64;
       panel.title=0;
@@ -32958,8 +33015,8 @@ function scmCompileBioScene(input,refs=new Map(),opts=scmSizeOptions(input||{}))
       for(const it of plan.items){
         const c=it.box;
         const m=metrics.get(c);
-        c.x=(colLeft(it.k0)+colLeft(it.k1)+colW[it.k1])/2-(m?m.dx:0);
-        c.y=it.y+shift-(m?m.dy:0);
+        c.x=(colLeft(it.k0)+colLeft(it.k1)+colW[it.k1])/2+(m?(m.slot.l-m.slot.r)/2+m.dx:0);
+        c.y=it.y+shift+(m?(m.slot.t-m.slot.b)/2+m.dy:0);
         plan.applied.push({id:c.id,y:Math.round(c.y),dy:m?Math.round(m.dy):0});
       }
       // Transparent zones add no offset of their own: their clusters are panel items already.
@@ -32972,6 +33029,7 @@ function scmCompileBioScene(input,refs=new Map(),opts=scmSizeOptions(input||{}))
         z.x=0;
         z.y+=shift;
         const mounted=z.children.filter(c=>c.mount).sort((a,b)=>a.rank-b.rank||a.x-b.x);
+        if(!mounted.length)continue;
         let cursor=-Infinity;
         let prev=null;
         for(const c of mounted){
@@ -32996,7 +33054,7 @@ function scmCompileBioScene(input,refs=new Map(),opts=scmSizeOptions(input||{}))
       }
     }
     for(let i=1;i<panels.length;i++){
-      const separator=side?`M${pw*i} 35V${available-35}`:`M35 ${ph*i}H${vw-35}`;
+      const separator=side?`M${pw*i} 35V${available-35}`:`M35 ${num(panelBounds[i-1])}H${num(vw-35)}`;
       groups.zones.push(path(separator,'#dce2e8',1.5,'stroke-dasharray="6 6" data-bio-divider="1"'));
     }
   }
@@ -33024,7 +33082,7 @@ function scmCompileBioScene(input,refs=new Map(),opts=scmSizeOptions(input||{}))
     if(z.label&&!/^(cytosol|cytoplasm|胞质|细胞质)$/i.test(z.label)){
       // A dome is captioned under its body, clear of the pumps and the ends of their flux arrows.
       const dome=z.kind==='cutaway_dome';
-      const ty=z.flat?z.ay+z.flatLabel:dome?z.ay+(z.band??0)+154:y-z.h/2+18;
+      const ty=z.flat?z.ay+z.flatLabel:dome?z.ay+(z.band??0)+154:y-z.h/2+(dense&&z.round?22:18);
       const tx=z.kind==='split_panel'&&split?x-z.w/2+measure(z.label,26,true)/2+14:x;
       groups.labels.push(text(tx,ty,z.label,26,true,false,`data-zone-title="${E(z.id)}"`));
       const pad=z.kind==='porous_oval'?48:0;
@@ -33119,11 +33177,11 @@ function scmCompileBioScene(input,refs=new Map(),opts=scmSizeOptions(input||{}))
     if(links.length<2)continue;
     const inputs=links.map(e=>shapes.get(e.from));
     const right=max(...inputs.map(p=>p.ax+p.w/2+6));
-    const tip=num(q.ax-q.w/2-14);
+    const tip=num(q.ax-q.w/2-(dense?4:14));
     const top=min(...inputs.map(p=>p.ay));
     const bottom=max(...inputs.map(p=>p.ay));
     const ym=num((top+bottom)/2);
-    if(tip-right<24||abs(q.ay-ym)>q.h/2)continue;
+    if(tip-right<(dense?10:24)||abs(q.ay-ym)>q.h/2)continue;
     const xb=num(right+(tip-right)*.38);
     const rule=SCM_REL_VISUAL.converge_outcome;
     let body='';
@@ -33131,7 +33189,7 @@ function scmCompileBioScene(input,refs=new Map(),opts=scmSizeOptions(input||{}))
       const p=shapes.get(e.from);
       const x=num(p.ax+p.w/2+6);
       const y=p.ay;
-      const radius=min(8,abs(ym-y));
+      const radius=min(8,abs(ym-y),xb-x);
       const bend=num(y+Math.sign(ym-y)*radius);
       const d=`M${x} ${y}H${xb-radius}Q${xb} ${y} ${xb} ${bend}V${ym}`;
       body+=path(d,rule.stroke,rule.width,`data-from="${E(e.from)}" data-to="${E(e.to)}" data-relation="${e.type}" data-bio-branch="1"`);
@@ -33205,6 +33263,15 @@ function scmCompileBioScene(input,refs=new Map(),opts=scmSizeOptions(input||{}))
     const pin=e.type==='phosphorylate'&&q.e.shape==='ptm_pin';
     const guided=transcription?.includes(q)&&q.ay>p.ay;
     if(!e.is_feedback){
+      // In tight columns a handle based on centre distance can loop back through the node.
+      if(dense||opts.compact){
+        const a=port(p,dx,0);
+        const b=port(q,-dx,0);
+        if(dx*(b[0]-a[0])>0){
+          const mid=(a[0]+b[0])/2;
+          evaluate([a,[mid,a[1]],[mid,b[1]],b],-12);
+        }
+      }
       for(const s of normals){
         for(const t of normals){
           const corner=s[0]!==0&&s[1]!==0;
@@ -33709,48 +33776,6 @@ function scmCompileBioScene(input,refs=new Map(),opts=scmSizeOptions(input||{}))
     }
     groups.zones.push(group('zone_'+z.id,z.label||z.kind,svg,`data-zone="${E(z.id)}" data-bio-kind="${E(z.kind)}" data-bio-panel="${E(z.panel||'')}"${z.kind==='cutaway_dome'?' data-compartment="vacuole"':''}`));
   }
-  for(const z of zones){
-    const x=z.ax;
-    const y=z.ay;
-    const w=z.w/2;
-    const h=(z.h-z.title)/2;
-    let svg='';
-    if(z.oval){
-      svg=`<ellipse cx="${x}" cy="${y}" rx="${w}" ry="${h}" fill="#f3f6f9"/>`;
-      const tau=Math.PI*2;
-      const holes=z.holes.map(a=>(a+tau)%tau).sort((a,b)=>a-b);
-      for(const inset of [0,9]){
-        const rx=w-inset;
-        const ry=h-inset;
-        const at=a=>point(x+rx*Math.cos(a),y+ry*Math.sin(a));
-        if(!holes.length){
-          svg+=`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="none" stroke="#91a7b6" stroke-width="2"/>`;
-        }
-        for(let i=0;i<holes.length;i++){
-          const gap=18/min(rx,ry);
-          const a=holes[i]+gap;
-          const b=(holes[i+1]??holes[0]+tau)-gap;
-          if(b>a){
-            svg+=path(`M${at(a)}A${rx} ${ry} 0 ${b-a>Math.PI?1:0} 1 ${at(b)}`,'#91a7b6',2,'data-pore="1"');
-          }
-        }
-      }
-    }else if(/arch|dome/.test(z.kind)){
-      const band=y+(z.band??0);
-      const dome=z.kind==='cutaway_dome';
-      if(dome){
-        svg=`<path d="M${x-w} ${band+132}Q${x-w} ${band} ${x-w+54} ${band}H${x+w-54}Q${x+w} ${band} ${x+w} ${band+132}Z" fill="#edf4f9" fill-opacity="0.75"/>`;
-      }
-      for(const u of [-7,7]){
-        const m=band+u;
-        svg+=path(`M${x-w} ${m+(dome?132:52)}Q${x-w} ${m} ${x-w+54} ${m}H${x+w-54}Q${x+w} ${m} ${x+w} ${m+(dome?132:52)}`,dome?'#789eb7':'#80ac99',3,`data-band="${band}"`);
-      }
-    }else if(z.kind==='tissue_zoom'){
-      const u=x-w+40;
-      svg=`<rect x="${u-37}" y="${y}" width="74" height="74" rx="8" fill="#e4d3b7"/>`+path(`M${u} ${y-54}v112m0 -50l-24 26m24 -16l20 24`,'#739571',4)+`<path d="M${u} ${y-31}q-37 -2 -30 -32q28 7 30 32q30 1 31 -29q-28 2 -31 29" fill="#79b588"/>`+path(`M${u+25} ${y+20}l48 -40M${u+25} ${y+48}l48 28`,'#a38d75',1.6,'stroke-dasharray="4 4"');
-    }
-    groups.zones.push(group('zone_'+z.id,z.label||z.kind,svg,`data-zone="${E(z.id)}" data-bio-kind="${E(z.kind)}" data-bio-panel="${E(z.panel||'')}"${z.kind==='cutaway_dome'?' data-compartment="vacuole"':''}`));
-  }
   let lx=30;
   for(const l of activeLegend){
     groups.legend.push((l.kind==='inverted_repeat'?`<path d="M${lx} ${vh-38}l12 8 -12 8ZM${lx+28} ${vh-38}l-12 8 12 8Z" fill="#9b6384"/>`:dot(lx+12,vh-30,9,'#d69a50'))+text(lx+44+measure(l.label,20)/2,vh-30,l.label,20));
@@ -33829,7 +33854,7 @@ function scmCompileBioScene(input,refs=new Map(),opts=scmSizeOptions(input||{}))
   }
 
   const layers=Object.entries(groups).map(([k,items])=>`<g id="layer_${k}" inkscape:label="${k}">${items.map(s=>typeof s==='function'?s():s).join('')}</g>`).join('');
-  return `<svg xmlns="${NS.svg}" xmlns:inkscape="${NS.inkscape}" width="${vw/10}mm" height="${vh/10}mm" viewBox="0 0 ${vw} ${vh}" ${split?`data-bio-layout="split_compare" data-bio-orientation="${side?'side_by_side':'stacked'}"`:''} font-family="Arial" text-anchor="middle" fill="${ink}" stroke-linecap="round" stroke-linejoin="round"><defs>${defs}</defs>${layers}</svg>`;
+  return `<svg xmlns="${NS.svg}" xmlns:inkscape="${NS.inkscape}" width="${outWmm||vw/10}mm" height="${outHmm||vh/10}mm" viewBox="0 0 ${vw} ${vh}" ${dense?'data-bio-density="dense" ':''}${split?`data-bio-layout="split_compare" data-bio-orientation="${side?'side_by_side':'stacked'}"`:''} font-family="Arial" text-anchor="middle" fill="${ink}" stroke-linecap="round" stroke-linejoin="round"><defs>${defs}</defs>${layers}</svg>`;
 }
 // Verify structural references in one batch. No catalog requests for a fully native scene.
 // Keep dynamic interiors parametric. The library only owns standalone silhouettes.
@@ -34373,7 +34398,7 @@ async function scmPlanBio(prompt,signal,rids,trace,to,ui,fresh=false,architect=f
       // bounded reasoning budget on their own model. A fast prefetch for library terms stays a fast, no-think call.
       const family=PV(to.p)?.fast;
       const chosenFast=!!family&&to.m===family;
-      const deep=architect&&EFF!=='low'&&!chosenFast;
+      const deep=architect&&EFF!=='low';
       const target=deep||chosenFast||!family?to:{p:to.p,m:family};
       const cfg=deep?{noThink:false,eff:EFF==='max'?'medium':'low',maxTok:8192}:{noThink:true,eff:'low',maxTok:4800};
       if(trace){
@@ -34669,7 +34694,7 @@ function scmSceneRules(plan,includeDefaults=true){
   return lines;
 }
 async function scmPrefetch(prompt,signal,trace,ui,rids,to,light=false,fresh=false){
-  const plan=light?null:await scmPlanBio(prompt,signal,rids,trace,to,ui,fresh);
+  const plan=light?null:await scmPlanBio(prompt,signal,rids,trace,to,ui,fresh,Boolean(trace?.compile));
   if(trace&&!light){
     const local=pubGenre(prompt);
     const genre=plan?.genre||local;
@@ -35830,7 +35855,7 @@ function scmOutline(node,inv,boxOf,scale){
   }
   return points;
 }
-function scmSemanticAudit(probe,plan,texts,inv,boxOf,issues,scale,vh,coverage){
+function scmSemanticAudit(probe,plan,texts,inv,boxOf,issues,scale,vh,coverage,pageScale=scale){
   let score=0;
   const add=(kind,message,points)=>{
     issues.push(kind+': '+message);
@@ -35939,8 +35964,8 @@ function scmSemanticAudit(probe,plan,texts,inv,boxOf,issues,scale,vh,coverage){
   const orientation=probe.dataset.bioOrientation||plan.orientation||scmOrientation(plan,panels,panelBoxes);
   const split=plan.layout==='split_compare'||panels.length===2||probe.dataset.bioLayout==='split_compare';
   const count=(!plan.bindings&&nodes.length+tracks.length)||bound.filter(e=>!e.closest('defs')&&!/^(tss|cds|promoter|cis_box)$/.test(e.dataset.bioRole)).length;
-  const measuredWidth=probe.viewBox.baseVal.width*scale;
-  if(plan.explicitWidth!==false&&plan.width&&abs(measuredWidth-plan.width*10)>.5||plan.explicitHeight!==false&&plan.height&&abs(vh-plan.height*10)>.5){
+  const measuredWidth=probe.viewBox.baseVal.width*pageScale;
+  if(plan.explicitWidth===true&&plan.width&&abs(measuredWidth-plan.width*10)>.5||plan.explicitHeight===true&&plan.height&&abs(vh-plan.height*10)>.5){
     add('canvas_size_mismatch','respect the specified width and height in mm',6);
   }
   if(split&&count>=8){
@@ -35951,7 +35976,7 @@ function scmSemanticAudit(probe,plan,texts,inv,boxOf,issues,scale,vh,coverage){
       const width=measuredWidth;
       const crowded=bound.some(e=>{
         const b=boxOf(e);
-        return b&&(b[2]-b[0])*scale>width/2-70;
+        return b&&(b[2]-b[0])*pageScale>width/2-70;
       });
       if(crowded||width<1800&&issues.some(s=>/^(text_overlap|arrow_crosses_node|out_of_bounds|text_overflows_shape):/.test(s))){
         add('cramped_side_panels','allow 180×96 mm and clear space in each panel',6);
@@ -36189,6 +36214,10 @@ function aiAuditSvg(svgText,plan){
   const vh=vm.length===4&&vm[3]>0?vm[3]:800;
   const scale=10/scmUnitsPerMm(d);
   const height=mmOf(d.getAttribute('height'))*10||vh*scale;
+  // Dense BioScenes scale the entire drawing as one. Check their strokes, type and clearances in layout units,
+  // while the canvas and panel budgets still use physical dimensions.
+  const dense=d.getAttribute('data-bio-density')==='dense';
+  const layoutScale=dense?1:scale;
   const coverage=[];
   const{wrap,probe}=scmProbe(d);
   probe.setAttribute('width',String(vw));
@@ -36305,7 +36334,7 @@ function aiAuditSvg(svgText,plan){
     const issues=[];
     const textOverlaps=[];
     const iconCollisions=[];
-    let score=aiShapeChecks(probe,boxOf,invR,visibleCustom,extTexts,vw,vh,issues,!workflow,scale);
+    let score=aiShapeChecks(probe,boxOf,invR,visibleCustom,extTexts,vw,vh,issues,!workflow,layoutScale);
     const geometry=pubGeometry(probe,icons,visibleCustom,boxOf,vw,vh,issues,plan);
     score+=geometry.score;
     if(mechanism){
@@ -36344,7 +36373,7 @@ function aiAuditSvg(svgText,plan){
       }
     }
     for(const t of extTexts){
-      if(!workflow&&vw*scale>=1500&&vw*scale<=1900&&t.size*scale<19.99&&!t.tail){
+      if(!workflow&&vw*scale>=1500&&vw*scale<=1900&&t.size*layoutScale<(dense?17.99:19.99)&&!t.tail){
         issues.push('small_text: "'+t.t+'" is '+fm(t.size)+' units. Use at least 20, 21–23 annotations, 24–27 proteins and 27–30 zones.');
         score+=2;
       }
@@ -36593,7 +36622,7 @@ function aiAuditSvg(svgText,plan){
     }
     if(mechanism){
       score+=scmTopology(probe,plan||{},extTexts,invR,boxOf,issues);
-      score+=scmSemanticAudit(probe,plan||{},extTexts,invR,boxOf,issues,scale,height,coverage);
+      score+=scmSemanticAudit(probe,plan||{},extTexts,invR,boxOf,issues,layoutScale,height,coverage,scale);
     }
     const boxLines=[];
     for(const ic of icons.slice(0,16))boxLines.push(`- icon ${ic.id}: [${ic.b.join(', ')}]`);
@@ -37532,9 +37561,13 @@ async function ask(again,mo,rt,rtG){
       if(plan.genre!==genre){
         sysRun=PROMPT.sys(plan.genre);
       }
-      const size=/(\d+(?:\.\d+)?)\s*(?:mm|毫米)?\s*[x×*]\s*(\d+(?:\.\d+)?)\s*(?:mm|毫米)/i.exec(q);
-      const mm=/(?:^|\D)(\d{2,3}(?:\.\d+)?)\s*(?:mm|毫米)/i.exec(q);
-      plan.explicitWidth=Boolean(size||mm||/double.column|双栏|1\.5.column|1\.5\s*栏|single.column|单栏/i.test(q));
+      // Fold only the dimension keywords. The unit mm is case-sensitive (mM is a concentration).
+      const size=/(\d{2,3}(?:\.\d+)?)\s*(?:mm|毫米)?\s*[xX×*]\s*(\d{2,3}(?:\.\d+)?)\s*(?:mm|毫米)(?![a-zA-Z])/.exec(q);
+      const col=/double.column|双栏/i.test(q)?183:/1\.5.column|1\.5\s*栏/i.test(q)?120:/single.column|单栏/i.test(q)?89:0;
+      const dims=q.replace(/width|canvas|size|figure/gi,v=>v.toLowerCase());
+      const mm=!size&&(/(?:width|canvas|size|figure|宽度?|图宽|画布|尺寸)\s*[:：为是]?\s*(\d{2,3}(?:\.\d+)?)\s*(?:mm|毫米)(?![a-zA-Z])/.exec(dims)||
+        /(?:^|[\s(（,，])(89|120|140|170|180|183|210|240)\s*(?:mm|毫米)(?![a-zA-Z])/.exec(q));
+      plan.explicitWidth=Boolean(size||mm||col);
       plan.explicitHeight=Boolean(size);
       // Only an explicit request for stacked or side-by-side panels fixes the comparison axis; the topology decides
       // otherwise.
@@ -37549,7 +37582,7 @@ async function ask(again,mo,rt,rtG){
       }else{
         plan.explicitOrientation=false;
       }
-      plan.width=size?+size[1]:mm?+mm[1]:/double.column|双栏/i.test(q)?183:/1\.5.column|1\.5\s*栏/i.test(q)?120:/single.column|单栏/i.test(q)?89:plan.width||0;
+      plan.width=size?+size[1]:mm?+mm[1]:col||plan.width||0;
       if(size){
         plan.height=+size[2];
       }
@@ -37567,7 +37600,7 @@ async function ask(again,mo,rt,rtG){
       try{
         res=await scmSceneTurn(scTrace._plan,to,go,scTrace);
       }catch(err){
-        if(C.signal.aborted||err.name==='BioSizeError'){
+        if(C.signal.aborted||err.name==='AbortError'){
           throw err;
         }
         scTrace.steps.push(aiT('BioScene fallback')+' · '+err.message);

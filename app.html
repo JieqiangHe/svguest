@@ -996,7 +996,7 @@ body.bkDr,body.bkMv,body.bkSp{user-select:none;-webkit-user-select:none}body.bkD
 #mConn .epEdit input,#mConn .customCfg :is(input:not([type=checkbox]),select){min-width:0;width:100%;font-size:11.5px}
 #mConn .customCfg{display:grid;gap:7px;grid-template-columns:minmax(0,1fr);font-size:11.5px}
 #mConn .customCfg label{display:flex;flex:1;min-width:0;flex-direction:column;gap:4px}
-#mConn .customCfg label:has(input[type=checkbox]){align-items:center;flex-direction:row}
+#mConn .customCfg label.customCheck{align-items:center;flex-direction:row}
 #mConn .chatTests{justify-content:space-between}
 #mConn .chatTests .lk{align-self:center}
 #mConn .ml:empty{display:none}
@@ -1915,7 +1915,7 @@ select.sel-open{border-color:var(--onb);background-image:var(--sel-chu)}
 <template id="mCustomT"><div class="customCfg">
 <label>Base URL<input type="url" placeholder="http://127.0.0.1:11434/v1" spellcheck="false" autocomplete="off"></label>
 <label>Model IDs, separated by commas<input type="text" placeholder="qwen3:32b, llama3:8b" spellcheck="false" autocomplete="off"></label>
-<div><label><input type="checkbox">Reads images</label><label><input type="checkbox">MCP tool calls</label></div>
+<div><label class="customCheck"><input type="checkbox">Reads images</label><label class="customCheck"><input type="checkbox">MCP tool calls</label></div>
 <div><label>Thinking level<select><option value="off">Off</option><option value="effort">Effort</option></select></label><label>Context<select><option>128K</option><option>256K</option><option>1M</option></select></label></div>
 <p>Local and LAN servers can connect without a key.</p></div></template>
 <template id="mProviderHero"><svg class="pubHero" viewBox="0 0 292 126" aria-hidden="true" fill="none">
@@ -4777,6 +4777,37 @@ function applyM(M,els=sel){
   }
 }
 
+function applyBatch(els,boxes,offset){
+  const parents=new Map(),values=[];
+  for(let i=0;i<els.length;i++){
+    if(!boxes[i])continue;
+    const e=els[i],p=e.parentNode;
+    let pair=parents.get(p);
+    if(!pair){
+      const P=ctm(p);
+      pair=[P.inverse(),P];
+      parents.set(p,pair);
+    }
+    const M=offset(boxes[i]),had=e.hasAttribute('transform');
+    const Q=p===root?M:pair[0].multiply(M).multiply(pair[1]);
+    let value;
+    if(!had&&Q.e===pair.x&&Q.f===pair.y)value=pair.value;
+    else if(had)value=tStr(Q.multiply(lm(e)));
+    else{
+      pair.x=Q.e;
+      pair.y=Q.f;
+      value=pair.value=tStr(Q);
+    }
+    values.push([e,value,had]);
+  }
+  if(!values.length)return;
+  lkDet(els);
+  for(const [e,v,had] of values){
+    if(v)e.setAttribute('transform',v);
+    else if(had)e.removeAttribute('transform');
+  }
+}
+
 // ══ 03 Styles ════
 // setSts writes style properties in place (order kept) and drops the matching presentation attributes;
 // styleSet colours the selection's leaves.
@@ -4986,10 +5017,45 @@ const sLv=(p,v)=>{
   }
   return out;
 };
+// Flat colour changes on independent leaves can share one style flush. Gradients,
+// markers, text, clones and selector-dependent cascades keep the general path.
+function styleBatch(L,p,v){
+  if(L.length<32||dpIdCss()||root.getElementsByTagName('use').length)return false;
+  const plain=!root.getElementsByTagName('style').length;
+  for(const e of L){
+    if(!DPSH.test(e.localName)||e.localName==='use'||e.firstElementChild)return false;
+    if(plain&&p==='fill'&&!e.hasAttribute('style')&&/^#[0-9a-f]{3,8}$/i.test(e.getAttribute(p)))continue;
+    const cs=gcs(e);
+    if(cs[p].includes('url(')||p==='stroke'&&(cs.markerStart!=='none'||cs.markerMid!=='none'||cs.markerEnd!=='none'))return false;
+  }
+  const direct=plain&&DP.on&&p==='fill'&&L.every(e=>!e.hasAttribute('style'));
+  if(direct)dpFlush();
+  const style=p+':'+v,drop=new Set([p]);
+  for(const e of L){
+    if(e.hasAttribute('style'))setSt(e,p,v);
+    else{
+      if(e.hasAttribute(p))dropAttrs(e,drop);
+      e.setAttribute('style',style);
+    }
+  }
+  if(direct&&DP.on){
+    const rs=DP.mo.takeRecords();
+    if(rs.length)dpMut(rs,true);
+  }
+  if(plain)return true;
+  const overrides=[],want=v.toLowerCase();
+  for(const e of L){
+    const after=gcs(e)[p];
+    if(/^rgb/.test(after)&&hex(after)!==want)overrides.push(e);
+  }
+  for(const e of overrides)e.style.setProperty(p,v,'important');
+  return true;
+}
 function styleSet(p,v){
   const L=sLv(p,v),ownSet=new Set(L),memoG=new Map(),oldMk=new Set();
   const isHex=(typeof v==='string')&&/^#[0-9a-f]{6}$/i.test(v);
   let useLocked=0,outStrk=0;
+  if(isHex&&!altOn&&(p==='fill'||p==='stroke')&&styleBatch(L,p,v))return;
   L.forEach(e=>{
     let val=typeof v==='function'?v(e):v;
     if(isHex&&!altOn&&(p==='fill'||p==='stroke')){
@@ -5074,6 +5140,7 @@ function revert(rs){for(let i=rs.length;i--;){const m=rs[i],t=m.target;
 const mvs=rs=>{let n=0;for(const m of rs)m.type==='childList'&&(n+=m.addedNodes.length+m.removedNodes.length);return n},dtch=f=>{const p=root.parentNode,n=root.nextSibling;root.remove();try{f()}finally{p.insertBefore(root,n)}};
 // undo(r,q): one step back (r: forward); q: quietly, for History's jumps
 function undo(r,q){
+  if(DP.drag?.partial)cancelDrag();
   if(CR)return cropX();
   if(PNS.pen){
     pnPenUndo(r);
@@ -5328,7 +5395,10 @@ function svgPageBytes(serialized){
   }
   return source.bytes;
 }
-function load(txt,nm){if(CPK?.t===F.paper)cpkClose();asNow();const d=typeof txt==='string'?parse(txt):txt;pdfLink=null;prolog='';
+function load(txt,nm){
+  if(DP.drag?.partial)cancelDrag();
+  if($('mExp').open)expClose();
+  if(CPK?.t===F.paper)cpkClose();asNow();const d=typeof txt==='string'?parse(txt):txt;pdfLink=null;prolog='';
   for(let n=d.firstChild;n!==d.documentElement;n=n.nextSibling)n.nodeType===8?prolog+=`<!--${n.data}-->\n`:n.nodeType===7&&(prolog+=`<?${n.target} ${n.data}?>\n`);
   finish(false);if(CR)cropUn(true);if(ZI.roi)ziReset();root&&root.remove();mo&&mo.disconnect();
   linkedCheck(d.documentElement);
@@ -11134,7 +11204,9 @@ async function expRenderCanvas(svgTextStr,box,{dpi=300,transparent=false,paperCo
   if(!Number.isSafeInteger(W)||!Number.isSafeInteger(Hh)||W>EX_MAX_SIDE||Hh>EX_MAX_SIDE||W*Hh>EX_MAX_PX){
     throw Error(exT('Exceeds export limit (60 MP or 16384 px side). Lower the DPI or crop the area.'));
   }
+  if(signal&&svgTextStr.length>200000)await pdfExportRasterPause(signal);
   const doc=new DOMParser().parseFromString(svgTextStr,'image/svg+xml');
+  if(signal&&svgTextStr.length>200000)await pdfExportRasterPause(signal);
   const svg=doc.documentElement;
   if(svg.localName!=='svg'||doc.getElementsByTagName('parsererror').length)throw Error('Invalid SVG for export');
   expCleanForeign(svg,typeof root!=='undefined'?root:null);
@@ -11172,7 +11244,9 @@ async function expToPngBlob(svgTextStr,box,{dpi=300,transparent=false,paperCol='
         rej(expTaintError(e));
       }
     });
+    pdfExportRasterAbort(signal);
     const bytes=new Uint8Array(await raw.arrayBuffer());
+    pdfExportRasterAbort(signal);
     return phys(bytes,dpi);
   }catch(e){
     throw expTaintError(e);
@@ -11192,7 +11266,9 @@ async function expToJpgBlob(svgTextStr,box,{dpi=300,quality=1,paperCol='#ffffff'
         rej(expTaintError(e));
       }
     });
+    pdfExportRasterAbort(signal);
     const bytes=new Uint8Array(await raw.arrayBuffer());
+    pdfExportRasterAbort(signal);
     return jfif(bytes,dpi);
   }catch(e){
     throw expTaintError(e);
@@ -13136,6 +13212,7 @@ const EX_PRESETS=[
   {id:'esvg',fmt:'svg',bg:true}
 ];
 const EX={
+  heavy:false,prevSeq:0,prevCtrl:null,prevKey:'',
   fmt:'pdf',scope:'page',area:'page',mar:1,pdfMode:'vector',dpi:300,qual:100,tiffCmp:'packbits',
   tr:false,bg:true,stamp:true,backdrop:'auto',
   source:null,busy:false,controller:null,prevUrl:'',prevT:0,prevBox:null,prevSub:null,
@@ -13233,11 +13310,13 @@ function exStat(text,isErr=false){
   s.textContent=text||'';
   s.classList.toggle('err',!!isErr);
 }
-function exAuditDoc(svgEl,svgText){
+function* exAuditDoc(svgEl,svgText){
   let shapes=0,images=0,latin=0,cjk=0,rasterText=0,filters=0;
   const shapeTags=new Set(['path','rect','circle','ellipse','line','polyline','polygon','use']);
-  const walk=node=>{
+  let count=0;
+  function* walk(node){
     for(let c=node.firstElementChild;c;c=c.nextElementSibling){
+      if((++count&255)===0)yield;
       const tag=c.localName;
       if(EX_SKIP.has(tag))continue;
       if(c.getAttribute('data-sg-paper-background')==='1')continue;
@@ -13270,12 +13349,12 @@ function exAuditDoc(svgEl,svgText){
           else latin++;
         }
       }else{
-        walk(c);
+        yield* walk(c);
       }
     }
   };
-  walk(svgEl);
-  const svgBytes=new Blob([svgText]).size;
+  yield* walk(svgEl);
+  const svgBytes=EX.heavy?(svgText?.length||svgSources.get(svgEl)?.page?.length||shapes*64):new Blob([svgText]).size;
   return {shapes,images,latin,cjk,rasterText,filters,svgBytes};
 }
 function exRevokePrev(){
@@ -13349,58 +13428,97 @@ function exSetBackdrop(bg){
   }
   exSavePrefs();
 }
-function exSchedulePreview(resetView=false){
+// ── Only the modal preview uses this cache. Output always reads the live SVG.
+// Format, DPI and compression affect size, not an unchanged preview or audit.
+function exHeavy(){
+  if(nOb()>2500)return true;
+  let bytes=0;
+  for(const tag of ['path','image']){
+    for(const e of root.getElementsByTagName(tag)){
+      bytes+=(tag==='path'?e.getAttribute('d'):e.getAttribute('href')||e.getAttributeNS(NS.xlink,'href'))?.length||0;
+      if(bytes>200000)return true;
+    }
+  }
+  return false;
+}
+function exStopPreview(){
   clearTimeout(EX.prevT);
+  EX.prevCtrl?.abort();
+  EX.prevCtrl=null;
+  EX.prevSeq++;
+}
+function exSchedulePreview(resetView=false){
+  exStopPreview();
   EX.prevT=setTimeout(()=>exRenderPreview(resetView),50);
 }
-// Decoding a second 50k-node SVG in <img> can itself block the UI. A fully baked
-// page has everything needed to paint the preview in slices, even outside the viewport.
-// Keep the original XML for all exports and for mixed or unsupported scenes.
-async function exPreviewImage(sub){
-  let blob=null;
-  if(sub.liveRoot&&DP.on&&DP.root===root&&DP.dv===dv&&!DP.live.length&&DP.n>2500){
+function exBaked(){
+  return DP.on&&DP.root===root&&DP.dv===dv&&!DP.live.length&&DP.n>2500;
+}
+async function exPreviewImage(sub,valid){
+  let blob=null,canvas;
+  if(sub.liveRoot&&exBaked()){
     try{
-      const b=sub.box,s=2048/max(b.w,b.h),R={...b,s};
-      const canvas=cv(max(1,round(b.w*s)),max(1,round(b.h*s)));
+      const b=sub.box,s=(EX.heavy?1024:2048)/max(b.w,b.h),R={...b,s};
+      canvas=cv(max(1,round(b.w*s)),max(1,round(b.h*s)));
       const g=canvas.getContext('2d');
       let t=performance.now();
       for(const seg of DP.segs){
         for(const it=dpDraw(g,seg.items,R,R,true);!it.next().done;){
-          if(performance.now()-t<8)continue;
+          if(performance.now()-t<6)continue;
           await psSleepYield();
-          if(EX.prevSub!==sub)return;
+          if(!valid())return;
           t=performance.now();
         }
       }
       blob=await new Promise(resolve=>canvas.toBlob(resolve));
     }catch(_){}
+    finally{if(canvas)canvas.width=canvas.height=0;}
   }
-  if(EX.prevSub!==sub||!$('mExp').open)return;
-  const nextUrl=URL.createObjectURL(blob||new Blob([sub.text],{type:'image/svg+xml'}));
+  if(!valid())return;
+  const nextUrl=URL.createObjectURL(blob||new Blob([sub.text??svgRaw(sub.paper)],{type:'image/svg+xml'}));
   exRevokePrev();
   EX.prevUrl=nextUrl;
   $('mExImg').src=nextUrl;
 }
-function exRenderPreview(resetView=false){
+async function exRenderPreview(resetView=false){
   if(!$('mExp').open||!root)return;
+  exStopPreview();
+  const ctrl=EX.prevCtrl=new AbortController(),seq=EX.prevSeq,doc=root,version=dv,selection=sel;
+  const valid=()=>!ctrl.signal.aborted&&EX.prevSeq===seq&&doc===root&&version===dv&&selection===sel&&$('mExp').open;
   const isDoc=!!EX.source&&EX.scope==='doc'&&(EX.fmt==='pdf'||EX.fmt==='svg');
   const area=isDoc?'page':EX.area;
   const isTr=(EX.fmt==='png'||EX.fmt==='tiff')&&EX.tr||EX.fmt==='svg'&&!EX.bg;
-  const frame=$('mExFrame');
+  const frame=$('mExFrame'),key=[dv,area,EX.mar,isTr,paperColour(root)].join('|');
   frame.classList.toggle('tr',isTr);
   try{
-    const sub=expSubSvg({area,marginMm:EX.mar,paper:!isTr,transparent:isTr});
-    EX.prevSub=sub;
+    const reuse=EX.prevKey===key&&EX.prevSub?.doc===doc&&EX.prevSub.selection===selection&&EX.prevUrl;
+    const sub=reuse?EX.prevSub:EX.heavy&&area==='page'&&exBaked()?
+      {box:expAreaBox('page'),paperCol:paperColour(root),liveRoot:true,paper:!isTr}:
+      expSubSvg({area,marginMm:EX.mar,paper:!isTr,transparent:isTr});
+    if(!valid())return;
     EX.prevBox=sub.box;
     frame.style.backgroundColor=isTr?'':(sub.paperCol||'#ffffff');
-    // exComputeFit sets both image dimensions. Keep the live SVG untouched and reuse its bytes.
-    const svg=sub.liveRoot?root:new DOMParser().parseFromString(sub.text,'image/svg+xml').documentElement;
-    EX.audit=exAuditDoc(svg,sub.text);
-    exPreviewImage(sub);
     exComputeFit();
     if(resetView)exResetView();
     else exApplyView();
-    exUpdateTelemetry();
+    if(!reuse){
+      EX.prevKey='';
+      EX.prevSub=null;
+      const svg=sub.liveRoot?root:new DOMParser().parseFromString(sub.text,'image/svg+xml').documentElement;
+      const it=exAuditDoc(svg,sub.text);
+      let step,t=performance.now();
+      while(!(step=it.next()).done){
+        if(!EX.heavy||performance.now()-t<6)continue;
+        await psSleepYield();
+        if(!valid())return;
+        t=performance.now();
+      }
+      EX.audit=step.value;
+      EX.prevSub=Object.assign(sub,{doc,selection});
+      exUpdateTelemetry();
+      await exPreviewImage(sub,valid);
+      if(valid())EX.prevKey=key;
+    }else exUpdateTelemetry();
   }catch(_){}
 }
 function exEditedCount(source){
@@ -13438,6 +13556,13 @@ function exScheduleSize(box,isDoc,overLimit){
     return;
   }
   const W=max(1,round(box.wMm/25.4*EX.dpi)),Hh=max(1,round(box.hMm/25.4*EX.dpi));
+  if(EX.heavy){
+    const raw=EX.audit.svgBytes||nOb()*64;
+    const bytes=EX.fmt==='svg'?raw:EX.fmt==='pdf'&&EX.pdfMode==='vector'?raw*.45+1024:
+      W*Hh*(EX.fmt==='tiff'?(EX.tr?4:3)*(EX.tiffCmp==='none'?1:.7):EX.fmt==='jpg'?0.1+0.6*EX.qual/100:0.85);
+    szEl.textContent='~'+exFmtBytes(round(bytes));
+    return;
+  }
   if(EX.fmt==='svg'){
     szEl.textContent=exFmtBytes(EX.audit.svgBytes);
     return;
@@ -13657,6 +13782,8 @@ function expOpen(format,source=pdfActiveMultiSource()){
   adjEnd();
   psUiMore(false);
   psUiCardMenuClose();
+  EX.heavy=exHeavy();
+  EX.audit={shapes:0,images:0,latin:0,cjk:0,filters:0,svgBytes:0};
   EX.source=source||null;
   if(format&&/^(pdf|svg|png|jpg|tiff)$/.test(format))EX.fmt=format;
   EX.scope=EX.source&&(EX.fmt==='pdf'||EX.fmt==='svg')?'doc':'page';
@@ -13677,7 +13804,8 @@ function expOpen(format,source=pdfActiveMultiSource()){
   lgDom($('mExp'));
   $('mExp').showModal();
   exSync(false,true);
-  exRenderPreview(true);
+  if(EX.heavy)exSchedulePreview(true);
+  else exRenderPreview(true);
   $('mExp').focus();
 }
 function expClose(){
@@ -13686,7 +13814,8 @@ function expClose(){
     exStat(exT('Cancelling export'));
     return;
   }
-  clearTimeout(EX.prevT);
+  exStopPreview();
+  EX.prevKey='';
   exCancelSize();
   // Cancel a pending image fetch before revoking the URL on an immediate close.
   $('mExImg').removeAttribute('src');
@@ -13716,6 +13845,7 @@ function exDocProgress(progress){
 async function expRun(){
   if(EX.busy||!root)return;
   exCancelSize();
+  if(EX.heavy)exStopPreview();
   const controller=new AbortController(),signal=controller.signal;
   EX.controller=controller;
   const isDoc=!!EX.source&&EX.scope==='doc'&&(EX.fmt==='pdf'||EX.fmt==='svg');
@@ -13724,6 +13854,7 @@ async function expRun(){
   exSavePrefs();
   try{
     await psSleepYield();
+    pdfAbort(signal);
     const filename=exBuildFilename();
     let blob=null;
     if(isDoc){
@@ -13790,7 +13921,7 @@ async function expRun(){
     EX.controller=null;
     if(PDFS.exporting===controller)PDFS.exporting=null;
     exSetBusy(false);
-    exSync(false,false);
+    exSync(EX.heavy&&!EX.prevKey,false);
     if(isDoc){
       psSleepSchedule();
       pdfBrowserUpdate();
@@ -14178,6 +14309,7 @@ function dpOff(){
   stage.classList.remove('dp');
   clearTimeout(DP.vt);
   for(const s of DP.segs){
+    dpDropLayers(s);
     s.jb++;
     s.T=null;
   }
@@ -14406,7 +14538,7 @@ function dpFlush(){
   if(rs.length)dpMut(rs);
   else if(DP.on)DP.dv=dv;
 }
-function dpMut(rs){
+function dpMut(rs,direct=false){
   if(!DP.on){
     if(DP.skip&&rs.every(m=>m.type!=='childList'))return;
     DP.skip=false;
@@ -14415,6 +14547,10 @@ function dpMut(rs){
   }
   DP.gbox=new WeakMap;
   if(rs.length>50&&dpBulkT(rs)){
+    DP.dv=dv;
+    return;
+  }
+  if(rs.length>50&&dpBulkPaint(rs,direct===true)){
     DP.dv=dv;
     return;
   }
@@ -14538,6 +14674,64 @@ function dpBulkT(rs){
   }
   return true;
 }
+// ── A flat partial selection is lifted above its siblings just as in #mGhost.
+// Keep the old bitmap for cancellation and both temporary layers until the
+// committed run is ready. Never move SVG nodes or clip off-screen moving points.
+function dpDropLayers(s){
+  if(!s.layers)return;
+  for(const c of s.layers){
+    c.remove();
+    c.width=c.height=0;
+  }
+  s.layers=null;
+  s.c.style.visibility='';
+}
+function dpPartialDrag(ss){
+  if(DP.live.length||DP.segs.length!==1||DP.dirty.size||D?.lk||FG.dk||ss.size<200)return null;
+  const s=DP.segs[0],R=s.R;
+  if(!R||s.layers||dpStale(s,R)||s.c.width*s.c.height>DPPX/2)return null;
+  const moving=[],fixed=[],b=[Infinity,Infinity,-Infinity,-Infinity];
+  for(const r of s.items){
+    if(r.gone)continue;
+    if(!ss.has(r.e)){fixed.push(r);continue;}
+    if(r.e.parentNode!==root||r.cl.length||r.hid)return null;
+    moving.push(r);
+    dpUn(b,r.bb);
+  }
+  if(moving.length!==ss.size)return null;
+  const q=R.s,x=R.x+(Math.floor((b[0]-R.x)*q)-1)/q,y=R.y+(Math.floor((b[1]-R.y)*q)-1)/q;
+  const front={...R,x,y,w:b[2]-x+1/q,h:b[3]-y+1/q};
+  if(!(front.w>0&&front.h>0)||max(front.w,front.h)*q>DPSIDE||front.w*front.h*q*q>DPPX/2)return null;
+  function paint(items,box){
+    const c=cv(Math.ceil(box.w*q),Math.ceil(box.h*q)),g=c.getContext('2d');
+    let area=box;
+    if(items===fixed){
+      // Retain unaffected pixels. Repaint the hole in the original drawing order.
+      const left=round((x-R.x)*q),top=round((y-R.y)*q);
+      const w=Math.ceil(front.w*q),h=Math.ceil(front.h*q);
+      g.drawImage(s.c,0,0);
+      g.clearRect(left,top,w,h);
+      g.beginPath();
+      g.rect(left,top,w,h);
+      g.clip();
+      area={x,y,w:w/q,h:h/q};
+    }
+    for(const it=dpDraw(g,items,box,area,true);!it.next().done;);
+    if(g.isContextLost?.())throw Error();
+    dpPos(c,box);
+    return c;
+  }
+  let back,c;
+  try{
+    back=paint(fixed,R);
+    c=paint(moving,front);
+  }catch(_){return null;}
+  s.layers=[back,c];
+  s.c.after(back,c);
+  s.c.style.visibility='hidden';
+  DP.drag={partial:s,segs:[{c}],base:[c.style.transform]};
+  return [];
+}
 // dpGhostOn/Mv: when a drag covers every visible record of a canvas run (e.g. Ctrl+A or a big plot group),
 // transform that canvas in place instead of moving tens of thousands of SVG nodes into #mGhost
 function dpGhostOn(){
@@ -14568,7 +14762,7 @@ function dpGhostOn(){
     }
     if(any&&all)segs.push(s);
   }
-  if(!segs.length)return null;
+  if(!segs.length)return dpPartialDrag(ss);
   const sg=new Set(segs),covGrp=new Map;
   for(const[e,lo,hi]of grps){
     let ok=true,hitSeg=false;
@@ -14810,7 +15004,34 @@ function dpGroupT(t,m,g){
   return true;
 }
 // dpRe(r): reads record r's element again (style, geometry, clips); false when it no longer suits a canvas
-function dpRe(r){
+// Attribute order preservation can emit several mutations per leaf. Re-read its
+// final style and geometry once, never ignore a structural or inherited change.
+function dpBulkPaint(rs,direct){
+  const records=new Set();
+  let fillOnly=direct;
+  for(const m of rs){
+    if(m.type!=='attributes'||!/^(style|fill|stroke)$/.test(m.attributeName))return false;
+    const r=DP.rec.get(m.target);
+    if(!r||r.gone||r.e.localName==='use')return false;
+    if(m.attributeName!=='fill'&&(m.attributeName!=='style'||!/^fill:#[0-9a-f]{6}$/i.test(r.e.getAttribute('style'))))fillOnly=false;
+    records.add(r);
+  }
+  const S={uc:new Map,cpc:DP.cpc,gc:new Map};
+  for(const r of records){
+    // Only a single, newly added fill declaration may bypass geometry. An old
+    // style could also have contained opacity, transforms or a clip.
+    if(fillOnly&&r.f&&!r.s&&!r.hid){
+      const cs=dpCs(r.e,r.e.parentNode,S);
+      if(!cs._y?.f||cs._y.s||cs._y.hid)return false;
+      r.f=cs._y.f;
+      r.bk=r.fa===1&&/^rgb\(/.test(r.f)?'f'+r.f+r.fr:'';
+      dpMark(r);
+    }else if(!dpRe(r,S))return false;
+  }
+  dpPaint();
+  return true;
+}
+function dpRe(r,S){
   const e=r.e,an=[];
   let P=[1,0,0,1,0,0],cl=[];
   for(let a=e.parentNode;a&&a!==root;a=a.parentNode)an.unshift(a);
@@ -14822,7 +15043,9 @@ function dpRe(r){
     if(c===null)return false;
     if(c)cl=[...cl,c];
   }
-  const n=dpRec(e,gcs(e),cl,P,{uc:new Map,cpc:DP.cpc});
+  const cs=S?dpCs(e,e.parentNode,S):gcs(e);
+  if(cs.display==='none')return false;
+  const n=dpRec(e,cs,cl,P,S||{uc:new Map,cpc:DP.cpc});
   if(!n)return false;
   n.seg=r.seg;
   n.ord=r.ord;
@@ -14838,7 +15061,7 @@ function dpRe(r){
 // view stops, a run whose pixels no longer cover the view 1:1 is redrawn on a fresh canvas in slices of ~8 ms (a
 // 100k-leaf run takes seconds in a software rasteriser) and swapped in when done. Edits redraw only their boxes.
 function dpView(){
-  if(!DP.on)return;
+  if(!DP.on||DP.drag?.partial)return;
   clearTimeout(DP.vt);
   if(DP.segs.some(s=>s.R&&s.R.Z!==Z)){
     for(const s of DP.segs){
@@ -14856,6 +15079,7 @@ function dpView(){
   DP.vt=setTimeout(dpCover,120);
 }
 function dpCover(){
+  if(DP.drag?.partial)return;
   for(const s of DP.segs)if(s.T?dpStale(s,s.T):dpStale(s,s.R))dpFull(s);
 }
 // dpMark(r): record r's current box needs redrawing
@@ -15355,6 +15579,7 @@ async function dpFull(s,defer=false){
   const id=++s.jb,R=dpArea(s);
   s.T=R;
   if(!R){
+    dpDropLayers(s);
     s.c.hidden=true;
     s.R=s.T=null;
     return true;
@@ -15375,6 +15600,7 @@ async function dpFull(s,defer=false){
   }
   if(s.jb!==id)return false;
   dpPos(c,R);
+  dpDropLayers(s);
   s.c.replaceWith(c);
   s.c=c;
   s.R=R;
@@ -16204,7 +16430,13 @@ const LKA=['data-sg-from','data-sg-to'],LKR=/url\(#([^)]+)\)\s*(\S*)\s*(\S*)/,lk
   // lkCut: drops attachments to objects not copied; lkDet(els): detaches ends moved without their object;
   // lkPre/lkPv/lkRs: connectors follow a drag live, then restore before the commit
   lkCut=(ns,m)=>{const v=new Set(m.values());for(const n of ns)for(const e of[n,...n.querySelectorAll('[data-sg-from],[data-sg-to]')])for(const a of LKA){const r=LKR.exec(e.getAttribute(a)||'');r&&!v.has(r[1])&&e.removeAttribute(a)}},
-  lkDet=els=>{const L=lkAll();if(!L.length)return;const A=[...els,...sel],inM=t=>A.some(x=>x===t||x.contains(t));for(const c of L)if(inM(c))for(const a of LKA){const t=lkT(c,a);t&&!inM(t)&&(c.removeAttribute(a),lkV++)}},
+  lkDet=els=>{const L=lkAll();if(!L.length)return;const members=new Set(sel);
+    if(els!==sel)for(const e of els)members.add(e);
+    const inM=t=>{
+      for(let p=t;p;p=p.parentNode)if(members.has(p))return true;
+      return false;
+    };
+    for(const c of L)if(inM(c))for(const a of LKA){const t=lkT(c,a);t&&!inM(t)&&(c.removeAttribute(a),lkV++)}},
   lkPre=()=>{const L=lkAll(),o=[];D.lk=null;if(!L.length)return;const inS=t=>sel.some(x=>x===t||x.contains(t));
     for(const c of L){if(!root.contains(c)||inS(c))continue;const s=seg(c),E=[];if(!s)continue;LKA.forEach((a,i)=>{const r=lkR(c,a),P=r&&inS(r[0])&&lkP(...r);P&&E.push([i,P,r])});
       E.length&&o.push({c,E,s,a:c.localName==='line'?['x1','y1','x2','y2'].map(n=>c.getAttribute(n)):c.getAttribute('d')})}D.lk=o.length?o:null},
@@ -16224,6 +16456,7 @@ const touches=(e,R)=>{const L=outl(e);return!L||L.some(l=>l.length===1?inR(l[0],
 function esc(){if(SIM.mode)return simCancel(1);if(CR)return cropX();if(tool==='zinset'&&ZI.roi){ziReset();return hud()}if(Pop.x)return popX();if(G){lkRs(D);ghostOff();D=null}else if(pnEsc())return;else if(tool!=='sel')setTool('sel');else if(!top_(ctx)){const c=ctx;ctx=c.parentNode;setSel([c])}else setSel([])}
 // setTool(t): switches tool (applying an open crop or open pen path)
 function setTool(t){
+  if(DP.drag?.partial)cancelDrag();
   if(SIM.mode)simCancel();
   if(CR&&t!=='crop')cropOK();
   if(tool==='zinset'&&t!=='zinset')ziReset();
@@ -16293,7 +16526,10 @@ function ghostOff(M){
     applyM(M);
     commit();
   }
-  if(dg){
+  if(dg?.partial){
+    if(!M||!dg.partial.T)dpDropLayers(dg.partial);
+    if(DP.on)dpView();
+  }else if(dg){
     for(let i=0;i<dg.segs.length;i++)if(!M||!DP.on||!dg.segs[i].T)dg.segs[i].c.style.transform=dg.base[i];
   }
   if(!M)refresh();
@@ -17319,9 +17555,26 @@ function ungroupAll(){
   commit();
 }
 const area=()=>$('mRel').value?rb(vb.x,vb.y,vb.w,vb.h):sb;
-function align(c){const R=area();if(!R)return;
-  for(const e of sel){const b=bbox(e);if(!b)continue;
-    applyM(T({l:R.x-b.x,c:R.x+(R.w-b.w)/2-b.x,r:R.x+R.w-b.x-b.w}[c]||0,{t:R.y-b.y,m:R.y+(R.h-b.h)/2-b.y,b:R.y+R.h-b.y-b.h}[c]||0),[e])}commit()}
+// Snapshot all independent geometry before changing the first transform. Keep the
+// multiplication order of applyM, including the conversion through parent space.
+function align(c){
+  const R=area();
+  if(!R)return;
+  const offset=b=>T({l:R.x-b.x,c:R.x+(R.w-b.w)/2-b.x,r:R.x+R.w-b.x-b.w}[c]||0,
+    {t:R.y-b.y,m:R.y+(R.h-b.h)/2-b.y,b:R.y+R.h-b.y-b.h}[c]||0);
+  // A selected reference can change a later use's box. Attribute selectors can
+  // also change geometry after a sibling moves, so preserve sequential reads.
+  if(sel.length<2||dpIdCss()||root.getElementsByTagName('use').length){
+    for(const e of sel){
+      const b=bbox(e);
+      if(b)applyM(offset(b),[e]);
+    }
+  }else{
+    const boxes=memoize(()=>sel.map(bbox));
+    applyBatch(sel,boxes,offset);
+  }
+  commit();
+}
 function nudge(x,y,big){if(ped&&root.contains(ped)&&PNS.sel.size){pnNudge(x,y,big);return}const d=(big?1:0.1)/U,M=T(x*d,y*d);keep(M,sb);applyM(M);why='Nudge';commit()}
 // ══ 23 Marker heads ════
 // Base markers are <Name>Sg; a scaled head is a clone <base>_h<p> (hmk); mgc drops ours once nothing uses them.
@@ -25910,6 +26163,7 @@ const tabGet=()=>({root,prolog,name,vb,U,Z,k,tx,ty,undos,redos,dirty,svd,fh,gl,D
   tabPg=i=>{const link=pdfTabLink(i),source=pdfDocumentSource(link);return link?.workspace&&source&&source.count>1?`${link.page+1}/${source.count}`:'';},
   tabBlank=()=>!pdfLink&&!dirty&&!undos.length&&!redos.length&&/^untitled(\.svg)?$/i.test(name||'')&&!root?.querySelector('path,rect,circle,ellipse,line,polyline,polygon,text,image,use');
 function tabHold(){
+  if($('mExp').open&&!EX.busy)expClose();
   if(CPK?.t===F.paper)cpkClose();
   if(pdfLink)pdfEndTransient();
   simReset();
@@ -25976,6 +26230,8 @@ let TP=0;function tabFresh(){if(!root||tabBlank())return true;if(TABS.length>=TM
 // A load that failed after tabFresh leaves no document: drop that tab and go back.
 function tabBack(){if(root)return;TABS.splice(TI,1);tabShow(TP<TI?TP:TP-1)}
 async function tabGo(i){
+  if(DP.drag?.partial)cancelDrag();
+  if($('mExp').open&&!EX.busy)expClose();
   if(SP.on&&i===SP.si)return spFocus(1-SP.side);
   if(i===TI||!TABS[i]||D||tabGo.b||tabClose.busy||PDFS.opening||PDFS.exporting)return;
   tabGo.b=1;
@@ -41657,11 +41913,17 @@ F.ff.addEventListener('blur',()=>{F.ff.value||(F.ff.value=F.ff.placeholder);F.ff
 // ══ 59 Colour preview ════
 // cpIn marks the leaves with data-mcp and sets one !important rule (CPR); cpEnd removes both before the real change.
 const CPS=el('style');CPS.textContent='#mStage [data-mcp],#mStage [data-mcp] tspan{}';document.head.append(CPS);const CPR=CPS.sheet.cssRules[0];let cpS=null;
-const cpEnd=()=>{if(root)paperView();if(!cpS)return;const s=cpS;cpS=null;CPR.style.cssText='';quiet(()=>s.L.forEach(e=>e.removeAttribute('data-mcp')))},
+const cpEnd=()=>{if(root)paperView();if(!cpS)return;const s=cpS;cpS=null;if(s.raf)cancelAnimationFrame(s.raf);CPR.style.cssText='';quiet(()=>s.L.forEach(e=>e.removeAttribute('data-mcp')))},
   cpIn=t=>{const b=t.closest('#mFS'),qb=t.closest('#mQb'),f=b?t.id==='mFc'?'fill':'stroke':t.dataset.f||t.dataset.qf,p=f==='tc'?'fill':f;if(root&&f==='paper')return paperView(t.value);if(!root||!/^(fill|stroke|tc)$/.test(f||''))return;
     if(qb){if(f==='tc')t.parentNode.style.setProperty('--c',t.value);else fsw(t.parentNode.id,t.value)}
     f!=='tc'&&(b||sel.length)&&fsw(p==='fill'?'mFF':'mSF',t.value);if(t.value===t._v0||!sel.length||ed)return cpEnd();cpS&&cpS.t!==t&&cpEnd();
-    if(!cpS){const L=f==='tc'?selTexts():sLv(p,t.value);cpS={t,L};quiet(()=>L.forEach(e=>e.setAttribute('data-mcp','')))}CPR.style.cssText='';CPR.style.setProperty(p,t.value,'important')};
+    if(!cpS){const L=f==='tc'?selTexts():sLv(p,t.value);cpS={t,L};quiet(()=>L.forEach(e=>e.setAttribute('data-mcp','')))}if(cpS.raf)cancelAnimationFrame(cpS.raf);
+    const preview=cpS;
+    preview.raf=requestAnimationFrame(()=>{
+      if(cpS!==preview)return;
+      preview.raf=0;
+      CPR.style.setProperty(p,t.value,'important');
+    })};
 for(const v of['pointerdown','focusin'])addEventListener(v,e=>{const t=e.target;t.type==='color'&&(t._v0=t.value);v==='pointerdown'&&t!==cpS?.t&&!$('mCpk').contains(t)&&!$('mSelMenu').contains(t)&&cpEnd()},true);
 addEventListener('input',e=>e.target.type==='color'&&cpIn(e.target),true);addEventListener('change',cpEnd,true);addEventListener('keydown',e=>e.key==='Escape'&&cpEnd(),true);
 $('mFS').onpointerdown=$('mFS').onfocusin=e=>{const l=e.target.closest('label');l&&fsAct(l.id==='mFF'?'fill':'stroke')};

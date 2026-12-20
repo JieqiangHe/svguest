@@ -38681,7 +38681,7 @@ const SCM_MEMBRANE_SCHEMATIC_PARTS=new Set([
 const SCM_SOIL_BADGES=new Set(['pore-ions','saline-alkali-ions','alkaline-ions']);
 const SCM_VPUMP=/\bv[- ]?atpase\b|\b(?:vacuol(?:e|ar)|tonoplast)[ -]+(?:(?:proton|h[+⁺]?)[ -]+)?(?:pump|atpase)\b|液泡膜?质子泵/i;
 // Scene and identity filters also apply to retries and later tool calls.
-const SCM_EXCLUDE=['omics-charts','labware'];
+const SCM_EXCLUDE=['omics-charts','labware','ai-ml'];
 const SCM_OVERVIEW=/^(?:vacuole|nucleus|plant-cell-overview|animal-cell-overview)$/;
 const SCM_PLANT=/^(?!culture-jar-plant$|seedling-tray-)(?:arabidopsis-bolting$|.+-plant$|seedling-)/;
 const SCM_BAND=/^(?:membrane-bilayer|lipid-bilayer|soil-)/;
@@ -39229,7 +39229,7 @@ function scmTools(){
             },
             category:{
               type:'string',
-              enum:['plants-crops','plant-anatomy','cells-membranes','nucleic-acids','proteins','molecules-marks','labware','omics-charts']
+              enum:['plants-crops','plant-anatomy','cells-membranes','nucleic-acids','proteins','molecules-marks','labware','omics-charts','ai-ml']
             }
           },
           required:['queries']

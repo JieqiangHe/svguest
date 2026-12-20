@@ -5226,6 +5226,7 @@ function undo(r,q){
 // strips scripts, embedded frames and event-handler or javascript: attributes; load() makes the result the active document: viewBox, mm per user unit (U), a fresh undo
 // history and the MutationObserver.
 let fileMode=0; // what the file input does: 0 open, 1 import
+const DOC_COST=new WeakMap();
 const DOC_META=new WeakMap(); // root -> {rep,pdf,src,pg,note}, kept off the DOM so exports stay byte-identical
 const XB=/^(iframe|frame|object|embed|script|meta|link|base)$/i,XO=/^on|^srcdoc$/i,XJ=/javascript:/i,XS=/^\s*javascript:/i,XV=/^(values|to|from|by)$/;
 const GH_STRIP=/^(?:background|border|outline|box-shadow|box-sizing|margin|padding|width|height|min-|max-|position|inset|top|right|bottom|left|overflow|display|transform|z-index|pointer-events|backdrop-filter|mix-blend-mode|clip-path|mask|filter|isolation|contain|content-visibility)(?:-|$)/i; // non-inherited surface/layout CSS stripped from overlay copies of root
@@ -5413,7 +5414,11 @@ function svgPageBytes(serialized){
 function load(txt,nm){
   if(DP.drag?.partial)cancelDrag();
   if($('mExp').open)expClose();
-  if(CPK?.t===F.paper)cpkClose();asNow();const d=typeof txt==='string'?parse(txt):txt;pdfLink=null;prolog='';
+  if(CPK?.t===F.paper)cpkClose();
+  asNow();
+  const d=typeof txt==='string'?parse(txt):txt;
+  pdfLink=null;
+  prolog='';
   for(let n=d.firstChild;n!==d.documentElement;n=n.nextSibling)n.nodeType===8?prolog+=`<!--${n.data}-->\n`:n.nodeType===7&&(prolog+=`<?${n.target} ${n.data}?>\n`);
   finish(false);if(CR)cropUn(true);if(ZI.roi)ziReset();root&&root.remove();mo&&mo.disconnect();
   linkedCheck(d.documentElement);
@@ -9588,12 +9593,52 @@ async function psSleepPageRecord(source,page,record){
     delete st.sleeping;
   }
 }
+// ── Inactive SVGs retain their live root, handles, view, context and every
+// mutation record. Only discard derived state, never use the PDF history codec.
+function svgTrim(inactive){
+  if(!inactive||inactive===root||SP.on&&TABS[SP.si]?.root===inactive)return;
+  if(svgMemo?.root===inactive)svgForget();
+  if(DP.root===inactive)dpReset(null);
+  if(sgNative?.doc===inactive)sgNativeClear();
+  if(EX.prevSub?.doc===inactive&&!EX.busy)expClose();
+  DOC_COST.delete(inactive);
+  PSEST.delete(inactive);
+  for(const img of inactive.getElementsByTagName('image'))BCN.delete(img);
+  if(!XC.dirty&&!xcOn()&&(XC.doc===inactive||XC.targets.some(e=>e?.nodeType&&inactive.contains(e)))){
+    XC.doc=null;
+    XC.rows=[];
+    XC.targets=[];
+    XC.toks.clear();
+    XC.base='';
+    XC.k='';
+    XC.expSel=XC.defEl=null;
+  }
+}
 async function psSleepTrim(){
   if(PSTABS.busy)return false;
   if(psSleepBlocked()){
     psSleepSchedule();
     return false;
   }
+  // Avoid walking long mutation histories on every key repeat in SVG-only
+  // sessions. Count nodes, original bytes and records without visiting targets.
+  let estimate=root?tabEls(TI)*1400:0;
+  const idle=[];
+  for(let i=0;i<TABS.length;i++){
+    const t=TABS[i];
+    if(i===TI||!t.root||t.pdfLink||SP.on&&i===SP.si)continue;
+    const bytes=(t.n||0)*1400+(svgSources.get(t.root)?.bytes?.byteLength||0);
+    estimate+=bytes;
+    for(const steps of [t.undos,t.redos])for(const step of steps||[])estimate+=step.length*160;
+    idle.push([t,bytes]);
+  }
+  for(const [t,bytes] of idle){
+    if((estimate>PSTABS.budget||bytes>8*1024*1024)&&!t.svgTrimmed){
+      svgTrim(t.root);
+      t.svgTrimmed=true;
+    }
+  }
+  if(!PDFS.sources.length&&!TABS.some(t=>t.pdfLink))return false;
   if(psSleepEstimate()<=PSTABS.budget)return false;
   PSTABS.busy=true;
   let changed=false;
@@ -9759,6 +9804,14 @@ async function psSleepDecode(sleep){
     sel:archive.selected.map(ref).filter(node=>node&&root.contains(node)),ctx:ref(archive.context)||root,psHistoryLimited:!!archive.limited};
 }
 function psSleepReleaseCaches(oldRoot){
+  if(svgMemo?.root===oldRoot)svgForget();
+  if(SO?.[1]===oldRoot)SO=null;
+  if(LKC?.r===oldRoot)LKC=null;
+  if(lkAny.c?.[1]===oldRoot)lkAny.c=null;
+  if(clip?.r===oldRoot){
+    clip.it=clip.it.map(([e,m])=>[oldRoot.contains(e)?e.cloneNode(true):e,m]);
+    clip.r=null;
+  }
   const owns=node=>!!node?.nodeType&&(node===oldRoot||oldRoot.contains(node));
   if(Ly.doc===oldRoot){
     Ly.doc=null;
@@ -10864,7 +10917,8 @@ function svgRaw(paper=true){
   if(stable&&m&&m.root===root&&m.dv===dv&&m.paper===paper&&m.prolog===prolog&&!svgWatch.takeRecords().length)return m.text;
   svgForget();
   const text='<?xml version="1.0" encoding="UTF-8" standalone="no"?>\n'+prolog+(paper?paperSvg(root):new XMLSerializer().serializeToString(root))+'\n';
-  if(stable&&text.length<=16*1024*1024){
+  const limit=DOC_COST.get(root)?.elements>=100000?8:16;
+  if(stable&&text.length<=limit*1024*1024){
     svgMemo={root,dv,paper,prolog,text};
     svgWatch.observe(root,{subtree:true,attributes:true,characterData:true,childList:true});
   }
@@ -11019,23 +11073,30 @@ function expBboxWithStroke(e){
   if(pad>0)return rb(b.x-pad,b.y-pad,b.w+2*pad,b.h+2*pad);
   return b;
 }
-function expAreaBox(area='page',marginMm=1){
+function expAreaBox(area='page',marginMm=1,preview=false){
   if(!root||!vb)return null;
   if(area==='page')return {x:vb.x,y:vb.y,w:vb.w,h:vb.h,wMm:vb.w*U,hMm:vb.h*U};
-  const els=area==='sel'?sel.filter(e=>root.contains(e)):cands(root,1).filter(e=>gcs(e).display!=='none');
-  if(!els.length)return null;
-  let b=memoize(()=>{
-    let acc=null;
-    for(const e of els)acc=un(acc,expBboxWithStroke(e));
-    return acc;
-  });
+  const cached=preview&&EX.bounds;
+  let b;
+  if(cached&&cached.doc===root&&cached.dv===dv&&cached.area===area&&cached.sel===sel){
+    b=cached.b;
+  }else{
+    const els=area==='sel'?sel.filter(e=>root.contains(e)):cands(root,1).filter(e=>gcs(e).display!=='none');
+    if(!els.length)return null;
+    b=memoize(()=>{
+      let acc=null;
+      for(const e of els)acc=un(acc,expBboxWithStroke(e));
+      return acc;
+    });
+    if(preview)EX.bounds={doc:root,dv,area,sel,b};
+  }
   if(!b||!(b.w>0||b.h>0))return null;
   const m=max(0,Number(marginMm)||0)/U;
   const w=max(1e-3,b.w+2*m);
   const h=max(1e-3,b.h+2*m);
   return {x:b.x-m,y:b.y-m,w,h,wMm:w*U,hMm:h*U};
 }
-function expSubSvg({area='page',marginMm=1,paper=true,transparent=false}={}){
+function expSubSvg({area='page',marginMm=1,paper=true,transparent=false,preview=false}={}){
   pnEnd(1);
   if(CPK?.t===F.paper)cpkClose();
   finish(true);
@@ -11047,7 +11108,7 @@ function expSubSvg({area='page',marginMm=1,paper=true,transparent=false}={}){
     const box={x:vb.x,y:vb.y,w:vb.w,h:vb.h,wMm:vb.w*U,hMm:vb.h*U};
     return {text:svgRaw(wantPaper),box,paperCol,liveRoot:true};
   }
-  const box=expAreaBox(area,marginMm);
+  const box=expAreaBox(area,marginMm,preview);
   if(!box)throw Error(exT('Nothing to export in this area'));
   const vbStr=`${fm(box.x)} ${fm(box.y)} ${fm(box.w)} ${fm(box.h)}`;
   if(area==='trim'){
@@ -13247,7 +13308,7 @@ const EX_PRESETS=[
   {id:'esvg',fmt:'svg',bg:true}
 ];
 const EX={
-  heavy:false,prevSeq:0,prevCtrl:null,prevKey:'',
+  heavy:false,bounds:null,prevSeq:0,prevCtrl:null,prevKey:'',
   fmt:'pdf',scope:'page',area:'page',mar:1,pdfMode:'vector',dpi:300,qual:100,tiffCmp:'packbits',
   tr:false,bg:true,stamp:true,backdrop:'auto',
   source:null,busy:false,controller:null,prevUrl:'',prevT:0,prevBox:null,prevSub:null,
@@ -13463,19 +13524,49 @@ function exSetBackdrop(bg){
   }
   exSavePrefs();
 }
-// ── Only the modal preview uses this cache. Output always reads the live SVG.
-// Format, DPI and compression affect size, not an unchanged preview or audit.
-function exHeavy(){
-  if(nOb()>2500)return true;
-  let bytes=0;
-  for(const tag of ['path','image']){
-    for(const e of root.getElementsByTagName(tag)){
-      bytes+=(tag==='path'?e.getAttribute('d'):e.getAttribute('href')||e.getAttributeNS(NS.xlink,'href'))?.length||0;
-      if(bytes>200000)return true;
+// ── A bounded sample for display decisions only. Never flatten the DOM, parse
+// a full path or decode a bitmap just to decide how much work to schedule.
+function docCost(){
+  const cached=DOC_COST.get(root);
+  if(cached?.version===dv)return cached;
+  const count=nOb(),elements=root.getElementsByTagName('*').length;
+  const a={version:dv,count,elements,groups:0,depth:0,text:0,refs:0,path:0,commands:0,encoded:0,pixels:0};
+  let depth=0,n=0;
+  for(let e=root.firstElementChild;e&&n++<2501;){
+    const tag=e.localName;
+    if(tag==='g')a.groups++;
+    else if(tag==='text'||tag==='tspan')a.text++;
+    else if(tag==='path'){
+      const d=e.getAttribute('d')||'';
+      a.path+=d.length;
+      const sample=d.slice(0,512);
+      a.commands+=(sample.match(/[MLHVCSQTAZ]/ig)||[]).length*d.length/max(1,sample.length);
+    }else if(tag==='image'){
+      const v=e.getAttribute('href')||e.getAttributeNS(NS.xlink,'href')||'';
+      a.encoded+=v.length;
+      a.pixels+=max(0,psImageBytes(v,e)-v.length*2)/4;
+    }else if(/^(clipPath|mask|filter|linearGradient|radialGradient|marker|use)$/.test(tag))a.refs++;
+    if(a.path>200000||a.encoded>200000||a.pixels>2e6||count>2500&&n>=128)break;
+    if(e.firstElementChild){
+      e=e.firstElementChild;
+      a.depth=max(a.depth,++depth);
+    }else{
+      while(e!==root&&!e.nextElementSibling){e=e.parentNode;depth--;}
+      e=e===root?null:e.nextElementSibling;
     }
   }
-  return false;
+  a.heavy=count>2500||elements>2500||a.path>200000||a.commands>15000||a.encoded>200000||
+    a.pixels>2e6||a.text>1000||a.groups>1000||a.depth>96||a.refs>500;
+  a.slice=a.heavy?6:12;
+  a.bytes=max(count*64,a.path+a.encoded+elements*28);
+  DOC_COST.set(root,a);
+  return a;
 }
+function exHeavy(){
+  return docCost().heavy||selLimit(sel,2501)>2500;
+}
+// ── Only the modal preview uses this cache. Output always reads the live SVG.
+// Format, DPI and compression affect size, not an unchanged preview or audit.
 function exStopPreview(){
   clearTimeout(EX.prevT);
   EX.prevCtrl?.abort();
@@ -13510,7 +13601,7 @@ async function exPreviewImage(sub,valid){
     finally{if(canvas)canvas.width=canvas.height=0;}
   }
   if(!valid())return;
-  const nextUrl=URL.createObjectURL(blob||new Blob([sub.text??svgRaw(sub.paper)],{type:'image/svg+xml'}));
+  const nextUrl=URL.createObjectURL(blob||new Blob([sub.text??expSubSvg(sub.preview).text],{type:'image/svg+xml'}));
   exRevokePrev();
   EX.prevUrl=nextUrl;
   $('mExImg').src=nextUrl;
@@ -13527,9 +13618,11 @@ async function exRenderPreview(resetView=false){
   frame.classList.toggle('tr',isTr);
   try{
     const reuse=EX.prevKey===key&&EX.prevSub?.doc===doc&&EX.prevSub.selection===selection&&EX.prevUrl;
-    const sub=reuse?EX.prevSub:EX.heavy&&area==='page'&&exBaked()?
-      {box:expAreaBox('page'),paperCol:paperColour(root),liveRoot:true,paper:!isTr}:
-      expSubSvg({area,marginMm:EX.mar,paper:!isTr,transparent:isTr});
+    const preview={area,marginMm:EX.mar,paper:!isTr,transparent:isTr,preview:EX.heavy};
+    const sub=reuse?EX.prevSub:EX.heavy&&area!=='sel'&&exBaked()?
+      {box:expAreaBox(area,EX.mar,true),paperCol:paperColour(root),liveRoot:true,preview}:
+      expSubSvg(preview);
+    if(!sub.box)return;
     if(!valid())return;
     EX.prevBox=sub.box;
     frame.style.backgroundColor=isTr?'':(sub.paperCol||'#ffffff');
@@ -13592,7 +13685,7 @@ function exScheduleSize(box,isDoc,overLimit){
   }
   const W=max(1,round(box.wMm/25.4*EX.dpi)),Hh=max(1,round(box.hMm/25.4*EX.dpi));
   if(EX.heavy){
-    const raw=EX.audit.svgBytes||nOb()*64;
+    const raw=EX.audit.svgBytes||docCost().bytes;
     const bytes=EX.fmt==='svg'?raw:EX.fmt==='pdf'&&EX.pdfMode==='vector'?raw*.45+1024:
       W*Hh*(EX.fmt==='tiff'?(EX.tr?4:3)*(EX.tiffCmp==='none'?1:.7):EX.fmt==='jpg'?0.1+0.6*EX.qual/100:0.85);
     szEl.textContent='~'+exFmtBytes(round(bytes));
@@ -13785,7 +13878,7 @@ function exSync(refreshPrev=true,resetView=false){
     cHint.textContent='';
   }
   if(refreshPrev){
-    EX.prevBox=expAreaBox(isDoc?'page':EX.area,EX.mar);
+    EX.prevBox=expAreaBox(isDoc?'page':EX.area,EX.mar,EX.heavy);
   }
   const tel=exUpdateTelemetry();
   if(!tel.box||tel.overLimit)valid=false;
@@ -13857,6 +13950,7 @@ function expClose(){
   exRevokePrev();
   EX.prevBox=null;
   EX.prevSub=null;
+  EX.bounds=null;
   $('mExp').close();
   EX.source=null;
 }
@@ -14184,7 +14278,21 @@ function grid(){const gr=$('mGrid');gr.style.display=opts.grid?'':'none';if(!opt
   for(let n=0;n*a<=vb.w*U+1e-9;n++)d[+(n*a%b===0)]+=`M${vb.x+n*a/U} ${vb.y}V${vb.y+vb.h}`;
   for(let n=0;n*a<=vb.h*U+1e-9;n++)d[+(n*a%b===0)]+=`M${vb.x} ${vb.y+n*a/U}H${vb.x+vb.w}`;
   gr.children[0].setAttribute('d',d[0]);gr.children[1].setAttribute('d',d[1])}
-function place(skipHud){stage.style.transform=`translate(${tx}px,${ty}px) scale(${k})`;stage._k!==k&&(stage._k=k,$('mPage').style.setProperty('--k',k),$('mGrid').style.setProperty('--k',k));ed&&!ed.sd&&Object.assign(ed.d.style,{left:tx+ed.o[0]+'px',top:ty+ed.o[1]+'px'});if(skipHud!==true)hud();bars();bkB();sbWake();zUI();dpView()}
+function place(skipHud){
+  stage.style.transform=`translate(${tx}px,${ty}px) scale(${k})`;
+  if(stage._k!==k){
+    stage._k=k;
+    $('mPage').style.setProperty('--k',k);
+    $('mGrid').style.setProperty('--k',k);
+  }
+  if(ed&&!ed.sd)Object.assign(ed.d.style,{left:tx+ed.o[0]+'px',top:ty+ed.o[1]+'px'});
+  if(skipHud!==true)hud();
+  bars();
+  bkB();
+  sbWake();
+  zUI();
+  dpView();
+}
 const bkB=()=>{const b=$('mBk');if(!root)return b.hidden=true;const o=opts.rulers?RW:0,W=view.clientWidth,H=view.clientHeight,w=vb.w*Z*k,h=vb.h*Z*k,ix=max(0,min(W,tx+w)-max(o,tx)),iy=max(0,min(H,ty+h)-max(o,ty));b.hidden=ix*iy>=.5*min(w*h,(W-o)*(H-o))};
 function ctrPg(){const o=opts.rulers?RW:0;tx=o+(view.clientWidth-o-vb.w*Z*k)/2;ty=o+(view.clientHeight-o-vb.h*Z*k)/2;place();msg('Back to the page')}
 // syncPage(): rereads viewBox and U; setPage(x,y,w,h): resizes the page (undoable)
@@ -14192,7 +14300,17 @@ function syncPage(){const b=root.viewBox.baseVal,u=unitOf(root,b.width);if(b.x==
   vb=rb(b.x,b.y,b.width,b.height);U=u;ghost.setAttribute('viewBox',root.getAttribute('viewBox'));fit()}
 function setPage(x,y,w,h){if(!(w>0&&h>0))return;finish(true);root.setAttribute('viewBox',[x,y,w,h].map(fm).join(' '));root.setAttribute('width',fm(w*U)+'mm');root.setAttribute('height',fm(h*U)+'mm');commit()}
 // fit(): the page to the window (sets Z); zoomAt(p,f): zooms by f about view point p (k only)
-function fit(skipHud){ed&&document.activeElement.blur();finish(true);const r=view.getBoundingClientRect(),o=opts.rulers?RW:0;Z=min(max(1,r.width-o-40)/vb.w,max(1,r.height-o-40)/vb.h);k=1;tx=o+(r.width-o-vb.w*Z)/2;ty=o+(r.height-o-vb.h*Z)/2;size();place(skipHud===true)}
+function fit(skipHud){
+  if(ed)document.activeElement.blur();
+  finish(true);
+  const r=view.getBoundingClientRect(),o=opts.rulers?RW:0;
+  Z=min(max(1,r.width-o-40)/vb.w,max(1,r.height-o-40)/vb.h);
+  k=1;
+  tx=o+(r.width-o-vb.w*Z)/2;
+  ty=o+(r.height-o-vb.h*Z)/2;
+  size();
+  place(skipHud===true);
+}
 function zoomAt(p,f){finish(true);k*=f;tx=p[0]-(p[0]-tx)*f;ty=p[1]-(p[1]-ty)*f;place();clearTimeout(zt);zt=setTimeout(grid,250)}
 
 // ══ 07a Paper colour ════
@@ -14294,7 +14412,7 @@ function paperPanel(){
 // still reach the originals (the copies carry no ids). A second MutationObserver keeps the copies in step; whatever
 // it can't patch in place turns the proxy off, so the live drawing paints again until a rebuild in idle time.
 const DPMIN=1000,DPRUN=300,DPSEG=6,DPPATCH=3000,DPSUB=5000; // elements before a build; shapes in a canvas run; canvas runs at most; records and group size patched in place
-const DP={unsafe:new WeakSet,root:null,on:false,skip:false,mo:null,job:0,timer:0,vt:0,raf:0,segs:[],live:[],rec:new WeakMap,atom:new WeakMap,rng:new WeakMap,shell:new WeakMap,unbaked:new WeakMap,gbox:new WeakMap,cpc:new Map,dirty:new Map,sg:null,drag:null,dv:-1,maxOrd:0,n:0,ms:0};
+const DP={shiftDv:-1,unsafe:new WeakSet,root:null,on:false,skip:false,mo:null,job:0,timer:0,vt:0,raf:0,segs:[],live:[],rec:new WeakMap,atom:new WeakMap,rng:new WeakMap,shell:new WeakMap,unbaked:new WeakMap,gbox:new WeakMap,cpc:new Map,dirty:new Map,sg:null,drag:null,dv:-1,maxOrd:0,n:0,ms:0};
 // DP: root built for; on: showing; skip: the last build found nothing worth a canvas (kept until nodes are added or
 // removed); mo: the observer on root; job: build generation; segs: canvas runs; rec: leaf → canvas record; atom:
 // element → {c: its copy}; rng: element → [first, last stream index, parent]; shell: group → its copies; cpc: clip
@@ -14306,6 +14424,7 @@ new ResizeObserver(([entry])=>{
   DP.vw=round(entry.contentRect.width);
   DP.vh=round(entry.contentRect.height);
   if(DP.on)dpView();
+  else if(DP.skip)sgNativeBuild();
 }).observe(view);
 // A new, removed or re-inserted document drops the proxy at once (a stale copy must never show), then plans a build.
 new MutationObserver(dpCheck).observe(stage,{childList:true});
@@ -14320,6 +14439,16 @@ function dpReset(r){
   if(svgMemo&&svgMemo.root!==r)svgForget();
   dpOff();
   DP.job++;
+  clearTimeout(DP.timer);
+  cancelAnimationFrame(DP.raf);
+  DP.raf=0;
+  for(const s of DP.segs)s.c.width=s.c.height=0;
+  DP.cpc=new Map();
+  DP.rec=new WeakMap();
+  DP.rng=new WeakMap();
+  DP.atom=new WeakMap();
+  DP.shell=new WeakMap();
+  DP.unsafe=new WeakSet();
   if(DP.mo)DP.mo.disconnect();
   DP.mo=null;
   DP.root=r;
@@ -14338,6 +14467,7 @@ function dpReset(r){
   DP.mo.observe(r,{subtree:true,childList:true,attributes:true,characterData:true});
 }
 function dpOff(){
+  sgDrop();
   DP.on=false;
   if(DP.drag){
     for(let i=0;i<DP.drag.segs.length;i++)DP.drag.segs[i].c.style.transform=DP.drag.base[i];
@@ -14372,12 +14502,13 @@ async function dpBuild(){
   if(!root||DP.root!==root||DP.on)return;
   if(D||ed||CR||cpS)return dpLater();
   if(root.getElementsByTagName('*').length<DPMIN||dpIdCss())return;
+  const slice=docCost().slice;
   const rc=gcs(root);
   if(dpIso(root,rc)||rc.backgroundColor!=='rgba(0, 0, 0, 0)'||rc.backgroundImage!=='none')return;
   const job=++DP.job,t0=performance.now(),S={items:[],w:0,rec:new Map,rng:new WeakMap,uc:new Map,cpc:new Map,gc:new Map,pp:null,pm:null,st:0};
   let t=t0;
   for(const it=dpWalk(root,S,[],[1,0,0,1,0,0]);!it.next().done;){
-    if(performance.now()-t<12)continue;
+    if(performance.now()-t<slice)continue;
     await new Promise(f=>setTimeout(f));
     if(job!==DP.job||root!==DP.root)return;
     t=performance.now();
@@ -14411,7 +14542,7 @@ async function dpCut(S,ms){
   // Cap aggregate backing pixels and display copies as well as the run count.
   // Keep dense, expensive runs first, then put them back in painting order.
   if(runs.length>1){
-    let budget=2*DPPX;
+    let budget=docCost().pixels>2e6?DPPX:2*DPPX;
     for(const run of runs){
       const b=[Infinity,Infinity,-Infinity,-Infinity];
       let cost=0;
@@ -14472,12 +14603,15 @@ async function dpCut(S,ms){
   }
   Object.assign(DP,{unsafe,rec,atom,shell,live:liveList,unbaked,gbox:new WeakMap,rng:S.rng,cpc:S.cpc,segs:out.filter(s=>s.items),sg:null,dv,maxOrd:I.length,n:S.w,ms:round(ms)});
   DP.dirty.clear();
+  sgDrop();
+  sgWarm();
   const job=DP.job,ok=await Promise.all(DP.segs.map(s=>dpFull(s)));
   if(job!==DP.job||root!==DP.root||!ok.every(x=>x))return;
   DPDIV.replaceChildren(...out.map(s=>s.c||s));
   root.after(DPDIV);
   stage.classList.add('dp');
   DP.on=true;
+  sgWarm();
   dpView();
 }
 // dpWalk(p,S,cl,P): p's children in drawing order: plain groups are entered (their clip joins cl, their matrix P),
@@ -14597,9 +14731,13 @@ function dpFlush(){
   if(!DP.mo)return;
   const rs=DP.mo.takeRecords();
   if(rs.length)dpMut(rs);
-  else if(DP.on)DP.dv=dv;
+  else if(DP.on){
+    if(DP.dv!==dv&&sgBuilding)sgDrop();
+    sgSync();
+  }
 }
 function dpMut(rs,direct=false){
+  if(DP.root)DOC_COST.delete(DP.root);
   sgNativeClear();
   if(!DP.on){
     if(DP.skip&&rs.every(m=>m.type!=='childList')){
@@ -14610,18 +14748,19 @@ function dpMut(rs,direct=false){
     if(DP.root)dpLater();
     return;
   }
+  if(sgBuilding)sgDrop();
   DP.gbox=new WeakMap;
   if(rs.length>50&&dpBulkT(rs)){
-    DP.dv=dv;
+    sgSync();
     return;
   }
   if(rs.length>50&&dpBulkPaint(rs,direct===true)){
-    DP.dv=dv;
+    sgSync();
     return;
   }
   if(rs.length>DPPATCH)return dpFail();
   for(const m of rs)if(!dpPatch(m))return dpFail();
-  DP.dv=dv;
+  sgSync();
   dpPaint();
 }
 // dpLm(e): fast attribute transform matrix as [a,b,c,d,e,f] (avoids DOMMatrix for plain translate)
@@ -14673,7 +14812,7 @@ function dpUpdRec(r,P,cl,ck){
 }
 // dpReseg(segs): rebuilds bounds and kicks off sliced canvas redraws for modified segments
 function dpReseg(segs){
-  DP.sg=null;
+  sgDrop();
   for(const s of segs){
     const b=[1/0,1/0,-1/0,-1/0],gb=[1/0,1/0,-1/0,-1/0];
     for(let i=0;i<s.items.length;i++){
@@ -14695,7 +14834,11 @@ function dpShift(r,t){
   const W=r.W;
   if(W[0]!==1||W[1]||W[2]||W[3]!==1)return false;
   const x=(r.lm0?r.lm0[4]:0)+t[0],y=(r.lm0?r.lm0[5]:0)+t[1],b=r.lb;
-  r.W=[1,0,0,1,x,y];
+  // A geometry offset owns its matrix. Other records may share their parent's.
+  if(r.lm0){
+    W[4]=x;
+    W[5]=y;
+  }else r.W=[1,0,0,1,x,y];
   r.M.e=x;
   r.M.f=y;
   r.gb[0]=r.bb[0]=b[0]+x;
@@ -14728,7 +14871,9 @@ function dpBulkT(rs){
     return false;
   }
   const pm=new Map,segs=new Set;
-  let last,translation;
+  const local=DP.sg&&recs.length*5<DP.n;
+  if(!local)sgDrop();
+  let last,translation,shiftOnly=!atoms.size;
   for(let i=0;i<recs.length;i++){
     const r=recs[i],p=r.e.parentNode;
     let P=pm.get(p);
@@ -14746,14 +14891,18 @@ function dpBulkT(rs){
       }
       if(translation)shifted=dpShift(r,translation);
     }
-    if(!shifted)dpUpdRec(r,P,null,null);
-    if(!r.hid&&!r.gone)dpUn(r.seg.bb,r.bb);
+    if(!shifted){
+      shiftOnly=false;
+      dpUpdRec(r,P,null,null);
+    }
+    if(local)sgUpd(r);
+    if(recs.length*3<r.seg.items.length&&!r.hid&&!r.gone)dpUn(r.seg.bb,r.bb);
     segs.add(r.seg);
   }
+  DP.shiftDv=shiftOnly?dv:-1;
   for(const a of atoms)dpRecopy(a);
   // A partial move only needs a canvas covering the old and new extents.
   // dpGrpBox computes exact geometry on demand. Refit whole runs as usual.
-  DP.sg=null;
   for(const s of segs){
     if(recs.length*3>=s.items.length){
       dpReseg([s]);
@@ -14941,6 +15090,10 @@ function dpSet(n,gone){
   const one=x=>{
     const r=DP.rec.get(x);
     if(r){
+      if(gone&&DP.sg){
+        sgDel(DP.sg,r);
+        r.gi=undefined;
+      }
       r.gone=gone;
       dpMark(r);
       return gone||dpRe(r);
@@ -15155,7 +15308,10 @@ function dpRe(r,S){
 // view stops, a run whose pixels no longer cover the view 1:1 is redrawn on a fresh canvas in slices of ~8 ms (a
 // 100k-leaf run takes seconds in a software rasteriser) and swapped in when done. Edits redraw only their boxes.
 function dpView(){
-  if(!DP.on||DP.drag?.partial)return;
+  if(!DP.on||DP.drag?.partial){
+    if(DP.skip)sgNativeBuild();
+    return;
+  }
   clearTimeout(DP.vt);
   if(DP.segs.some(s=>s.R&&s.R.Z!==Z)){
     for(const s of DP.segs){
@@ -15711,7 +15867,7 @@ function dpPart(s,L){
     for(const b of L)dpUn(u,b);
     L=[u];
   }
-  const g=s.c.getContext('2d'),W=s.c.width,H=s.c.height,grid=s.items.length>1000&&DP.on?(DP.sg||sgBuild()):null;
+  const g=s.c.getContext('2d'),W=s.c.width,H=s.c.height,grid=s.items.length>1000&&DP.on?sgReady():null;
   for(const b of L){
     const x0=max(0,Math.floor((b[0]-R.x)*R.s)-2),y0=max(0,Math.floor((b[1]-R.y)*R.s)-2),x1=min(W,Math.ceil((b[2]-R.x)*R.s)+2),y1=min(H,Math.ceil((b[3]-R.y)*R.s)+2);
     if(!(x1>x0&&y1>y0))continue;
@@ -15910,10 +16066,12 @@ let nOc=[];const nOb=()=>{if(nOc[0]===svn&&nOc[2]===root)return nOc[1];const t=(
   doc=()=>{
     const d=$('mDoc');
     const n=nOb();
+    // Avoid cold locale initialization for counts with no thousands separator.
+    const count=n<1000?String(n):n.toLocaleString('en-US');
     const ms=typeof pdfActiveMultiSource==='function'?pdfActiveMultiSource():null;
     const t=[
       ms&&psUiText('Page {n}/{total}',{n:pdfLink.page+1,total:ms.count}),
-      n&&(LNG==='zh'?`${n.toLocaleString('en-US')} 个对象`:`${n.toLocaleString('en-US')} object${n>1?'s':''}`)
+      n&&(LNG==='zh'?`${count} 个对象`:`${count} object${n>1?'s':''}`)
     ].filter(Boolean).join(' · ');
     d.textContent=t;
     d.hidden=!t;
@@ -15932,6 +16090,31 @@ function selLimit(els,cap){
 function drDefer(scope){
   return scope.length?selLimit(scope,401)>=401:nOb()>3000;
 }
+// Fold the same world boxes in exactly the order of un(fb(...)). Preserve
+// subtraction and addition at each step to keep subsequent edits byte-identical.
+function dpSelectionBox(){
+  let x,y,w,h;
+  for(const e of sel){
+    const r=DP.rec.get(e);
+    if(!r)return undefined;
+    const g=r.gb;
+    if(r.gone||r.hid||g[2]<g[0]||g[3]<g[1])continue;
+    const a=g[0],b=g[1],dw=g[2]-a,dh=g[3]-b;
+    if(x===undefined){
+      x=a;
+      y=b;
+      w=dw;
+      h=dh;
+    }else{
+      const left=min(x,a),top=min(y,b);
+      w=max(x+w,a+dw)-left;
+      h=max(y+h,b+dh)-top;
+      x=left;
+      y=top;
+    }
+  }
+  return x===undefined?null:rb(x,y,w,h);
+}
 // refresh(): after any change: selection box, HUD, panel, status; ctx back to root if it left the document
 function refresh(moves=false){
   if(!root)return;
@@ -15947,7 +16130,10 @@ function refresh(moves=false){
     if(!V)V=view.getBoundingClientRect();
     return V;
   };
-  memoize(()=>{
+  const bulk=DP.on&&DP.dv===dv&&sel.length>500?dpSelectionBox():undefined;
+  const baked=bulk!==undefined;
+  if(baked)sb=bulk;
+  else memoize(()=>{
     for(const e of sel){
       const b=sel.length>300?fb(e,rect):bbox(e);
       sb=un(sb,b);
@@ -15956,8 +16142,8 @@ function refresh(moves=false){
   });
   cb=top_(ctx)?null:bbox(ctx);
   pnBar();
-  const flat=moves===true&&DP.on&&sel.length>500&&refresh.last===sel&&refresh.version===dv-1&&
-    !root.getElementsByTagName('style').length&&!DP.live.length&&!ed&&sel.every(e=>DP.rec.has(e));
+  const flat=moves===true&&DP.shiftDv===dv&&baked&&refresh.last===sel&&refresh.version===dv-1&&
+    !root.getElementsByTagName('style').length&&!DP.live.length&&!ed;
   hud(null,flat);
   if(flat){
     const v=(f,x)=>f.value=x==null||isNaN(x)?'':+x.toFixed(3);
@@ -15978,7 +16164,13 @@ function refresh(moves=false){
   if(!e)$('mSel').textContent='';
   else if(LNG==='zh')$('mSel').textContent=sel.length>1?`已选 ${sel.length} 个对象`:`已选 ${e.localName}${e.id?'#'+e.id:''}`+(isGrp(e)?`（含 ${desc} 个子元素）`:'');
   else $('mSel').textContent=sel.length>1?`${sel.length} objects selected`:`Selected ${e.localName}${e.id?'#'+e.id:''}`+(isGrp(e)?` (${desc} descendants)`:'');
-  selChip();lyRef(flat);fqRef();fgRef();if(typeof xcRef==='function')xcRef();if(typeof svgcRef==='function')svgcRef()}
+  selChip();
+  lyRef(flat);
+  fqRef();
+  fgRef();
+  if(typeof xcRef==='function')xcRef();
+  if(typeof svgcRef==='function')svgcRef();
+}
 // ══ 09 Rulers and guides ════
 // Guides (gl, {h,v}: h 1 is a vertical line at x = v) are view state: not exported, not undoable. The ruler
 // canvases take their own pointer events, so down() never sees them.
@@ -16074,7 +16266,10 @@ function hud(M,deferRulers=false){
   if(!root)return;
   if(hud.rulerFrame)cancelAnimationFrame(hud.rulerFrame);
   hud.rulerFrame=0;
-  if(deferRulers===true)hud.rulerFrame=requestAnimationFrame(()=>{hud.rulerFrame=0;rulers();});
+  if(deferRulers===true)hud.rulerFrame=requestAnimationFrame(()=>{
+    hud.rulerFrame=0;
+    rulers();
+  });
   else rulers();
   const gL=(G,c,p)=>{const q=round(toS({x:G.v,y:G.v})[G.h?0:1])+.5;mk('line',G.h?{x1:q,x2:q,y1:0,y2:'100%'}:{x1:0,x2:'100%',y1:q,y2:q},H).setAttribute('style',`stroke:${c};shape-rendering:crispEdges`+(c===GH?'':';stroke-dasharray:6 3')+(p?';opacity:.5':''))};
   gl.forEach((G,i)=>gL(G,gq&&gq.h===G.h&&gq.i===i?GH:GC));gp?gL(gp,GC,1):gq&&gq.i<0&&gL({h:gq.h,v:gv(gq.h,gq.a)},GC,1);
@@ -16084,7 +16279,12 @@ function hud(M,deferRulers=false){
   if(CR)return cropHud(poly,sq,B);
   const HS='stroke:#1a73e8;stroke-width:1.5;stroke-opacity:.8';hov&&!M&&!D&&root.contains(hov)&&(tool==='node'?hov!==ped:!sel.some(e=>e.contains(hov)))&&(hovL?hovL.forEach(l=>mk('polyline',{points:l.map(q=>toS(q)).join(' '),style:'fill:none;'+HS},H)):hovB&&poly(hovB,HS));
   const found=FQ.b.size&&sel.length>100?new Set(sel):null;
-  D&&D.pv&&D.pv.forEach(b=>poly(b,D.t==='simArea'?'fill:#e8711a18;stroke:#e8711a;stroke-opacity:.85':'stroke:#1a73e8;stroke-opacity:.6'));FQ.b.forEach((b,t)=>b&&!(found?found.has(t):sel.includes(t))&&poly(b,'fill:#ffd60040;stroke:#e0a800'));fgHud(poly);if(typeof simHud==='function')simHud(poly);
+  if(D?.pv)for(const b of D.pv)poly(b,D.t==='simArea'?'fill:#e8711a18;stroke:#e8711a;stroke-opacity:.85':'stroke:#1a73e8;stroke-opacity:.6');
+  FQ.b.forEach((b,t)=>{
+    if(b&&!(found?found.has(t):sel.includes(t)))poly(b,'fill:#ffd60040;stroke:#e0a800');
+  });
+  fgHud(poly);
+  if(typeof simHud==='function')simHud(poly);
   cb&&poly(cb,'stroke:#999;stroke-dasharray:1 3');
   const noBox=/^(node|pen|pencil|zinset)$/.test(tool)||!!ped;
   if(!noBox)for(const b of sbs)poly(b,'stroke:#1a73e8;stroke-dasharray:2 2',M);
@@ -16301,10 +16501,22 @@ function bd(t){if(t.localName!=='rect'||sel.some(s=>s.contains(t))||gcs(t).fill=
 // boxed(c,R,touch): what a selection box selects inside c. Groups that fit wholly are taken, otherwise the search
 // goes into them; touch also takes anything the box crosses. Leaves are measured with getBoundingClientRect, which
 // is far faster than bbox on files with 100k elements.
-function boxed(c,R,tch){const o=[],V=view.getBoundingClientRect(),s=Z*k,big=c.childElementCount>BIG,B=big?rb((R.x-vb.x)*s+tx+V.left,(R.y-vb.y)*s+ty+V.top,R.w*s,R.h*s):R;
-  const list=sgBoxed(c,R,tch)||sgNativeList(c,R,V)||cands(c);
-  for(const x of list){const q=big?(r=>rb(r.x,r.y,r.width,r.height))(x.getBoundingClientRect()):fb(x,V,true);if(!q||!isect(q,B))continue;
-    if(q.x>=B.x&&q.y>=B.y&&q.x+q.w<=B.x+B.w&&q.y+q.h<=B.y+B.h)o.push(x);else if(isGrp(x)&&(x.hasAttribute('data-svgcase')||x.hasAttribute('data-sg-ketcher')||x.hasAttribute('data-ket'))&&!(ctx&&ctx!==root&&x.contains(ctx))){if(tch)o.push(x)}else if(isGrp(x))add(o,boxed(x,R,tch));else if(tch&&(big||touches(x,R)))o.push(x)}return o}
+function boxed(c,R,tch){
+  const o=[],V=view.getBoundingClientRect(),s=Z*k,big=c.childElementCount>BIG;
+  const B=big?rb((R.x-vb.x)*s+tx+V.left,(R.y-vb.y)*s+ty+V.top,R.w*s,R.h*s):R;
+  const list=sgBoxed(c,R)||sgNativeList(c,R,V)||cands(c);
+  for(const x of list){
+    const r=big&&x.getBoundingClientRect();
+    const q=big?rb(r.x,r.y,r.width,r.height):fb(x,V,true);
+    if(!q||!isect(q,B))continue;
+    if(q.x>=B.x&&q.y>=B.y&&q.x+q.w<=B.x+B.w&&q.y+q.h<=B.y+B.h)o.push(x);
+    else if(isGrp(x)&&(x.hasAttribute('data-svgcase')||x.hasAttribute('data-sg-ketcher')||x.hasAttribute('data-ket'))&&!(ctx&&ctx!==root&&x.contains(ctx))){
+      if(tch)o.push(x);
+    }else if(isGrp(x))add(o,boxed(x,R,tch));
+    else if(tch&&(big||touches(x,R)))o.push(x);
+  }
+  return o;
+}
 // cands(c,lk): c's selectable children, layers opened; lk includes locked ones. lkAny(): anything in the document is
 // locked (one native query per document version, so files without locks skip a lookup per element: 100k per box select)
 const lkAny=()=>{const r=lkAny.c;return r&&r[0]===dv&&r[1]===root?r[2]:(lkAny.c=[dv,root,!!root.querySelector('[*|insensitive]')])[2]};
@@ -16325,8 +16537,8 @@ function outl(e){if(e.localName==='line'){const M=ctm(e);return[seg(e).map(q=>M.
   m.poly&&e.localName==='polygon'&&c&&c.push(s);return L.map(l=>l.map(q=>M.transformPoint(q)))}
 // ══ 14a Spatial grid ════
 // ── On large drawings with the display proxy on, hit() and boxed() avoid scanning tens of thousands of SVG elements
-// in DOM/layout by querying a 64-cell uniform grid over the baked records' world boxes, then running exact Path2D
-// isPointInPath/isPointInStroke checks (with 4 px thin-stroke tolerance and clip checks). Live atoms (text, images,
+// in DOM/layout by querying an adaptive uniform grid over the baked records' world boxes, then running exact Path2D
+// isPointInPath/isPointInStroke checks (native 4 px neighbour order at edges). Live atoms (text, images,
 // gradients, complex groups) stay accurate by falling back to native elementFromPoint whenever a live atom painted
 // above the baked hit overlaps the pointer.
 // ── Mixed drawings keep the original SVG. Index the same browser-measured
@@ -16341,7 +16553,7 @@ function sgNativeClear(){
 document.fonts?.addEventListener('loadingdone',sgNativeClear);
 function sgNativeBuild(){
   sgNativeClear();
-  if(!root||!DP.skip||root.childElementCount<64||root.childElementCount>60000)return;
+  if(!root||DP.root!==root||!DP.skip||root.childElementCount<64||root.childElementCount>60000)return;
   const doc=root,version=dv,id=sgEpoch;
   const valid=()=>doc===root&&version===dv&&id===sgEpoch&&!DP.on&&DP.skip;
   sgTimer=setTimeout(async()=>{
@@ -16361,7 +16573,7 @@ function sgNativeBuild(){
         t=performance.now();
       }
     }
-    if(valid())sgNative={doc,version,z,ox,oy,grid};
+    if(valid()&&z===Z*k&&ox===V.left+tx&&oy===V.top+ty)sgNative={doc,version,z,ox,oy,grid};
   },30);
 }
 function sgNativeList(c,R,V){
@@ -16373,6 +16585,7 @@ function sgNativeList(c,R,V){
     .filter(r=>r.e.parentNode===c&&(!L||!r.e.getAttributeNS(NS.sodipodi,'insensitive')))
     .sort((a,b)=>a.ord-b.ord).map(r=>r.e);
 }
+let sgJob=0,sgWait=0,sgBuilding=false;
 let SGC=null,SGQ=0; // shared 1×1 canvas 2D context for Path2D hit tests; monotonic query stamp for bucket dedup
 const SGMAX=64; // records spanning more than SGMAX cells go into the overflow list so large lines stay O(1) to index
 function sgCtx(){
@@ -16383,11 +16596,49 @@ function sgCtx(){
   }
   return SGC;
 }
-function sgBuild(){
-  const cs=max(1e-6,max(vb.w,vb.h)/64),grid={cs,inv:1/cs,m:new Map,big:[]};
-  for(const s of DP.segs)for(const r of s.items)sgIns(grid,r);
-  DP.sg=grid;
-  return grid;
+// ── Publish only complete grids. An edit invalidates unfinished buckets before
+// any record is patched. A ready grid is maintained by sgUpd for sparse edits.
+function sgDrop(){
+  ++sgJob;
+  clearTimeout(sgWait);
+  sgBuilding=false;
+  DP.sg=null;
+}
+function sgReady(){
+  const g=DP.sg;
+  return g&&g.doc===root&&g.version===dv&&DP.dv===dv?g:null;
+}
+function sgWarm(){
+  if(DP.sg||sgBuilding||!DP.segs.length||DP.root!==root)return;
+  const job=++sgJob,doc=root,version=dv;
+  sgBuilding=true;
+  sgWait=setTimeout(()=>sgBuild(job,doc,version),0);
+}
+async function sgBuild(job,doc,version){
+  const valid=()=>job===sgJob&&doc===root&&doc===DP.root&&version===dv&&DP.dv===dv;
+  try{
+    if(!valid())return;
+    const density=min(192,max(16,Math.ceil(Math.sqrt(DP.n/6))));
+    const cs=max(1e-6,max(vb.w,vb.h)/density),grid={doc,version,cs,inv:1/cs,m:new Map,big:[]};
+    let t=performance.now(),n=0;
+    for(const s of DP.segs)for(const r of s.items){
+      if(r.gone)r.gi=undefined;
+      else sgIns(grid,r);
+      if((++n&255)===0&&performance.now()-t>=5){
+        await psSleepYield();
+        if(!valid())return;
+        t=performance.now();
+      }
+    }
+    if(valid())DP.sg=grid;
+  }finally{
+    if(job===sgJob)sgBuilding=false;
+  }
+}
+function sgSync(){
+  DP.dv=dv;
+  if(DP.sg)DP.sg.version=dv;
+  else sgWarm();
 }
 function sgSpan(grid,bb){
   const inv=grid.inv;
@@ -16433,6 +16684,7 @@ function sgDel(grid,r){
       if(!b)continue;
       const i=b.indexOf(r);
       if(i>=0)b.splice(i,1);
+      if(!b.length)grid.m.delete((x+32768)*65536+(y+32768));
     }
   }
 }
@@ -16502,7 +16754,14 @@ function sgHit(ev){
   const vr=view.getBoundingClientRect();
   if(ev.clientX<vr.left||ev.clientX>vr.right||ev.clientY<vr.top||ev.clientY>vr.bottom)return null;
   const ux=(ev.clientX-vr.left-tx)/(Z*k)+vb.x,uy=(ev.clientY-vr.top-ty)/(Z*k)+vb.y,tol=4/(Z*k);
-  const grid=DP.sg||sgBuild(),L=lkAny(),cand=sgQuery(grid,ux-tol,uy-tol,ux+tol,uy+tol);
+  const grid=sgReady();
+  if(!grid){
+    sgWarm();
+    return undefined;
+  }
+  const cand=sgQuery(grid,ux-tol,uy-tol,ux+tol,uy+tol);
+  if(!cand.length&&!DP.live.length)return null;
+  const L=lkAny();
   cand.sort((a,b)=>b.ord-a.ord);
   let best=null;
   for(let i=0;i<cand.length;i++){
@@ -16539,10 +16798,15 @@ function sgHit(ev){
 }
 // The proxy's painted bounds may be clipped or rounded. Only cull plain runs
 // here. The final intersection and containment checks in boxed use native bounds.
-function sgBoxed(c,R,tch){
+function sgBoxed(c,R){
   if(!DP.on||DP.dv!==dv||G||c.childElementCount<=BIG||!DP.unbaked.has(c)||
      DP.unbaked.get(c).size||DP.unsafe.has(c))return null;
-  const grid=DP.sg||sgBuild(),L=lkAny(),pad=1/(Z*k);
+  const grid=sgReady();
+  if(!grid){
+    sgWarm();
+    return null;
+  }
+  const L=lkAny(),pad=1/(Z*k);
   const cand=sgQuery(grid,R.x-pad,R.y-pad,R.x+R.w+pad,R.y+R.h+pad);
   return cand.filter(r=>!r.gone&&r.e.parentNode===c&&(!L||!r.e.getAttributeNS(NS.sodipodi,'insensitive')))
     .sort((a,b)=>a.ord-b.ord).map(r=>r.e);
@@ -16576,16 +16840,44 @@ const LKA=['data-sg-from','data-sg-to'],LKR=/url\(#([^)]+)\)\s*(\S*)\s*(\S*)/,lk
   // lkCut: drops attachments to objects not copied; lkDet(els): detaches ends moved without their object;
   // lkPre/lkPv/lkRs: connectors follow a drag live, then restore before the commit
   lkCut=(ns,m)=>{const v=new Set(m.values());for(const n of ns)for(const e of[n,...n.querySelectorAll('[data-sg-from],[data-sg-to]')])for(const a of LKA){const r=LKR.exec(e.getAttribute(a)||'');r&&!v.has(r[1])&&e.removeAttribute(a)}},
-  lkDet=els=>{const L=lkAll();if(!L.length)return;const members=new Set(sel);
+  lkDet=els=>{
+    const L=lkAll();
+    if(!L.length)return;
+    const members=new Set(sel);
     if(els!==sel)for(const e of els)members.add(e);
     const inM=t=>{
       for(let p=t;p;p=p.parentNode)if(members.has(p))return true;
       return false;
     };
-    for(const c of L)if(inM(c))for(const a of LKA){const t=lkT(c,a);t&&!inM(t)&&(c.removeAttribute(a),lkV++)}},
-  lkPre=()=>{const L=lkAll(),o=[];D.lk=null;if(!L.length)return;const inS=t=>sel.some(x=>x===t||x.contains(t));
-    for(const c of L){if(!root.contains(c)||inS(c))continue;const s=seg(c),E=[];if(!s)continue;LKA.forEach((a,i)=>{const r=lkR(c,a),P=r&&inS(r[0])&&lkP(...r);P&&E.push([i,P,r])});
-      E.length&&o.push({c,E,s,a:c.localName==='line'?['x1','y1','x2','y2'].map(n=>c.getAttribute(n)):c.getAttribute('d')})}D.lk=o.length?o:null},
+    for(const c of L)if(inM(c))for(const a of LKA){
+      const t=lkT(c,a);
+      if(t&&!inM(t)){
+        c.removeAttribute(a);
+        lkV++;
+      }
+    }
+  },
+  lkPre=()=>{
+    const L=lkAll(),o=[];
+    D.lk=null;
+    if(!L.length)return;
+    const members=new Set(sel);
+    const inS=t=>{
+      for(let p=t;p;p=p.parentNode)if(members.has(p))return true;
+      return false;
+    };
+    for(const c of L){
+      if(!root.contains(c)||inS(c))continue;
+      const s=seg(c),E=[];
+      if(!s)continue;
+      LKA.forEach((a,i)=>{
+        const r=lkR(c,a),P=r&&inS(r[0])&&lkP(...r);
+        if(P)E.push([i,P,r]);
+      });
+      if(E.length)o.push({c,E,s,a:c.localName==='line'?['x1','y1','x2','y2'].map(n=>c.getAttribute(n)):c.getAttribute('d')});
+    }
+    D.lk=o.length?o:null;
+  },
   lkPv=M=>D.lk&&quiet(()=>{for(const{c,E,s,a}of D.lk){const Mi=ctm(c).inverse(),q=s.map(p=>({x:p.x,y:p.y})),dd=[];for(const[i,P,[t,u,v]]of E){q[i]=Mi.transformPoint(M.transformPoint(P));dd[i]={t,u,v,M}}typeof a==='string'&&c.setAttribute('d',a);setSeg(c,q,undefined,dd)}}),
   lkRs=d=>{d&&d.lk&&quiet(()=>{for(const{c,a}of d.lk)c.localName==='line'?['x1','y1','x2','y2'].forEach((n,i)=>c.setAttribute(n,a[i])):c.setAttribute('d',a)});d&&(d.lk=null)};
 function lnk(){if(!root)return;for(const c of lkAll()){if(!root.contains(c))continue;const s=seg(c);if(!s)continue;let ch=0,Mi=null;
@@ -21569,6 +21861,11 @@ function bcNat(i){
   const h=natH(u);
   BCN.set(i,[u,h||undefined]);
   if(!h)fgNat(i).then(n=>{
+    if(BCN.get(i)?.[0]!==u||i.href.baseVal!==u)return;
+    if(!root?.contains(i)){
+      BCN.delete(i);
+      return;
+    }
     BCN.set(i,[u,n||null]);
     fgRq();
   });
@@ -26329,6 +26626,7 @@ function tabHold(){
   TABS[TI].n=root.getElementsByTagName('*').length;
   TABS[TI].wasFit=spIsViewFit();
   pdfDocumentRemember(TABS[TI]);
+  if(!pdfLink&&!SP.on)psSleepSchedule();
   mo.disconnect();
   root.remove();
 }
@@ -40684,7 +40982,14 @@ function lyRow(i,S){const[e,d,mi]=Ly.rows[i],cs=gcs(e),g=isGrp(e)&&!!fk(isG,e),o
   r.append(c,ico(LI[isLayer(e)?'L':isGrp(e)?'g':n==='ellipse'?'circle':/^(text|rect|circle|line|polyline|polygon|path|image|use)$/.test(n)?n:'rect'],'t'),sw,nm,v,l);return r}
 function lyRef(moves){
   if(!lyOn()||moves===true&&Ly.doc===root&&!Ly.q&&!fqL()&&same(sel,Ly.ps))return;
-  cancelAnimationFrame(Ly.raf);Ly.raf=requestAnimationFrame(()=>{const c=!same(sel,Ly.ps);Ly.ps=sel.slice();lyBuild(c&&!Ly.me);Ly.me=0})}
+  cancelAnimationFrame(Ly.raf);
+  Ly.raf=requestAnimationFrame(()=>{
+    const c=!same(sel,Ly.ps);
+    Ly.ps=sel.slice();
+    lyBuild(c&&!Ly.me);
+    Ly.me=0;
+  });
+}
 function lyPick(x,e){if(lkd(x))return msg('Locked: click its lock in Layers to unlock it');finish(true);const L=isLayer(x);let a=L?cands(x):[x];
   if(cmd(e))a=sel.includes(x)?sel.filter(s=>s!==x):[...sel,...a];
   else if(e.shiftKey&&Ly.an&&root.contains(Ly.an)){const r=Ly.rows.map(r=>r[0]),i=r.indexOf(Ly.an),j=r.indexOf(x);i>=0&&j>=0&&(a=r.slice(min(i,j),max(i,j)+1).filter(y=>!lkd(y)&&!isLayer(y)))}
@@ -42062,17 +42367,39 @@ F.ff.addEventListener('blur',()=>{F.ff.value||(F.ff.value=F.ff.placeholder);F.ff
 // ══ 59 Colour preview ════
 // cpIn marks the leaves with data-mcp and sets one !important rule (CPR); cpEnd removes both before the real change.
 const CPS=el('style');CPS.textContent='#mStage [data-mcp],#mStage [data-mcp] tspan{}';document.head.append(CPS);const CPR=CPS.sheet.cssRules[0];let cpS=null;
-const cpEnd=()=>{if(root)paperView();if(!cpS)return;const s=cpS;cpS=null;if(s.raf)cancelAnimationFrame(s.raf);CPR.style.cssText='';quiet(()=>s.L.forEach(e=>e.removeAttribute('data-mcp')))},
-  cpIn=t=>{const b=t.closest('#mFS'),qb=t.closest('#mQb'),f=b?t.id==='mFc'?'fill':'stroke':t.dataset.f||t.dataset.qf,p=f==='tc'?'fill':f;if(root&&f==='paper')return paperView(t.value);if(!root||!/^(fill|stroke|tc)$/.test(f||''))return;
-    if(qb){if(f==='tc')t.parentNode.style.setProperty('--c',t.value);else fsw(t.parentNode.id,t.value)}
-    f!=='tc'&&(b||sel.length)&&fsw(p==='fill'?'mFF':'mSF',t.value);if(t.value===t._v0||!sel.length||ed)return cpEnd();cpS&&cpS.t!==t&&cpEnd();
-    if(!cpS){const L=f==='tc'?selTexts():sLv(p,t.value);cpS={t,L};quiet(()=>L.forEach(e=>e.setAttribute('data-mcp','')))}if(cpS.raf)cancelAnimationFrame(cpS.raf);
+const cpEnd=()=>{
+    if(root)paperView();
+    if(!cpS)return;
+    const s=cpS;
+    cpS=null;
+    if(s.raf)cancelAnimationFrame(s.raf);
+    CPR.style.cssText='';
+    quiet(()=>s.L.forEach(e=>e.removeAttribute('data-mcp')));
+  },
+  cpIn=t=>{
+    const b=t.closest('#mFS'),qb=t.closest('#mQb'),f=b?t.id==='mFc'?'fill':'stroke':t.dataset.f||t.dataset.qf,p=f==='tc'?'fill':f;
+    if(root&&f==='paper')return paperView(t.value);
+    if(!root||!/^(fill|stroke|tc)$/.test(f||''))return;
+    if(qb){
+      if(f==='tc')t.parentNode.style.setProperty('--c',t.value);
+      else fsw(t.parentNode.id,t.value);
+    }
+    if(f!=='tc'&&(b||sel.length))fsw(p==='fill'?'mFF':'mSF',t.value);
+    if(t.value===t._v0||!sel.length||ed)return cpEnd();
+    if(cpS&&cpS.t!==t)cpEnd();
+    if(!cpS){
+      const L=f==='tc'?selTexts():sLv(p,t.value);
+      cpS={t,L};
+      quiet(()=>L.forEach(e=>e.setAttribute('data-mcp','')));
+    }
+    if(cpS.raf)cancelAnimationFrame(cpS.raf);
     const preview=cpS;
     preview.raf=requestAnimationFrame(()=>{
       if(cpS!==preview)return;
       preview.raf=0;
       CPR.style.setProperty(p,t.value,'important');
-    })};
+    });
+  };
 for(const v of['pointerdown','focusin'])addEventListener(v,e=>{const t=e.target;t.type==='color'&&(t._v0=t.value);v==='pointerdown'&&t!==cpS?.t&&!$('mCpk').contains(t)&&!$('mSelMenu').contains(t)&&cpEnd()},true);
 addEventListener('input',e=>e.target.type==='color'&&cpIn(e.target),true);addEventListener('change',cpEnd,true);addEventListener('keydown',e=>e.key==='Escape'&&cpEnd(),true);
 $('mFS').onpointerdown=$('mFS').onfocusin=e=>{const l=e.target.closest('label');l&&fsAct(l.id==='mFF'?'fill':'stroke')};

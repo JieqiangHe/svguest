@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- svguest v1.31.0 © 2026 Jieqiang He, GPL-3.0-or-later -->
+<!-- svguest v1.31.1 © 2026 Jieqiang He, GPL-3.0-or-later -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -1860,18 +1860,21 @@ select.sel-open{border-color:var(--onb);background-image:var(--sel-chu)}
 </style>
 <style>/* ══ 30 Lock ══ */@namespace sodipodi url(http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd);@namespace inkscape url(http://www.inkscape.org/namespaces/inkscape);#mStage [sodipodi|insensitive]:not([inkscape|groupmode=layer]){pointer-events:none}</style>
 <style>/* ══ 18a Magic pointer ══ */
-#mAiPop{position:absolute;z-index:5;width:min(444px,calc(100% - 16px));pointer-events:none;touch-action:auto}
-#mAiPop.expanded{width:min(408px,calc(100% - 16px))}
+#mAiPop{position:absolute;z-index:5;width:min(460px,calc(100% - 16px));pointer-events:none;touch-action:auto}
+#mAiPop.expanded{width:min(420px,calc(100% - 16px))}
 #mAiPop.compact{width:auto;max-width:calc(100% - 16px)}
 #mAiPop[hidden]{display:none!important}
 #mAiPop [hidden]{display:none!important}
-#mAiPop .ap{position:relative;pointer-events:auto;display:flex;flex-direction:column;overflow:hidden;border:1px solid color-mix(in srgb,var(--btnb) 92%,transparent);border-radius:13px;background:color-mix(in srgb,var(--side) 86%,#ffffff);backdrop-filter:blur(18px) saturate(1.3);-webkit-backdrop-filter:blur(18px) saturate(1.3);color:var(--fg);box-shadow:inset 0 1px 0 rgba(255,255,255,.85),0 4px 14px -2px rgba(15,23,42,.10),0 16px 38px -10px rgba(15,23,42,.22);font:12px/1.45 "UI Sans","UI SC",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;transition:border-color .14s,box-shadow .14s;animation:aiPopIn .14s cubic-bezier(.2,.85,.25,1)}
-:root[data-theme=dark] #mAiPop .ap{border-color:rgba(255,255,255,.11);background:color-mix(in srgb,var(--side) 84%,#14161b);box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 6px 18px -4px rgba(0,0,0,.44),0 20px 44px -10px rgba(0,0,0,.68)}
+#mAiPop .ap{position:relative;pointer-events:auto;display:flex;flex-direction:column;overflow:hidden;border:1px solid rgba(15,23,42,.10);border-radius:13px;background:color-mix(in srgb,var(--side) 88%,#ffffff);backdrop-filter:blur(18px) saturate(1.3);-webkit-backdrop-filter:blur(18px) saturate(1.3);color:var(--fg);box-shadow:inset 0 1px 0 rgba(255,255,255,.92),0 2px 8px -2px rgba(15,23,42,.08),0 12px 32px -8px rgba(15,23,42,.16);font:12px/1.45 "UI Sans","UI SC",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;transition:border-color .14s,box-shadow .14s;animation:aiPopIn .14s cubic-bezier(.2,.85,.25,1)}
+:root[data-theme=dark] #mAiPop .ap{border-color:rgba(255,255,255,.11);background:color-mix(in srgb,var(--side) 86%,#14161b);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 4px 14px -4px rgba(0,0,0,.42),0 16px 38px -10px rgba(0,0,0,.64)}
 #mAiPop.compact .ap{border-radius:999px}
-#mAiPop .ap:focus-within{border-color:color-mix(in srgb,var(--onb) 58%,var(--popb));box-shadow:inset 0 1px 0 rgba(255,255,255,.88),0 4px 14px -2px rgba(15,23,42,.10),0 16px 38px -10px rgba(15,23,42,.20),0 0 0 2px color-mix(in srgb,var(--onb) 13%,transparent)}
-:root[data-theme=dark] #mAiPop .ap:focus-within{border-color:color-mix(in srgb,var(--onb) 62%,rgba(255,255,255,.14));box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 6px 18px -4px rgba(0,0,0,.44),0 20px 44px -10px rgba(0,0,0,.68),0 0 0 2px color-mix(in srgb,var(--onb) 17%,transparent)}
+#mAiPop.parked.busy .ap{border-color:color-mix(in srgb,var(--onb) 42%,rgba(15,23,42,.08))}
+:root[data-theme=dark] #mAiPop.parked.busy .ap{border-color:color-mix(in srgb,var(--onb) 50%,rgba(255,255,255,.12))}
+#mAiPop .ap:focus-within{border-color:color-mix(in srgb,var(--onb) 42%,rgba(15,23,42,.08));box-shadow:inset 0 1px 0 rgba(255,255,255,.92),0 2px 8px -2px rgba(15,23,42,.08),0 12px 32px -8px rgba(15,23,42,.16),0 0 0 3px color-mix(in srgb,var(--onb) 12%,transparent)}
+:root[data-theme=dark] #mAiPop .ap:focus-within{border-color:color-mix(in srgb,var(--onb) 50%,rgba(255,255,255,.12));box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 4px 14px -4px rgba(0,0,0,.42),0 16px 38px -10px rgba(0,0,0,.64),0 0 0 3px color-mix(in srgb,var(--onb) 16%,transparent)}
 @keyframes aiPopIn{from{opacity:0;transform:translateY(4px) scale(.985)}to{opacity:1;transform:none}}
 @keyframes aiPopMsg{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+@keyframes aiPopPulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.82)}}
 #mAiPop .ap-main{display:flex;flex-direction:column}
 #mAiPop .ap-ic{flex:none;width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 #mAiPop .ap-brand-ic{width:12px;height:12px;color:var(--onb);opacity:.9}
@@ -1891,8 +1894,8 @@ select.sel-open{border-color:var(--onb);background-image:var(--sel-chu)}
 #mAiPop .ap-hb:hover,#mAiPop .ap-x:hover{background:var(--btnh);background-image:none;color:var(--fg)}
 #mAiPop .ap-hb svg{width:12.5px;height:12.5px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 #mAiPop .ap-x{font-size:15px;line-height:1}
-#mAiPop .ap-msgs{display:flex;flex-direction:column;gap:8px;max-height:236px;overflow-y:auto;padding:9px 11px 8px;background:transparent;scrollbar-width:thin;scrollbar-color:var(--sbt) transparent;overscroll-behavior:contain}
-#mAiPop .ap-msg{display:flex;flex-direction:column;gap:3px;min-width:0;font-size:11.5px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text;animation:aiPopMsg .15s cubic-bezier(.2,.85,.25,1)}
+#mAiPop .ap-msgs{display:flex;flex-direction:column;gap:8px;max-height:260px;overflow-y:auto;padding:9px 11px 8px;background:transparent;scrollbar-width:thin;scrollbar-color:var(--sbt) transparent;overscroll-behavior:contain}
+#mAiPop .ap-msg{display:flex;flex-direction:column;gap:4px;min-width:0;font-size:11.5px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text;animation:aiPopMsg .15s cubic-bezier(.2,.85,.25,1)}
 #mAiPop .ap-msg.u{align-self:flex-end;max-width:85%;padding:5px 10px;border-radius:11px 11px 3px 11px;background:color-mix(in srgb,var(--onb) 14%,transparent);border:1px solid color-mix(in srgb,var(--onb) 28%,transparent);color:var(--fg)}
 #mAiPop .ap-msg.a{align-self:flex-start;width:100%;max-width:100%;padding:1px 2px;border:0;border-radius:0;background:transparent;color:var(--fg)}
 #mAiPop .ap-msg.a.err{width:fit-content;max-width:96%;padding:6px 9px;border-radius:8px;border:1px solid #e5534b44;background:var(--erb)}
@@ -1902,6 +1905,15 @@ select.sel-open{border-color:var(--onb);background-image:var(--sel-chu)}
 #mAiPop .ap-dots i:nth-child(2){animation-delay:.16s}
 #mAiPop .ap-dots i:nth-child(3){animation-delay:.32s}
 @keyframes aiPopDot{0%,80%,100%{opacity:.22;transform:scale(.82)}40%{opacity:1;transform:scale(1)}}
+#mAiPop .ap-tk{margin:1px 0 2px;border-radius:7px;background:color-mix(in srgb,var(--bar) 46%,transparent);border:1px solid color-mix(in srgb,var(--line) 72%,transparent);overflow:hidden}
+#mAiPop .ap-tk>summary{list-style:none;display:flex;align-items:center;gap:5px;padding:4px 8px;cursor:pointer;font-size:10.5px;font-weight:500;color:var(--h4);user-select:none;-webkit-user-select:none;font-variant-numeric:tabular-nums;transition:color .1s,background-color .1s}
+#mAiPop .ap-tk>summary::-webkit-details-marker{display:none}
+#mAiPop .ap-tk>summary::before{content:"";flex:none;width:4.5px;height:4.5px;border-right:1.4px solid currentColor;border-bottom:1.4px solid currentColor;transform:rotate(-45deg);opacity:.65;transition:transform .14s;margin-right:1px}
+#mAiPop .ap-tk[open]>summary::before{transform:rotate(45deg);margin-top:-2px}
+#mAiPop .ap-tk>summary:hover{color:var(--fg);background:color-mix(in srgb,var(--btnh) 65%,transparent)}
+#mAiPop .ap-tk.live>summary{color:var(--onac)}
+#mAiPop .ap-tk>summary .ap-dots{margin-left:auto}
+#mAiPop .ap-th{max-height:112px;overflow-y:auto;padding:4px 9px 6px;border-top:1px solid color-mix(in srgb,var(--line) 55%,transparent);font-size:10.5px;line-height:1.48;color:var(--h4);white-space:pre-wrap;overflow-wrap:anywhere;scrollbar-width:thin;scrollbar-color:var(--sbt) transparent;overscroll-behavior:contain}
 #mAiPop .ap-txt{color:var(--fg)}
 #mAiPop .ap-msg.a.err .ap-txt{color:var(--er)}
 #mAiPop .ap-meta{display:flex;flex-wrap:wrap;align-items:center;gap:2px;margin-top:2px;font-size:10.5px;line-height:1.3}
@@ -1921,9 +1933,12 @@ select.sel-open{border-color:var(--onb);background-image:var(--sel-chu)}
 @keyframes aiPopBar{from{transform:translateX(-120%)}to{transform:translateX(320%)}}
 #mAiPop .ap-bar{display:flex;align-items:center;gap:5px;min-height:36px;padding:5px 6px 5px 7px;background:transparent}
 #mAiPop .ap-bar.multi{align-items:flex-end}
+#mAiPop .ap-bar.multi .ap-grip,#mAiPop .ap-bar.multi .ap-tag,#mAiPop .ap-bar.multi .ap-cnt,#mAiPop .ap-bar.multi .ap-pm,#mAiPop .ap-bar.multi .ap-mod,#mAiPop .ap-bar.multi .ap-x1{margin-bottom:2px}
+#mAiPop .ap-bar.multi .ap-kbd{margin-bottom:4px}
 #mAiPop.expanded .ap-bar{padding:6px 6px 6px 10px;border-top:1px solid color-mix(in srgb,var(--line) 78%,transparent);background:color-mix(in srgb,var(--bar) 36%,transparent)}
 #mAiPop.expanded .ap-bar>.ap-grip,#mAiPop.expanded .ap-bar>.ap-tag,#mAiPop.expanded .ap-bar>.ap-cnt,#mAiPop.expanded .ap-bar>.ap-x1{display:none}
 #mAiPop .ap-ta{flex:1;min-width:88px;min-height:22px;max-height:80px;margin:0;padding:2px 2px;border:0;border-radius:0;background:transparent;color:var(--fg);font:inherit;font-size:12px;line-height:18px;resize:none;overflow-y:hidden;white-space:pre-wrap;box-sizing:border-box}
+#mAiPop .ap-ta:placeholder-shown{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #mAiPop .ap-ta:focus{outline:none;border-color:transparent}
 #mAiPop .ap-ta[readonly]{opacity:.62}
 #mAiPop .ap-ta::placeholder{color:var(--t3)}
@@ -1945,18 +1960,25 @@ select.sel-open{border-color:var(--onb);background-image:var(--sel-chu)}
 #mAiPop .ap-go.stop .ap-ic-send{display:none}
 #mAiPop .ap-go.stop .ap-ic-stop{display:block}
 #mAiPop .ap-chip{display:flex;align-items:center;gap:2px;height:30px;padding:0 4px 0 5px;white-space:nowrap;user-select:none;-webkit-user-select:none}
-#mAiPop .ap-chip-go{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 8px 0 6px;border:0;border-radius:999px;background:transparent;color:var(--onac);font-size:11.5px;font-weight:600;font-variant-numeric:tabular-nums;cursor:pointer;transition:background-color .1s}
+#mAiPop .ap-chip-go{display:inline-flex;align-items:center;gap:5.5px;height:24px;max-width:240px;padding:0 8px 0 7px;border:0;border-radius:999px;background:transparent;color:var(--onac);font-size:11.5px;font-weight:600;font-variant-numeric:tabular-nums;cursor:pointer;transition:background-color .1s}
 #mAiPop .ap-chip-go:hover{background:color-mix(in srgb,var(--onb) 15%,transparent);background-image:none}
+#mAiPop .ap-chip-t{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#mAiPop .ap-pdot{flex:none;width:6px;height:6px;border-radius:50%;background:var(--onb)}
+#mAiPop .ap-pdot.busy{animation:aiPopPulse 1.2s ease-in-out infinite}
+#mAiPop .ap-pdot.ok{background:var(--ok)}
+#mAiPop .ap-pdot.err{background:var(--er)}
+#mAiPop.parked .ap-chip-go{color:var(--fg);font-weight:500}
+#mAiPop.parked.busy .ap-chip-go{color:var(--onac);font-weight:600}
 #mAiPop .ap-chip .ap-x{height:22px;width:22px;border-radius:999px}
 @media (pointer:coarse){#mAiPop .ap-ta{font-size:16px;line-height:22px;min-height:28px;max-height:88px}#mAiPop .ap-go{width:30px;height:30px}#mAiPop .ap-x,#mAiPop .ap-hb{width:28px;height:28px}#mAiPop .ap-chip{height:36px}#mAiPop .ap-chip-go{height:30px}#mAiPop .ap-chip .ap-x{height:28px;width:28px}}
-@media (prefers-reduced-motion:reduce){#mAiPop .ap,#mAiPop .ap-msg{animation:none;transition:none}#mAiPop .ap-prog i{animation:none;width:100%;opacity:.55;transform:none;background:var(--onb)}#mAiPop .ap-dots i{animation:none;opacity:.7}}
+@media (prefers-reduced-motion:reduce){#mAiPop .ap,#mAiPop .ap-msg,#mAiPop .ap-tk>summary::before{animation:none;transition:none}#mAiPop .ap-prog i{animation:none;width:100%;opacity:.55;transform:none;background:var(--onb)}#mAiPop .ap-dots i,#mAiPop .ap-pdot.busy{animation:none;opacity:.75}}
 </style>
 </head>
 <body>
 <!-- ══ 55 Menus ══ -->
 <div id="mBar">
 <div id="mMenuBar">
-<span id="mBrand" title="svguest v1.31.0"><svg viewBox="11 21 863 195" role="img" aria-label="svguest"><g fill="none" stroke="currentColor"><path d="M29 85.86L113 36.14M127 36.14L211 85.86" stroke-width="12"/><path d="M15 83h14v14H15zM113 25h14v14h-14zM211 83h14v14h-14z" stroke-width="9"/><path d="M98 111V101Q98 95 104 95H136Q142 95 142 101V111" stroke-width="10.5"/><rect x="44" y="111" width="152" height="100" rx="5" stroke-width="10.5"/></g><path fill="currentColor" d="M367.9 151.9Q367.9 164.4 357.7 171.5Q347.5 178.6 329.4 178.6Q311.7 178.6 302.3 173Q292.8 167.4 289.7 155.5L309.4 152.6Q311 158.7 315.1 161.3Q319.2 163.8 329.4 163.8Q338.8 163.8 343.1 161.4Q347.4 159 347.4 153.9Q347.4 149.8 343.9 147.4Q340.5 144.9 332.2 143.3Q313.3 139.5 306.7 136.3Q300.1 133.1 296.6 128Q293.1 122.8 293.1 115.4Q293.1 103 302.7 96.1Q312.2 89.3 329.6 89.3Q344.9 89.3 354.3 95.2Q363.6 101.2 365.9 112.5L346.1 114.6Q345.2 109.3 341.4 106.7Q337.7 104.1 329.6 104.1Q321.6 104.1 317.6 106.2Q313.7 108.2 313.7 113Q313.7 116.7 316.7 118.9Q319.8 121.1 327 122.5Q337.1 124.6 345 126.8Q352.8 129 357.5 132Q362.3 135 365.1 139.7Q367.9 144.5 367.9 151.9ZM428.7 177H401.9L371.2 90.9H394.8L409.8 139.1Q411 143 415.5 158.9Q416.3 155.7 418.7 147.5Q421.2 139.3 437 90.9H460.4ZM504.5 211.5Q488.7 211.5 479.1 205.5Q469.5 199.5 467.3 188.4L489.7 185.7Q490.9 190.9 494.8 193.9Q498.7 196.8 505.1 196.8Q514.4 196.8 518.7 191.1Q523 185.4 523 174.1V169.5L523.1 161H523Q515.6 176.8 495.3 176.8Q480.3 176.8 472 165.5Q463.7 154.3 463.7 133.3Q463.7 112.2 472.2 100.7Q480.8 89.3 497 89.3Q515.8 89.3 523 104.8H523.4Q523.4 102 523.7 97.2Q524.1 92.4 524.5 90.9H545.7Q545.2 99.5 545.2 110.8V174.4Q545.2 192.7 534.8 202.1Q524.3 211.5 504.5 211.5ZM523.1 132.8Q523.1 119.5 518.4 112.1Q513.7 104.6 504.9 104.6Q487 104.6 487 133.3Q487 161.3 504.8 161.3Q513.7 161.3 518.4 153.9Q523.1 146.5 523.1 132.8ZM584.9 90.9V139.2Q584.9 161.9 600.2 161.9Q608.3 161.9 613.3 154.9Q618.3 148 618.3 137.1V90.9H640.6V157.8Q640.6 168.7 641.3 177H619.9Q619 165.5 619 159.9H618.6Q614.1 169.7 607.2 174.1Q600.4 178.6 590.9 178.6Q577.2 178.6 569.9 170.2Q562.6 161.8 562.6 145.6V90.9ZM694.5 178.6Q675.1 178.6 664.7 167.1Q654.3 155.6 654.3 133.6Q654.3 112.3 664.9 100.8Q675.4 89.3 694.8 89.3Q713.4 89.3 723.2 101.6Q732.9 113.9 732.9 137.6V138.3H677.7Q677.7 150.8 682.4 157.2Q687.1 163.6 695.6 163.6Q707.5 163.6 710.6 153.4L731.7 155.2Q722.5 178.6 694.5 178.6ZM694.5 103.4Q686.7 103.4 682.4 108.9Q678.1 114.4 677.9 124.3H711.3Q710.7 113.8 706.3 108.6Q701.9 103.4 694.5 103.4ZM818.4 151.9Q818.4 164.4 808.1 171.5Q797.9 178.6 779.9 178.6Q762.1 178.6 752.7 173Q743.3 167.4 740.2 155.5L759.8 152.6Q761.5 158.7 765.6 161.3Q769.7 163.8 779.9 163.8Q789.2 163.8 793.5 161.4Q797.8 159 797.8 153.9Q797.8 149.8 794.4 147.4Q790.9 144.9 782.6 143.3Q763.7 139.5 757.1 136.3Q750.5 133.1 747 128Q743.6 122.8 743.6 115.4Q743.6 103 753.1 96.1Q762.6 89.3 780 89.3Q795.4 89.3 804.7 95.2Q814.1 101.2 816.4 112.5L796.6 114.6Q795.6 109.3 791.9 106.7Q788.1 104.1 780 104.1Q772.1 104.1 768.1 106.2Q764.1 108.2 764.1 113Q764.1 116.7 767.2 118.9Q770.2 121.1 777.5 122.5Q787.6 124.6 795.4 126.8Q803.2 129 808 132Q812.7 135 815.5 139.7Q818.4 144.5 818.4 151.9ZM854.4 178.4Q844.5 178.4 839.2 173.1Q833.9 167.7 833.9 156.8V106H823V90.9H835L842 70.7H856V90.9H872.3V106H856V150.8Q856 157 858.3 160Q860.7 163 865.7 163Q868.4 163 873.2 161.9V175.7Q865 178.4 854.4 178.4Z"/></svg></span><i></i>
+<span id="mBrand" title="svguest v1.31.1"><svg viewBox="11 21 863 195" role="img" aria-label="svguest"><g fill="none" stroke="currentColor"><path d="M29 85.86L113 36.14M127 36.14L211 85.86" stroke-width="12"/><path d="M15 83h14v14H15zM113 25h14v14h-14zM211 83h14v14h-14z" stroke-width="9"/><path d="M98 111V101Q98 95 104 95H136Q142 95 142 101V111" stroke-width="10.5"/><rect x="44" y="111" width="152" height="100" rx="5" stroke-width="10.5"/></g><path fill="currentColor" d="M367.9 151.9Q367.9 164.4 357.7 171.5Q347.5 178.6 329.4 178.6Q311.7 178.6 302.3 173Q292.8 167.4 289.7 155.5L309.4 152.6Q311 158.7 315.1 161.3Q319.2 163.8 329.4 163.8Q338.8 163.8 343.1 161.4Q347.4 159 347.4 153.9Q347.4 149.8 343.9 147.4Q340.5 144.9 332.2 143.3Q313.3 139.5 306.7 136.3Q300.1 133.1 296.6 128Q293.1 122.8 293.1 115.4Q293.1 103 302.7 96.1Q312.2 89.3 329.6 89.3Q344.9 89.3 354.3 95.2Q363.6 101.2 365.9 112.5L346.1 114.6Q345.2 109.3 341.4 106.7Q337.7 104.1 329.6 104.1Q321.6 104.1 317.6 106.2Q313.7 108.2 313.7 113Q313.7 116.7 316.7 118.9Q319.8 121.1 327 122.5Q337.1 124.6 345 126.8Q352.8 129 357.5 132Q362.3 135 365.1 139.7Q367.9 144.5 367.9 151.9ZM428.7 177H401.9L371.2 90.9H394.8L409.8 139.1Q411 143 415.5 158.9Q416.3 155.7 418.7 147.5Q421.2 139.3 437 90.9H460.4ZM504.5 211.5Q488.7 211.5 479.1 205.5Q469.5 199.5 467.3 188.4L489.7 185.7Q490.9 190.9 494.8 193.9Q498.7 196.8 505.1 196.8Q514.4 196.8 518.7 191.1Q523 185.4 523 174.1V169.5L523.1 161H523Q515.6 176.8 495.3 176.8Q480.3 176.8 472 165.5Q463.7 154.3 463.7 133.3Q463.7 112.2 472.2 100.7Q480.8 89.3 497 89.3Q515.8 89.3 523 104.8H523.4Q523.4 102 523.7 97.2Q524.1 92.4 524.5 90.9H545.7Q545.2 99.5 545.2 110.8V174.4Q545.2 192.7 534.8 202.1Q524.3 211.5 504.5 211.5ZM523.1 132.8Q523.1 119.5 518.4 112.1Q513.7 104.6 504.9 104.6Q487 104.6 487 133.3Q487 161.3 504.8 161.3Q513.7 161.3 518.4 153.9Q523.1 146.5 523.1 132.8ZM584.9 90.9V139.2Q584.9 161.9 600.2 161.9Q608.3 161.9 613.3 154.9Q618.3 148 618.3 137.1V90.9H640.6V157.8Q640.6 168.7 641.3 177H619.9Q619 165.5 619 159.9H618.6Q614.1 169.7 607.2 174.1Q600.4 178.6 590.9 178.6Q577.2 178.6 569.9 170.2Q562.6 161.8 562.6 145.6V90.9ZM694.5 178.6Q675.1 178.6 664.7 167.1Q654.3 155.6 654.3 133.6Q654.3 112.3 664.9 100.8Q675.4 89.3 694.8 89.3Q713.4 89.3 723.2 101.6Q732.9 113.9 732.9 137.6V138.3H677.7Q677.7 150.8 682.4 157.2Q687.1 163.6 695.6 163.6Q707.5 163.6 710.6 153.4L731.7 155.2Q722.5 178.6 694.5 178.6ZM694.5 103.4Q686.7 103.4 682.4 108.9Q678.1 114.4 677.9 124.3H711.3Q710.7 113.8 706.3 108.6Q701.9 103.4 694.5 103.4ZM818.4 151.9Q818.4 164.4 808.1 171.5Q797.9 178.6 779.9 178.6Q762.1 178.6 752.7 173Q743.3 167.4 740.2 155.5L759.8 152.6Q761.5 158.7 765.6 161.3Q769.7 163.8 779.9 163.8Q789.2 163.8 793.5 161.4Q797.8 159 797.8 153.9Q797.8 149.8 794.4 147.4Q790.9 144.9 782.6 143.3Q763.7 139.5 757.1 136.3Q750.5 133.1 747 128Q743.6 122.8 743.6 115.4Q743.6 103 753.1 96.1Q762.6 89.3 780 89.3Q795.4 89.3 804.7 95.2Q814.1 101.2 816.4 112.5L796.6 114.6Q795.6 109.3 791.9 106.7Q788.1 104.1 780 104.1Q772.1 104.1 768.1 106.2Q764.1 108.2 764.1 113Q764.1 116.7 767.2 118.9Q770.2 121.1 777.5 122.5Q787.6 124.6 795.4 126.8Q803.2 129 808 132Q812.7 135 815.5 139.7Q818.4 144.5 818.4 151.9ZM854.4 178.4Q844.5 178.4 839.2 173.1Q833.9 167.7 833.9 156.8V106H823V90.9H835L842 70.7H856V90.9H872.3V106H856V150.8Q856 157 858.3 160Q860.7 163 865.7 163Q868.4 163 873.2 161.9V175.7Q865 178.4 854.4 178.4Z"/></svg></span><i></i>
 <div class="dd"><button class="ddb">File<i class="ca"></i></button><div class="menu"><button data-a="new" title="New canvas">New</button><button data-a="open" title="Open an SVG, or a page of a PDF or an Illustrator .ai as editable paths, text and pictures; a PNG or JPG is placed on the canvas">Open<kbd>Ctrl+O</kbd></button><div class="sub" id="mRc"><button class="sb" title="The last 10 files, as you left them: copies, unsaved changes included, are kept in this browser">Open recent<i>›</i></button><div class="menu" id="mRm"></div></div><button data-a="auto" title="Copy the open file into this browser as you work, for Open recent. Your file on disk changes only when you export (Ctrl+S)">Auto-save</button><button data-a="autoDir" title="Chrome, Edge and other Chromium-based browsers only: also write the open file into a folder you pick as you work, as name_YYMMDD_HHMMSS.svg (from when it was first opened), so your original is never overwritten; click again to stop">Auto-save to a folder…<small>Chrome/Edge only</small></button><button data-a="imp" title="Place an SVG, a page of a PDF or .ai, a PNG or a JPG into this canvas (also Ctrl+I)">Import<kbd>Ctrl+Shift+P</kbd></button><button data-a="ketcher" title="Draw a chemical structure or macromolecule (or edit the selected one)">Draw molecule</button><hr><button data-a="svg" title="Save Inkscape-compatible SVG (on a multi-page PDF or .ai, opens Export)">Save SVG<kbd>Ctrl+S</kbd></button><button data-a="exp" title="Export as vector PDF, SVG, PNG, JPG or TIFF, with area crop, DPI, transparency and live preview">Export<kbd>Ctrl+Shift+E</kbd></button></div></div>
 <div class="dd"><button class="ddb">Edit<i class="ca"></i></button><div class="menu"><button data-a="undo">Undo<kbd>Ctrl+Z</kbd></button><button data-a="redo">Redo<kbd>Ctrl+Shift+Z</kbd></button><div class="sub" id="mHi"><button class="sb" title="Every step you can undo or redo; pick one to go back or forward to it">History<i>›</i></button><div class="menu" id="mHm"></div></div><hr><button data-a="copy">Copy<kbd>Ctrl+C</kbd></button><button data-a="paste" title="Paste copied objects at the cursor (Ctrl+V also pastes images)">Paste<kbd>Ctrl+V</kbd></button><button data-a="pfront" title="Paste where it was copied, just in front of the selection">Paste in front<kbd>Ctrl+F</kbd></button><button data-a="pback" title="Paste where it was copied, just behind the selection">Paste in back<kbd>Ctrl+B</kbd></button><button data-a="pplace" title="Paste where it was copied, on top">Paste in place<kbd>Ctrl+Shift+V</kbd></button><button data-a="del">Delete<kbd>Del</kbd></button><hr><button data-a="again" title="Repeat the last move, scale or rotation (with its copy, after an Alt+drag)">Transform again<kbd>Ctrl+D</kbd></button><hr><button data-a="find" title="Find text in the figure and replace it">Find and replace…<kbd>Ctrl+H</kbd></button></div></div>
 <div class="dd"><button class="ddb">Select<i class="ca"></i></button><div class="menu"><button data-a="all" title="Everything in the current group">All<kbd>Ctrl+A</kbd></button><button data-a="none">Deselect<kbd>Ctrl+Shift+A</kbd></button><button data-a="allText" title="Every text in the document">All text</button><hr><button data-a="sall" title="Every object identical in shape, size and style (and content for text)">Same identical</button><button data-a="ssh" title="Every object with the same contour shape, regardless of size or colour">Same shape</button><button data-a="sf" title="Every shape (or every text) with the fill of the selected one">Same fill</button><button data-a="ss" title="Every shape (or every text) with the same stroke colour, width, dash and heads">Same stroke</button><button data-a="sfs" title="Every shape (or every text) with both the same fill and stroke">Same fill &amp; stroke</button><hr><button data-a="lock" title="Locked objects can't be clicked or box-selected, so a box can be dragged over them; Inkscape keeps the lock">Lock<kbd>Ctrl+2</kbd></button><button data-a="unlock" title="Unlock every locked object and select them">Unlock all<kbd>Ctrl+Alt+2</kbd></button></div></div>
@@ -2926,13 +2948,13 @@ select.sel-open{border-color:var(--onb);background-image:var(--sel-chu)}
 </svg></template>
 <!-- ══ 18a Magic pointer ══ -->
 <template id="tAiPop"><div class="ap" role="dialog" aria-modal="false" aria-label="SVG Chat">
-<div class="ap-chip" id="mAiPopChip" hidden><button type="button" class="ap-chip-go" id="mAiPopChipGo"><svg class="ap-ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3.2h10a1.5 1.5 0 0 1 1.5 1.5v5.6a1.5 1.5 0 0 1-1.5 1.5H7.2L4 14.2v-2.4H3A1.5 1.5 0 0 1 1.5 10.3V4.7A1.5 1.5 0 0 1 3 3.2Z"/></svg><span id="mAiPopChipT"></span></button><button type="button" class="ap-x" id="mAiPopChipX" title="Close (Esc)" aria-label="Close">×</button></div>
+<div class="ap-chip" id="mAiPopChip" hidden><button type="button" class="ap-chip-go" id="mAiPopChipGo"><svg class="ap-ic" id="mAiPopChipIc" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3.2h10a1.5 1.5 0 0 1 1.5 1.5v5.6a1.5 1.5 0 0 1-1.5 1.5H7.2L4 14.2v-2.4H3A1.5 1.5 0 0 1 1.5 10.3V4.7A1.5 1.5 0 0 1 3 3.2Z"/></svg><i class="ap-pdot" id="mAiPopChipDot" hidden aria-hidden="true"></i><span class="ap-chip-t" id="mAiPopChipT"></span></button><button type="button" class="ap-x" id="mAiPopChipX" title="Close (Esc)" aria-label="Close">×</button></div>
 <div class="ap-main" id="mAiPopMain">
 <header class="ap-hd" id="mAiPopHd" hidden><span class="ap-grip" aria-hidden="true"><svg viewBox="0 0 10 14"><circle cx="3" cy="3.5" r="1"/><circle cx="7" cy="3.5" r="1"/><circle cx="3" cy="7" r="1"/><circle cx="7" cy="7" r="1"/><circle cx="3" cy="10.5" r="1"/><circle cx="7" cy="10.5" r="1"/></svg></span><svg class="ap-ic ap-brand-ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3.2h10a1.5 1.5 0 0 1 1.5 1.5v5.6a1.5 1.5 0 0 1-1.5 1.5H7.2L4 14.2v-2.4H3A1.5 1.5 0 0 1 1.5 10.3V4.7A1.5 1.5 0 0 1 3 3.2Z"/></svg><span class="ap-tag" id="mAiPopTagH"><i class="ap-dot" aria-hidden="true"></i><span class="ap-m" id="mAiPopMh"></span></span><span class="ap-sp"></span><button type="button" class="ap-hb" id="mAiPopFold" title="Collapse chat" aria-label="Collapse chat"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.2 6.5 8 10.3l3.8-3.8"/></svg></button><button type="button" class="ap-hb" id="mAiPopDock" title="Open in SVG Chat panel" aria-label="Open in SVG Chat panel"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2.5" width="12" height="11" rx="1.5"/><path d="M10 2.5v11"/></svg></button><button type="button" class="ap-x" id="mAiPopX" title="Close (Esc)" aria-label="Close">×</button></header>
 <div class="ap-msgs" id="mAiPopMsgs" hidden></div>
 <div class="ap-prog" id="mAiPopP" hidden><i></i></div>
 <p class="ap-hint" id="mAiPopH" role="status" aria-live="polite" hidden></p>
-<div class="ap-bar" id="mAiPopBar"><span class="ap-grip" id="mAiPopGrip" title="Drag to move" aria-hidden="true"><svg viewBox="0 0 10 14"><circle cx="3" cy="3.5" r="1"/><circle cx="7" cy="3.5" r="1"/><circle cx="3" cy="7" r="1"/><circle cx="7" cy="7" r="1"/><circle cx="3" cy="10.5" r="1"/><circle cx="7" cy="10.5" r="1"/></svg></span><span class="ap-tag" id="mAiPopTag"><i class="ap-dot" aria-hidden="true"></i><span class="ap-m" id="mAiPopM"></span></span><button type="button" class="ap-cnt" id="mAiPopCnt" hidden title="Expand chat" aria-label="Expand chat"></button><textarea class="ap-ta" id="mAiPopT" rows="1" placeholder="Ask SVG Chat to change or draw" spellcheck="true" autocomplete="off"></textarea><button type="button" class="ap-pm" id="mAiPopPm" hidden></button><button type="button" class="ap-mod" id="mAiPopMod" title="Models and keys"></button><span class="ap-kbd" id="mAiPopKbd" aria-hidden="true">↵</span><button type="button" class="ap-go" id="mAiPopGo" title="Send (Enter)" aria-label="Send"><svg class="ap-ic-send" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 12.6V3.6M4.4 7.2 8 3.6l3.6 3.6"/></svg><svg class="ap-ic-stop" viewBox="0 0 16 16" aria-hidden="true"><rect x="4.5" y="4.5" width="7" height="7" rx="1.4"/></svg></button><button type="button" class="ap-x ap-x1" id="mAiPopX1" title="Close (Esc)" aria-label="Close">×</button></div>
+<div class="ap-bar" id="mAiPopBar"><span class="ap-grip" id="mAiPopGrip" title="Drag to move" aria-hidden="true"><svg viewBox="0 0 10 14"><circle cx="3" cy="3.5" r="1"/><circle cx="7" cy="3.5" r="1"/><circle cx="3" cy="7" r="1"/><circle cx="7" cy="7" r="1"/><circle cx="3" cy="10.5" r="1"/><circle cx="7" cy="10.5" r="1"/></svg></span><span class="ap-tag" id="mAiPopTag"><i class="ap-dot" aria-hidden="true"></i><span class="ap-m" id="mAiPopM"></span></span><button type="button" class="ap-cnt" id="mAiPopCnt" hidden title="Expand chat" aria-label="Expand chat"></button><textarea class="ap-ta" id="mAiPopT" rows="1" placeholder="Ask to draw" spellcheck="true" autocomplete="off"></textarea><button type="button" class="ap-pm" id="mAiPopPm" hidden></button><button type="button" class="ap-mod" id="mAiPopMod" title="Models and keys"></button><span class="ap-kbd" id="mAiPopKbd" aria-hidden="true">↵</span><button type="button" class="ap-go" id="mAiPopGo" title="Send (Enter)" aria-label="Send"><svg class="ap-ic-send" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 12.6V3.6M4.4 7.2 8 3.6l3.6 3.6"/></svg><svg class="ap-ic-stop" viewBox="0 0 16 16" aria-hidden="true"><rect x="4.5" y="4.5" width="7" height="7" rx="1.4"/></svg></button><button type="button" class="ap-x ap-x1" id="mAiPopX1" title="Close (Esc)" aria-label="Close">×</button></div>
 </div>
 </div></template>
 <template id="mMagicHero"><svg class="mgHero" viewBox="0 0 520 138" aria-hidden="true" fill="none">
@@ -3726,6 +3748,11 @@ const ZH={
  "Panel":"面板",
  "Ask SVG Chat to edit selection (Ctrl+J)":"让 SVG Chat 修改选中对象 (Ctrl+J)",
  "Ask SVG Chat to change or draw":"让 SVG Chat 修改或绘制",
+ "Ask to draw":"描述绘制内容",
+ "Ask to edit":"描述修改内容",
+ "Draft":"草稿",
+ "Failed":"失败",
+ "Click to resume":"点击恢复对话框",
  "Ask a follow-up":"继续追问或调整",
  "SVG Chat message":"SVG Chat 消息",
  "Open in SVG Chat panel":"在 SVG Chat 面板中打开",
@@ -25558,7 +25585,7 @@ function esc(){if(SIM.mode)return simCancel(1);if(CR)return cropX();if(tool==='z
 // setTool(t): switches tool (applying an open crop or open pen path)
 function setTool(t){
   if(t==='sel')t='chat';
-  if(typeof aiPopClose==='function')aiPopClose('tool',0);
+  if(typeof aiPopOutside==='function')aiPopOutside('tool');
   if(DP.drag?.partial)cancelDrag();
   if(SIM.mode)simCancel();
   if(CR&&t!=='crop')cropOK();
@@ -25701,8 +25728,8 @@ function down(e){
   finish(true);document.activeElement?.blur();const p=vp(e),u=toU(p),h=/^(rect|ellipse|wedge|text|zinset)$/.test(tool)||LNT.test(tool)||tool in FLW?null:e.target.dataset?.h,cap=()=>{if(D)D.pid=e.pointerId;try{view.setPointerCapture(e.pointerId)}catch(_){}};mouse=p;
   if(e.button===1||e.button===0&&space){D={t:'pan',p,tx,ty};return cap()}
   if(e.button)return;
-  const hadPop=AIPOP.open;
-  if(e.pointerType!=='touch'&&AIPOP.open)aiPopClose('canvas',0);
+  const hadPop=AIPOP.open&&AIPOP.phase!=='parked';
+  if(e.pointerType!=='touch'&&AIPOP.open&&AIPOP.phase!=='parked')aiPopOutside('canvas');
   if(SIM.mode){
     if(SIM.mode.k==='pick')return simPickDown(e);
     D={t:'simArea',p,u,tch:e.altKey!==opts.touch,spec:SIM.mode.spec,samples:SIM.mode.samples,label:SIM.mode.label};
@@ -25753,7 +25780,7 @@ function move(e){
   let dx=p[0]-D.p[0],dy=p[1]-D.p[1];
   if(D.t==='pan'){tx=D.tx+dx;ty=D.ty+dy;return place()}
   if(pnMove(e,p,u))return;
-  if(!D.on){if(hypot(dx,dy)<3)return;D.on=1;aiPopClearPend();if(AIPOP.open)aiPopClose('drag',0);D.t==='move'&&snapSet();/^(move|sc|rot)$/.test(D.t)&&(lkPre(),fgPre(),ghostOn())}
+  if(!D.on){if(hypot(dx,dy)<3)return;D.on=1;aiPopClearPend();if(AIPOP.open&&AIPOP.phase!=='parked')aiPopOutside('drag');D.t==='move'&&snapSet();/^(move|sc|rot)$/.test(D.t)&&(lkPre(),fgPre(),ghostOn())}
   if(D.t==='ziRoi'||D.t==='ziBox')return ziMove(e,p,u);
   if(D.t==='grd')return cpkGrHudMove(e,p,u);
   if(D.t==='anc'){const M=ctm(D.e),P=M.inverse(),an=D.m.o[D.A[0]].p,A0=M.transformPoint({x:an.at(-2),y:an.at(-1)}),[sn,g]=e.shiftKey?[0,0]:gsn({x:A0.x+u.x-D.u.x,y:A0.y+u.y-D.u.y},e),a=P.transformPoint(D.u),c=P.transformPoint(sn?{x:D.u.x+sn.x-A0.x,y:D.u.y+sn.y-A0.y}:u);D.g=g;let ux=c.x-a.x,uy=c.y-a.y;e.shiftKey&&([ux,uy]=q45(ux,uy));
@@ -25799,7 +25826,7 @@ function up(ev){
   }
   if(D&&D.pid!=null&&ev&&ev.pointerId!==D.pid)return;
   if(!D)return;const d=D;D=null;cancelAnimationFrame(edgeR);edgeR=0;clearTimeout(d.pvT);d.pm&&msg('');
-  if(ev&&ev.pointerType==='touch'&&d.t!=='pan'&&AIPOP.open)aiPopClose('canvas',0);why=(d.on||!/^(move|sc|rot)$/.test(d.t))&&{move:ev&&ev.altKey?'Duplicate':'Move',sc:'Scale',rot:'Rotate',pt:'Move line end',anc:'Edit point',rad:'Round corners',rect:'Draw rectangle',ellipse:'Draw ellipse',line:'Draw line',arrow:'Draw arrow',inhibit:'Draw inhibition',wedge:'Draw wedge',elbow:'Draw connector',brace:'Draw brace',bend:'Bend line',elb:'Move elbow'}[d.t]||(d.t in FLW?'Draw shape':'');
+  if(ev&&ev.pointerType==='touch'&&d.t!=='pan'&&AIPOP.open&&AIPOP.phase!=='parked')aiPopOutside('canvas');why=(d.on||!/^(move|sc|rot)$/.test(d.t))&&{move:ev&&ev.altKey?'Duplicate':'Move',sc:'Scale',rot:'Rotate',pt:'Move line end',anc:'Edit point',rad:'Round corners',rect:'Draw rectangle',ellipse:'Draw ellipse',line:'Draw line',arrow:'Draw arrow',inhibit:'Draw inhibition',wedge:'Draw wedge',elbow:'Draw connector',brace:'Draw brace',bend:'Bend line',elb:'Move elbow'}[d.t]||(d.t in FLW?'Draw shape':'');
   if(d.t==='pan')return;if(pnUp(d,ev))return;if(d.t==='simArea')return simAreaUp(d);if(d.t==='ziRoi'||d.t==='ziBox')return ziUp(d,ev);if(d.t==='ck')return cropUp(d);if(d.t==='grd')return cpkGrHudUp(d);
   if(/^(rad|pt|anc|bend|elb)$/.test(d.t)){d.t==='pt'&&d.on&&lkSet(d.e,d.i,d.sp);return commit()}
   if(/^(sc|rot)$/.test(d.t)&&!d.on&&ev&&ev.shiftKey){const t=hit(ev);t&&tog(t,cmd(ev));return hud()}
@@ -25945,6 +25972,10 @@ function aiPopCancelActive(){
   if(t.iv){
     clearInterval(t.iv);
     t.iv=0;
+  }
+  if(t.thRaf){
+    cancelAnimationFrame(t.thRaf);
+    t.thRaf=0;
   }
   const a=t.ac;
   t.ac=null;
@@ -26228,7 +26259,7 @@ function aiPopDom(){
     if(!t)return null;
     host.append(t.content.cloneNode(true));
   }
-  const d={host,ap:host.firstElementChild,chip:$('mAiPopChip'),chipGo:$('mAiPopChipGo'),chipT:$('mAiPopChipT'),chipX:$('mAiPopChipX'),main:$('mAiPopMain'),hd:$('mAiPopHd'),tagH:$('mAiPopTagH'),mh:$('mAiPopMh'),fold:$('mAiPopFold'),dock:$('mAiPopDock'),x:$('mAiPopX'),msgs:$('mAiPopMsgs'),prog:$('mAiPopP'),hint:$('mAiPopH'),bar:$('mAiPopBar'),grip:$('mAiPopGrip'),tag:$('mAiPopTag'),m:$('mAiPopM'),cnt:$('mAiPopCnt'),ta:$('mAiPopT'),pm:$('mAiPopPm'),mod:$('mAiPopMod'),kbd:$('mAiPopKbd'),go:$('mAiPopGo'),x1:$('mAiPopX1')};
+  const d={host,ap:host.firstElementChild,chip:$('mAiPopChip'),chipGo:$('mAiPopChipGo'),chipIc:$('mAiPopChipIc'),chipDot:$('mAiPopChipDot'),chipT:$('mAiPopChipT'),chipX:$('mAiPopChipX'),main:$('mAiPopMain'),hd:$('mAiPopHd'),tagH:$('mAiPopTagH'),mh:$('mAiPopMh'),fold:$('mAiPopFold'),dock:$('mAiPopDock'),x:$('mAiPopX'),msgs:$('mAiPopMsgs'),prog:$('mAiPopP'),hint:$('mAiPopH'),bar:$('mAiPopBar'),grip:$('mAiPopGrip'),tag:$('mAiPopTag'),m:$('mAiPopM'),cnt:$('mAiPopCnt'),ta:$('mAiPopT'),pm:$('mAiPopPm'),mod:$('mAiPopMod'),kbd:$('mAiPopKbd'),go:$('mAiPopGo'),x1:$('mAiPopX1')};
   AIPOP.dom=d;
   const stop=e=>{
     e.stopPropagation();
@@ -26249,7 +26280,8 @@ function aiPopDom(){
     aiPopClose('close',1);
   };
   d.chipGo.onclick=()=>{
-    aiPopPromoteChip();
+    if(AIPOP.phase==='parked')aiPopUnpark();
+    else aiPopPromoteChip();
   };
   d.fold.onclick=()=>{
     AIPOP.folded=true;
@@ -26338,6 +26370,12 @@ function aiPopGrow(){
   const cs=getComputedStyle(ta);
   const minH=parseFloat(cs.minHeight)||22;
   const maxH=parseFloat(cs.maxHeight)||80;
+  if(!ta.value){
+    ta.style.height=minH+'px';
+    ta.style.overflowY='hidden';
+    if(d.bar)d.bar.classList.remove('multi');
+    return;
+  }
   ta.style.height='auto';
   const bd=ta.offsetHeight-ta.clientHeight;
   let h=ta.scrollHeight+bd;
@@ -26408,9 +26446,9 @@ function aiPopPlace(){
     a=[a[0],c[1]];
     c=[c[0],t];
   }
-  const gap=12;
-  const topGap=AIPOP.mode==='edit'?32:12;
   const isPt=AIPOP.mode==='point';
+  const gap=isPt?(AIPOP.phase==='input'?11:9):12;
+  const topGap=AIPOP.mode==='edit'?32:12;
   const orderSides=isPt?['right','left','bottom','top']:['bottom','top','right','left'];
   const coords=side=>{
     let x;
@@ -26516,7 +26554,8 @@ function aiPopLang(){
   if(!d)return;
   d.ap.setAttribute('aria-label','SVG Chat');
   const hasTurns=AIPOP.turns.length>0;
-  d.ta.setAttribute('placeholder',apT(hasTurns?'Ask a follow-up':'Ask SVG Chat to change or draw'));
+  const ph=hasTurns?'Ask a follow-up':AIPOP.mode==='edit'?'Ask to edit':'Ask to draw';
+  d.ta.setAttribute('placeholder',apT(ph));
   d.ta.setAttribute('aria-label',apT('SVG Chat message'));
   for(const xb of [d.x,d.x1,d.chipX]){
     xb.setAttribute('title',apT('Close (Esc)'));
@@ -26534,10 +26573,23 @@ function aiPopLang(){
   d.mod.setAttribute('title',fullMod+' — '+apT('Models and keys'));
   d.kbd.textContent='↵';
   aiPopSyncModeUI();
-  if(AIPOP.open&&AIPOP.phase==='boxChip'&&AIPOP.placement){
+  if(AIPOP.open&&AIPOP.phase==='parked'){
+    aiPopUpdateParkedChip();
+  }else if(AIPOP.open&&AIPOP.phase==='boxChip'&&AIPOP.placement){
+    if(d.chipDot)d.chipDot.hidden=true;
+    if(d.chipIc)d.chipIc.toggleAttribute('hidden',false);
+    d.chipGo.removeAttribute('title');
+    d.chipGo.removeAttribute('aria-label');
     d.chipT.textContent=psUiText('SVG Chat · {w} × {h} mm',{w:aiPopMm(AIPOP.placement.w*U),h:aiPopMm(AIPOP.placement.h*U)});
   }else if(AIPOP.open&&AIPOP.phase==='pointChip'){
+    if(d.chipDot)d.chipDot.hidden=true;
+    if(d.chipIc)d.chipIc.toggleAttribute('hidden',false);
+    d.chipGo.removeAttribute('title');
+    d.chipGo.removeAttribute('aria-label');
     d.chipT.textContent=apT('SVG Chat here');
+  }
+  for(const row of AIPOP.turns){
+    if(row&&typeof row.thRefresh==='function')row.thRefresh();
   }
   for(const n of d.msgs.querySelectorAll('[data-ap-k]')){
     n.textContent=apT(n.dataset.apK);
@@ -26595,10 +26647,12 @@ function aiPopBusyStart(task){
       return;
     }
     const s=max(0,Math.floor((Date.now()-task.start)/1000));
-    if(s>=2&&task.uiRow){
+    if(s>=1&&task.uiRow){
       task.uiRow.tmEl.hidden=false;
       task.uiRow.tmEl.textContent='· '+s+' s';
     }
+    if(task.uiRow&&typeof task.uiRow.thRefresh==='function')task.uiRow.thRefresh();
+    if(AIPOP.phase==='parked')aiPopUpdateParkedChip();
   },500);
   aiPopSetSendState();
   aiPopMeasure();
@@ -26609,6 +26663,7 @@ function aiPopStage(task,text){
   if(!task.busy||!task.uiRow)return;
   task.stageText=text||'';
   task.uiRow.stTxt.textContent=text||apT('Working');
+  if(AIPOP.phase==='parked')aiPopUpdateParkedChip();
 }
 function aiPopSetPhase(phase){
   const d=AIPOP.dom;
@@ -26617,11 +26672,121 @@ function aiPopSetPhase(phase){
   AIPOP.side='';
   AIPOP.sizeW=0;
   AIPOP.sizeH=0;
-  const isChip=phase==='boxChip'||phase==='pointChip';
+  const isChip=phase==='boxChip'||phase==='pointChip'||phase==='parked';
   d.host.classList.toggle('compact',isChip);
+  d.host.classList.toggle('parked',phase==='parked');
+  if(phase!=='parked')d.host.classList.remove('busy');
   if(isChip)d.host.classList.remove('expanded');
   d.chip.hidden=!isChip;
   d.main.hidden=phase!=='input';
+}
+function aiPopCanPark(){
+  if(!AIPOP.open||AIPOP.phase!=='input'||!AIPOP.dom)return false;
+  if(aiPopBusy())return true;
+  if(AIPOP.dom.ta.value.trim())return true;
+  if(AIPOP.turns.length>0)return true;
+  return false;
+}
+function aiPopUpdateParkedChip(){
+  const d=AIPOP.dom;
+  if(!d||!AIPOP.open||AIPOP.phase!=='parked')return;
+  const busy=aiPopBusy();
+  const draft=d.ta.value.trim().replace(/\s+/g,' ');
+  const lastTask=AIPOP.task;
+  const st=lastTask&&lastTask.outcome?lastTask.outcome.state:'';
+  let label='';
+  let dotCls='';
+  if(busy){
+    const stage=(lastTask&&lastTask.stageText)||apT('Working');
+    const s=lastTask&&lastTask.start?max(0,Math.floor((Date.now()-lastTask.start)/1000)):0;
+    label=s>=1?stage+' · '+s+' s':stage;
+    dotCls='busy';
+  }else if(draft){
+    label=apT('Draft')+': '+draft;
+  }else if(st==='applied'){
+    label=apT(lastTask.mode==='edit'?'Updated':'Created');
+    dotCls='ok';
+  }else if(st==='failed'||st==='needkey'){
+    label=apT('Failed');
+    dotCls='err';
+  }else if(st==='stopped'){
+    label=apT('Stopped');
+    dotCls='err';
+  }else if(AIPOP.turns.length){
+    label='SVG Chat · '+AIPOP.turns.length;
+  }else{
+    label='SVG Chat';
+  }
+  d.host.classList.toggle('busy',busy);
+  d.chipT.textContent=label;
+  if(d.chipDot){
+    d.chipDot.hidden=!dotCls;
+    d.chipDot.className='ap-pdot'+(dotCls?' '+dotCls:'');
+  }
+  if(d.chipIc)d.chipIc.toggleAttribute('hidden',!!dotCls);
+  d.chipGo.title=apT('Click to resume');
+  d.chipGo.setAttribute('aria-label',label+' — '+apT('Click to resume'));
+  aiPopMeasure();
+  aiPopPlace();
+}
+function aiPopPark(reason){
+  if(!aiPopCanPark())return false;
+  const d=AIPOP.dom;
+  if(!d)return false;
+  const active=document.activeElement;
+  if(d.host.contains(active)&&typeof active.blur==='function')active.blur();
+  aiPopSetPhase('parked');
+  aiPopUpdateParkedChip();
+  if(root)hud();
+  qbQ();
+  return true;
+}
+function aiPopUnpark(){
+  if(!AIPOP.open||AIPOP.phase!=='parked'||!AIPOP.dom)return;
+  const d=AIPOP.dom;
+  if(!aiPopBusy()&&root&&root===AIPOP.root){
+    if(AIPOP.mode==='edit'){
+      const valid=order(AIPOP.targets||[]).filter(e=>root.contains(e)&&!lkd(e));
+      if(valid.length){
+        AIPOP.targets=valid;
+        AIPOP.anchor=aiPopUnionBox(valid);
+        ctx=valid[0].parentNode||root;
+        setSel(valid);
+      }else{
+        AIPOP.targets=[];
+      }
+    }
+    AIPOP.dv=dv;
+    AIPOP.chatId=CH?CH.id:null;
+    AIPOP.spec={mode:AIPOP.mode,targets:AIPOP.targets.slice(),placement:AIPOP.placement?{...AIPOP.placement}:null,root,dv,chatId:AIPOP.chatId};
+  }
+  aiPopSetPhase('input');
+  aiPopGrow();
+  aiPopLang();
+  aiPopScrollMsgs();
+  for(const thEl of d.msgs.querySelectorAll('.ap-tk[open] .ap-th')){
+    thEl.scrollTop=thEl.scrollHeight;
+  }
+  aiPopMeasure();
+  aiPopPlace();
+  const q=$('mQb');
+  if(q)q.hidden=true;
+  qbQ();
+  if(root)hud();
+  d.ta.focus({preventScroll:true});
+  if(d.ta.value){
+    const n=d.ta.value.length;
+    d.ta.setSelectionRange(n,n);
+  }
+}
+function aiPopOutside(reason){
+  if(!AIPOP.open)return;
+  if(AIPOP.phase==='parked')return;
+  if(aiPopCanPark()){
+    aiPopPark(reason);
+    return;
+  }
+  aiPopClose(reason,0);
 }
 function aiPopOpen(mode,opts){
   if(!root)return;
@@ -26687,6 +26852,11 @@ function aiPopOpen(mode,opts){
 }
 function aiPopOpenEdit(prefill){
   if(!root)return;
+  if(aiPopBusy()){
+    if(AIPOP.phase==='parked')aiPopUnpark();
+    msg(apT('SVG Chat is busy'));
+    return;
+  }
   const targets=order(sel).filter(e=>root.contains(e)&&!lkd(e));
   if(!targets.length)return;
   const ab=sb?rb(sb.x,sb.y,sb.w,sb.h):null;
@@ -26694,6 +26864,11 @@ function aiPopOpenEdit(prefill){
 }
 function aiPopOpenCreate(pl,prefill){
   if(!root)return;
+  if(aiPopBusy()){
+    if(AIPOP.phase==='parked')aiPopUnpark();
+    msg(apT('SVG Chat is busy'));
+    return;
+  }
   if(AIPOP.open)aiPopClose('target',0);
   ctx=deselectCtx();
   if(sel.length)setSel([]);
@@ -26701,6 +26876,7 @@ function aiPopOpenCreate(pl,prefill){
 }
 function aiPopOpenChip(phase,pl){
   if(!root||!pl)return;
+  if(AIPOP.open&&AIPOP.phase==='parked')return;
   const d=aiPopDom();
   if(!d)return;
   aiPopCancelActive();
@@ -26780,8 +26956,15 @@ function aiPopClose(reason,restoreFocus){
   const d=AIPOP.dom;
   if(d){
     d.host.hidden=true;
-    d.host.classList.remove('compact','expanded');
+    d.host.classList.remove('compact','expanded','parked','busy');
     d.chip.hidden=true;
+    if(d.chipDot){
+      d.chipDot.hidden=true;
+      d.chipDot.className='ap-pdot';
+    }
+    if(d.chipIc)d.chipIc.toggleAttribute('hidden',false);
+    d.chipGo.removeAttribute('title');
+    d.chipGo.removeAttribute('aria-label');
     d.main.hidden=false;
     d.hd.hidden=true;
     d.cnt.hidden=true;
@@ -26813,6 +26996,17 @@ function aiPopArmPick(){}
 function aiPopPicked(){}
 function aiPopHere(){
   if(!root)return;
+  if(AIPOP.open&&AIPOP.phase==='parked'){
+    if(aiPopBusy()||!sel.length){
+      aiPopUnpark();
+      return;
+    }
+    const cur=order(sel).filter(e=>root.contains(e)&&!lkd(e));
+    if(AIPOP.mode==='edit'&&cur.length===AIPOP.targets.length&&cur.every((e,i)=>e===AIPOP.targets[i])){
+      aiPopUnpark();
+      return;
+    }
+  }
   if(AIPOP.open&&(AIPOP.phase==='boxChip'||AIPOP.phase==='pointChip')){
     aiPopPromoteChip();
     return;
@@ -26865,11 +27059,11 @@ function aiPopHud(){
       const p=toS({x:m.x,y:m.y});
       const x=p[0];
       const y=p[1];
-      mk('line',{x1:x-9,y1:y,x2:x+9,y2:y,style:'stroke:#fff;stroke-width:3.4;stroke-linecap:round;pointer-events:none'},H);
-      mk('line',{x1:x,y1:y-9,x2:x,y2:y+9,style:'stroke:#fff;stroke-width:3.4;stroke-linecap:round;pointer-events:none'},H);
-      mk('line',{x1:x-9,y1:y,x2:x+9,y2:y,style:'stroke:'+blue+';stroke-width:1.5;stroke-linecap:round;pointer-events:none'},H);
-      mk('line',{x1:x,y1:y-9,x2:x,y2:y+9,style:'stroke:'+blue+';stroke-width:1.5;stroke-linecap:round;pointer-events:none'},H);
-      mk('circle',{cx:x,cy:y,r:2.2,style:'fill:'+blue+';stroke:#fff;stroke-width:.9;pointer-events:none'},H);
+      mk('line',{x1:x-5,y1:y,x2:x+5,y2:y,style:'stroke:#fff;stroke-width:2.4;stroke-linecap:round;pointer-events:none'},H);
+      mk('line',{x1:x,y1:y-5,x2:x,y2:y+5,style:'stroke:#fff;stroke-width:2.4;stroke-linecap:round;pointer-events:none'},H);
+      mk('line',{x1:x-5,y1:y,x2:x+5,y2:y,style:'stroke:'+blue+';stroke-width:1.2;stroke-linecap:round;pointer-events:none'},H);
+      mk('line',{x1:x,y1:y-5,x2:x,y2:y+5,style:'stroke:'+blue+';stroke-width:1.2;stroke-linecap:round;pointer-events:none'},H);
+      mk('circle',{cx:x,cy:y,r:1.4,style:'fill:'+blue+';stroke:#fff;stroke-width:.7;pointer-events:none'},H);
     }else if(m.k==='box'){
       const a=toS({x:m.x,y:m.y});
       const c=toS({x:m.x+m.w,y:m.y+m.h});
@@ -27151,13 +27345,18 @@ function aiPopComplete(task,outcome){
       }
       row.metaEl.hidden=!row.metaEl.childElementCount;
     }
+    if(typeof row.thDone==='function')row.thDone();
   }
   aiPopLang();
   aiPopSetSendState();
   aiPopScrollMsgs();
   aiPopMeasure();
   aiPopPlace();
-  d.ta.focus({preventScroll:true});
+  if(AIPOP.phase==='input'){
+    d.ta.focus({preventScroll:true});
+  }else if(AIPOP.phase==='parked'){
+    aiPopUpdateParkedChip();
+  }
 }
 function aiPopFailTask(task,message,state){
   if(!aiPopAlive(task)||task.stopping||task.outcome)return;
@@ -27273,7 +27472,7 @@ function aiPopSubmit(retryAgain,overrideTxt){
   // Clear composer immediately on send like a real chat box
   d.ta.value='';
   aiPopGrow();
-  const task={id:++aiPopSeq,mode:spec.mode,targets:spec.targets.slice(),placement:spec.placement?{...spec.placement}:null,text:txt,root:spec.root,dv:spec.dv,chatId:spec.chatId,undoTop0:undos.length?undos.at(-1):null,busy:true,ac:null,abort:null,iv:0,start:0,stopping:0,stageText:'',outcome:null,ui:null,uiRow:null,ub:null,b:null,userEntry:null,assistantEntry:null,aiG0:aiG,aiClean0:aiGdv===dv,again:0,needP:null};
+  const task={id:++aiPopSeq,mode:spec.mode,targets:spec.targets.slice(),placement:spec.placement?{...spec.placement}:null,text:txt,root:spec.root,dv:spec.dv,chatId:spec.chatId,undoTop0:undos.length?undos.at(-1):null,busy:true,ac:null,abort:null,iv:0,thRaf:0,start:0,stopping:0,stageText:'',outcome:null,ui:null,uiRow:null,ub:null,b:null,userEntry:null,assistantEntry:null,aiG0:aiG,aiClean0:aiGdv===dv,again:0,needP:null};
   AIPOP.task=task;
   AIPOP.hint=null;
   aiPopRenderHint();
@@ -27345,7 +27544,62 @@ function aiPopStaleCleanup(task){
 function aiPopUI(task,to,lk,ef){
   const b=el('div','a');
   const st={raw:'',fin:'',err:'',lab:'',use:null,done:0};
+  const th={dt:null,sm:null,smTxt:null,smDots:null,pr:null,buf:'',full:'',t1:0,t2:0,shut:0,userToggled:0};
   const live=()=>aiPopAlive(task)&&!task.stopping&&!task.outcome;
+  const syncStRow=()=>{
+    if(!task.uiRow||!task.busy)return;
+    const thOnly=!!(th.dt&&!th.shut&&(!st.lab||st.lab===apT('Working')||st.lab===apT('Thinking')));
+    task.uiRow.stRow.hidden=thOnly;
+  };
+  const thSummary=()=>{
+    if(!th.dt||!th.smTxt)return;
+    const s=max(1,Math.round(((th.t2||Date.now())-th.t1)/1000));
+    if(!th.shut&&task.busy){
+      th.smTxt.textContent=LNG==='zh'?'正在思考 · '+s+' 秒':'Thinking · '+s+' s';
+      if(th.smDots)th.smDots.hidden=false;
+    }else{
+      th.smTxt.textContent=LNG==='zh'?'已思考 '+s+' 秒':'Thought for '+s+' s';
+      if(th.smDots)th.smDots.hidden=true;
+    }
+    syncStRow();
+  };
+  const thFlush=()=>{
+    task.thRaf=0;
+    if(!aiPopAlive(task))return;
+    if(th.buf&&th.pr){
+      const nearEnd=th.pr.scrollHeight-th.pr.scrollTop-th.pr.clientHeight<24;
+      const tn=th.pr.firstChild||th.pr.appendChild(document.createTextNode(''));
+      tn.appendData(th.buf);
+      th.buf='';
+      if(tn.length>25e3)tn.deleteData(0,tn.length-2e4);
+      if(nearEnd)th.pr.scrollTop=th.pr.scrollHeight;
+      aiPopScrollMsgs();
+      aiPopMeasure();
+      aiPopPlace();
+    }
+    thSummary();
+  };
+  const thClose=()=>{
+    if(task.thRaf){
+      cancelAnimationFrame(task.thRaf);
+      thFlush();
+    }
+    if(th.dt&&!th.shut){
+      if(!th.t2)th.t2=Date.now();
+      th.shut=1;
+      th.dt.classList.remove('live');
+      if(!th.userToggled)th.dt.open=false;
+      thSummary();
+      if(AIPOP.open){
+        aiPopMeasure();
+        aiPopPlace();
+      }
+    }
+  };
+  if(task.uiRow){
+    task.uiRow.thRefresh=thSummary;
+    task.uiRow.thDone=thClose;
+  }
   const showStream=txt=>{
     if(!task.uiRow)return;
     task.uiRow.out=txt||'';
@@ -27361,13 +27615,56 @@ function aiPopUI(task,to,lk,ef){
       st.raw=txt||'';
       if(!live())return;
       if(st.fin||st.err||task.busy===false)return;
+      if(txt&&th.dt&&!th.shut)thClose();
+      const codeLab=/<patch\b/i.test(txt)?apT('Applying changes'):/<svg\b|```svg/i.test(txt)?apT('Drawing'):'';
+      if(codeLab)aiPopStage(task,codeLab);
       const clean=chatCleanText(st.raw,true);
       if(clean)showStream(clean);
     },
-    think(){},
+    think(chunk){
+      if(!chunk)return;
+      th.full+=chunk;
+      if(th.full.length>25e3)th.full=th.full.slice(-2e4);
+      if(!live()||!task.uiRow)return;
+      if(!th.dt){
+        th.t1=Date.now();
+        th.dt=el('details','ap-tk live');
+        th.sm=el('summary','ap-tk-s');
+        th.smTxt=el('span');
+        th.smDots=el('span','ap-dots');
+        th.smDots.append(el('i'),el('i'),el('i'));
+        th.sm.append(th.smTxt,th.smDots);
+        th.pr=el('div','ap-th');
+        th.dt.open=true;
+        th.sm.addEventListener('click',()=>{
+          th.userToggled=1;
+        });
+        th.dt.addEventListener('toggle',()=>{
+          if(AIPOP.open){
+            aiPopMeasure();
+            aiPopPlace();
+          }
+        });
+        th.dt.append(th.sm,th.pr);
+        task.uiRow.aMsg.insertBefore(th.dt,task.uiRow.txtEl);
+        thSummary();
+      }
+      if(!st.lab||st.lab===apT('Working'))aiPopStage(task,apT('Thinking'));
+      syncStRow();
+      th.buf+=chunk;
+      if(!task.thRaf)task.thRaf=requestAnimationFrame(thFlush);
+    },
     stage(txt){
+      const prevLab=st.lab;
       st.lab=txt||'';
-      if(live())aiPopStage(task,st.lab);
+      if(th.dt&&th.full&&st.lab&&prevLab!==st.lab){
+        th.buf+='\n\n— '+st.lab+' —\n';
+        if(!task.thRaf)task.thRaf=requestAnimationFrame(thFlush);
+      }
+      if(live()){
+        aiPopStage(task,st.lab);
+        syncStRow();
+      }
     },
     effort(){},
     who(t){},
@@ -27402,20 +27699,28 @@ function aiPopUI(task,to,lk,ef){
       }
     },
     end(){
+      thClose();
       if(st.done)return;
       if(task.iv)aiPopTimerStop(task);
     },
     fin(){
+      thClose();
       if(st.done)return;
       st.done=1;
       if(!live())return;
       if(task.iv)aiPopTimerStop(task);
       const txt=st.fin||chatCleanText(st.raw,false);
-      const has=txt||b.childElementCount>0;
+      const has=txt||th.full||b.childElementCount>0;
       if(!has)return;
       if(txt){
         const tx=el('span','tx',txt);
         b.insertBefore(tx,b.firstChild);
+      }
+      if(th.full){
+        const thSecs=th.t1?max(1,Math.round(((th.t2||Date.now())-th.t1)/1000)):1;
+        const bTk=el('details','tk');
+        bTk.append(el('summary',0,LNG==='zh'?`已思考 ${thSecs} 秒`:`Thought for ${thSecs} s`),el('div','th',th.full));
+        b.insertBefore(bTk,b.firstChild);
       }
       const secs=task.start?max(0,Math.round((Date.now()-task.start)/1000)):0;
       const mt=el('div','mt');
@@ -27476,7 +27781,7 @@ async function aiPopAutoRetry(task,pr){
 }
 addEventListener('keydown',e=>{
   if(e.key==='Escape'){
-    if(AIPOP.open){
+    if(AIPOP.open&&AIPOP.phase!=='parked'){
       e.preventDefault();
       e.stopImmediatePropagation();
       if(aiPopBusy())aiPopStop();
@@ -27848,7 +28153,7 @@ const qbResize=new ResizeObserver(()=>{
 qbResize.observe(view);
 qbResize.observe($('mQb'));
 function qbKind(){
-  if(!root||!sel.length||!sb||(tool!=='sel'&&tool!=='chat')||AIPOP.open||D||G||ed||CR||ped||SIM.mode)return'';
+  if(!root||!sel.length||!sb||(tool!=='sel'&&tool!=='chat')||(AIPOP.open&&AIPOP.phase!=='parked')||D||G||ed||CR||ped||SIM.mode)return'';
   if(sel.length>50)return tool==='chat'?'aiOnly':'';
   if(sel.every(e=>e.localName==='image'))return'im';
   if(sel.every(e=>e.localName==='text'))return'tx';
@@ -27879,7 +28184,7 @@ function qbDocHas(kind){
 }
 function qbSync(){
   const q=$('mQb');
-  const buttons=[sel,dv,tool,!!D,!!G,!!ed,!!CR,ped,!!SIM.mode,opts.rulers,LNG,!!sb,AIPOP.open];
+  const buttons=[sel,dv,tool,!!D,!!G,!!ed,!!CR,ped,!!SIM.mode,opts.rulers,LNG,!!sb,AIPOP.open&&AIPOP.phase!=='parked'];
   if(!same(buttons,qbState.buttons)){
     qbState.buttons=buttons;
     qbState.pos=[];

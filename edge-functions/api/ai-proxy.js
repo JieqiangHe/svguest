@@ -1,2 +1,2 @@
-// Preserve the original /ai-proxy route for earlier releases.
+// Alias /api/ai-proxy to the canonical /ai-proxy relay handler.
 export {onRequest} from '../ai-proxy.js';

@@ -2,7 +2,7 @@
 # usage: build.sh <tbtools_jar> <staging_dir> <name> [menu_path]
 set -e
 tb=$1; app=$(cd "$2" && pwd); n=$3; out="$PWD/$n.plugin"
-here=$(cd "$(dirname "$0")" && pwd); w=$(mktemp -d); p="$w/p/$n"
+here=$(cd "$(dirname "$0")" && pwd); w=$(mktemp -d); trap 'rm -rf "$w"' EXIT; p="$w/p/$n"
 [ -f "$app/index.html" ] || { echo "index.html not found in $app" >&2; exit 1; }
 mkdir -p "$w/c" "$p"
 cp -R "$app"/. "$p"/
@@ -12,4 +12,4 @@ javac --release 11 -cp "$tb" -d "$w/c" "$here/PluginInject.java" "$here/Siwc.jav
 jar --create --no-manifest --file "$p/$n.jar" -C "$w/c" .
 [ -z "$4" ] || printf '%s' "$4" > "$p/MenuConfig.ini"
 rm -f "$out"; (cd "$w/p" && zip -qrX "$out" "$n")
-rm -rf "$w"; echo "$out"
+echo "$out"

@@ -72,6 +72,113 @@ def unicode_set(chars):
     return ",".join(f"U+{ord(c):04X}" for c in sorted(set(chars)))
 
 
+def strip_js_comments(src):
+    out = []
+    i = 0
+    n = len(src)
+    prev = ""
+    while i < n:
+        ch = src[i]
+        if ch in ("'", '"', "`"):
+            q = ch
+            out.append(ch)
+            i += 1
+            while i < n:
+                c = src[i]
+                out.append(c)
+                i += 1
+                if c == "\\" and i < n:
+                    out.append(src[i])
+                    i += 1
+                elif c == q:
+                    break
+            prev = "v"
+        elif ch == "/" and i + 1 < n and src[i + 1] == "/":
+            i += 2
+            while i < n and src[i] != "\n":
+                i += 1
+        elif ch == "/" and i + 1 < n and src[i + 1] == "*":
+            i += 2
+            while i + 1 < n and not (src[i] == "*" and src[i + 1] == "/"):
+                i += 1
+            i = min(n, i + 2)
+        elif ch == "/" and prev in ("", "o"):
+            out.append(ch)
+            i += 1
+            in_cls = False
+            while i < n:
+                c = src[i]
+                out.append(c)
+                i += 1
+                if c == "\\" and i < n:
+                    out.append(src[i])
+                    i += 1
+                elif c == "[":
+                    in_cls = True
+                elif c == "]":
+                    in_cls = False
+                elif c == "/" and not in_cls:
+                    break
+                elif c == "\n":
+                    break
+            prev = "v"
+        else:
+            out.append(ch)
+            if not ch.isspace():
+                if ch in "([,;:!?&|+{}=~^%*-<>":
+                    prev = "o"
+                elif ch.isalnum() or ch in "$_)]":
+                    prev = "v"
+            i += 1
+    return "".join(out)
+
+
+def strip_css_comments(src):
+    out = []
+    i = 0
+    n = len(src)
+    while i < n:
+        ch = src[i]
+        if ch in ("'", '"'):
+            q = ch
+            out.append(ch)
+            i += 1
+            while i < n:
+                c = src[i]
+                out.append(c)
+                i += 1
+                if c == "\\" and i < n:
+                    out.append(src[i])
+                    i += 1
+                elif c == q:
+                    break
+        elif ch == "/" and i + 1 < n and src[i + 1] == "*":
+            i += 2
+            while i + 1 < n and not (src[i] == "*" and src[i + 1] == "/"):
+                i += 1
+            i = min(n, i + 2)
+        else:
+            out.append(ch)
+            i += 1
+    return "".join(out)
+
+
+def strip_comments(html):
+    body = re.sub(re.escape(START) + r".*?" + re.escape(END), "", html, flags=re.S)
+    parts = re.split(r"(<script\b[^>]*>[\s\S]*?</script>|<style\b[^>]*>[\s\S]*?</style>)", body, flags=re.I)
+    out = []
+    for p in parts:
+        if p.lower().startswith("<script"):
+            m = re.match(r"(<script\b[^>]*>)([\s\S]*?)(</script>)", p, flags=re.I)
+            out.append(m.group(1) + strip_js_comments(m.group(2)) + m.group(3) if m else p)
+        elif p.lower().startswith("<style"):
+            m = re.match(r"(<style\b[^>]*>)([\s\S]*?)(</style>)", p, flags=re.I)
+            out.append(m.group(1) + strip_css_comments(m.group(2)) + m.group(3) if m else p)
+        else:
+            out.append(re.sub(r"<!--[\s\S]*?-->", "", p))
+    return "".join(out)
+
+
 def main():
     os.makedirs(SRC, exist_ok=True)
     zip_path = os.path.join(SRC, "Inter-4.1.zip")
@@ -88,9 +195,7 @@ def main():
     fetch(NO_OF, os.path.join(HERE, "OFL-NotoSansSC.txt"))  # committed; downloads only if missing
 
     html = open(APP, encoding="utf-8").read()
-    body = re.sub(re.escape(START) + r".*?" + re.escape(END), "", html, flags=re.S)
-    body = re.sub(r"/\*.*?\*/", "", body, flags=re.S)
-    body = re.sub(r"//[^\n]*", "", body)
+    body = strip_comments(html)
     cjk = sorted({c for c in body if 0x3400 <= ord(c) <= 0x9FFF})
     if not cjk:
         sys.exit("no CJK characters found in app.html?")

@@ -1,13 +1,13 @@
 'use strict';
 (()=>{const S=window.TBSIWC;if(!S||!S.url||typeof call!=='function'||typeof regAdd!=='function')return;
 const G={st:null,ms:[],pt:0,pm:'',tm:0},
-  rqs=(p,b)=>fetch(S.url+p,{method:b==null?'GET':'POST',body:b,headers:{'x-siwc-key':S.key}}),
+  rqs=(p,b,signal)=>fetch(S.url+p,{method:b==null?'GET':'POST',body:b,headers:{'x-siwc-key':S.key},signal}),
   rj=async r=>{const t=await r.text();try{return JSON.parse(t)}catch(_){return{error:{message:t.slice(0,300)||'HTTP '+r.status}}}},
   why=j=>j?.error?.message||j?.message||(typeof j?.error=='string'?j.error:'')||'unknown error',
   B=el('div','gb'),ac=el('p'),gr=el('div','gr'),sb=el('button','pri','Sign in with ChatGPT'),so=el('button',0,'Sign out'),lk=el('input'),ke=el('p'),pd=el('details'),pl=el('summary',0,'Proxy'),px=el('input'),pn=el('p');
 document.head.append(Object.assign(el('style'),{textContent:'#mCdGpt .gb{display:flex;flex-direction:column;gap:7px}#mCdGpt .gr{display:flex;flex-wrap:wrap;gap:4px}#mCdGpt .gr .pri{border-color:transparent;background:var(--fg);color:var(--side)}#mCdGpt input{width:100%;min-width:0;font-size:11.5px}#mCdGpt details summary{cursor:pointer;color:var(--h4);font-size:11.5px}#mCdGpt details[open]{display:flex;flex-direction:column;gap:4px}#mCdGpt .gq{display:inline-block;width:12px;height:12px;line-height:12px;text-align:center;border:1px solid;border-radius:50%;font-size:9px;margin-left:5px;color:var(--h4);cursor:help;vertical-align:1px}#mCdGpt p.gw{color:var(--wa)}'}));
 const R={p:'Gpt',n:'ChatGPT',by:'Your ChatGPT plan',to:'OpenAI via your ChatGPT plan',add:'Sign in',need:'Sign in with ChatGPT under Models and keys first',note:'Its models are listed here once you sign in.',ms:[],body:B,
-  ok:()=>!!(G.st?.signedIn&&G.st?.share),st:()=>{const s=G.st||{};return s.waiting?['wa','Signing in…']:s.signedIn?s.share?['ok','Signed in']:['wa','Plan use is off']:[s.error?'er':'','Not signed in']}};
+  ok:()=>!!(G.st?.signedIn&&G.st?.share),st:()=>{const s=G.st||{};return s.waiting?['wa','Signing in']:s.signedIn?s.share?['ok','Signed in']:['wa','Plan use is off']:[s.error?'er':'','Not signed in']}};
 lk.readOnly=true;lk.hidden=true;lk.title='Open this link in your web browser to sign in';lk.onfocus=()=>lk.select();sb.id='mGptIn';so.id='mGptOut';px.id='mGptPx';px.spellcheck=false;
 pd.title='Proxy for TBtools\' connection to OpenAI. Usually leave it empty: the system proxy is read again every 30 s (shown as Auto), which keeps working when your proxy app picks a new port at each start, and in TUN or enhanced mode no port is needed.\nTo find the port: your proxy app\'s settings (Port or Mixed port; often Clash 7890, Clash Verge Rev 7897, v2rayN 10809, V2rayU 1087, Surge 6152), or macOS System Settings › Network › Details › Proxies (Secure web proxy), or Windows Settings › Network & internet › Proxy.';
 pl.append(el('span','gq','?'));pd.append(pl,px,pn);gr.append(sb,so);B.append(ac,gr,lk,ke,pd);
@@ -27,10 +27,10 @@ const ui=()=>{const s=G.st||{},on=s.signedIn&&s.share,n=G.ms.length,m=G.pm||s.no
 regAdd(R);
 sb.onclick=so.onclick=async e=>{e.preventDefault();const s=G.st||{};
   if(s.signedIn&&!s.waiting){if(!await cfm('Sign out of ChatGPT? svguest will no longer use your ChatGPT plan.','Sign out'))return;try{G.st=await rj(await rqs('/siwc/logout',''))}catch(_){}G.km='';ls('sgGptModels','[]');put([]);return ui()}
-  G.km='Opening the ChatGPT sign-in page…';ui();let r,j;try{r=await rqs('/siwc/login','');j=await rj(r)}catch(_){j={error:{message:'TBtools is not answering'}}}
+  G.km='Opening the ChatGPT sign-in page';ui();let r,j;try{r=await rqs('/siwc/login','');j=await rj(r)}catch(_){j={error:{message:'TBtools is not answering'}}}
   if(!r||!r.ok)return G.km='Could not start sign-in: '+why(j),ui();
   G.km=j.opened?'':'Your web browser didn\'t open: copy this link into it.';G.st={...G.st,waiting:true,error:null};ui();j.opened||(lk.value=j.url,lk.hidden=false);poll()};
-px.onchange=async()=>{const v=px.value.trim();G.tm=1;G.st={...G.st,proxy:v};G.pm='Testing the proxy…';ui();try{const r=await rqs('/siwc/proxy',v),j=await rj(r);r.ok?(G.st=j,G.pm=''):(G.pm=why(j),await st())}catch(_){G.pm='TBtools is not answering'}ui()};
+px.onchange=async()=>{const v=px.value.trim();G.tm=1;G.st={...G.st,proxy:v};G.pm='Testing the proxy';ui();try{const r=await rqs('/siwc/proxy',v),j=await rj(r);r.ok?(G.st=j,G.pm=''):(G.pm=why(j),await st())}catch(_){G.pm='TBtools is not answering'}ui()};
 const call0=call;
 call=async function(to,msgs,o){
   if(to.p!=='Gpt'){
@@ -44,7 +44,7 @@ call=async function(to,msgs,o){
     throw Error('Sign in with ChatGPT under Models and keys first');
   }
   const instructions=msgs.filter(x=>x.role==='system').map(x=>x.content).join('\n\n');
-  const effort={low:'low',high:'high',max:'xhigh'}[o.eff]||'medium';
+  const effort=o.noThink?'low':({low:'low',high:'high',max:'xhigh'}[o.eff]||'medium');
   const input=[];
   for(const x of msgs){
     if(x.role==='system'){
@@ -66,9 +66,11 @@ call=async function(to,msgs,o){
   if(o.tools?.length){
     body.tools=o.tools.map(t=>({type:'function',...t.function}));
   }
+  const tries=o.noThink?[{effort:'low'},undefined]:[{effort,summary:'auto'},{effort:effort==='xhigh'?'high':effort},undefined];
   let r;
-  for(const reasoning of [{effort,summary:'auto'},{effort:effort==='xhigh'?'high':effort},undefined]){
-    r=await rqs('/siwc/responses',JSON.stringify({...body,reasoning}));
+  for(const reasoning of tries){
+    const payload=reasoning?{...body,reasoning}:body;
+    r=await rqs('/siwc/responses',JSON.stringify(payload),o.signal);
     if(r.status!==400||!reasoning||!/reason|summar|effort/i.test(await r.clone().text())){
       break;
     }

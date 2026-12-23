@@ -36,7 +36,7 @@ export async function onRequest({request,env={}}){
   const extra=(env.AI_PROXY_ALLOWED_ORIGINS||'').split(',').map(x=>x.trim()).filter(x=>/^https?:\/\//.test(x));
   const headers=new Headers({'Cache-Control':'no-store','Vary':'Origin','Content-Type':'application/json'});
   const fail=(status,message)=>new Response(JSON.stringify({error:{message}}),{status,headers});
-  if(!origins.includes(origin)&&!extra.includes(origin)&&!/^http:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?$/.test(origin)){
+  if(!origins.includes(origin)&&!extra.includes(origin)&&!/^https?:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?$/.test(origin)){
     return fail(403,'Origin not allowed');
   }
   headers.set('Access-Control-Allow-Origin',origin);

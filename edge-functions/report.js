@@ -391,7 +391,7 @@ function reportCors(request, env) {
   const origin = (request.headers.get('origin') || '').replace(/\/+$/, '');
   const isNullOrigin = origin === 'null';
   const originAllowed = !origin || isNullOrigin || allowedOrigins.has(origin) || origin === reqUrl.origin || isLocalOrigin(origin);
-  const allowOriginHeader = !origin ? '' : (isNullOrigin ? '*' : (originAllowed ? origin : ''));
+  const allowOriginHeader = !origin ? '' : (isNullOrigin ? 'null' : (originAllowed ? origin : ''));
   const cors = corsHeaders(allowOriginHeader);
   return { originAllowed, cors };
 }
@@ -470,6 +470,7 @@ export function createReportHandler(options = {}) {
     try {
       res = await doFetch(apiUrl, {
         method: 'PUT',
+        signal: AbortSignal.timeout(10000),
         headers: {
           'Authorization': `Bearer ${token}`,
           'Accept': 'application/vnd.github+json',
@@ -483,7 +484,10 @@ export function createReportHandler(options = {}) {
           branch
         })
       });
-    } catch (_) {
+    } catch (err) {
+      if (err && err.name === 'TimeoutError') {
+        return { ok: false, timedOut: true, message: 'GitHub timed out while uploading screenshot.' };
+      }
       return { ok: false, message: 'Could not reach GitHub to upload screenshot.' };
     }
 
@@ -638,9 +642,9 @@ export function createReportHandler(options = {}) {
           nowMs: nowMs + i
         });
         if (!up.ok) {
-          return jsonResponse(502, {
+          return jsonResponse(up.timedOut ? 504 : 502, {
             ok: false,
-            code: 'IMAGE_UPLOAD_FAILED',
+            code: up.timedOut ? 'UPSTREAM_TIMEOUT' : 'IMAGE_UPLOAD_FAILED',
             upstreamStatus: up.upstreamStatus,
             message: up.message
           }, cors);
@@ -655,6 +659,7 @@ export function createReportHandler(options = {}) {
     try {
       ghRes = await fetchImpl(apiUrl, {
         method: 'POST',
+        signal: AbortSignal.timeout(10000),
         headers: {
           'Authorization': `Bearer ${token}`,
           'Accept': 'application/vnd.github+json',
@@ -668,7 +673,14 @@ export function createReportHandler(options = {}) {
           labels: parsed.labels
         })
       });
-    } catch (_) {
+    } catch (err) {
+      if (err && err.name === 'TimeoutError') {
+        return jsonResponse(504, {
+          ok: false,
+          code: 'UPSTREAM_TIMEOUT',
+          message: 'GitHub API timed out from relay. Please try again or use Open on GitHub.'
+        }, cors);
+      }
       return jsonResponse(502, {
         ok: false,
         code: 'UPSTREAM_NETWORK',
@@ -713,7 +725,7 @@ const defaultHandler = createReportHandler();
 export async function onRequest(context) {
   try {
     return await defaultHandler(context.request, context.env || {});
-  } catch (err) {
+  } catch (_) {
     let cors = {};
     try {
       cors = reportCors(context.request, context.env).cors;
@@ -723,7 +735,7 @@ export async function onRequest(context) {
     return jsonResponse(500, {
       ok: false,
       code: 'INTERNAL_ERROR',
-      message: err && err.message ? err.message : 'Unexpected server error.'
+      message: 'Unexpected server error.'
     }, cors);
   }
 }

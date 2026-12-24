@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- svguest v1.35.3 © 2026 Jieqiang He, GPL-3.0-or-later -->
+<!-- svguest v1.36.0 © 2026 Jieqiang He, GPL-3.0-or-later -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -15213,6 +15213,97 @@ body:not(.bkLk,.ph) #mChat:not(.flt)>#mChH button {
     transform:translate(408px,86px);
   }
 }
+/* One linked drag changes both gutters from 2 to 6 mm at 3 screen units per mm. */
+.wnh.figPanels {
+  height:193px;
+  --wf-surface:#fdfefe;
+  --wf-outline:#d0d6df;
+  --wf-axis:#8995a6;
+  --wf-line:#337cda;
+  --wf-teal:#209e8c;
+  --wf-lilac:#8471ca;
+  --wf-gold:#d87937;
+  --wf-track:#dce1e9;
+}
+:root[data-theme=dark] .wnh.figPanels {
+  --wf-surface:#24262a;
+  --wf-outline:#505258;
+  --wf-axis:#8d959f;
+  --wf-line:#79b6ff;
+  --wf-teal:#59c9b3;
+  --wf-lilac:#b2a2fb;
+  --wf-gold:#f3b46f;
+  --wf-track:#4e545c;
+}
+.wnh.figPanels .wnp {
+  width:calc(100% - 32px);
+  margin-bottom:10px;
+  padding:0;
+  background:none;
+  box-shadow:none;
+}
+.wnh.figPanels .wnp>i {
+  display:none;
+}
+.wnh.figPanels #mWnG,.wnFig {
+  display:block;
+  width:100%;
+}
+.wnFig {
+  font:600 10.5px "UI Sans","UI SC",sans-serif;
+  font-variant-numeric:tabular-nums;
+  fill:var(--fg);
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+.wnFig .wfX {
+  --wf-x:12px;
+}
+.wnFig .wfY {
+  --wf-y:12px;
+}
+.wnFig .wfGrip {
+  --wf-x:6px;
+  --wf-y:12px;
+}
+.wnFig .wfKnob {
+  --wf-x:40px;
+}
+.wnFig .wfFill {
+  transform-origin:248px 0;
+}
+@media (prefers-reduced-motion:no-preference) {
+  #mWn[open] .wnFig :is(.wfX,.wfY,.wfGrip,.wfKnob) {
+    animation:wfPlace 6s linear infinite;
+  }
+  #mWn[open] .wnFig .wfFill {
+    animation:wfFill 6s linear infinite;
+  }
+  #mWn[open] .wnFig .wfDigits {
+    animation:wfRead 6s steps(1,end) infinite;
+  }
+}
+@media (prefers-reduced-motion:reduce) {
+  #mWn[open] .wnFig :is(.wfX,.wfY,.wfGrip,.wfKnob,.wfFill,.wfDigits) {
+    animation:none;
+  }
+}
+@keyframes wfPlace {
+  0%,16%,92%,100% { transform:translate(0,0); }
+  40%,68% { transform:translate(var(--wf-x,0px),var(--wf-y,0px)); }
+}
+@keyframes wfFill {
+  0%,16%,92%,100% { transform:scaleX(1); }
+  40%,68% { transform:scaleX(3); }
+}
+/* A 24% sweep crosses four half-step boundaries in each direction. */
+@keyframes wfRead {
+  0%,89%,100% { transform:translateY(0); }
+  19%,83% { transform:translateY(-16px); }
+  25%,77% { transform:translateY(-32px); }
+  31%,71% { transform:translateY(-48px); }
+  37% { transform:translateY(-64px); }
+}
 /* Trace the arrow on the whiteboard, then place the complete sketch as one group in a plot. */
 .wnh.whiteboard {
   height:190px;
@@ -20783,7 +20874,7 @@ select.sel-open {
   <!-- ══ 55 Menus ══ -->
   <div id="mBar">
     <div id="mMenuBar">
-      <span id="mBrand" title="svguest v1.35.3">
+      <span id="mBrand" title="svguest v1.36.0">
         <svg viewBox="11 21 863 195" role="img" aria-label="svguest">
           <g fill="none" stroke="currentColor">
             <path d="M29 85.86L113 36.14M127 36.14L211 85.86" stroke-width="12"/>
@@ -26102,6 +26193,96 @@ select.sel-open {
       </g>
     </svg>
   </template>
+  <template id="mFigHero">
+    <svg class="wnFig" viewBox="0 0 388 136" aria-hidden="true">
+      <defs>
+        <g id="sgWfPlot">
+          <rect width="88" height="43" rx="3" fill="var(--wf-surface)" stroke="var(--wf-outline)"/>
+          <path d="M18 7v29h63" stroke="var(--wf-axis)" stroke-width=".8" fill="none"/>
+          <path d="M19 16h61M19 26h61" stroke="var(--wf-outline)" stroke-dasharray="2 3" opacity=".65"/>
+        </g>
+        <clipPath id="sgWfClip"><rect x="-6" y="-8" width="12" height="16"/></clipPath>
+        <g id="sgWfDial">
+          <path d="M248 0h71" stroke="var(--wf-track)" stroke-width="3"/>
+          <rect x="329" y="-10" width="46" height="20" rx="3" fill="var(--side)" stroke="var(--wf-outline)"/>
+          <text x="348" y="3.5" fill="var(--h4)" font-weight="400">mm</text>
+        </g>
+        <g id="sgWfCount" text-anchor="middle">
+          <text y="3.5">2</text><text y="19.5">3</text><text y="35.5">4</text>
+          <text y="51.5">5</text><text y="67.5">6</text>
+        </g>
+      </defs>
+      <g transform="translate(6 5)">
+        <g>
+          <use href="#sgWfPlot"/>
+          <text x="5" y="14">A</text>
+          <path d="m23 29 13-10 13 4 13-12 14-3" fill="none" stroke="var(--wf-teal)" stroke-width="2"/>
+          <g fill="var(--wf-teal)">
+            <circle cx="23" cy="29" r="2.3"/><circle cx="36" cy="19" r="2.3"/><circle cx="49" cy="23" r="2.3"/>
+            <circle cx="62" cy="11" r="2.3"/><circle cx="76" cy="8" r="2.3"/>
+          </g>
+        </g>
+        <g class="wfX">
+          <g transform="translate(94 0)">
+            <use href="#sgWfPlot"/>
+            <text x="5" y="14">B</text>
+            <path d="M24 35V23h9v12M38 35V12h9v23M52 35V18h9v17M66 35V8h9v27" fill="var(--wf-lilac)"/>
+          </g>
+        </g>
+        <g class="wfY">
+          <g transform="translate(0 49)">
+            <use href="#sgWfPlot"/>
+            <text x="5" y="14">C</text>
+            <path d="M23 31 76 10" stroke="var(--wf-gold)" opacity=".6"/>
+            <g fill="var(--wf-gold)">
+              <circle cx="25" cy="29" r="2.2"/><circle cx="32" cy="31" r="2"/><circle cx="34" cy="24" r="2.1"/>
+              <circle cx="43" cy="20" r="2"/><circle cx="49" cy="24" r="2.2"/><circle cx="53" cy="16" r="2"/>
+              <circle cx="61" cy="19" r="2"/><circle cx="69" cy="14" r="2.1"/><circle cx="75" cy="8" r="2.3"/>
+            </g>
+          </g>
+        </g>
+        <g class="wfX wfY">
+          <g transform="translate(94 49)">
+            <use href="#sgWfPlot"/>
+            <text x="5" y="14">D</text>
+            <g stroke="var(--wf-line)" stroke-width="1.3" fill="var(--wf-surface)">
+              <path d="M26 24h30M39 15h28M45 30h32"/>
+              <circle cx="41" cy="24" r="3"/><circle cx="53" cy="15" r="3"/><circle cx="61" cy="30" r="3"/>
+            </g>
+          </g>
+        </g>
+        <g class="wfGrip">
+          <path d="M91 93v9" stroke="var(--wf-line)"/>
+          <circle cx="91" cy="106" r="9" fill="#2667bb" stroke="#93c1ff"/>
+          <path d="M85 106h12m-9-3-3 3 3 3m6-6 3 3-3 3" fill="none" stroke="white" stroke-width="1.35"/>
+          <path d="m96 108 4 11 2-4 5-1z" fill="#fff" stroke="#172430" stroke-width="1.2"/>
+        </g>
+      </g>
+      <rect x="217" y="5" width="167" height="104" rx="6" fill="var(--wf-surface)" stroke="var(--wf-outline)"/>
+      <g fill="var(--wf-line)">
+        <path d="M229 16h6v6h-6zM237 16h5v3h-5zM237 21h5v5h-5zM229 24h6v2h-6z"/>
+      </g>
+      <text x="248" y="25" font-size="12">FigKit</text>
+      <text x="342" y="25" fill="var(--h4)">2 × 2</text>
+      <path d="M218 36h165" stroke="var(--wf-outline)"/>
+      <g stroke="var(--h4)" stroke-width="1.3" fill="none">
+        <path d="M227 49v12m12-12v12m-9-6h6m-4-2-2 2 2 2m2-4 2 2-2 2"/>
+        <path d="M227 82h12m-12 12h12m-6-9v6m-2-4 2-2 2 2m-4 2 2 2 2-2"/>
+      </g>
+      <use href="#sgWfDial" y="55"/><use href="#sgWfDial" y="88"/>
+      <path class="wfFill" d="M248 55h20m-20 33h20" stroke="var(--wf-line)" stroke-width="3"/>
+      <path class="wfKnob" d="M268 50v10m0 23v10" stroke="var(--fg)" stroke-width="6"/>
+      <g transform="translate(340 55)" clip-path="url(#sgWfClip)">
+        <g class="wfDigits"><use href="#sgWfCount"/></g>
+      </g>
+      <g transform="translate(340 88)" clip-path="url(#sgWfClip)">
+        <g class="wfDigits"><use href="#sgWfCount"/></g>
+      </g>
+      <g stroke="var(--wf-line)" stroke-width="1.5" fill="none">
+        <path d="M317 70v-2a3 3 0 0 1 6 0v2m-6 3v2a3 3 0 0 0 6 0v-2m-3-5v7"/>
+      </g>
+    </svg>
+  </template>
   <template id="mXdHero">
     <svg class="wnXd" viewBox="0 0 388 128" aria-hidden="true">
       <defs>
@@ -27486,7 +27667,21 @@ const CM=[['cut','Cut','Ctrl+X'],['copy','Copy','Ctrl+C'],['pasteHere','Paste he
 // release check's count of "vX.Y.Z" stays at the head comment and #mBrand). The card shows the newest entry not newer
 // than the app's own version, so an entry can land before its release and lights up when #mBrand is bumped.
 // Keep v, t and x for the Earlier versions list. Only the active entry needs its full animation and rows.
-const WNS=[{v:'1.35',chip:'New · Excalidraw',t:'Draw diagrams in Excalidraw',
+const WNS=[{v:'1.36',chip:'New · FigKit',t:'Arrange panels on the canvas',
+  x:'Preview panel sizes, link the gaps and check the layout before applying it.',
+  figPanels:true,tiles:[],
+  lead:'Select two or more panels and open FigKit. Drag the blue handles to preview the gaps, then click Arrange.',
+  items:[
+    ['M2 2.5h12v11H2zM7 2.5v11M7 8h7','Find a tool',
+      'Switch between Layout, Annotate and Image. Each group remembers your last tool.'],
+    ['M2 3v10m12-10v10M4.5 8h7M7 5.5 4.5 8 7 10.5m2-5 2.5 2.5L9 10.5','Adjust on the canvas',
+      'Drag a handle or click it to type a value. Press Esc during a drag to cancel.'],
+    ['M5.5 6V4a2.5 2.5 0 0 1 5 0v2m-5 4v2a2.5 2.5 0 0 0 5 0v-2M8 5.5v5','Link the gaps',
+      'Click the chain in Grid to keep row and column gaps equal.'],
+    ['M2 2h5v5H2zM9 2h5v5H9zM2 9h5v5H2zM10 12l1.5 1.5L15 10','Check the fit',
+      'Preview the order and overall size. FigKit flags layouts that extend beyond the page.']
+  ]},
+  {v:'1.35',chip:'New · Excalidraw',t:'Draw diagrams in Excalidraw',
   x:'Insert a sketch as an SVG group and reopen the whiteboard from the saved figure.',
   whiteboard:true,tiles:[],
   lead:'Open Excalidraw from the top bar to sketch a diagram. Click Insert to add it to your figure as an SVG group.',
@@ -27993,6 +28188,22 @@ const ZH={
  "Undo: Update Excalidraw diagram":"撤销更新 Excalidraw 图形",
  "Redo: Insert Excalidraw diagram":"重做插入 Excalidraw 图形",
  "Redo: Update Excalidraw diagram":"重做更新 Excalidraw 图形",
+ "New · FigKit":"新功能 · FigKit",
+ "Arrange panels on the canvas":"在画布上调整分图布局",
+ "Preview panel sizes, link the gaps and check the layout before applying it.":"预览分图大小，联动调整间距，确认布局后再排列。",
+ "Select two or more panels and open FigKit. Drag the blue handles to preview the gaps, then click Arrange.":
+   "选中两张或更多分图，打开 FigKit。拖动蓝色箭头预览间距，满意后点击「排列」。",
+ "Find a tool":"工具分组",
+ "Switch between Layout, Annotate and Image. Each group remembers your last tool.":
+   "在「排版」「标注」「图像」之间切换时，每组都会记住上次使用的工具。",
+ "Adjust on the canvas":"画布上直接调",
+ "Drag a handle or click it to type a value. Press Esc during a drag to cancel.":
+   "拖动箭头调整，或点击箭头输入精确数值。拖动时按 Esc 可取消。",
+ "Link the gaps":"间距联动",
+ "Click the chain in Grid to keep row and column gaps equal.":"点击「网格」中的链条图标，让行间距和列间距保持一致。",
+ "Check the fit":"查看排版效果",
+ "Preview the order and overall size. FigKit flags layouts that extend beyond the page.":
+   "预览分图顺序和整体尺寸。如果排版超出页面，面板会提示超出多少。",
  "New · Excalidraw":"新功能 · Excalidraw",
  "Draw diagrams in Excalidraw":"用 Excalidraw 画示意图",
  "Insert a sketch as an SVG group and reopen the whiteboard from the saved figure.":
@@ -107159,6 +107370,11 @@ const wnN=v=>{
 const WN=WNS.find(w=>wnN(w.v)<=wnN(WNV))||WNS[WNS.length-1]; // the card's entry
 // the card, built once at load from WN, before the language pass (64) translates it
 $('mWnC').textContent=WN.chip;
+if(WN.figPanels){
+  const hero=$('mWnG');
+  hero.closest('.wnh').classList.add('figPanels');
+  hero.replaceChildren($('mFigHero').content.cloneNode(true));
+}
 if(WN.whiteboard){
   const hero=$('mWnG');
   hero.closest('.wnh').classList.add('whiteboard');

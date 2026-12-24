@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- svguest v1.35.1 © 2026 Jieqiang He, GPL-3.0-or-later -->
+<!-- svguest v1.35.2 © 2026 Jieqiang He, GPL-3.0-or-later -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -8562,6 +8562,7 @@ kbd {
   display:flex;
   flex-direction:column;
   align-items:center;
+  container:dock / size;
   gap:4px;
   min-height:0;
   padding:6px 2px;
@@ -8654,16 +8655,19 @@ kbd {
   background-image:linear-gradient(var(--btnh),var(--btnh));
   color:var(--fg);
 }
-@media (max-width:960px) and (max-height:800px) {
+@media (max-height:780px), (max-width:960px) {
   #mDk {
     gap:2px;
     padding-block:3px;
   }
+}
+/* The top bar can wrap, leaving less room for the nine dock buttons. */
+@container dock (max-height:712px) {
   #mDk button {
     padding:2px 0;
   }
 }
-@media (max-height:720px) {
+@container dock (max-height:630px) {
   #mDk .dkt {
     flex-shrink:1;
     min-height:17px;
@@ -20122,7 +20126,7 @@ select.sel-open {
   <!-- ══ 55 Menus ══ -->
   <div id="mBar">
     <div id="mMenuBar">
-      <span id="mBrand" title="svguest v1.35.1">
+      <span id="mBrand" title="svguest v1.35.2">
         <svg viewBox="11 21 863 195" role="img" aria-label="svguest">
           <g fill="none" stroke="currentColor">
             <path d="M29 85.86L113 36.14M127 36.14L211 85.86" stroke-width="12"/>
@@ -20185,8 +20189,6 @@ select.sel-open {
           <button data-a="imp"
             title="Place an SVG, a page of a PDF or .ai, a PNG or a JPG into this canvas (also Ctrl+I)"
             >Import<kbd>Ctrl+Shift+P</kbd></button>
-          <button data-a="ketcher"
-            title="Draw a chemical structure or macromolecule (or edit the selected one)">Draw molecule</button>
           <hr>
           <button data-a="svg"
             title="Save Inkscape-compatible SVG (on a multi-page PDF or .ai, opens Export)"
@@ -23181,6 +23183,8 @@ select.sel-open {
         </svg>
         <span>Ketcher</span>
       </button>
+    </div>
+    <div class="dkt">
       <button id="mXdDk" data-a="excalidraw" title="Draw or edit an Excalidraw diagram">
         <svg viewBox="0 0 16 16"><path d="m3 9.5 7.5-7.6 3.6 3.6L6.5 13l-4.5 1zM9 3.5 12.5 7M3 9.5 6.5 13"/></svg>
         <span>Excalidraw</span>
@@ -102330,7 +102334,8 @@ function kCol(){
     t:b.title||'',ic,off:b.disabled,id:b.dataset.a?'a'+b.dataset.a:'t'+b.dataset.t});
   for(const[a,n]of[['help','Shortcuts and tips'],['feedback','Send feedback'],['about','About svguest'],['figkit',
     'Show or hide FigKit'],['chat','Show or hide SVG Chat'],['code','Show or hide SVG Code'],['lib',
-    'Show or hide the Library'],['svgcase','Show or hide svgcase'],['excalidraw','Draw or edit an Excalidraw diagram'],
+    'Show or hide the Library'],['svgcase','Show or hide svgcase'],['ketcher','Draw molecule'],
+    ['excalidraw','Draw or edit an Excalidraw diagram'],
     ['scCredit','Copy svgcase attribution'],['news',"What's new"],['libAdd','Add the selection to the Library'],
     ['theme','Switch light or dark theme']])ad(drT('General'),qa(a),drT(n),a==='help'?'?':a==='code'?'Ctrl+Shift+X':'');
   {

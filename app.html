@@ -1204,7 +1204,7 @@ body.bkDr,body.bkMv,body.bkSp{user-select:none;-webkit-user-select:none}body.bkD
 #mCdState{text-align:right}
 #mCdEr{overflow:auto;max-height:24%;overflow-wrap:anywhere;cursor:text}
 #mCdRefs{max-height:30%}
-#mCdRefs ul{gap:0;padding:0 6px 4px}
+#mCdRefs ul{gap:0;padding:0 6px 4px;overflow-anchor:none}
 #mCdRefs li{height:28px;box-shadow:inset 0 -2px var(--side)}
 #mCdRefs small{max-width:37%;overflow:hidden;text-overflow:ellipsis}
 #mCdShelf{flex:none;padding:6px 8px;max-height:40%;overflow:auto;border-bottom:1px solid var(--line);background:var(--side);font-size:11px}
@@ -8494,19 +8494,34 @@ const blank=(w,h,p='#ffffff')=>`<svg data-sg-paper="${p}" width="${w}mm" height=
   <defs id="defs1"/>
   <g inkscape:label="Layer 1" inkscape:groupmode="layer" id="layer1"/>
 </svg>`;
+// Inspect actual links, never label text, comments or application metadata.
+const SVG_URL_ATTR=/^(?:fill|stroke|clip-path|marker(?:-start|-mid|-end)?|mask|mask-image|filter|style|cursor|color-profile|shape-inside|shape-subtract|shape-outside|offset-path|background|background-image|from|to|by|values)$/;
+function svgLocalLinks(e,visit){
+  const scan=s=>{
+    if(!/url\(/i.test(s))return;
+    for(const m of s.matchAll(/url\(\s*(['"]?)#([^\s'")]+)\1\s*\)/gi))visit(m[2]);
+  };
+  for(const k of e.getAttributeNames()){
+    if(k==='href'||k.endsWith(':href')&&e.getAttributeNode(k).namespaceURI===NS.xlink){
+      const v=e.getAttribute(k);
+      if(v[0]==='#')visit(v.slice(1));
+    }else if(SVG_URL_ATTR.test(k))scan(e.getAttribute(k));
+  }
+  if(e.localName==='style')scan(e.textContent.replace(/\/\*[\s\S]*?\*\//g,''));
+}
 // relink(nodes,map): rewrites url(#id) and href references in nodes, old id → new
 function relink(ns,map){
   if(!map.size){
     return;
   }
-  const fix=v=>v.replace(/url\(\s*(['"]?)#([^\s'")]+)\1\s*\)/g,(m,q,i)=>map.has(i)?'url(#'+map.get(i)+')':m);
+  const fix=v=>v.replace(/url\(\s*(['"]?)#([^\s'")]+)\1\s*\)/gi,(m,q,i)=>map.has(i)?'url(#'+map.get(i)+')':m);
   for(const n of ns){
     for(const e of [n,...n.getElementsByTagName('*')]){
       for(const a of e.attributes){
         const v=a.value;
-        if(a.localName==='href'&&v[0]==='#'&&map.has(v.slice(1))){
+        if(a.localName==='href'&&(!a.namespaceURI||a.namespaceURI===NS.xlink)&&v[0]==='#'&&map.has(v.slice(1))){
           a.value='#'+map.get(v.slice(1));
-        }else if(v.includes('url(')){
+        }else if(SVG_URL_ATTR.test(a.name)&&/url\(/i.test(v)){
           const linked=fix(v);
           if(linked!==v){
             a.value=linked;
@@ -47009,21 +47024,21 @@ function frag(els){const b=memoize(()=>els.reduce((a,e)=>un(a,bbox(e)),null));if
   d.append(...deps([s]));return{els,b,x:new XMLSerializer().serializeToString(s)}}
 // refs(nodes): the defs they reference (deps: cloned)
 function refs(ns){
-  const seen=new Set(),xs=new XMLSerializer();
-  for(let q=ns;q.length;){
-    // XMLSerializer escapes CSS url("#id") inside attributes.
-    const x=q.map(n=>xs.serializeToString(n)).join('').replaceAll('&quot;','"');
-    q=[];
-    for(const [,i,j] of x.matchAll(/url\(\s*['"]?#([^'")\s]+)|href="#([^"]+)"/g)){
-      const r=byId(i||j);
-      if(r&&!seen.has(r)){
-        seen.add(r);
-        q.push(r);
-      }
-    }
-  }
-  const a=[...seen];
-  return a.filter(r=>{
+  const seen=new Set();
+  const add=id=>{
+    const r=root?.getElementById(id);
+    if(r)seen.add(r);
+  };
+  const scan=n=>{
+    svgLocalLinks(n,add);
+    if(!n.firstElementChild)return;
+    const w=document.createTreeWalker(n,1);
+    for(let e=w.nextNode();e;e=w.nextNode())svgLocalLinks(e,add);
+  };
+  for(const n of ns)scan(n);
+  // Iterating the growing set visits transitive dependencies once, in discovery order.
+  for(const r of seen)scan(r);
+  return [...seen].filter(r=>{
     for(let p=r.parentElement;p;p=p.parentElement)if(seen.has(p))return false;
     return true;
   });
@@ -68012,7 +68027,8 @@ $('mLf').onkeydown=e=>{if(e.key==='Escape'){e.preventDefault();clearTimeout(Ly.f
 // ── A draft belongs to the live document and its exact targets. Only the final,
 // validated operation enters the drawing's MutationObserver and history.
 const XC={mode:'sel',defEl:null,targets:[],rootMode:0,toks:new Map(),base:'',exp:0,wrap:1,dirty:0,rows:[],open:new WeakSet(),doc:null,raf:0,sr:0,
-  drafts:new WeakMap(),page:0,owner:null,rev:0,pane:'',serial:0,selection:[],editor:null,stack:[],job:null,review:null};
+  drafts:new WeakMap(),page:0,owner:null,rev:0,pane:'',serial:0,selection:[],editor:null,stack:[],job:null,review:null,
+  refView:null,refRows:[],refFrame:0,docWindow:null};
 const xcOn=()=>document.body.classList.contains('code');
 const xcEd=$('mCdEd'),XC_PAGE=30,XC_XMLNS='http://www.w3.org/2000/xmlns/';
 const xcName=e=>'<'+e.localName+(e.id?'#'+e.id:'')+'>';
@@ -68221,6 +68237,7 @@ function xcBuild(force){
     xcRemember();
     xcCancelWork();
     XC.stack=[];
+    if(XC.owner&&XC.owner!==root)xcDropEditor();
     if(changed&&XC.pageSel!==sel)XC.page=0;
     XC.pageSel=null;
     if(changed&&!force)XC.defEl=null;
@@ -68229,6 +68246,7 @@ function xcBuild(force){
       XC.rows=[];
       XC.rowIndex=null;
       XC.docSel=null;
+      XC.docWindow=null;
       $('mCdDoc').firstChild.replaceChildren();
     }
     XC.lastRoot=root;
@@ -68342,27 +68360,32 @@ function xcClose(){
   xcRemember();
   xcPane('');
   cancelAnimationFrame(XC.raf);
-  clearTimeout(XC.paintTimer);
+  cancelAnimationFrame(XC.sr);
   XC.rows=[];
   XC.rowIndex=null;
   XC.doc=null;
   XC.docSel=null;
+  XC.docWindow=null;
   XC.defEl=null;
   XC.stack=[];
-  XC.payload=null;
-  XC.refRows=[];
   XC.lastRoot=null;
-  XC.refDef=null;
   XC.pageSel=null;
+  XC.selection=[];
+  $('mCdDoc').firstChild.replaceChildren();
+  xcDropEditor();
+}
+// The hidden selection editor must not pin a previous tab while browsing a tree.
+function xcDropEditor(){
+  cancelAnimationFrame(XC.paintFrame);
+  cancelAnimationFrame(XC.refFrame);
+  XC.refView=null;
+  XC.refRows=[];
   XC.expSel=null;
   XC.tags=[];
   XC.jump=XC.locate=null;
-  $('mCdDoc').firstChild.replaceChildren();
   XC.editor=null;
   XC.owner=null;
-  XC.selection=[];
   XC.targets=[];
-  XC.refSel=null;
   XC.toks=new Map();
   XC.base='';
   XC.dirty=0;
@@ -68558,13 +68581,25 @@ function xcIds(p,nodes,old){
   // Resolve descendant renames only while parent/child correspondence is
   // unambiguous. When structure changes, refuse to strand an existing user.
   const paired=nodes.length===old.length;
+  const clashes=new Map();
+  for(const [requested,assigned] of renamed)clashes.set(assigned,requested);
+  let links;
   for(let i=0;i<old.length;i++){
     const pending=[[old[i],paired?nodes[i]:null]];
     while(pending.length){
       const [t,n]=pending.pop();
       if(t.id&&!used.has(t.id)&&byId(t.id)===t){
-        if(n?.id&&n.localName===t.localName&&!byId(n.id))p.map.set(t.id,n.id);
-        else if(xcUsers(t).length)throw Error(drT('A referenced ID cannot be removed')+' · '+t.id);
+        if(n?.id&&n.localName===t.localName&&!byId(n.id)){
+          // An existing definition renamed to its own dependency must not
+          // silently become a self-reference. Fresh pasted IDs still remap.
+          if(clashes.has(n.id))throw Error(drT('Ambiguous ID')+' · '+clashes.get(n.id));
+          p.map.set(t.id,n.id);
+        }else{
+          if(!links)links=xcLinkIndex().links;
+          for(const e of links.get(t.id)||[]){
+            if(!t.contains(e))throw Error(drT('A referenced ID cannot be removed')+' · '+t.id);
+          }
+        }
       }
       const match=n&&n.localName===t.localName&&t.childElementCount===n.childElementCount;
       let next=match?n.firstElementChild:null;
@@ -68750,17 +68785,6 @@ function xcApply(){
 }
 // ── A direct reference can be forked without editing someone else's stylesheet.
 // CSS users are included in impact counts, but a local fork needs an unambiguous link.
-function xcLinks(e,visit){
-  const scan=s=>{
-    if(!s.includes('url('))return;
-    for(const m of s.matchAll(/url\(\s*['"]?#([^\s'")]+)/g))visit(m[1]);
-  };
-  for(const a of e.attributes){
-    if(a.localName==='href'&&a.value.startsWith('#'))visit(a.value.slice(1));
-    else scan(a.value);
-  }
-  if(e.localName==='style')scan(e.textContent);
-}
 function xcRules(node,visit){
   for(const st of node.getElementsByTagNameNS(NS.svg,'style')){
     const walk=list=>{
@@ -68772,26 +68796,30 @@ function xcRules(node,visit){
     try{walk(st.sheet?.cssRules)}catch(_){}
   }
 }
-// Build the reverse links for this inspection only. Follow chains of gradients,
-// patterns and <use>, stopping at cycles and keeping the document order.
-function xcUsage(t){
+// Build once per inspection or removal plan, even when many IDs disappear.
+function xcLinkIndex(target){
   const links=new Map(),direct=new Set(),via=new Set();
   const add=(e,id,css=false)=>{
     if(!links.has(id))links.set(id,new Set());
     links.get(id).add(e);
-    if(id===t.id&&!css)direct.add(e);
-    else if(id===t.id)via.add(e);
+    if(id===target&&!css)direct.add(e);
+    else if(id===target)via.add(e);
   };
   const w=document.createTreeWalker(root,1);
   for(let e=root;e;e=w.nextNode()){
-    if(e.localName!=='style')xcLinks(e,id=>add(e,id));
+    if(e.localName!=='style')svgLocalLinks(e,id=>add(e,id));
   }
   xcRules(root,r=>{
-    const ids=Array.from(r.style.cssText.matchAll(/url\(\s*["']?#([^"')\s]+)/g),m=>m[1]);
+    const ids=Array.from(r.style.cssText.matchAll(/url\(\s*["']?#([^"')\s]+)/gi),m=>m[1]);
     if(!ids.length)return;
     if(root.matches(r.selectorText))for(const id of ids)add(root,id,true);
     for(const e of root.querySelectorAll(r.selectorText))for(const id of ids)add(e,id,true);
   });
+  return {links,direct,via};
+}
+// Follow chains of gradients, patterns and <use>, stopping at cycles.
+function xcUsage(t){
+  const {links,direct,via}=xcLinkIndex(t.id);
   const users=new Set(),seen=new Set([t.id]);
   for(const id of seen)for(const e of links.get(id)||[]){
     if(e===t||t.contains(e))continue;
@@ -68828,28 +68856,34 @@ function xcHover(e){
 function xcRefsUI(){
   const box=$('mCdRefs'),sum=$('mCdRefS'),ul=$('mCdRefL'),def=XC.defEl;
   const scope=def?[def]:XC.targets;
-  XC.refRows=[];
-  $('mCdShared').hidden=true;
-  if(def?.id&&def.closest('defs')){
-    const info=xcUsage(def),users=info.users;
-    XC.refRows=users.map(x=>({x,user:true}));
-    $('mCdShared').hidden=false;
-    $('mCdUsers').textContent=xcT('{n} users',users.length);
-    $('mCdPolicy').options[1].disabled=!xcLocalOK(def,info);
-    if($('mCdPolicy').options[1].disabled)$('mCdPolicy').value='all';
-  }
-  if(scope.length&&drDefer(scope)){
-    if(XC.refSel!==sel||XC.refDv!==dv||def!==XC.refDef)box.open=false;
-    XC.refSel=sel;
-    XC.refDv=dv;
-    XC.refDef=def;
-    if(!box.open){
-      box.hidden=false;
-      sum.textContent=drT('Referenced defs & styles');
-      ul.replaceChildren();
-      return;
+  // Keep only the current page. A different revision, tab or target invalidates
+  // both the links and their DOM rows, including selection-dependent fork policy.
+  let v=XC.refView;
+  if(!v||v.owner!==root||v.dv!==dv||v.rev!==docRev||v.lang!==LNG||v.def!==def||
+     !same(v.scope,scope)||def&&!same(v.sel,sel)||pend.length){
+    cancelAnimationFrame(XC.refFrame);
+    XC.refFrame=0;
+    v=XC.refView={owner:root,dv,rev:docRev,lang:LNG,def,scope:scope.slice(),sel:def?sel.slice():null,top:0,start:0,end:0};
+    XC.refRows=[];
+    $('mCdShared').hidden=true;
+    if(def?.id&&def.closest('defs')){
+      const info=xcUsage(def),users=info.users;
+      XC.refRows=users.map(x=>({x,user:true}));
+      $('mCdShared').hidden=false;
+      $('mCdUsers').textContent=xcT('{n} users',users.length);
+      $('mCdPolicy').options[1].disabled=!xcLocalOK(def,info);
+      if($('mCdPolicy').options[1].disabled)$('mCdPolicy').value='all';
     }
-  }else XC.refSel=null;
+    if(scope.length&&drDefer(scope)){
+      v.deferred=true;
+      box.open=false;
+      box.hidden=false;
+      sum.textContent=drT(def?'Users & dependencies':'Referenced defs & styles');
+      ul.style.paddingTop=ul.style.paddingBottom='';
+      ul.replaceChildren();
+    }
+  }
+  if(v.ready||v.deferred&&!box.open)return;
   const refsSet=new Set(scope.length?refs(scope):root.querySelectorAll('defs > *'));
   const st=[...root.getElementsByTagNameNS(NS.svg,'style')];
   let sampled=false;
@@ -68867,7 +68901,7 @@ function xcRefsUI(){
       if(!probe.some(e=>e.matches(r.selectorText)))return;
       if(XC.refRows.length<16)XC.refRows.push({rule:r.cssText});
       else sampled=true;
-      for(const m of r.cssText.matchAll(/url\(\s*["']?#([^"')\s]+)/g)){
+      for(const m of r.cssText.matchAll(/url\(\s*["']?#([^"')\s]+)/gi)){
         const x=root.getElementById(m[1]);
         if(x)refsSet.add(x);
       }
@@ -68877,15 +68911,24 @@ function xcRefsUI(){
   box.hidden=!XC.refRows.length;
   const caption=def?drT('Users & dependencies'):drT('Referenced defs & styles');
   sum.textContent=caption+' ('+XC.refRows.length+')'+(sampled?' · '+drT('Sampled CSS'):'');
+  v.ready=true;
   box.scrollTop=0;
-  xcRefDraw();
+  xcRefDraw(true);
 }
-function xcRefDraw(){
+function xcRefDraw(initial=false){
+  const v=XC.refView;
+  if(!v?.ready||v.owner!==root||v.dv!==dv||!xcOn()||XC.mode!=='sel')return;
   const ul=$('mCdRefL'),box=$('mCdRefs'),data=XC.refRows||[],n=data.length;
-  const start=n>60?max(0,Math.floor(box.scrollTop/28)-4):0;
-  const end=n>60?min(n,start+Math.ceil((box.clientHeight||320)/28)+10):n;
-  const rows=[];
+  if(!initial&&!box.open)return;
+  const start=n>60?max(0,Math.floor(v.top/28)-4):0;
+  v.height=box.clientHeight;
+  const end=n>60?min(n,start+Math.ceil((v.height||320)/28)+10):n;
+  if(!initial&&start===v.start&&end===v.end)return;
+  // Preserve overlapping rows, including focus and pointer targets, while scrolling.
+  const overlap=start<v.end&&end>v.start;
+  const head=[],tail=[];
   for(let i=start;i<end;i++){
+    if(overlap&&i>=v.start&&i<v.end)continue;
     const {x,user,rule}=data[i],li=el('li');
     const label=rule||xcName(x),cd=el('code',0,label);
     cd.title=label;
@@ -68906,21 +68949,45 @@ function xcRefDraw(){
       li.onmouseenter=()=>xcHover(x);
       li.onmouseleave=drHovOff;
     }
-    rows.push(li);
+    if(i<v.start)head.push(li);
+    else tail.push(li);
   }
   ul.style.paddingTop=start*28+'px';
   ul.style.paddingBottom=(n-end)*28+4+'px';
-  ul.replaceChildren(...rows);
+  if(overlap){
+    for(let i=v.start;i<start;i++)ul.firstChild.remove();
+    for(let i=v.end;i>end;i--)ul.lastChild.remove();
+    if(head.length)ul.prepend(...head);
+    if(tail.length)ul.append(...tail);
+  }else ul.replaceChildren(...head,...tail);
+  v.start=start;
+  v.end=end;
 }
 $('mCdRefs').ontoggle=()=>{
-  if($('mCdRefs').open&&XC.refSel===sel&&xcOn())xcRefsUI();
-};
-$('mCdRefs').onscroll=()=>{
-  if(XC.refRows?.length>60){
-    cancelAnimationFrame(XC.refFrame);
-    XC.refFrame=requestAnimationFrame(xcRefDraw);
+  const box=$('mCdRefs'),v=XC.refView;
+  if(!v||!xcOn()||XC.mode!=='sel'||v.owner!==root||v.dv!==dv)return;
+  v.closed=!box.open;
+  if(v.closed)return;
+  if(!v.ready)xcRefsUI();
+  else{
+    box.scrollTop=v.top;
+    xcRefSchedule();
   }
 };
+function xcRefSchedule(){
+  const box=$('mCdRefs'),v=XC.refView;
+  if(!v?.ready||!box.open||v.closed||XC.mode!=='sel')return;
+  v.top=box.scrollTop;
+  if(XC.refFrame||XC.refRows.length<=60)return;
+  if(max(0,Math.floor(v.top/28)-4)===v.start&&box.clientHeight===v.height)return;
+  XC.refFrame=requestAnimationFrame(()=>{
+    XC.refFrame=0;
+    if(v!==XC.refView||!box.open||v.closed||XC.mode!=='sel')return;
+    xcRefDraw();
+  });
+}
+$('mCdRefs').onscroll=xcRefSchedule;
+new ResizeObserver(xcRefSchedule).observe($('mCdRefs'));
 function xcLocate(e,edit=false){
   if(!e||!root.contains(e))return;
   drHovOff();
@@ -69022,6 +69089,15 @@ function xcDocDraw(){
   const D=$('mCdDoc'),B=D.firstChild,n=XC.rows.length;
   const a=max(0,Math.floor(D.scrollTop/19)-4),b=min(n,a+Math.ceil((D.clientHeight||320)/19)+10);
   const S=XC.docSel||(XC.docSel=new Set(sel));
+  const prev=XC.docWindow;
+  if(prev&&prev.index===XC.rowIndex&&prev.start===a&&prev.end===b){
+    if(prev.selected!==S){
+      for(const row of B.children)row.classList.toggle('on',S.has(XC.rows[row.dataset.i][0]));
+      prev.selected=S;
+    }
+    return;
+  }
+  XC.docWindow={index:XC.rowIndex,start:a,end:b,selected:S};
   B.replaceChildren();
   for(let i=a;i<b;i++){
     const[e,d,hasK]=XC.rows[i];
@@ -69397,6 +69473,10 @@ function xcMatch(data,signal){
 function xcSearchable(a){
   return !a.namespaceURI&&!/^(?:id|style|href|d|points|xmlns|viewBox|on.*|data-.*)$/i.test(a.name)&&!a.value.includes('url(');
 }
+function xcFindCurrent(d){
+  return d.owner===root&&d.rev===docRev&&same(d.selection,sel)&&
+    (d.scope!=='draft'||d.editor===XC.editor&&d.text===xcEd.value);
+}
 async function xcFind(){
   xcSearchReset();
   const q=$('mCdQ').value,method=$('mCdHow').value,scope=$('mCdScope').value,css=method==='css';
@@ -69404,7 +69484,8 @@ async function xcFind(){
   if(!q&&!(css&&scope==='sel'))return;
   if(XC.mode==='doc'&&scope==='draft')return;
   const c=new AbortController(),signal=c.signal;
-  const data={scope,q,method,sub,nodes:[],parts:[],items:[],at:0,owner:root,rev:docRev,text:xcEd.value};
+  const data={scope,q,method,sub,nodes:[],parts:[],items:[],at:0,owner:root,rev:docRev,
+    selection:sel.slice(),editor:XC.editor,text:scope==='draft'?xcEd.value:''};
   XC.job=c;
   $('mCdGo').hidden=true;
   $('mCdStop').hidden=false;
@@ -69465,7 +69546,7 @@ async function xcFind(){
         data.ranges=ranges;
       }
     }
-    if(signal.aborted||root!==data.owner||data.rev!==docRev)return;
+    if(signal.aborted||!xcFindCurrent(data))return;
     XC.found=data;
     xcShowHits(0);
   }catch(e){
@@ -69511,11 +69592,12 @@ function xcShowHits(delta){
 }
 async function xcBatch(){
   let d=XC.found;
-  if(d&&d.method!=='css'&&d.sub!==$('mCdSub').value){
+  if(!d||!xcFindCurrent(d))return xcSearchReset();
+  if(d.method!=='css'&&d.sub!==$('mCdSub').value){
     await xcFind();
     d=XC.found;
   }
-  if(!d||d.rev!==docRev||d.owner!==root)return;
+  if(!d||!xcFindCurrent(d))return;
   try{
     if(d.scope==='draft'){
       let value=d.text;
@@ -69571,7 +69653,8 @@ function xcPictures(p){
   }
   const d=document.implementation.createDocument(NS.svg,'svg'),shadow=d.importNode(root,true);
   d.replaceChild(shadow,d.documentElement);
-  const pairs=new Map([[root,shadow]]),a=document.createTreeWalker(root,5),b=d.createTreeWalker(shadow,5);
+  const mask=NodeFilter.SHOW_ELEMENT|NodeFilter.SHOW_TEXT|NodeFilter.SHOW_CDATA_SECTION;
+  const pairs=new Map([[root,shadow]]),a=document.createTreeWalker(root,mask),b=d.createTreeWalker(shadow,mask);
   while(a.nextNode())pairs.set(a.currentNode,b.nextNode());
   let area=null;
   if(!p.batch&&!XC.rootMode&&!XC.defEl&&XC.targets.length<12){

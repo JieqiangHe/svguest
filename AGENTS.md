@@ -69,14 +69,14 @@ const previous=audit(require("child_process").execFileSync("git",["show","HEAD:a
  {encoding:"utf8",maxBuffer:32*1024*1024})).metrics;
 console.log("AUDIT",JSON.stringify(metrics));
 const worse=Object.keys(metrics).filter(k=>metrics[k]>previous[k]);
-if(metrics.headStyles>3||drift.length>9||worse.length){
+if(metrics.headStyles>2||drift.length||worse.length){
  console.error("FAIL: style count, TOC drift or increased debt",drift,worse);
  process.exit(1);
 }
 '
 ```
 
-Compare the working file with HEAD before staging a commit. The initial limits of 3 sheets and 9 mismatches expire in Phase 1.
+Compare the working file with HEAD before staging a commit. Allow at most two head stylesheets and zero mismatches.
 The audit reports the historical line-based counts for comparability. It approximates function spans and feature tests.
 For structural work also parse both scripts in a temporary scratchpad. Check nested functions and callbacks, module
 boundaries, top-level initialization order and actual host probes. Verify exports independently in Chromium.

@@ -6,6 +6,28 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>svguest</title>
 <script>
+// The credentialless file reader stops here, before the editor can open a drawing or its storage.
+if(location.protocol==='file:'&&parent!==window&&/^#sg-xd-local=[a-f0-9]{32}$/.test(location.hash)){
+  window.stop();
+  const nonce=location.hash.split('=')[1];
+  const reply=payload=>parent.postMessage({type:'svguest:excalidraw:local',nonce,payload},'*');
+  let isolated=false;
+  try{void parent.document}
+  catch(error){isolated=error.name==='SecurityError'}
+  if(window.credentialless===true&&isolated){
+    const policy=document.createElement('meta');
+    policy.httpEquiv='Content-Security-Policy';
+    policy.content="default-src 'none'; script-src file:; base-uri 'none'; form-action 'none'";
+    document.head.appendChild(policy);
+    const reader=document.createElement('script');
+    reader.src='./svguest_excalidraw.plugin.js';
+    reader.onload=()=>reply(window.__SVGUEST_EXCALIDRAW_PLUGIN__);
+    reader.onerror=()=>reply(null);
+    document.head.appendChild(reader);
+  }else reply(null);
+}
+</script>
+<script>
 document.documentElement.className='ld';
 {
   let d=false;
@@ -3978,7 +4000,7 @@ const order=a=>{const u=[...new Set(a)];if(u.length<64||!root)return u.sort((x,y
 // ══ 01a Data ════
 // The host pins a tested offline bundle. Never run a downloaded script in the figure's window.
 const XD_APP={
-  base:'https://jieqianghe.github.io/svguest_excalidraw/',
+  sites:['https://excalidraw.svguest.online/','https://jieqianghe.github.io/svguest_excalidraw/'],
   file:'svguest_excalidraw.plugin.js',version:'0.1.0',
   download:'https://github.com/JieqiangHe/svguest_excalidraw/releases/download/v0.1.0/svguest_excalidraw.plugin.js',
   gzBytes:14646525,gzSha256:'d1233c8ab4c5cd68e436f76d1a4ad9f624514cba6f17f83f6db291187e1dfdce',
@@ -4546,6 +4568,7 @@ const ZH={
  "Cannot change offline storage. Check browser permissions and free space.":"无法写入本地存储，请检查浏览器权限和可用空间。",
  "Offline whiteboard removed.":"已移除离线白板。",
  "Offline whiteboard installed.":"离线白板已安装。",
+ "Keep the plugin beside app.html or import it here once.":"将插件和 app.html 放在同一文件夹，或在这里导入一次。",
  "Loading whiteboard":"正在打开白板",
  "Cannot open the offline whiteboard. Reinstall or remove the plugin.":"无法打开离线白板。请重新安装或移除插件。",
  "Could not load Excalidraw. Retry or import the offline plugin.":"无法打开 Excalidraw。请重试或导入离线插件。",
@@ -42938,6 +42961,10 @@ ketBarSync();
 setTimeout(()=>{ketPkgPeek()},900);
 // ══ 29d Excalidraw ════
 // One isolated editor per visit. Persist the source scene in the SVG, never a link to browser storage.
+// A session owns its abort controller, pending handshake, frame and export request.
+/** @typedef {{target:SVGGElement|null,doc:SVGSVGElement,controller:AbortController,
+ * fr?:HTMLIFrameElement,blob?:string,nonce?:string,origin?:string,onReady?:Function,
+ * ready?:boolean,connected?:boolean,sibling?:Uint8Array,broken?:boolean}} WhiteboardSession */
 let xd=null,xdMgr=null;
 function xdTarget(){
   const e=sel.length===1?sel[0]:null;
@@ -43070,25 +43097,182 @@ async function xdStore(mode='get',value){
     });
   }finally{db.close()}
 }
-async function xdPackage(file,signal){
-  if(!file){
-    const res=await fetch(XD_APP.base+XD_APP.file,{credentials:'omit',referrerPolicy:'no-referrer',signal});
-    if(!res.ok||Number(res.headers.get('content-length'))>XD_APP.limit)throw Error();
-    file=await res.blob();
+// ── Check the release against the host's trusted hashes before mounting it or saving it for reuse.
+const XdPackages=(()=>{
+  function decode(payload){
+    if(payload?.version!==XD_APP.version||typeof payload.gzipBase64!=='string')throw Error();
+    if(payload.gzipBase64.length!==4*Math.ceil(XD_APP.gzBytes/3))throw Error();
+    return ketB64(payload.gzipBase64);
   }
-  if(file.size>XD_APP.limit)throw Error();
-  const text=await file.text();
-  const mark='globalThis.__SVGUEST_EXCALIDRAW_PLUGIN__ = ';
-  const at=text.indexOf(mark);
-  if(at<0)throw Error();
-  const data=JSON.parse(text.slice(at+mark.length).trim().replace(/;$/,''));
-  if(data.version!==XD_APP.version||typeof data.gzipBase64!=='string')throw Error();
-  return ketB64(data.gzipBase64);
-}
-async function xdUnpack(bytes){
-  if(!globalThis.crypto?.subtle)throw Error();
-  return (await ketCheck(bytes,XD_APP)).html;
-}
+  async function read(file){
+    if(file.size>XD_APP.limit)throw Error();
+    const text=await file.text();
+    const mark='globalThis.__SVGUEST_EXCALIDRAW_PLUGIN__ = ';
+    const at=text.indexOf(mark);
+    if(at<0)throw Error();
+    return decode(JSON.parse(text.slice(at+mark.length).trim().replace(/;$/,'')));
+  }
+  async function unpack(bytes){
+    if(!globalThis.crypto?.subtle)throw Error();
+    return (await ketCheck(bytes,XD_APP)).html;
+  }
+  // file: restricts ordinary fetch and integrity checks. Never run the sibling script in the editor.
+  function sibling(signal){
+    const frame=document.createElement('iframe');
+    if(!('credentialless' in frame)||signal.aborted)return Promise.resolve(null);
+    const nonce=ketNonce();
+    return new Promise(resolve=>{
+      function done(payload){
+        clearTimeout(timer);
+        removeEventListener('message',receive);
+        signal.removeEventListener('abort',cancel);
+        frame.remove();
+        resolve(payload);
+      }
+      function cancel(){done(null)}
+      function receive(event){
+        if(event.source!==frame.contentWindow||event.origin!=='null')return;
+        const data=event.data;
+        if(data?.type===XD_APP.prefix+'local'&&data.nonce===nonce)done(data.payload);
+      }
+      const timer=setTimeout(cancel,4000);
+      addEventListener('message',receive);
+      signal.addEventListener('abort',cancel,{once:true});
+      frame.hidden=true;
+      frame.credentialless=true;
+      frame.setAttribute('sandbox','allow-scripts allow-same-origin');
+      frame.src=location.href.split('#')[0]+'#sg-xd-local='+nonce;
+      frame.onerror=cancel;
+      document.body.appendChild(frame);
+    });
+  }
+  async function fetchFile(url,signal,manifest=false){
+    const controller=new AbortController();
+    const cancel=()=>controller.abort();
+    const timer=setTimeout(cancel,manifest?4000:24000);
+    signal.addEventListener('abort',cancel,{once:true});
+    try{
+      if(signal.aborted)throw Error();
+      const res=await fetch(url,{
+        credentials:'omit',referrerPolicy:'no-referrer',redirect:'error',cache:'no-store',signal:controller.signal
+      });
+      const limit=manifest?16384:XD_APP.limit;
+      if(!res.ok||Number(res.headers.get('content-length'))>limit)throw Error();
+      const blob=await res.blob();
+      if(blob.size>limit)throw Error();
+      return blob;
+    }finally{
+      clearTimeout(timer);
+      signal.removeEventListener('abort',cancel);
+    }
+  }
+  async function probe(base,signal){
+    const blob=await fetchFile(base+'manifest.json',signal,true);
+    const data=JSON.parse(await blob.text());
+    if(data?.file!==XD_APP.file||!data.version||!data.pluginSha256)throw Error();
+    return data;
+  }
+  async function download(base,meta,signal){
+    if(meta.version!==XD_APP.version||meta.gzSha256!==XD_APP.gzSha256)throw Error();
+    const bytes=await read(await fetchFile(base+XD_APP.file,signal));
+    const html=await unpack(bytes);
+    return {bytes,html};
+  }
+  async function install(file,signal){
+    if(file||xd?.sibling){
+      const bytes=file?await read(file):xd.sibling;
+      await unpack(bytes);
+      return bytes;
+    }
+    for(const base of XD_APP.sites){
+      if(signal.aborted||navigator.onLine===false)break;
+      try{
+        const meta=await probe(base,signal);
+        return (await download(base,meta,signal)).bytes;
+      }catch(error){
+        if(signal.aborted)throw error;
+        // A stale or broken mirror must not prevent installation from the next one.
+      }
+    }
+    throw Error();
+  }
+  return Object.freeze({decode,unpack,sibling,probe,download,install});
+})();
+// Prefer local copies. Each attempt owns its frame, nonce, handshake timeout and blob URL.
+const XdSources=(()=>{
+  const {decode,unpack,sibling,probe,download}=XdPackages;
+  function detach(s){
+    s.fr?.remove();
+    if(s.blob)URL.revokeObjectURL(s.blob);
+    s.fr=null;
+    s.blob=null;
+  }
+  function mount(s,base,html){
+    if(s!==xd||s.controller.signal.aborted)return false;
+    const fr=s.fr=document.createElement('iframe');
+    s.nonce=ketNonce();
+    s.origin=html?'null':new URL(base).origin;
+    if(html)s.blob=URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'}));
+    fr.id='mXdFr';
+    fr.title='Excalidraw';
+    fr.referrerPolicy='no-referrer';
+    fr.allow='focus-without-user-activation *';
+    fr.setAttribute('sandbox',html?'allow-scripts':'allow-scripts allow-same-origin');
+    s.lang=ketLang();
+    s.theme=ketTheme();
+    fr.src=(s.blob||base)+'#'+new URLSearchParams({nonce:s.nonce,lang:s.lang,theme:s.theme});
+    return new Promise(resolve=>{
+      function finish(ok){
+        clearTimeout(timer);
+        s.controller.signal.removeEventListener('abort',cancel);
+        s.onReady=null;
+        fr.onerror=null;
+        if(!ok)detach(s);
+        resolve(ok);
+      }
+      function cancel(){finish(false)}
+      const timer=setTimeout(cancel,base===XD_APP.sites[0]?12000:30000);
+      s.controller.signal.addEventListener('abort',cancel,{once:true});
+      fr.onerror=cancel;
+      s.onReady=()=>finish(true);
+      $('mXdBody').appendChild(fr);
+    });
+  }
+  async function open(s){
+    const signal=s.controller.signal;
+    const saved=await xdStore().catch(()=>null);
+    if(saved&&!signal.aborted){
+      try{
+        if(await mount(s,null,await unpack(saved)))return;
+      }catch(_){ /* An unreadable stored copy can be removed in Offline. */ }
+      s.broken=true;
+    }
+    if(location.protocol==='file:'&&!signal.aborted){
+      const payload=await sibling(signal);
+      if(payload&&!signal.aborted){
+        try{
+          const bytes=decode(payload);
+          const html=await unpack(bytes);
+          s.sibling=bytes;
+          if(await mount(s,null,html))return;
+        }catch(_){ /* An outdated adjacent file must never replace a verified package. */ }
+      }
+    }
+    for(const base of XD_APP.sites){
+      if(signal.aborted||navigator.onLine===false)break;
+      try{
+        const meta=await probe(base,signal);
+        const same=new URL(base).origin===location.origin;
+        const html=same?(await download(base,meta,signal)).html:null;
+        if(await mount(s,base,html))return;
+      }catch(_){ /* DNS, CORS and package errors fall through to the next mirror. */ }
+    }
+    const offline='Cannot open the offline whiteboard. Reinstall or remove the plugin.';
+    const web='Could not load Excalidraw. Retry or import the offline plugin.';
+    if(!signal.aborted)xdFail(s,s.broken?offline:web);
+  }
+  return Object.freeze({open,detach});
+})();
 function xdStatus(text,error=false){
   const note=$('mXdResult');
   note.classList.toggle('er',error);
@@ -43104,7 +43288,11 @@ function xdInstalled(ok){
     $('mXdDesc').textContent=apT('Cannot open the offline whiteboard. Reinstall or remove the plugin.');
     return;
   }
-  $('mXdDesc').textContent=apT(ok?'Installed in this browser. The whiteboard opens offline automatically.':'Install the whiteboard once in this browser, or import the plugin file from another computer.');
+  const local=location.protocol==='file:'&&'credentialless' in HTMLIFrameElement.prototype;
+  const desc=local?'Keep the plugin beside app.html or import it here once.':
+    'Install the whiteboard once in this browser, or import the plugin file from another computer.';
+  const installed='Installed in this browser. The whiteboard opens offline automatically.';
+  $('mXdDesc').textContent=apT(ok?installed:desc);
 }
 async function xdManage(){
   if(xdMgr)return;
@@ -43117,7 +43305,7 @@ async function xdManage(){
   try{
     const ok=await xdStore('getKey');
     if(m===xdMgr&&!m.busy)xdInstalled(Boolean(ok));
-  }catch(_){}
+  }catch(_){ /* File import remains available when storage inspection fails. */ }
 }
 async function xdInstall(file,remove=false){
   const m=xdMgr;
@@ -43127,7 +43315,7 @@ async function xdInstall(file,remove=false){
   m.busy=true;
   const buttons=$('mXdOps').querySelectorAll('button');
   for(const b of buttons)b.disabled=true;
-  xdStatus(remove?'':file?'Checking plugin':'Downloading the whiteboard');
+  xdStatus(remove?'':file||xd?.sibling?'Checking plugin':'Downloading the whiteboard');
   m.controller=new AbortController();
   const timer=setTimeout(()=>m.controller.abort(),60000);
   let failure='Could not download the whiteboard. Download the plugin and import it here.';
@@ -43135,10 +43323,7 @@ async function xdInstall(file,remove=false){
     let bytes;
     if(!remove){
       if(file)failure='Invalid plugin. Import the matching Excalidraw release.';
-      bytes=await xdPackage(file,m.controller.signal);
-      if(m!==xdMgr)return;
-      failure='The plugin could not be verified. Check the version and browser support.';
-      await xdUnpack(bytes);
+      bytes=await XdPackages.install(file,m.controller.signal);
     }
     if(m!==xdMgr)return;
     failure='Cannot change offline storage. Check browser permissions and free space.';
@@ -43216,8 +43401,7 @@ function xdDispose(){
   clearTimeout(xd.timer);
   clearTimeout(xd.themeTimer);
   xd.controller?.abort();
-  xd.fr?.remove();
-  if(xd.blob)URL.revokeObjectURL(xd.blob);
+  XdSources.detach(xd);
   xd=null;
 }
 function xdClose(){
@@ -43237,7 +43421,7 @@ function xdFail(s,text){
   if(s!==xd)return;
   const target=s.target;
   xdDispose();
-  xd={target,failed:true,broken:s.local&&!s.connected};
+  xd={target,failed:true,broken:s.broken};
   xdLoading(text,true);
 }
 function xdReady(s,error=''){
@@ -43255,7 +43439,8 @@ function xdReady(s,error=''){
 }
 async function xdStart(target){
   xdDispose();
-  const s=xd={target,doc:root,controller:new AbortController(),nonce:ketNonce()};
+  /** @type {WhiteboardSession} */
+  const s=xd={target,doc:root,controller:new AbortController()};
   s.scene=target?.getAttribute('data-excalidraw');
   s.sig=target&&asHash(target.innerHTML);
   $('mXdOff').disabled=false;
@@ -43265,38 +43450,11 @@ async function xdStart(target){
   if(!$('mXd').open)$('mXd').showModal();
   $('mXdTop').classList.add('on');
   $('mXdDk').classList.add('on');
-  const offlineError='Cannot open the offline whiteboard. Reinstall or remove the plugin.';
-  const webError='Could not load Excalidraw. Retry or import the offline plugin.';
-  let error=webError;
-  s.timer=setTimeout(()=>xdFail(s,error),30000);
   try{
-    const web=new URL(XD_APP.base);
-    const bytes=await xdStore().catch(()=>null);
-    if(xd!==s)return;
-    if(!bytes&&navigator.onLine===false)return xdFail(s,webError);
-    s.local=Boolean(bytes);
-    let src=web.href;
-    s.origin=web.origin;
-    if(bytes||s.origin===location.origin){
-      if(bytes)error=offlineError;
-      const html=await xdUnpack(bytes||await xdPackage(null,s.controller.signal));
-      if(xd!==s)return;
-      s.blob=URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'}));
-      s.origin='null';
-      src=s.blob;
-    }
-    const fr=s.fr=document.createElement('iframe');
-    fr.id='mXdFr';
-    fr.title='Excalidraw';
-    fr.referrerPolicy='no-referrer';
-    fr.allow='focus-without-user-activation *';
-    fr.setAttribute('sandbox',s.blob?'allow-scripts':'allow-scripts allow-same-origin');
-    s.lang=ketLang();
-    s.theme=ketTheme();
-    fr.src=src+'#'+new URLSearchParams({nonce:s.nonce,lang:s.lang,theme:s.theme});
-    fr.onerror=()=>xdFail(s,error);
-    $('mXdBody').appendChild(fr);
-  }catch(_){xdFail(s,error)}
+    await XdSources.open(s);
+  }catch(_){
+    xdFail(s,'Could not load Excalidraw. Retry or import the offline plugin.');
+  }
 }
 async function xdOpen(){
   if(!root||xd)return;
@@ -43353,11 +43511,13 @@ addEventListener('message',event=>{
   if(!s?.fr||event.source!==s.fr.contentWindow||event.origin!==s.origin||m?.nonce!==s.nonce)return;
   if(typeof m.type!=='string'||!m.type.startsWith(XD_APP.prefix))return;
   const type=m.type.slice(XD_APP.prefix.length);
-  if(type==='ready'&&!s.connected){
+  if(type==='ready'&&!s.connected&&s.onReady){
+    s.onReady();
     s.connected=true;
     xdSync();
     if(!s.target)return xdReady(s);
     s.reqId=ketNonce();
+    s.timer=setTimeout(()=>xdFail(s,'Cannot read the original Excalidraw scene.'),30000);
     xdSend(s,'load',{scene:s.scene,reqId:s.reqId});
     return;
   }

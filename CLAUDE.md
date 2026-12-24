@@ -90,6 +90,10 @@ After a MINOR release (one with a What's new card) the user wants two images, bo
   Aim for 80 lines per function with a 120–150 line ceiling. Separate parsing, layout, routing, rendering and IO.
   Describe significant record shapes with JSDoc @typedef. Use storage and media helpers for expected failures.
   Handle exceptions, give a specific reason for ignoring one, or record diagnostics behind sgDebug. No empty catches.
+  The head shares ls, lsRemove and safeMatchMedia with the editor. Setting localStorage.sgDebug to "1" enables
+  diagnostic operation and error names. Never log document content, credentials or provider responses.
+  Before language initialization, unfoldLabels restores exact source strings on marked static UI and templates.
+  Keep this pass outside the drawing and any user content.
 
 - What a name means is written where it is defined in app.html (the contents list after `'use strict'` gives the sections); the notes here keep what the code doesn't say: history, measurements, the user's decisions.
 - Zoom (Oct 2026): `Z` is set only by Fit and by Open recent's view (`vwSet`); every zoom changes `k` alone (`#mStage`'s CSS scale), and nothing folds `k` back into `Z` any more: that 250 ms settle restyled every element and re-laid out every text (~0.9 s at 100k elements, ~0.4 s with 20k texts) to change nothing on screen, and the drawing paints just as sharp under the CSS scale (checked against the old rendering: 15 anti-aliased pixels differ). `size()` sets `#mStage`'s own width and height; its four children (`#mPage,#mGrid,#mGW,#mStage>svg`, named so no universal rule is tested against every element of the drawing) are 100 %. Never put an inherited custom property on `#mStage` or above the drawing: changing one restyles every element in it (the old `--w`/`--h` cost 880 ms at 100k). `place()` gives `#mPage` and `#mGrid` alone a `--k`, so the page outline and shadow and the grid's lines (non-scaling strokes ignore CSS transforms) stay 1 px; `grid()` spaces lines by `Z*k` and is redrawn 250 ms after a zoom.
@@ -217,6 +221,7 @@ After a MINOR release (one with a What's new card) the user wants two images, bo
 - Before each commit run the syntax and architecture command in AGENTS.md against HEAD. Never increase headStyles,
   tocDrift, over120, fnsOver150L, typeofInternal or emptyCatch. After stylesheet consolidation, more than two head
   sheets or any TOC drift fails the check. Confirm actual spans and nested callbacks with a temporary AST pass.
+  The historical emptyCatch count starts at the main script. The extra empty-catch check covers bootstrap code too.
   Compare the staged plugin entry, verify the two offline pages, and compare untouched subtrees and full undo/redo
   exports with cmp, including attribute order. Check pend and the observer queue before helpers can flush them.
 

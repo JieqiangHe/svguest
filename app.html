@@ -29,9 +29,27 @@ if(location.protocol==='file:'&&parent!==window&&/^#sg-xd-local=[a-f0-9]{32}$/.t
 </script>
 <script>
 document.documentElement.className='ld';
+// ── Read the theme before first paint. A sandboxed file can lack storage or media query support.
+const ls=(key,value)=>{
+  try{
+    if(value==null)return localStorage[key];
+    localStorage[key]=value;
+    return value;
+  }catch(_){ /* The host may deny storage or the write may exceed its quota. */ }
+};
+function lsRemove(key){
+  try{localStorage.removeItem(key)}catch(_){ /* Storage may be disabled in the host. */ }
+}
+function safeMatchMedia(query){
+  try{
+    return window.matchMedia(query);
+  }catch(_){
+    // No live theme changes in a host without media queries.
+    return {matches:query==='(prefers-reduced-motion:reduce)',addEventListener(){}};
+  }
+}
 {
-  let d=false;
-  try{d=matchMedia('(prefers-color-scheme:dark)').matches}catch(_){}
+  const d=safeMatchMedia('(prefers-color-scheme:dark)').matches;
   window._sgFav=k=>{
     const u=`data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='6 4.75 228 228'%3E`+
       `${k?'':"%3Cstyle%3E@media(prefers-color-scheme:dark)%7Bg%7Bstroke:%23e6e6e6%7D%7D%3C/style%3E"}`+
@@ -51,8 +69,7 @@ document.documentElement.className='ld';
     document.head.appendChild(l);
   };
   window._sgFav(d);
-  let t;
-  try{t=localStorage.sgTheme}catch(_){}
+  const t=ls('sgTheme');
   if(t?t==='dark':d)document.documentElement.dataset.theme='dark';
 }
 </script>
@@ -25541,6 +25558,15 @@ select.sel-open {
 // 64 Startup: options, theme, action names, the first page
 
 // ══ 00 State ════
+/**
+ * @typedef {{x:number, y:number, w:number, h:number}} ViewBox Page bounds in SVG user units.
+ * @typedef {DOMMatrix} Matrix2D Affine mapping between local, document and screen coordinates.
+ */
+// ── Never log drawings, provider replies, keys or exception messages, even with diagnostics enabled.
+function sgDebug(operation,error){
+  if(ls('sgDebug')==='1')console.debug('[svguest]',operation,error?.name||'Error');
+}
+
 // ── Notifications are synchronous. Preserve the order of document updates before the next paint.
 // Register once per feature. A lower priority runs first, regardless of the section's position in the file.
 const SG = (() => {
@@ -25599,10 +25625,16 @@ const PT=72/25.4,BIG=2e3,UNIT={mm:1,cm:10,in:25.4,pt:25.4/72,pc:25.4/6,px:25.4/9
     "stroke-linejoin|stroke-miterlimit|stroke-dasharray|stroke-dashoffset|font-family|"+
     "font-size|font-weight|font-style|text-decoration|text-anchor|letter-spacing|"+
     "color|visibility|display|opacity)$");
-let root,name,prolog,vb,U;
-// the document <svg>, its file name, the text before it (kept on export), its viewBox {x,y,w,h}, mm per user unit
+let root,name,prolog,U; // Live SVG, filename, original prolog and millimetres per user unit.
+/** @type {ViewBox} */
+let vb;
 let sel=[],ctx; // the selected elements; the group they live in (Esc climbs it)
-let undos=[],redos=[],dirty=false; // steps: arrays of MutationRecords named by .n; dirty: changed since the last save
+// ── Opposite stacks hold the forward and inverse observer records, including detached nodes.
+/** @type {UndoStep[]} */
+let undos=[];
+/** @type {UndoStep[]} */
+let redos=[];
+let dirty=false; // changed since the last save
 let docRev=0,docCt=0,asDocKind='svg';
 // per-document content revision, creation timestamp and kind (preserved across tab switches)
 let Pop={x:null,m:[]};
@@ -25654,7 +25686,7 @@ function mk(t,a,p,txt){
   return e
 }
 // el(tag,class,text): a new HTML element; btn(text,onclick,title); cv(w,h): a canvas; qa(a): the [data-a=a] button,
-// cached; ls(n,v): read or write localStorage, errors ignored
+// cached. Preference access is shared with the theme bootstrap in the head.
 const el=(t,c,x)=>{
   const e=document.createElement(t);
   if(c){e.className=c;}
@@ -25666,8 +25698,7 @@ const el=(t,c,x)=>{
   if(ti){e.title=ti;}
   return e
 },
-  cv=(w,h)=>Object.assign(el('canvas'),{width:w,height:h}),QA=new Map(),ls=(n,v)=>{try{return v==null?localStorage[n]:
-    localStorage[n]=v}catch(_){}};
+  cv=(w,h)=>Object.assign(el('canvas'),{width:w,height:h}),QA=new Map();
 // Search the UI in document order, pruning the stage even on misses and before bkInit builds its menu.
 function qa(a){
   const cached=QA.get(a);
@@ -30353,7 +30384,7 @@ function lgInit(){
 // ══ 01c Interface fonts ════
 // The interface uses the embedded "UI Sans" / "UI SC" fonts (see the base CSS). The View › Language font menus were
 // removed; forget a font an earlier version saved.
-for(const k of['sgUiEn','sgUiZh'])try{localStorage.removeItem(k)}catch(_){}
+for(const k of['sgUiEn','sgUiZh'])lsRemove(k);
 
 // ══ 02 Geometry ════
 // PDF and PowerPoint share a single canvas for font measurements.
@@ -30375,6 +30406,7 @@ const mx=(a,b,c,d,e,f)=>new DOMMatrix([a,b,c,d,e,f]),T=(x,y)=>mx(1,0,0,1,x,y),S=
   },tan=g=>Math.tan(g*PI/180);
 // lm(e): e's own transform in double precision; the shared I0 when it has none, so never mutate the result
 const lm=e=>lms(e.getAttribute&&e.getAttribute('transform'));
+/** @type {Matrix2D} */
 const I0=new DOMMatrix();
 function lms(s){
   if(!s)return I0;
@@ -30491,7 +30523,7 @@ function lbox(e){
   else try{
     const r=e.getBBox();
     if(r.width||r.height)b=rb(r.x,r.y,r.width,r.height)
-  }catch(_){}
+  }catch(_){ /* No SVG bounds while detached or hidden. */ }
   const cp=b&&clipOf(e);
   if(cp){
     const c=cached('k',cp,()=>{
@@ -31211,6 +31243,11 @@ function styleSet(p,v){
 }
 
 // ══ 04 Undo ════
+/**
+ * @typedef {{chatId?:string|null, before:Element|null, after:Element|null, clean:boolean}} ChatUndo
+ * @typedef {MutationRecord[] & {n:string, psStep?:number, aiStep?:ChatUndo}} UndoStep
+ * psStep identifies the same history boundary across page switches and inversions.
+ */
 // Every change to the document is seen by one MutationObserver (mo) and collected in pend. commit() closes pend
 // into an undo step (named from why, else guessed from the records); revert() plays records backwards. Code that
 // changes the DOM only for display wraps it in quiet(), which throws those records away. once(f) merges every
@@ -31515,7 +31552,7 @@ function linkedTarget(href){
   try{
     const url=new URL(href,document.baseURI);
     if(/^https?:$/.test(url.protocol)&&!url.username&&!url.password)return url.href;
-  }catch(_){}
+  }catch(_){ /* Malformed link, leave the target unset. */ }
   return '';
 }
 function linkedBlock(img,href){
@@ -32332,7 +32369,7 @@ async function readFile(f,imp){
         try{svg=BioScene.scmCompileBioScene(scene,new Map(),BioScene.scmSizeOptions(scene))}catch(_){svg=null}
       }
       if(svg){
-        try{svg=BioScene.scmFinalizeBioSvg(svg)}catch(_){}
+        try{svg=BioScene.scmFinalizeBioSvg(svg)}catch(error){sgDebug('BioScene finalization',error)}
         const bn=fn.replace(/\.[^.]+$/,'')+'.svg';
         await bzOn(svg,`${imp?'Importing':'Opening'} ${f.name} · ${sz}`);
         try{
@@ -32445,6 +32482,15 @@ function deselectCtx(){
 SG.on('doc:loaded', drawing => cmykChk(drawing), 1);
 
 // ══ 05a TIFF ════
+/**
+ * @typedef {Object} TiffRaster
+ * @property {number} w Stored width before orientation is applied.
+ * @property {number} h Stored height before orientation is applied.
+ * @property {Uint8ClampedArray} px Straight RGBA in row order, four bytes per pixel.
+ * @property {number} ori TIFF orientation tag, applied once when drawing to the output canvas.
+ * @property {number} dpi Resolution in dots per inch, zero when unspecified.
+ * @property {string} tn Conversion notes for the importer.
+ */
 // tifPng(f): browsers can't show TIFF, so a TIFF file is decoded here into a PNG file of the same name, which the
 // picture code takes like any
 // other picture. Reads the first full-resolution page of classic TIFF or BigTIFF: uncompressed, PackBits, LZW
@@ -32544,7 +32590,7 @@ async function tifInf(s,expected){
     const r=ds.readable.getReader();
     const chunks=[];
     let tot=0;
-    const wp=w.write(s).then(()=>w.close()).catch(()=>{});
+    const wp=w.write(s).then(()=>w.close()).catch(error=>sgDebug('TIFF stream write',error));
     try{
       while(true){
         const {value,done}=await r.read();
@@ -32552,7 +32598,7 @@ async function tifInf(s,expected){
         chunks.push(value);
         tot+=value.byteLength;
         if(expected>0&&tot>=expected){
-          r.cancel().catch(()=>{});
+          r.cancel().catch(error=>sgDebug('TIFF stream cancellation',error));
           break;
         }
       }
@@ -33071,6 +33117,7 @@ function tiffConvertPixels(tiff){
 }
 
 // tifRead(f): {w,h,px (RGBA),ori,dpi,tn (a note on what was changed or left out)}; errors it makes itself carry .own
+/** @returns {Promise<TiffRaster>} */
 async function tifRead(f){
   const tiff = {};
   await tiffReadDirectories(tiff, f);
@@ -33385,7 +33432,7 @@ async function pfInf(s){
       parts.push(value)
       n+=value.length
     }
-  }catch(_){}
+  }catch(error){sgDebug('PDF stream recovery',error)}
   const o=new Uint8Array(n)
   let i=0
   for(const p of parts){
@@ -33711,7 +33758,7 @@ function pfIcc(b){
     if(o&&s4(o)==='desc')d=String.fromCharCode(...b.subarray(o+12,o+11+v.getUint32(o+8)))
     else if(o&&s4(o)==='mluc')d=new TextDecoder('utf-16be').decode(b.subarray(o+v.getUint32(o+24),
       o+v.getUint32(o+24)+v.getUint32(o+20)))
-  }catch(_){}
+  }catch(_){ /* An optional ICC description may be truncated. */ }
   d=d.replace(/\0/g,'').trim()
   const curve=o=>{
     const t=s4(o)
@@ -35646,7 +35693,7 @@ async function pdfEnsure(source){
 // Progress is a phase, never a fabricated percentage; UI callbacks cannot damage an otherwise valid read.
 function pdfProgress(source,phase){
   if(typeof source.progress!=='function')return;
-  try{source.progress(phase);}catch(_){}
+  try{source.progress(phase);}catch(error){sgDebug('PDF progress callback',error)}
 }
 
 // pdfSource(file,signal,onProgress): File survives parse eviction; progress callbacks only live during the initial
@@ -36629,7 +36676,7 @@ async function psUiRefreshEditedThumb(source,page,live=false){
     if(PSUI.source===source)psUiThumb(page,next);
     if(prev?.url)URL.revokeObjectURL(prev.url);
     psUiTrim();
-  }catch(_){}
+  }catch(error){sgDebug('page thumbnail',error)}
 }
 function psUiQueue(i,large=false){
   if(large)return psUiPreviewQueue(i);
@@ -36916,7 +36963,7 @@ function psSleepSchedule(){
   clearTimeout(PSTABS.timer);
   PSTABS.timer=setTimeout(()=>{
     PSTABS.timer=0;
-    psSleepTrim().catch(()=>{});
+    psSleepTrim().catch(error=>sgDebug('page memory limit',error));
   },900);
 }
 
@@ -36946,7 +36993,7 @@ function psImageBytes(value,node){
         }
       }
     }
-  }catch(_){}
+  }catch(_){ /* Invalid data URL, estimate from encoded size. */ }
   return value.length*2+Math.max(0,width)*Math.max(0,height)*4;
 }
 function psTabEstimate(t){
@@ -38022,7 +38069,7 @@ async function pdfExportRasterCompress(rgb,signal,onProgress){
   if(typeof CompressionStream!=='function')return {data:rgb,filter:null};
   const stream=new Blob([rgb]).stream().pipeThrough(new CompressionStream('deflate'));
   const reader=stream.getReader();
-  const stop=()=>{reader.cancel().catch(()=>{});};
+  const stop=()=>{reader.cancel().catch(error=>sgDebug('reader cancellation',error));};
   if(signal)signal.addEventListener('abort',stop,{once:true});
   const parts=[];
   let size=0;
@@ -38146,7 +38193,7 @@ function pdfExportAbort(signal){
 }
 function pdfExportProgress(callback,detail){
   if(typeof callback!=='function')return;
-  try{callback(detail);}catch(_){}
+  try{callback(detail);}catch(error){sgDebug('PDF progress callback',error)}
 }
 function pdfExportNumber(value){
   if(!Number.isFinite(value)||Math.abs(value)>=1e21)throw Error('PDF export found an invalid number');
@@ -40014,7 +40061,7 @@ spPr>`;
   async function pptxEmitPicItem(ctx,item){
     const el=item.el;
     let box=null;
-    try{box=PDF.expBboxWithStroke(el)||bbox(el)}catch(_){}
+    try{box=PDF.expBboxWithStroke(el)||bbox(el)}catch(_){ /* No SVG bounds while detached or hidden. */ }
     if(!box||!(box.w>0&&box.h>0))return null;
     let svgText;
     try{svgText=pptxStandaloneSvg(el,box,ctx)}catch(_){return null}
@@ -40202,7 +40249,7 @@ spPr>`;
         tag==='sodipodi:namedview')return [];
       if(el.hasAttribute('data-sg-paper-background'))return [];
       let cs;
-      try{cs=pptxCS(el,ctx)}catch(_){}
+      try{cs=pptxCS(el,ctx)}catch(_){ /* No computed style for a detached slide element. */ }
       if(cs&&cs.display==='none')return [];
       if(cs&&cs.visibility==='hidden'&&tag!=='g')return [];
       if(isGrp(el)||tag==='svg'){
@@ -40267,7 +40314,7 @@ spPr>`;
   function pptxManifestSet(ctx,name,el,item,r){
     if(!name||!name.startsWith('sg:')||!el)return;
     let b=null;
-    try{b=PDF.expBboxWithStroke(el)||bbox(el)}catch(_){}
+    try{b=PDF.expBboxWithStroke(el)||bbox(el)}catch(_){ /* No painted bounds for this slide element. */ }
     let fill=null,stroke=null,sw=null;
     try{
       const cs=pptxCS(el,ctx);
@@ -40281,7 +40328,7 @@ spPr>`;
           if(Number.isFinite(v))sw=+(v*sc(pptxCtm(el,ctx))).toFixed(3);
         }
       }
-    }catch(_){}
+    }catch(_){ /* Keep the slide defaults if CSS is unavailable. */ }
     let sig='';
     try{sig=pptxHash(new XMLSerializer().serializeToString(el))}catch(_){sig=''}
     const txtEl=ctx.foldTextByTarget&&ctx.foldTextByTarget.get(el)||null;
@@ -40462,7 +40509,7 @@ spPr>`;
         if(rule.selectorText){
           try{
             rule.selectorText=rule.selectorText.replace(re,(all,name)=>names.has(name)?'.'+pre+name:all)
-          }catch(_){}
+          }catch(_){ /* CSSOM can reject a rewritten selector. */ }
         }else if(rule.cssRules)scopeRules(rule.cssRules);
       }
     };
@@ -42130,8 +42177,8 @@ spPr>`;
         x.id=nid;
       }
     }
-    try{relink([svgEl],map)}catch(_){}
-    try{pfxCls(svgEl,prefix,'.'+scopeCls)}catch(_){}
+    try{relink([svgEl],map)}catch(error){sgDebug('PowerPoint image references',error)}
+    try{pfxCls(svgEl,prefix,'.'+scopeCls)}catch(error){sgDebug('PowerPoint class scoping',error)}
     const g=pptxMkEl(builder,'g',{});
     const rootCls=(svgEl.getAttribute('class')||'').trim();
     g.setAttribute('class',rootCls?scopeCls+' '+rootCls:scopeCls);
@@ -43398,7 +43445,7 @@ spPr>`;
     for(const b of seg.querySelectorAll('button[data-v]'))b.classList.toggle('on',b.dataset.v===String(val));
   }
   function pptxPickerRevoke(){
-    for(const u of PPX.urls){try{URL.revokeObjectURL(u)}catch(_){}}
+    for(const u of PPX.urls){try{URL.revokeObjectURL(u)}catch(_){ /* The blob URL may have been released already. */ }}
     PPX.urls=[];
   }
   function pptxPickerSelectedEntries(){
@@ -45119,7 +45166,7 @@ const PDF = (() => {
             }
           }
         }
-      }catch(_){}
+      }catch(_){ /* Live HTML layout unavailable, use plain text. */ }
     }
     if(!usedLive){
       const raw=(fo.textContent||'').replace(/\r\n?/g,'\n').split('\n').map(s=>s.replace(/\s+/g,
@@ -45510,7 +45557,7 @@ const PDF = (() => {
       if(m.fontBoundingBoxAscent>0&&m.fontBoundingBoxDescent>=0){
         ratio=m.fontBoundingBoxAscent/(m.fontBoundingBoxAscent+m.fontBoundingBoxDescent);
       }
-    }catch(_){}
+    }catch(_){ /* Font metrics unavailable, use the ascent estimate. */ }
     EX_ASC_CACHE.set(key,ratio);
     return ratio;
   }
@@ -45838,7 +45885,7 @@ const PDF = (() => {
     for(const sNode of st.styleNodes){
       try{
         if(sNode.sheet)collect(sNode.sheet.cssRules);
-      }catch(_){}
+      }catch(_){ /* Access to CSS rules can be restricted by origin. */ }
     }
     return rules;
   }
@@ -45857,7 +45904,7 @@ const PDF = (() => {
         let hit=false;
         try{
           hit=el.matches(r.selectorText);
-        }catch(_){}
+        }catch(_){ /* Ignore selectors unsupported by this browser. */ }
         if(!hit)continue;
         for(const[attr]of VPDF_INH){
           const v=r.style.getPropertyValue(attr);
@@ -46014,7 +46061,7 @@ const PDF = (() => {
           st.stats.images++;
           return entry;
         }
-      }catch(_){}
+      }catch(_){ /* Invalid inline JPEG, try the image decoder. */ }
     }
     const im=new Image();
     try{
@@ -46064,7 +46111,7 @@ const PDF = (() => {
     try{
       const b=el.getBBox();
       if(b&&(b.width>0||b.height>0))lb=rb(b.x,b.y,b.width,b.height);
-    }catch(_){}
+    }catch(_){ /* No SVG bounds while detached or hidden. */ }
     if(!lb)return;
     const cs=vpdfEffStyle(st,el,gcs(el),opts.inh);
     const fs=parseFloat(cs.fontSize)||12;
@@ -46470,7 +46517,7 @@ const PDF = (() => {
       let targetW=0;
       try{
         targetW=ownerEl.getSubStringLength(startIdx,min(textStr.length,nChars-startIdx));
-      }catch(_){}
+      }catch(_){ /* A text range can extend past rendered characters. */ }
       if(!(targetW>0)){
         const tlVal=tlEl.textLength?.baseVal?.value||parseFloat(tlEl.getAttribute('textLength'));
         if(tlVal>0&&textStr.length===nChars)targetW=tlVal;
@@ -46506,7 +46553,7 @@ const PDF = (() => {
       let runW=0;
       try{
         runW=ownerEl.getSubStringLength(startIdx,min(textStr.length,nChars-startIdx));
-      }catch(_){}
+      }catch(_){ /* A text range can extend past rendered characters. */ }
       if(runW>0){
         ops.push(`${vpdfNum(fillCol.r)} ${vpdfNum(fillCol.g)} ${vpdfNum(fillCol.b)} RG`);
         ops.push(`${vpdfNum(max(0.5,fs*0.07))} w`);
@@ -46971,7 +47018,7 @@ const PDF = (() => {
       try{
         const b=el.getBBox();
         if(b&&(b.width>0||b.height>0))lb=rb(b.x,b.y,b.width,b.height);
-      }catch(_){}
+      }catch(_){ /* No SVG bounds while detached or hidden. */ }
     }
     ops.push('q');
     if(locM!==I0)ops.push(vpdfMatStr(locM));
@@ -47348,7 +47395,7 @@ function exLoadPrefs(){
     if(typeof p.stamp==='boolean')EX.stamp=p.stamp;
     if(Number.isFinite(+p.mar)&&+p.mar>=0&&+p.mar<=50)EX.mar=+p.mar;
     if(/^(auto|checker|light|dark)$/.test(p.backdrop))EX.backdrop=p.backdrop;
-  }catch(_){}
+  }catch(_){ /* Invalid saved export options, keep defaults. */ }
 }
 function exSavePrefs(){
   ls('sgExp',JSON.stringify({fmt:EX.fmt,pdfMode:EX.pdfMode,dpi:EX.dpi,qual:EX.qual,tiffCmp:EX.tiffCmp,tr:EX.tr,bg:EX.bg,
@@ -47611,7 +47658,7 @@ async function exPreviewImage(sub,valid){
         }
       }
       blob=await new Promise(resolve=>canvas.toBlob(resolve));
-    }catch(_){}
+    }catch(error){sgDebug('canvas preview',error)}
     finally{
       if(canvas)canvas.width=canvas.height=0;
     }
@@ -47663,7 +47710,7 @@ async function exRenderPreview(resetView=false){
       await exPreviewImage(sub,valid);
       if(valid())EX.prevKey=key;
     }else exUpdateTelemetry();
-  }catch(_){}
+  }catch(error){sgDebug('export preview',error)}
 }
 function exEditedCount(source){
   if(!source)return 0;
@@ -48573,6 +48620,17 @@ function paperPanel(){
 }
 
 // ══ 07b Display proxy ════
+/**
+ * @typedef {[number, number, number, number]} DisplayBounds Min x, min y, max x, max y in user units.
+ * @typedef {Object} DisplayRecord
+ * @property {SVGElement} e Live source element. Display copies never own geometry or history.
+ * @property {number[]} W Six coefficients mapping local geometry to document coordinates.
+ * @property {DisplayBounds} gb Clipped geometry bounds.
+ * @property {DisplayBounds} bb Clipped paint bounds including the stroke.
+ * @property {Object[]} cl Inherited and local clips in drawing order.
+ * @property {number} ord Index in the paint stream.
+ * @property {Object|null} seg Owning canvas run, assigned when the proxy is built.
+ */
 // ── A large drawing pans and zooms slowly because the browser re-rasterises every SVG element each frame; the script
 // work is a few ms (measured Nov 2026: 200 → 17 ms per pan frame at 100k leaves once the drawing isn't painted). So
 // above DPMIN elements the live <svg> stays the document — export, undo, hit testing and getBBox keep using it, and
@@ -49947,6 +50005,7 @@ function dpClip(v,W,C){
   return q;
 }
 // dpRec(e,cs,cl,P,S): e's canvas record (cl: clip entries of its groups, P: its parent's matrix), or null
+/** @returns {DisplayRecord|null} */
 function dpRec(e,cs,cl,P,S){
   if(e.hasAttribute('data-mcp')||cs.transform!=='none'&&!e.hasAttribute('transform'))return null;
   const lt=e.hasAttribute('transform')?dpLm(e):null;
@@ -50949,7 +51008,7 @@ function setSeg(e,[a,b],c,dd){
     const marks=e.parentNode.querySelectorAll('.sc-block-x,[data-bio-mid="1"]');
     if(marks.length){
       let total=0;
-      try{total=e.getTotalLength()}catch(_){}
+      try{total=e.getTotalLength()}catch(_){ /* An empty path may have no measurable length. */ }
       if(total>0){
         const half=e.getPointAtLength(total/2);
         for(const m of marks){
@@ -51111,7 +51170,7 @@ function hud(M,deferRulers=false){
 const tbPos=(L,fl,tb)=>{
   const b=L.map(l=>{
     let q=null;
-    try{q=l.getBBox()}catch(_){}
+    try{q=l.getBBox()}catch(_){ /* No SVG bounds while detached or hidden. */ }
     return q&&q.width?q:{x:at(l,'x')??0,width:0}
   }),a=min(...b.map(q=>q.x)),w=max(...b.map(q=>q.x+q.width))-a,y0=at(L[0],'y')??0,
   px=max(9,min(13,(tb.clientWidth-12)*fl/w)),s=px/fl,ps=L.map((l,i)=>[(b[i].x-a)*s,((at(l,'y')??y0+i*1.2*fl)-y0)*s-i*
@@ -52298,10 +52357,22 @@ function ghostOff(M){
   if(!M)refresh();
 }
 // ══ 18 Pointer ════
+/**
+ * @typedef {Object} DragSession
+ * @property {string} t Gesture kind. Only the active tool reads its extra fields.
+ * @property {[number,number]} p Initial point in view pixels.
+ * @property {{x:number,y:number}} [u] Corresponding document point, optionally snapped.
+ * @property {number} [pid] Pointer id assigned when capture starts.
+ * @property {Element} [e] Target for direct geometry edits.
+ * @property {Element} [el] Hit element for move and gradient gestures.
+ * @property {number} [pvT] Pending preview timer, cleared on cancellation.
+ */
 // down/move/up drive every canvas gesture. down() decides what the drag is (D.t: a move, a handle, a box select,
 // drawing, a point, a crop…). A move drag lifts the selection into the ghost layer and moves it with one CSS
 // transform; up() applies the final matrix to the real elements (applyM) and commits once.
-let D=null,mouse=null,space=false;
+/** @type {DragSession|null} */
+let D=null;
+let mouse=null,space=false;
 // the drag in progress (D.t its kind); the last pointer position in view px; Space held
 const TPT=new Map(); // active touch pointers in view px (pointerId -> [x,y])
 let PINCH=null; // active two-finger pinch-zoom/pan gesture
@@ -52363,7 +52434,7 @@ function down(e){
   const p=vp(e),u=toU(p),h=/^(rect|ellipse|wedge|text|zinset)$/.test(tool)||LNT.test(tool)||tool in FLW?null:
     e.target.dataset?.h,cap=()=>{
     if(D)D.pid=e.pointerId;
-    try{view.setPointerCapture(e.pointerId)}catch(_){}
+    try{view.setPointerCapture(e.pointerId)}catch(_){ /* The pointer may no longer be active. */ }
   };
   mouse=p;
   if(e.button===1||e.button===0&&space){
@@ -52942,7 +53013,7 @@ function aiPopCancelActive(){
   const a=t.ac;
   t.ac=null;
   if(a){
-    try{a.abort()}catch(_){}
+    try{a.abort()}catch(_){ /* The request may have been cancelled already. */ }
     if(ac===a){
       ac=null;
       sendUI(0);
@@ -53011,7 +53082,7 @@ function aiPopCopyText(txt,btn){
       try{
         document.execCommand('copy');
         flash()
-      }catch(_){}
+      }catch(_){ /* The host can refuse legacy clipboard access. */ }
       t.remove();
     });
     return;
@@ -53024,7 +53095,7 @@ function aiPopCopyText(txt,btn){
   try{
     document.execCommand('copy');
     flash()
-  }catch(_){}
+  }catch(_){ /* The host can refuse legacy clipboard access. */ }
   t.remove();
 }
 function aiPopViewChat(nodeOpt){
@@ -53050,7 +53121,7 @@ function aiPopModelLabel(){
     const m=mOf(t);
     if(m&&m.n)return m.n;
     if(t&&t.m)return t.m;
-  }catch(_){}
+  }catch(_){ /* The selected provider may be unavailable. */ }
   return 'SVG Chat';
 }
 function aiPopShortModel(full){
@@ -53194,7 +53265,7 @@ function aiPopBindDrag(handle,d){
     const x0=parseFloat(d.host.style.left)||0;
     const y0=parseFloat(d.host.style.top)||0;
     handle.classList.add('drag');
-    try{handle.setPointerCapture(e.pointerId)}catch(_){}
+    try{handle.setPointerCapture(e.pointerId)}catch(_){ /* The pointer may no longer be active. */ }
     const onMv=ev=>{
       const W=view.clientWidth;
       const Ht=view.clientHeight;
@@ -53214,7 +53285,7 @@ function aiPopBindDrag(handle,d){
       handle.removeEventListener('pointermove',onMv);
       handle.removeEventListener('pointerup',onUp);
       handle.removeEventListener('pointercancel',onUp);
-      try{handle.releasePointerCapture(ev.pointerId)}catch(_){}
+      try{handle.releasePointerCapture(ev.pointerId)}catch(_){ /* Capture may have ended on pointer cancellation. */ }
     };
     handle.addEventListener('pointermove',onMv);
     handle.addEventListener('pointerup',onUp);
@@ -54380,7 +54451,7 @@ function aiPopStop(){
   const a=task.ac;
   task.ac=null;
   if(a&&task.abort){
-    try{task.abort()}catch(_){}
+    try{task.abort()}catch(_){ /* The request may have been cancelled already. */ }
   }
   if(a&&ac===a){
     ac=null;
@@ -56369,7 +56440,7 @@ const ML=/^(path|line|polyline)$/,mkl=()=>lv().filter(e=>ML.test(e.localName)),h
     for(const id of ids)if(/(Sg|_h\d+|_c[0-9a-f]{6})$/i.test(id))try{
       if(!root.querySelector(`[style*="#${id})"],[marker-start="url(#${id})"],[marker-mid="url(#${id})"],[marker-end="\
 url(#${id})"]`)){byId(id)?.remove();}
-    }catch(_){}
+    }catch(_){ /* An invalid selector must not trigger marker deletion. */ }
   },
   mset=(e,a,v)=>{
     setSt(e,a,v);
@@ -58636,7 +58707,9 @@ function anchor(v){
   const ts=selTexts();
   if(!ts.length)return;
   const fa={start:0,middle:.5,end:1}[v],
-    pos=(e,j)=>{try{return e.getStartPositionOfChar(j)}catch(_){}},xs=e=>{
+    pos=(e,j)=>{try{return e.getStartPositionOfChar(j)}catch(_){
+      /* The character may not have a rendered position. */
+    }},xs=e=>{
       const l=e.x.baseVal;
       return Array.from({length:l.numberOfItems},(_,i)=>l.getItem(i).value)
     };
@@ -60157,7 +60230,7 @@ function cropBox(s){
     try{
       const r=s.getBBox();
       if(r.width||r.height)b=rb(r.x,r.y,r.width,r.height);
-    }catch(_){}
+    }catch(_){ /* No SVG bounds while detached or hidden. */ }
   }
   const cpv=stGet(s,'clip-path'),K=cropK(cpv),base=K?K.getAttribute('clip-path'):cpv;
   if(b&&base){
@@ -61192,7 +61265,7 @@ const natH=u=>{
     const b=atob(u.slice(22,160).replace(/\s+/g,'').slice(0,32)),n=i=>(b.charCodeAt(i)<<24|b.charCodeAt(i+1)<<16|
       b.charCodeAt(i+2)<<8|b.charCodeAt(i+3))>>>0;
     if(b.slice(12,16)==='IHDR')return[n(16),n(20)]
-  }catch(_){}
+  }catch(_){ /* Invalid PNG header, try the other size probes. */ }
     const j=jpgInfo(u);
   return j&&j.w&&j.h?[j.w,j.h]:null
 },
@@ -61586,7 +61659,7 @@ const fgPre=()=>{
         const b=D.box?D.box(f,ts):fgBox(ts[0],f.parentNode);
         if(b){D.place(f,ts,b);}
       }
-    }catch(_){}
+    }catch(error){sgDebug('figure transform',error)}
     finally{
       FG.gh=0;
       FG.m='';
@@ -61640,7 +61713,7 @@ function fgSync(){
   const L=fgAll();
   if(!L.length)return;
   const n=FG.st.size;
-  for(const f of L)if(root.contains(f))try{fgGo(f)}catch(_){}
+  for(const f of L)if(root.contains(f))try{fgGo(f)}catch(error){sgDebug('figure synchronization',error)}
   const d=n-FG.st.size;
   if(d>0&&!FG.m){
     FG.m=`Also brought ${d} linked object${d>1?'s':''} back in line with what ${d>1?'they belong':'it belongs'} to`;
@@ -61660,7 +61733,7 @@ function fgChk(){
     if(!ts.length||ts.some(t=>!t))continue;
     const b=D.box?D.box(f,ts):fgBox(ts[0],f.parentNode);
     if(b&&!fgEq(D.sig(f,ts,b),f.getAttribute(FGA))){FG.st.add(f);}
-  }catch(_){}
+  }catch(error){sgDebug('figure validation',error)}
   const n=FG.st.size;
   if(n){
     requestAnimationFrame(()=>setTimeout(()=>msg(`${n} linked object${n>1?'s':
@@ -62409,7 +62482,7 @@ function fgUpd(){
     let n=0;
     for(const f of L){
       const a=flush();
-      try{fgGo(f,1)}catch(_){}
+      try{fgGo(f,1)}catch(error){sgDebug('figure update',error)}
       if(flush()>a){n++;}
     }
     FG.st.clear();
@@ -62651,7 +62724,7 @@ async function hgLoad(i){
     x.drawImage(im,0,0,w,t);
     g.p=x.getImageData(0,0,w,t).data;
     g.H=hgCount(g.p);
-  }catch(_){}
+  }catch(_){ /* Image decoding or pixel access can be blocked. */ }
   if(HG===g)hgDraw();
 }
 // hgCount(p,T): 256-bin counts [L,R,G,B] of the pixels p, each channel first looked up in T when given
@@ -65898,7 +65971,7 @@ const Cutout = (() => {
         e.preventDefault();
         CUT.drag={k:'pan',x0:e.clientX,y0:e.clientY,px0:CUT.panX,py0:CUT.panY,pid:e.pointerId};
         st.classList.add('panning');
-        try{st.setPointerCapture(e.pointerId)}catch(_){}
+        try{st.setPointerCapture(e.pointerId)}catch(_){ /* The pointer may no longer be active. */ }
         cutUpdateRing(e);
         return;
       }
@@ -65962,7 +66035,7 @@ const Cutout = (() => {
         const bx0=max(0,min(CUT.w-1,pt[0]));
         const by0=max(0,min(CUT.h-1,pt[1]));
         CUT.drag={k:'subbox',x0:bx0,y0:by0,box:{x0:bx0,y0:by0,x1:bx0,y1:by0},pid:e.pointerId};
-        try{st.setPointerCapture(e.pointerId)}catch(_){}
+        try{st.setPointerCapture(e.pointerId)}catch(_){ /* The pointer may no longer be active. */ }
         cutRenderOverlay();
         return;
       }
@@ -65970,7 +66043,7 @@ const Cutout = (() => {
         e.preventDefault();
         cutPushUndo();
         CUT.drag={k:'substroke',lx:pt[0],ly:pt[1],alt:!!e.altKey,pid:e.pointerId};
-        try{st.setPointerCapture(e.pointerId)}catch(_){}
+        try{st.setPointerCapture(e.pointerId)}catch(_){ /* The pointer may no longer be active. */ }
         cutPaintDab(pt[0],pt[1],CUT.drag.alt,null);
         cutRenderOverlay();
         return;
@@ -65987,7 +66060,7 @@ const Cutout = (() => {
         cutPushUndo();
         const refLab=CUT.brEdge?cutSampleLab3(pt[0],pt[1]):null;
         CUT.drag={k:'brush',lx:pt[0],ly:pt[1],alt:!!e.altKey,refLab,pid:e.pointerId};
-        try{st.setPointerCapture(e.pointerId)}catch(_){}
+        try{st.setPointerCapture(e.pointerId)}catch(_){ /* The pointer may no longer be active. */ }
         cutPaintDab(pt[0],pt[1],CUT.drag.alt,refLab);
         cutRefineAndDraw();
         return;
@@ -66002,7 +66075,7 @@ const Cutout = (() => {
           }
         }
         CUT.drag={k:'lasso',x0:pt[0],y0:pt[1],moved:false,pid:e.pointerId};
-        try{st.setPointerCapture(e.pointerId)}catch(_){}
+        try{st.setPointerCapture(e.pointerId)}catch(_){ /* The pointer may no longer be active. */ }
         CUT.lasPts.push(pt);
         cutRenderOverlay();
       }
@@ -66086,7 +66159,7 @@ const Cutout = (() => {
       CUT.drag=null;
       st.classList.remove('panning');
       if(dg.pid!=null){
-        try{st.releasePointerCapture(dg.pid)}catch(_){}
+        try{st.releasePointerCapture(dg.pid)}catch(_){ /* Capture may have ended on pointer cancellation. */ }
       }
       if(dg.k==='subbox'){
         const bx=dg.box;
@@ -67730,16 +67803,16 @@ function svgcPost(m){
   const target=SVGC_URLS[SVGC.idx]?new URL(SVGC_URLS[SVGC.idx]).origin:'*';
   try{
     fr.contentWindow.postMessage(Object.assign({ns:SVGC_NS},m),target);
-  }catch(_){}
+  }catch(error){sgDebug('svgcase message',error)}
 }
 function svgcFocusHost(wantView){
   const a=document.activeElement;
   if(a&&a.tagName==='IFRAME'){
-    try{a.blur()}catch(_){}
+    try{a.blur()}catch(_){ /* The previously focused frame may be detached. */ }
   }
-  try{window.focus()}catch(_){}
+  try{window.focus()}catch(_){ /* The host can deny window focus. */ }
   if(wantView&&!ed&&!dlgOpen()){
-    try{view.focus({preventScroll:true})}catch(_){}
+    try{view.focus({preventScroll:true})}catch(_){ /* Focus options may be unsupported by the host. */ }
   }
 }
 function svgcState(kind){
@@ -68084,7 +68157,7 @@ function svgcDragOver(e){
   const over=svgcOverView(e);
   view.classList.toggle('sc-drop',over);
   if(over&&e.dataTransfer){
-    try{e.dataTransfer.dropEffect='copy'}catch(_){}
+    try{e.dataTransfer.dropEffect='copy'}catch(_){ /* The drag data store may already be read-only. */ }
   }
 }
 function svgcDrop(e){
@@ -68097,7 +68170,7 @@ function svgcDrop(e){
     try{
       const parsed=JSON.parse(raw);
       if(parsed&&parsed.ns===SVGC_NS)payload=svgcDragInfo(parsed);
-    }catch(_){}
+    }catch(_){ /* A drop from another application may be plain text. */ }
   }
   if(!payload&&SVGC.drag&&Date.now()-SVGC.dragAt<30000&&!(dt.files&&dt.files.length)){
     payload=SVGC.drag;
@@ -68148,7 +68221,7 @@ async function svgcCopyText(str){
       await navigator.clipboard.writeText(str);
       return true;
     }
-  }catch(_){}
+  }catch(_){ /* Clipboard access denied, try the copy fallback. */ }
   try{
     const ta=document.createElement('textarea');
     ta.value=str;
@@ -68571,7 +68644,7 @@ clear:function(){d.clear()}}}["localStorage","sessionStorage"].forEach(function(
     KET.expAt=0;
     ketQStatus('',false,0);
     if(KET.ac){
-      try{KET.ac.abort()}catch(_){}
+      try{KET.ac.abort()}catch(_){ /* The request may have been cancelled already. */ }
       KET.ac=null;
     }
     if(KET.wait){
@@ -68590,16 +68663,18 @@ clear:function(){d.clear()}}}["localStorage","sessionStorage"].forEach(function(
     if(KET.legacyHook){
       const hk=KET.legacyHook;
       KET.legacyHook=null;
-      try{hk({type:'svguest:ketcher:error',message:'Ketcher session closed'})}catch(_){}
+      try{hk({type:'svguest:ketcher:error',message:'Ketcher session closed'})}catch(error){
+        sgDebug('Ketcher close callback',error)
+      }
     }
     if(KET.fr){
       const fr=KET.fr;
       KET.fr=null;
-      try{fr.src='about:blank'}catch(_){}
+      try{fr.src='about:blank'}catch(_){ /* A detached frame cannot always be navigated. */ }
       fr.remove();
     }
     if(KET.url){
-      try{URL.revokeObjectURL(KET.url)}catch(_){}
+      try{URL.revokeObjectURL(KET.url)}catch(_){ /* The blob URL may have been released already. */ }
       KET.url='';
     }
     KET.nonce='';
@@ -68630,7 +68705,7 @@ clear:function(){d.clear()}}}["localStorage","sessionStorage"].forEach(function(
   }
   function ketNext(){
     if(KET.ac){
-      try{KET.ac.abort()}catch(_){}
+      try{KET.ac.abort()}catch(_){ /* The request may have been cancelled already. */ }
     }
     if(KET.wait){
       const w=KET.wait;
@@ -68809,7 +68884,7 @@ clear:function(){d.clear()}}}["localStorage","sessionStorage"].forEach(function(
       try{
         const list=await indexedDB.databases();
         return list.some(d=>d&&d.name==='sgKet');
-      }catch(_){}
+      }catch(_){ /* Database enumeration is optional in embedded browsers. */ }
     }
     return true;
   }
@@ -68833,7 +68908,7 @@ clear:function(){d.clear()}}}["localStorage","sessionStorage"].forEach(function(
         }
       });
     }finally{
-      try{db.close()}catch(_){}
+      try{db.close()}catch(_){ /* The database connection may be closing already. */ }
     }
   }
   async function ketPkgPeek(){
@@ -68906,7 +68981,7 @@ clear:function(){d.clear()}}}["localStorage","sessionStorage"].forEach(function(
     });
     if(saved===null)throw Error('Could not save offline package in this browser');
     if(navigator.storage&&typeof navigator.storage.persist==='function'){
-      navigator.storage.persist().catch(()=>{});
+      navigator.storage.persist().catch(error=>sgDebug('storage persistence',error));
     }
     KET.pkg=meta;
     KET.pkgRead=true;
@@ -68926,7 +69001,9 @@ clear:function(){d.clear()}}}["localStorage","sessionStorage"].forEach(function(
   function ketScript(){
     return new Promise((ok,bad)=>{
       const prev=window.__SVGUEST_KETCHER_PLUGIN__;
-      try{delete window.__SVGUEST_KETCHER_PLUGIN__}catch(_){}
+      try{delete window.__SVGUEST_KETCHER_PLUGIN__}catch(_){
+        /* The host may have a non-configurable plugin binding. */
+      }
       const scEl=document.createElement('script');
       scEl.src='./'+KET_FILE;
       scEl.async=true;
@@ -68939,7 +69016,7 @@ clear:function(){d.clear()}}}["localStorage","sessionStorage"].forEach(function(
         try{
           if(prev===undefined)delete window.__SVGUEST_KETCHER_PLUGIN__;
           else window.__SVGUEST_KETCHER_PLUGIN__=prev;
-        }catch(_){}
+        }catch(_){ /* The host may have a non-configurable plugin binding. */ }
         if(err)bad(err);
         else ok(val);
       };
@@ -69088,7 +69165,7 @@ clear:function(){d.clear()}}}["localStorage","sessionStorage"].forEach(function(
     const target=KET.origin==='null'?'*':KET.origin;
     try{
       KET.fr.contentWindow.postMessage(Object.assign({nonce:KET.nonce},payload),target);
-    }catch(_){}
+    }catch(error){sgDebug('Ketcher message',error)}
   }
   function ketLoad(){
     if(!KET.ready||!KET.fr)return;
@@ -69114,7 +69191,7 @@ clear:function(){d.clear()}}}["localStorage","sessionStorage"].forEach(function(
         if(KET.open&&KET.ready&&KET.fr&&KET.nonce===n)ketPost(payload);
       },900);
     }
-    try{KET.fr.focus()}catch(_){}
+    try{KET.fr.focus()}catch(_){ /* Focus can be denied on the embedded frame. */ }
   }
   function ketOpen(tgt){
     if(!root)return;
@@ -69171,11 +69248,11 @@ clear:function(){d.clear()}}}["localStorage","sessionStorage"].forEach(function(
     }
     const a=document.activeElement;
     if(a&&(a===KET.fr||ov.contains(a))){
-      try{a.blur()}catch(_){}
+      try{a.blur()}catch(_){ /* The previously focused frame may be detached. */ }
     }
-    try{window.focus()}catch(_){}
+    try{window.focus()}catch(_){ /* The host can deny window focus. */ }
     if(!ed&&!dlgOpen()){
-      try{view.focus({preventScroll:true})}catch(_){}
+      try{view.focus({preventScroll:true})}catch(_){ /* Focus options may be unsupported by the host. */ }
     }
     ketBarSync();
     ketBadge();
@@ -69270,7 +69347,7 @@ clear:function(){d.clear()}}}["localStorage","sessionStorage"].forEach(function(
         ketBarSync();
         const lbl=d.matchedName?`${lgMsg('Loaded')} (${String(d.matchedName).slice(0,40)})`:lgMsg('Loaded');
         ketQStatus(lbl,false,2400);
-        try{KET.fr.focus()}catch(_){}
+        try{KET.fr.focus()}catch(_){ /* Focus can be denied on the embedded frame. */ }
       }else{
         KET.qBusy=false;
         ketBarSync();
@@ -69902,7 +69979,7 @@ clear:function(){d.clear()}}}["localStorage","sessionStorage"].forEach(function(
       for(const c of cleaned.kids)ketXf(c,scM);
     }
     let ob=null;
-    try{ob=tgt.getBBox()}catch(_){}
+    try{ob=tgt.getBBox()}catch(_){ /* No SVG bounds while detached or hidden. */ }
     if(ob&&(ob.width>0||ob.height>0)){
       const ocx=ob.x+ob.width/2;
       const ocy=ob.y+ob.height/2;
@@ -70822,7 +70899,7 @@ tcher-idt],[data-ketcher-helm],[data-ketcher-molfile],[data-ketcher-ket]';
         $('mKetQ').blur();
         try{
           if(KET.ready&&KET.fr)KET.fr.focus()
-        }catch(_){}
+        }catch(_){ /* Focus can be denied on the embedded frame. */ }
       }else{
         ketHide();
       }
@@ -73965,7 +74042,7 @@ function pubRun(kind,scope,palette,touched,keepDefs=false){
 let hist=[],aiG=null,aiGdv=-1,ac=null,imgs=[],files=[],notes=[],rq=0;
 const aiUrls=[];
 // the GLM service was removed: forget what an earlier version saved for it (key, endpoint, relay choice)
-for(const k of['sgGlmKey','sgGlmEp','sgGlmKt','sgGlmRelay'])try{localStorage.removeItem(k)}catch(_){}
+for(const k of['sgGlmKey','sgGlmEp','sgGlmKt','sgGlmRelay'])lsRemove(k);
 const BAL={ver:Object.create(null),res:new Map(),job:new Map(),last:Object.create(null)};
 const LG=$('mLog'),TBMAX=32e3,SELMAX=2e5,CHUNK=60,KS={},KT={},
   RELAY=Object.create(null),REG=[
@@ -74119,7 +74196,9 @@ const bub=(c,t)=>{
   fblk=f=>`\n\nAttached file "${f.n}":\n\`\`\`\n${f.t}\n\`\`\``,
   json=t=>{
     const m=/\{[\s\S]*\}/.exec(t||'');
-    if(m)for(const s of[m[0],m[0].replace(/,\s*([}\]])/g,'$1')])try{return JSON.parse(s)}catch(_){}
+    if(m)for(const s of[m[0],m[0].replace(/,\s*([}\]])/g,'$1')])try{return JSON.parse(s)}catch(_){
+      /* Try repairing a trailing comma before giving up. */
+    }
     return null
   },
   mime=u=>u.match(/^data:(image\/(png|jpeg|gif|webp))/)?.[1]||'image/png',
@@ -74334,7 +74413,7 @@ function aiUrlDrop(u){
   if(!u)return;
   const i=aiUrls.indexOf(u);
   if(i>=0)aiUrls.splice(i,1);
-  try{URL.revokeObjectURL(u)}catch(_){}
+  try{URL.revokeObjectURL(u)}catch(_){ /* The blob URL may have been released already. */ }
 }
 function aiFigInfo(s,dry){
   let d;
@@ -74702,7 +74781,7 @@ function aiPlaceImportedGroup(figurePlacement, {s, rawPreserve, pl, o, boxOf, so
           continue;
         }
         let q=null;
-        try{q=bbox(e)}catch(_){}
+        try{q=bbox(e)}catch(error){sgDebug('drawing bounds',error)}
         if(q&&Number.isFinite(q.x)&&Number.isFinite(q.y)&&Number.isFinite(q.w)&&Number.isFinite(q.h)&&q.w>0&&
           q.h>0)boxes.push(q);
       }
@@ -75124,7 +75203,7 @@ function patchMatchRules(patchState){
           if(!allowed(x)||x.closest('defs,clipPath,mask,marker,pattern,symbol')||lkd(x))continue;
           if(mCss){
             let ok=0;
-            try{ok=x.matches(mCss)}catch(_){}
+            try{ok=x.matches(mCss)}catch(_){ /* Ignore selectors unsupported by this browser. */ }
             if(!ok)continue;
           }
           if(mFill){
@@ -76199,7 +76278,7 @@ const jpgInfo=u=>{
       if(k===0xda)return null;
       o+=2+h.charCodeAt(2)*256+h.charCodeAt(3)
     }
-  }catch(_){}
+  }catch(_){ /* Invalid base64 or truncated JPEG header, report unknown dimensions. */ }
   return null
 },
   cmyk=e=>{
@@ -76355,7 +76434,7 @@ function copyOut(){
   if(!sel.length)return;
   const f=selLimit(sel,2e4)<2e4?frag(order(sel)):null;
   lastOut=f?f.x:`svguest: ${nObj(sel.length)} copied`;
-  navigator.clipboard?.writeText(lastOut).catch(()=>{});
+  navigator.clipboard?.writeText(lastOut).catch(error=>sgDebug('clipboard write',error));
 }
 // frag(els): els as a standalone SVG with what they reference
 function frag(els){
@@ -76600,7 +76679,7 @@ function chatModeNext(){
   chatModeSet(seq[(i+1)%seq.length]);
 }
 // a drawing or image-reading choice saved for a removed GLM model returns to the default
-for(const[k,v]of[['sgDraw',DRAW],['sgVis',RD]])if(/^Glm(:|$)/.test(v))try{localStorage.removeItem(k)}catch(_){}
+for(const[k,v]of[['sgDraw',DRAW],['sgVis',RD]])if(/^Glm(:|$)/.test(v))lsRemove(k);
 if(/^Glm(:|$)/.test(DRAW))DRAW='';
 if(/^Glm(:|$)/.test(RD))RD='auto';
 const tem=(t,h)=>{
@@ -76690,7 +76769,7 @@ async function* sse(r){
   }finally{
     try{
       await reader.cancel();
-    }catch{}
+    }catch(_){ /* The stream may have closed during cancellation. */ }
     reader.releaseLock();
   }
 }
@@ -77595,7 +77674,7 @@ function scmSetOn(v,quiet){
     }
   }
   SCM.on=!!v;
-  try{localStorage.removeItem('sgScMcp')}catch(_){}
+  lsRemove('sgScMcp');
   if(typeof CH!=='undefined'&&CH&&!(quiet&&rawNow))chatScOn.set(CH.id,SCM.on);
   if(SCM.on&&SCM.mode==='err'){
     SCM.mode='';
@@ -77617,7 +77696,7 @@ function scmSetUrl(raw){
   }
   SCM.url=t;
   if(t)ls('sgScMcpUrl',t);
-  else try{localStorage.removeItem('sgScMcpUrl')}catch(_){}
+  else lsRemove('sgScMcpUrl');
   SCM.remoteDownUntil=0;
   SCM.mode='';
   SCM.ver='';
@@ -78467,6 +78546,23 @@ function scmSalvageJson(raw){
   return end?json(src.slice(start,end)+close):null;
 }
 // ══ 36b BioScene v2 ════
+/**
+ * @typedef {{id:string, label?:string}} BioEntity Normalized id after panel expansion.
+ * @typedef {Object} BioScenePlan
+ * @property {'bio_mechanism'} genre
+ * @property {true} is_bio
+ * @property {string} layout
+ * @property {string} orientation
+ * @property {number} width Requested width in mm, zero for automatic sizing.
+ * @property {number} height Requested height in mm, zero for automatic sizing.
+ * @property {BioEntity[]} zones Containers, also exposed as compartments.
+ * @property {BioEntity[]} tracks
+ * @property {BioEntity[]} nodes Resolved entities, also exposed as entities.
+ * @property {Object[]} attachments
+ * @property {Object[]} arcs
+ * @property {Object[]} edges
+ * @property {string[]} warnings
+ */
 const BioScene = (() => {
   // Last BioScene compile's self-verifier report, for inspection: compile ms, label overlaps before and after, nudged
   // count.
@@ -80533,6 +80629,7 @@ const BioScene = (() => {
     }
   }
 
+  /** @returns {BioScenePlan|null} */
   function scmNormBioScene(raw,issues=[]){
     const modelData = {};
     if(!raw||raw.is_bio===false||raw.layout==='experimental_workflow'||raw.genre&&raw.genre!=='bio_mechanism'){
@@ -86204,7 +86301,7 @@ l|Nature|Science|NEJM|Lancet|PNAS|JACS';
           retrySpecs.push(altSpec);
           retryItems.push(it);
         }
-      }catch(_){}
+      }catch(error){sgDebug('BioScene icon lookup',error)}
     }
     if(retrySpecs.length){
       const retryMap=await scmBatchRender(retrySpecs,signal,trace);
@@ -87809,7 +87906,7 @@ cher],[data-ketcher-missing]'))continue;
           retrySpecs.push(alt);
           retryBack.push({origKey,altKey:scmCacheKey(alt)});
         }
-      }catch(_){}
+      }catch(error){sgDebug('patch icon lookup',error)}
     }
     if(retrySpecs.length){
       const rMap=await scmBatchRender(retrySpecs,signal,trace);
@@ -88028,7 +88125,7 @@ cher],[data-ketcher-missing]'))continue;
     }
   }
   function scmInit(){
-    try{localStorage.removeItem('sgScMcp')}catch(_){}
+    lsRemove('sgScMcp');
     scmSyncBtn();
     const b=$('mScMcp');
     if(b){
@@ -88103,7 +88200,7 @@ cher],[data-ketcher-missing]'))continue;
         if(j&&Object.hasOwn(BIO_THEMES,j.theme)){
           return j.theme;
         }
-      }catch(_){}
+      }catch(_){ /* Missing or invalid theme metadata, infer from paint. */ }
     }
     return 'mineral';
   }
@@ -88173,7 +88270,7 @@ cher],[data-ketcher-missing]'))continue;
       if(total>0){
         return p.getPointAtLength(total/2);
       }
-    }catch(_){}
+    }catch(_){ /* An empty path may have no measurable midpoint. */ }
     const s=seg(p);
     if(s){
       return {x:(s[0].x+s[1].x)/2,y:(s[0].y+s[1].y)/2};
@@ -88944,7 +89041,7 @@ cher],[data-ketcher-missing]'))continue;
     let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity;
     for(const sh of shapes){
       let b=null;
-      try{b=sh.getBBox()}catch(_){}
+      try{b=sh.getBBox()}catch(_){ /* No SVG bounds while detached or hidden. */ }
       if(!b||!(b.width||b.height)){
         continue;
       }
@@ -89739,7 +89836,7 @@ cher],[data-ketcher-missing]'))continue;
       }
       try{
         v=decodeURIComponent(v);
-      }catch(_){}
+      }catch(_){ /* Preserve a GFF value with invalid percent escapes. */ }
       out[k]=v;
     }
     return out;
@@ -90038,7 +90135,7 @@ cher],[data-ketcher-missing]'))continue;
       opt._scene=sc;
       const svg=scmCompileBioScene(sc,new Map(),opt);
       if(svg)scmFinalizeBioSvg(svg);
-    }catch(_){}
+    }catch(error){sgDebug('offline BioScene warmup',error)}
   }
   function scmBioOfflineParse(t,fl){
     if(fl&&fl.length){
@@ -90100,7 +90197,7 @@ cher],[data-ketcher-missing]'))continue;
     }
     try{
       svg=scmFinalizeBioSvg(svg);
-    }catch(_){}
+    }catch(error){sgDebug('BioScene finalization',error)}
     const q=t||(fl&&fl.length?'Draw a figure from the attached file.':'');
     if(!keepDraft){
       imgs=[];
@@ -90196,7 +90293,7 @@ function scmParseDsml(text){
         const value=param[2].trim();
         args[key]=value;
         if(attr(param[1],'string')!=='true'){
-          try{args[key]=JSON.parse(value)}catch(_){}
+          try{args[key]=JSON.parse(value)}catch(_){ /* A tool argument may already be plain text. */ }
         }
       }
       toolCalls.push({id:'dsml_'+(++SCM.reqSeq),type:'function',function:{name,arguments:JSON.stringify(args)}});
@@ -90507,7 +90604,7 @@ function panels(sp){
 function asm(rs,sp){
   const X=new XMLSerializer(),miss=[],gs=rs.map(({out,P},i)=>{
     let s=null;
-    try{s=svgOf(out,1)}catch(_){}
+    try{s=svgOf(out,1)}catch(error){sgDebug('chat SVG extraction',error)}
     if(!s){
       miss.push(P.name);
       return''
@@ -90612,14 +90709,14 @@ async function chCopyText(text,bar){
       await navigator.clipboard.writeText(text);
       ok=true;
     }
-  }catch(_){}
+  }catch(_){ /* Clipboard access denied, try the copy fallback. */ }
   if(!ok){
     const ta=el('textarea');
     ta.value=text;
     ta.style.cssText='position:fixed;left:-9999px;top:0;opacity:0';
     document.body.append(ta);
     ta.select();
-    try{ok=document.execCommand('copy')}catch(_){}
+    try{ok=document.execCommand('copy')}catch(_){ /* The host can refuse legacy clipboard access. */ }
     ta.remove();
   }
   if(!ok){
@@ -90888,7 +90985,7 @@ function chEditCancel(){
   for(const x of [e.atRow,e.warn,e.foot])if(x&&x.isConnected)x.remove();
   if(e.bubble){
     e.bubble.classList.remove('editing');
-    try{e.bubble.replaceChildren(...e.orig)}catch(_){}
+    try{e.bubble.replaceChildren(...e.orig)}catch(error){sgDebug('chat edit cancellation',error)}
   }
   if(e.wrap)e.wrap.classList.remove('editing');
   if(e.wrap&&e.bubble&&e.wrap.isConnected)chMountUser(e.bubble,e.wrap);
@@ -91921,7 +92018,9 @@ async function chatApplyPatch(requestData){
 async function chatHydrateDraft(requestData){
   const {useMcp, ui, C, scTrace} = requestData;
   requestData.rawSvg=null;
-  try{requestData.rawSvg=svgOf(requestData.res.out,requestData.res.cut)}catch(_){}
+  try{requestData.rawSvg=svgOf(requestData.res.out,requestData.res.cut)}catch(error){
+    sgDebug('chat SVG extraction',error)
+  }
   if(requestData.rawSvg&&useMcp&&/data-svgcase(?:-ref)?\s*=/i.test(requestData.rawSvg)){
     try{
       requestData.hy=await BioScene.scmHydrate(requestData.rawSvg,C.signal,scTrace,ui);
@@ -92848,7 +92947,7 @@ function resetChatEndpoint(p){
 }
 function testChatEndpoint(p){
   resetChatEndpoint(p);
-  ep(p).catch(()=>{});
+  ep(p).catch(error=>sgDebug('provider check',error));
 }
 function chatEndpointUI(r){
   const box=$('mEpT').content.firstElementChild.cloneNode(true);
@@ -92868,7 +92967,7 @@ function chatEndpointUI(r){
     if(previous!==u||test){
       resetChatEndpoint(p);
       if(test&&cfg(p).key){
-        ep(p).catch(()=>{});
+        ep(p).catch(error=>sgDebug('provider check',error));
       }else if(raw){
         const error=validateKeyForProv(p,cfg(p).key,u);
         if(!u||cfg(p).key&&error){
@@ -93010,9 +93109,7 @@ function card(r){
     i.value='';
     if(custom){
       for(const field of ['Url','Models','See','Tools','Think','Ctx']){
-        try{
-          localStorage.removeItem('sgCustom'+field);
-        }catch{}
+        lsRemove('sgCustom'+field);
       }
       c.querySelector('.customCfg').replaceWith(customChatUI());
       customModels();
@@ -93084,9 +93181,7 @@ function connInit(){
     EFFR='max';
     CHAT_MODE='auto';
     for(const k of ['sgDraw','sgVis','sgThink','sgThinkR','sgChatMode']){
-      try{
-        localStorage.removeItem(k);
-      }catch{}
+      lsRemove(k);
     }
     chatModeSyncUI();
     cfgSync();
@@ -93151,7 +93246,7 @@ function keySet(p,v,force){
   ls('sg'+p+'Key',key);
   resetChatEndpoint(p);
   if(key&&p!=='Custom'){
-    ep(p).catch(()=>{});
+    ep(p).catch(error=>sgDebug('provider check',error));
   }else{
     cfgSync();
   }
@@ -93445,7 +93540,7 @@ function balInvalidate(p){
   BAL.ver[p]=(BAL.ver[p]||0)+1;
   for(const [k,j] of [...BAL.job]){
     if(j.p===p){
-      try{j.ctrl.abort()}catch(_){}
+      try{j.ctrl.abort()}catch(_){ /* The request may have been cancelled already. */ }
       BAL.job.delete(k);
     }
   }
@@ -93467,7 +93562,7 @@ function balRun(cap){
   const prev=BAL.res.get(key)||{};
   BAL.res.set(key,Object.assign({},prev,{loading:true,err:null}));
   balSyncAll();
-  let timer=setTimeout(()=>{try{ctrl.abort()}catch(_){}},10000);
+  let timer=setTimeout(()=>{try{ctrl.abort()}catch(_){ /* The request may have been cancelled already. */ }},10000);
   const done=(patch)=>{
     if(BAL.job.get(key)!==job||(BAL.ver[cap.p]||0)!==ver)return;
     BAL.job.delete(key);
@@ -94517,7 +94612,7 @@ function drRead(){
       const a=JSON.parse(raw);
       return Array.isArray(a)?a:[];
     }
-  }catch(_){}
+  }catch(_){ /* Unreadable draft index, use the empty list. */ }
   return [];
 }
 function drWrite(list){
@@ -94561,7 +94656,7 @@ function rlR(){
       const a=JSON.parse(leg||'[]');
       return Array.isArray(a)?a.slice(0,10):[];
     }
-  }catch(_){}
+  }catch(_){ /* Invalid recovery metadata, start with an empty list. */ }
   return [];
 }
 function rlS(){
@@ -95008,7 +95103,7 @@ function asEnqueueSingleSnapshot(snap,optsArg={}){
     return p;
   }
   const p=st.draftQueue.then(run,run);
-  st.draftQueue=p.catch(()=>{});
+  st.draftQueue=p.catch(()=>{ /* The caller handles p. Keep the queue available after rejection. */ });
   rdQ=rdQ.then(()=>st.draftQueue,()=>st.draftQueue);
   return p;
 }
@@ -95158,7 +95253,7 @@ function asMultiCachePage(source,page,tabState){
       e:tabState.root.querySelectorAll('path,rect,circle,ellipse,line,polyline,polygon,text,image,use').length,
       t:Date.now()
     });
-  }catch(_){}
+  }catch(error){sgDebug('page cache',error)}
 }
 function asMultiTouch(source,page){
   if(!source||!source.asId)return;
@@ -95398,7 +95493,7 @@ function asRunMultiDraft(source,optsArg={}){
     return p;
   }
   const p=st.draftQueue.then(run,run);
-  st.draftQueue=p.catch(()=>{});
+  st.draftQueue=p.catch(()=>{ /* The caller handles p. Keep the queue available after rejection. */ });
   rdQ=rdQ.then(()=>st.draftQueue,()=>st.draftQueue);
   return p;
 }
@@ -95798,7 +95893,7 @@ function fdResolveFileName(dir,docId,docName,ct,pageSuffix=''){
     return fallback;
   };
   const p=fdAllocQ.then(run,run);
-  fdAllocQ=p.catch(()=>{});
+  fdAllocQ=p.catch(()=>{ /* The caller handles p. Keep the queue available after rejection. */ });
   return p;
 }
 function fdHandleWriteError(dir,fileName,err,st){
@@ -95865,7 +95960,7 @@ function fdWriteSingle(snap,preHash=''){
     }
   };
   const p=st.dirQueue.then(run,run);
-  st.dirQueue=p.catch(()=>{});
+  st.dirQueue=p.catch(()=>{ /* The caller handles p. Keep the queue available after rejection. */ });
   fdQ=fdQ.then(()=>st.dirQueue,()=>st.dirQueue);
   return p;
 }
@@ -95915,7 +96010,7 @@ async function fdWriteMulti(source){
     }
   };
   const p=st.dirQueue.then(run,run);
-  st.dirQueue=p.catch(()=>{});
+  st.dirQueue=p.catch(()=>{ /* The caller handles p. Keep the queue available after rejection. */ });
   fdQ=fdQ.then(()=>st.dirQueue,()=>st.dirQueue);
   return p;
 }
@@ -96200,7 +96295,7 @@ async function asCollectStorageStats(){
       lCount=la.length;
       lBytes=la.reduce((s,r)=>s+(r.d?.length||0),0);
     }
-  }catch(_){}
+  }catch(error){sgDebug('library storage usage',error)}
   let estUsage=0,estQuota=0;
   try{
     if(navigator.storage&&typeof navigator.storage.estimate==='function'){
@@ -96208,7 +96303,7 @@ async function asCollectStorageStats(){
       estUsage=e?.usage||0;
       estQuota=e?.quota||0;
     }
-  }catch(_){}
+  }catch(_){ /* This host may not expose a storage estimate. */ }
   const total=dBytes+vBytes+cBytes+lBytes;
   return{drafts,dCount:drafts.length,dBytes,vRows,vCount:vRows.length,vBytes,cCount:CL.length,cBytes,lCount,lBytes,
     total,estUsage,estQuota};
@@ -96770,7 +96865,7 @@ const Recovery = (() => {
       let svgStr='';
       try{
         svgStr=pObj?await ungz(pObj.z):'';
-      }catch(_){}
+      }catch(error){sgDebug('recovery preview',error)}
       if(seq!==REC.loadSeq)return;
       recShowPreviewSvg(svgStr);
     }else{
@@ -96779,7 +96874,7 @@ const Recovery = (() => {
       let svgStr='';
       try{
         svgStr=target.z?await ungz(target.z):'';
-      }catch(_){}
+      }catch(error){sgDebug('recovery preview',error)}
       if(seq!==REC.loadSeq)return;
       recShowPreviewSvg(svgStr);
     }
@@ -97091,7 +97186,7 @@ const Recovery = (() => {
         try{
           const txt=await ungz(pObj.z);
           fs.push({n:kpNm(u,fdSanitizeBase(meta.n)+'_p'+(Number(p)+1),'.svg'),d:txt});
-        }catch(_){}
+        }catch(error){sgDebug('recovery archive entry',error)}
       }
       if(!fs.length)return msg('Nothing to export');
       dl(zipB(fs),`${fdSanitizeBase(meta.n)}_pages_${stamp(target.t)}.zip`);
@@ -97349,12 +97444,12 @@ async function kpSave(c){
         for(const [p,pObj] of Object.entries(r.pages)){
           try{
             fs.push({n:kpNm(u,fdSanitizeBase(m.n)+'_p'+(Number(p)+1)+'_'+stamp(m.t),'.svg'),d:await ungz(pObj.z)});
-          }catch(_){}
+          }catch(error){sgDebug('recovery archive entry',error)}
         }
       }else if(r.z){
         try{
           fs.push({n:kpNm(u,fdSanitizeBase(m.n)+'_'+stamp(m.t),'.svg'),d:await ungz(r.z)});
-        }catch(_){}
+        }catch(error){sgDebug('recovery archive entry',error)}
       }
     }
   }
@@ -97436,7 +97531,7 @@ window.addEventListener('storage',e=>{
       const o=JSON.parse(e.newValue||'{}');
       if(AS_VALID_INTS.includes(+o.dirInt))AS_CFG.dirInt=+o.dirInt;
       if(AS_VALID_VHS.includes(+o.vhMax))AS_CFG.vhMax=+o.vhMax;
-    }catch(_){}
+    }catch(_){ /* Ignore malformed settings from another tab. */ }
   }
   asStSync();
   asCfgRefreshIfOpen();
@@ -97522,7 +97617,7 @@ addEventListener('pagehide',()=>{
   if(crashDocs.length){
     try{
       ls('sgDocCrash',JSON.stringify({v:2,ts:Date.now(),docs:crashDocs}));
-    }catch(_){}
+    }catch(error){sgDebug('crash metadata',error)}
   }
 });
 
@@ -97603,12 +97698,12 @@ async function asMergeCrashAndMigrate(){
         }
       }
     }
-  }catch(_){}
+  }catch(error){sgDebug('draft migration',error)}
   // 2. Merge sgDocCrash (supports both legacy v1 {m,g,v,txt} and v2 {v:2,docs:[...]})
   const rawCrash=ls('sgDocCrash');
   if(rawCrash){
     const clearCrash=()=>{
-      try{localStorage.removeItem('sgDocCrash')}catch(_){}
+      lsRemove('sgDocCrash');
     };
     let parsed=null;
     try{parsed=JSON.parse(rawCrash)}catch(_){clearCrash();}
@@ -98054,12 +98149,10 @@ function bkSave(){
   clearTimeout(bkST);
   if(BL.pre==='my')BL.my=bkSnap();
   const d=JSON.stringify(bkNew()),s=JSON.stringify(BL),f=JSON.stringify(BF);
-  try{
-    if(s===d)localStorage.removeItem('sgLayout');
-    else localStorage.sgLayout=s;
-    if(!BF.keys.length&&!Object.keys(BF.rect).length)localStorage.removeItem('sgFloat');
-    else localStorage.sgFloat=f;
-  }catch(_){}
+  if(s===d)lsRemove('sgLayout');
+  else ls('sgLayout',s);
+  if(!BF.keys.length&&!Object.keys(BF.rect).length)lsRemove('sgFloat');
+  else ls('sgFloat',f);
 }
 function bkSaveSoon(){
   clearTimeout(bkST);
@@ -98073,8 +98166,8 @@ function bkMine(){
 // it
 function bkLoad(){
   let o=null,f=null;
-  try{o=JSON.parse(ls('sgLayout')||'null')}catch(_){}
-  try{f=JSON.parse(ls('sgFloat')||'null')}catch(_){}
+  try{o=JSON.parse(ls('sgLayout')||'null')}catch(_){ /* Invalid layout, use the default panels. */ }
+  try{f=JSON.parse(ls('sgFloat')||'null')}catch(_){ /* Invalid floating panel settings, use docked panels. */ }
   BL=bkOk(o)||bkNew();
   BF=bfOk(f);
   if(ls('sgLayout')==null){
@@ -98082,9 +98175,7 @@ function bkLoad(){
     BL.shut=BK.filter((b,i)=>sh.includes(i+''));
     BL.p=ls('sgProps')==='0'?0:1;
     BL.c=ls('sgChat')==='1'?1:0;
-    try{
-      for(const k of['sgShut','sgProps','sgChat'])localStorage.removeItem(k);
-    }catch(_){}
+    for(const k of['sgShut','sgProps','sgChat'])lsRemove(k);
   }
   bkFix();
   bkSave()
@@ -98982,7 +99073,7 @@ function bkInit(){
     const f=e.target.files[0];
     if(!f)return;
     let o=null;
-    try{o=JSON.parse(await f.text())}catch(_){}
+    try{o=JSON.parse(await f.text())}catch(_){ /* The selected file may not contain valid JSON. */ }
     const L=o&&o.svguest==='layout'&&bkOk(o.sgLayout);
     if(!L)return msg(`${f.name} is not a svguest layout file: nothing was changed`);
     BL={...L,p:BL.p,c:BL.c,my:BL.my};
@@ -99236,7 +99327,8 @@ const A={
   sup:()=>ed&&document.execCommand('superscript'),sub:()=>ed&&document.execCommand('subscript'),
   theme:()=>{
     const d=document.documentElement.dataset.theme!=='dark';
-    if(d===SD.matches)try{localStorage.removeItem('sgTheme')}catch(_){}else ls('sgTheme',d?'dark':'light');
+    if(d===SD.matches)lsRemove('sgTheme');
+    else ls('sgTheme',d?'dark':'light');
     thFade(()=>setTheme(d))
   },
   lgEn:()=>lgSet('en'),lgZh:()=>lgSet('zh'),news:()=>wnOpen(),
@@ -101005,7 +101097,7 @@ const CodeInspector = (() => {
           else if(r.cssRules)walk(r.cssRules);
         }
       };
-      try{walk(st.sheet?.cssRules)}catch(_){}
+      try{walk(st.sheet?.cssRules)}catch(_){ /* Access to CSS rules can be restricted by origin. */ }
     }
   }
   // Build once per inspection or removal plan, even when many IDs disappear.
@@ -102465,7 +102557,7 @@ function csmClose(keepFocus){
   s.removeAttribute('aria-expanded');
   m.classList.remove('open','up');
   if(m.matches&&m.matches(':popover-open')){
-    try{m.hidePopover()}catch(_){}
+    try{m.hidePopover()}catch(_){ /* The popover may already have closed. */ }
   }
   m.hidden=true;
   m.replaceChildren();
@@ -102617,7 +102709,7 @@ function csmOpen(s,fromMouse){
   m.style.maxHeight='';
   m.hidden=false;
   if(typeof m.showPopover==='function'){
-    try{m.showPopover()}catch(_){}
+    try{m.showPopover()}catch(_){ /* A detached popover cannot be opened. */ }
   }
   const r=s.getBoundingClientRect();
   const vw=innerWidth;
@@ -103214,7 +103306,9 @@ function nfMove(e){
     if(abs(d.x)<3)return;
     d.on=1;
     document.body.classList.add('nfOn');
-    try{d.t.parentNode.requestPointerLock?.()?.catch?.(()=>{})}catch{}
+    try{
+      d.t.parentNode.requestPointerLock?.()?.catch?.(()=>{ /* Pointer lock is optional. */ });
+    }catch(_){ /* Pointer lock can be denied by the host. */ }
   }
   const s=nfStep(d.t),q=e.ctrlKey||e.metaKey?s*10:e.shiftKey?s/10:s;
   const v=nfLim(d.t,round((d.v0+d.x/NFX*s)/q)*q);
@@ -103358,7 +103452,7 @@ async function localFonts(req){
   if(window.queryLocalFonts)try{
     if(req||(await navigator.permissions.query({name:'local-fonts'})).state==='granted')a=[...new Set((
       await queryLocalFonts()).map(f=>f.family))].filter(f=>f&&f[0]!=='.')
-  }catch(_){}
+  }catch(_){ /* Local font access is optional and permission-gated. */ }
   if(!a.length&&req)a=CAND.filter(hasF);
   if(!a.length)return;
   sysF.push(...a.sort((x,y)=>x.localeCompare(y)));
@@ -103877,7 +103971,7 @@ async function cpkEye(){
     CPK.ty=0;
     cpkPut(cpkParse(r.sRGBHex),0,1);
     cpkCommit();
-  }catch(_){}
+  }catch(_){ /* The user can dismiss the eye dropper. */ }
 }
 function cpkClick(e){
   let t=e.target;
@@ -105791,7 +105885,7 @@ function ndLoadStore(){
   let raw=null;
   try{
     raw=JSON.parse(ls('sgNew')||'null');
-  }catch(_){}
+  }catch(_){ /* Invalid document defaults, use the built-in presets. */ }
   if(!raw||typeof raw!=='object')return;
   const valid=new Set(ND_PRESETS.map(p=>p.id));
   if(Array.isArray(raw.pin))ND.pin=raw.pin.filter(id=>valid.has(id));
@@ -106344,7 +106438,7 @@ async function aboutCopyVer(){
   const txt=ver?'svguest '+ver:'svguest';
   try{
     if(navigator.clipboard&&navigator.clipboard.writeText)await navigator.clipboard.writeText(txt);
-  }catch(_){}
+  }catch(_){ /* The host can refuse version text on the clipboard. */ }
   const b=$('mAboutV');
   if(!b)return;
   clearTimeout(abCopyT);
@@ -106843,7 +106937,7 @@ async function repCopyText(txt,okMsg){
       msg(okMsg||'Copied');
       return true;
     }
-  }catch(_){}
+  }catch(_){ /* Clipboard access denied, try the copy fallback. */ }
   return false;
 }
 async function repOpenGitHub(){
@@ -106908,7 +107002,7 @@ async function repSubmit(){
       body:JSON.stringify(payload)
     });
     let data=null;
-    try{data=await res.json();}catch(_){}
+    try{data=await res.json();}catch(_){ /* A non-JSON error response still has an HTTP status. */ }
     if(res.ok&&data&&data.ok){
       ls('sgRepAt',String(Date.now()));
       $('mRepMsg').value='';
@@ -107392,10 +107486,15 @@ SG.on('lang:changed', () => setTheme(document.documentElement.dataset.theme==='d
 // Theme changes cross-fade: the View Transitions API swaps two snapshots of the page, so the drawing isn't restyled
 // frame by frame however large it is; instant without the API, with reduced motion or in a hidden tab.
 function thFade(f){
-  if(!document.startViewTransition||document.hidden||matchMedia('(prefers-reduced-motion:reduce)').matches)return f();
-  document.startViewTransition(f);
+  if(!document.startViewTransition||document.hidden)return f();
+  if(safeMatchMedia('(prefers-reduced-motion:reduce)').matches)return f();
+  const transition=document.startViewTransition(f);
+  // The next theme switch can skip this animation. Its update still runs.
+  transition.ready.catch(error=>{
+    if(error.name!=='AbortError')sgDebug('theme transition',error);
+  });
 }
-const SD=matchMedia('(prefers-color-scheme:dark)');
+const SD=safeMatchMedia('(prefers-color-scheme:dark)');
 SD.addEventListener('change',e=>{
   favSync(e.matches);
   if(!ls('sgTheme'))thFade(()=>setTheme(e.matches));

@@ -31,6 +31,10 @@ for(const f of ["app.html","index.html"]){
  const src=fs.readFileSync(f,"utf8");
  const b=[...src.matchAll(/<script(?![^>]*type=["\x27]application\/json["\x27])[^>]*>([\s\S]*?)<\/script>/g)].map(m=>m[1]).filter(t=>t.trim());
  b.forEach((x,i)=>{try{new Function(x)}catch(e){console.error("SYNTAX_FAIL",f,i,e.message);process.exit(1)}});
+ if(f==="app.html"&&b.some(x=>/catch\s*(?:\([^)]*\))?\s*\{\s*\}/.test(x))){
+  console.error("FAIL: empty catch in an editor script, including bootstrap code");
+  process.exit(1);
+ }
  console.log(f,b.length,"script blocks OK");
 }
 function audit(raw){
@@ -78,7 +82,7 @@ if(metrics.headStyles>2||drift.length||worse.length){
 
 Compare the working file with HEAD before staging a commit. Allow at most two head stylesheets and zero mismatches.
 The audit reports the historical line-based counts for comparability. It approximates function spans and feature tests.
-For structural work also parse both scripts in a temporary scratchpad. Check nested functions and callbacks, module
+For structural work also parse all scripts in a temporary scratchpad. Check nested functions and callbacks, module
 boundaries, top-level initialization order and actual host probes. Verify exports independently in Chromium.
 
 Rebuild the plugin after **every** `app.html` change (keeps `svguest.jar`, needs no JDK):
@@ -143,6 +147,8 @@ What every change should be checked against (all established practice, see CLAUD
   - One statement per line; spread multi-statement functions across indented lines (`2` spaces). Never use `&&`, `||` or comma chains for side effects — use explicit `if` / blocks.
   - Keep at most **two** `<style>` elements in `<head>`: the main stylesheet and the `@namespace` rule sheet (`30 Lock`). Never append stray `<style>` blocks for new features; place rules under their matching `/* ══ NN Name ══ */` banner inside the main `<style>`.
 - **DOM whitespace & `firstElementChild` safety**
+  - `unfoldLabels` joins only explicitly marked `data-fold` fields before translation. Keep original spaces in
+    text and titles, omit them in comma-separated file filters, and never apply this to imported content.
   - Before formatting or breaking lines inside any `<body>` HTML element, verify whether JS accesses that element via `.firstChild`, `.lastChild`, `.nextSibling`, `.previousSibling` or `.childNodes`. Use `.firstElementChild` / `.lastElementChild` / `.children` whenever targeting Element nodes; reserve `.firstChild` strictly for intentional `Text` nodes (such as button label text swapped by `lgTx`), and keep HTML comments `<!-- ══ NN Name ══ -->` only between `<body>`'s top-level children.
 - **Section indexing & zero TOC drift**
   - JS uses `// ══ NN Name ════`, CSS `/* ══ NN Name ══ */`, HTML `<!-- ══ NN Name ══ -->`. Every JS section banner must appear in **exact file order** in the contents list immediately after `'use strict';`. Inserting between two sections takes a letter (`12a`).
@@ -158,6 +164,9 @@ What every change should be checked against (all established practice, see CLAUD
   - Document non-trivial state shapes (drag sessions, undo steps, DisplayProxy records, BioScene plans, codec ASTs) at the top of their section with concise **JSDoc `@typedef`** blocks, and add short `// ──` architectural rationale comments explaining invariants (such as byte-identical serialization of untouched SVG nodes), never line-by-line narration.
   - Keep plain constant data in `01a Data` or declarative `<script type="application/json" id="...">` / `<template>` blocks rather than embedding multi-hundred-line literals inside procedural functions.
 - **No silent error swallowing**
+  - Storage and theme helpers run in the head before first paint. Use `lsRemove` for preference deletion.
+    `sgDebug` logs operation and error names only when `localStorage.sgDebug === '1'`. Keep document content,
+    credentials and provider responses out of diagnostics.
   - Never add bare empty `catch {}` or `catch (_) {}`. Route expected storage/sandbox probes through dedicated helpers (`ls()`, `safeMatchMedia()`), and either handle errors explicitly, route diagnostics to a gated debug logger, or include a brief inline comment inside `catch` stating which specific exception is intentionally ignored (`catch (_) { /* cross-origin iframe probe */ }`).
 - **UI/UX & visual invariants**
   - Segmented controls (`.seg`, `#mNew .nd-or`, `#mExp .ex-seg`, `#mCode>header .seg`, `#mMm .seg`) use the recessed `--seg` track (`inset 0 0 0 1px var(--btnb)`) with blue accent active pill (`--on` / `--onac` / `inset 0 0 0 1px var(--onb)`, `background-image:none` on hover), never grey-on-grey (`--btnh` + `--btn`, which inverts contrast in dark mode). Keep monochrome icon SVGs 1:1 pixel-aligned with their `viewBox`.

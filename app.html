@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- svguest v1.35.2 © 2026 Jieqiang He, GPL-3.0-or-later -->
+<!-- svguest v1.35.3 © 2026 Jieqiang He, GPL-3.0-or-later -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -20126,7 +20126,7 @@ select.sel-open {
   <!-- ══ 55 Menus ══ -->
   <div id="mBar">
     <div id="mMenuBar">
-      <span id="mBrand" title="svguest v1.35.2">
+      <span id="mBrand" title="svguest v1.35.3">
         <svg viewBox="11 21 863 195" role="img" aria-label="svguest">
           <g fill="none" stroke="currentColor">
             <path d="M29 85.86L113 36.14M127 36.14L211 85.86" stroke-width="12"/>
@@ -20608,12 +20608,6 @@ select.sel-open {
         </button>
       </div>
     </div>
-    <button id="mKetTool" type="button" data-a="ketcher" title="Draw molecule">
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M12 3.5 19.4 7.75v8.5L12 20.5 4.6 16.25v-8.5z"/>
-        <path d="M16.4 9.3v5.4M11.7 17.3 7.4 14.8M7.4 9.2 11.7 6.7" stroke-linecap="round"/>
-      </svg>
-    </button>
     <div id="mFS">
       <div class="fs">
         <label id="mFF"
@@ -27164,8 +27158,8 @@ const HLP={
       d:'Browse 500+ original Mineral Plate vectors in English or Chinese, switch grayscale or curated palettes, drag\
  as a group, double-click inner parts and copy CC BY 4.0 credit.'},
     {t:'Molecule (Ketcher)',k:['Ctrl+Enter'],
-      d:'Open Ketcher from the top bar, the right dock or Draw molecule on the left. Double-click an inserted molecule\
- to edit it. To work offline, click Offline at the top right of the editor and import svguest_ketcher.plugin.js.'},
+      d:'Open Ketcher from the top bar or the right dock. Double-click an inserted molecule to edit it.\
+ To work offline, click Offline at the top right of the editor and import svguest_ketcher.plugin.js.'},
     {t:'SVG Chat & svgcase MCP',k:['Enter','Shift+Enter'],
       d:'Draw or surgically patch SVGs in Auto, Science or Raw SVG prompt mode with DeepSeek or TBtools’ built-in\
  model. Toggle svgcase in the composer for live MCP asset search, provenance chips and custom MCP URLs.'},
@@ -29848,9 +29842,9 @@ const ZH={
  "Molecule (Ketcher)":"分子结构（Ketcher）",
  "Molecule editor":"分子编辑器",
  "Molecule editor (Ketcher)":"分子编辑器（Ketcher）",
- "Open Ketcher from the top bar, the right dock or Draw molecule on the left. Double-click an inserted molecule to edit\
- it. To work offline, click Offline at the top right of the editor and import svguest_ketcher.plugin.js.":
-   "从顶栏、右侧停靠栏或左侧的「绘制分子」打开 Ketcher。双击已插入的分子可原位编辑。要离线绘图，请点击编辑器右上角的「离线使用」，导入 svguest_ketcher.plugin.js。",
+ "Open Ketcher from the top bar or the right dock. Double-click an inserted molecule to edit it.\
+ To work offline, click Offline at the top right of the editor and import svguest_ketcher.plugin.js.":
+   "从顶栏或右侧栏打开 Ketcher。双击已插入的分子即可编辑。点击右上角的「离线使用」并导入 svguest_ketcher.plugin.js，即可离线绘图。",
  "Edit molecule":"编辑分子",
  "Insert molecule":"插入分子",
  "Open the selected molecule to edit its structure (or double-click it)":"打开所选分子进行编辑（也可直接双击分子）",
@@ -68726,7 +68720,6 @@ clear:function(){d.clear()}}}["localStorage","sessionStorage"].forEach(function(
     return Boolean(KET.tgt&&KET.tgtRoot===root&&root&&root.contains(KET.tgt));
   }
   function ketBadge(){
-    $('mKetTool')?.classList.toggle('on',KET.open);
     $('mKetTop')?.classList.toggle('on',KET.open);
     $('mKetDk')?.classList.toggle('on',KET.open);
   }

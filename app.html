@@ -25371,6 +25371,29 @@ select.sel-open {
 // 64 Startup: options, theme, action names, the first page
 
 // ══ 00 State ════
+// ── Notifications are synchronous. Preserve the order of document updates before the next paint.
+// Register once per feature. A lower priority runs first, regardless of the section's position in the file.
+const SG = (() => {
+  const listeners = new Map();
+  function on(event, handler, priority = 0) {
+    const list = listeners.get(event) || [];
+    const entry = {handler, priority};
+    list.push(entry);
+    list.sort((a,b) => a.priority - b.priority);
+    listeners.set(event, list);
+    return () => {
+      const index = list.indexOf(entry);
+      if (index >= 0) list.splice(index, 1);
+    };
+  }
+  function emit(event, payload) {
+    const list = listeners.get(event);
+    if (!list) return;
+    for (const entry of list.slice()) entry.handler(payload);
+  }
+  return Object.freeze({on, emit});
+})();
+
 // Constants and handles every section uses (F: side-panel fields by data-f), then the state several sections share;
 // the rest is declared at the head of its own section.
 const{abs,round,min,max,hypot,atan2,PI,cos,sin}=Math,gcs=e=>getComputedStyle(e);
@@ -25399,7 +25422,7 @@ const fm=v=>abs(v)<1e-9?'0':String(+v.toPrecision(8)),fc=v=>String(+v.toFixed(5)
 const mmOf=s=>{const m=/^\s*([\d.eE+-]+)\s*([a-z]*)\s*$/.exec(s||'');return m&&UNIT[m[2]]!=null?m[1]*UNIT[m[2]]:null};
 const unitOf=(s,w)=>(mmOf(s.getAttribute('width'))||w*25.4/96)/w;
 // msg: the status line's message; posT: the pointer position readout
-const msg=t=>{const m=$('mMsg');m._en=t||'';m.textContent=typeof lgMsg==='function'?lgMsg(t):t},posT=s=>{const p=$('mPos'),n=max(14,Math.ceil(s.length*.92));p._n!==n&&(p._n=n,p.style.width=n+'ch',$('mRt').style.paddingLeft=`calc(${n}ch + 8px)`);p.textContent=s};
+const msg=t=>{const m=$('mMsg');m._en=t||'';m.textContent=lgMsg(t)},posT=s=>{const p=$('mPos'),n=max(14,Math.ceil(s.length*.92));p._n!==n&&(p._n=n,p.style.width=n+'ch',$('mRt').style.paddingLeft=`calc(${n}ch + 8px)`);p.textContent=s};
 // byId: getElementById that allows an empty id; refId: the id inside url(#id), else undefined
 const byId=i=>i&&document.getElementById(i);
 const refId=v=>(v&&/url\(\s*['"]?#([^'")]+)/.exec(v)||[])[1];
@@ -28985,41 +29008,7 @@ function lgSet(l){
   document.documentElement.lang=l==='zh'?'zh-CN':'en'
   lgDom()
   lgBtn()
-  pdfBrowserUpdate();
-  if(root){
-    refresh();
-    sizes();
-    if(typeof lyOn==='function'&&lyOn())lyBuild(0);
-    if(xcOn())xcBuild(1);
-  }
-  if(HL)hlpRender();
-  aboutResetCopy();
-  if(typeof repLangSync==='function')repLangSync();
-  if(typeof fgLangSync==='function')fgLangSync();
-  if(typeof aiLangSync==='function')aiLangSync();
-  if(typeof aiPopLang==='function')aiPopLang();
-  if(typeof cpkGrLang==='function')cpkGrLang();
-  if(typeof spLangSync==='function')spLangSync();
-  if(typeof pnLangSync==='function')pnLangSync();
-  if(typeof bioPanel==='function'&&root)bioPanel();
-  if(typeof balSyncAll==='function')balSyncAll();
-  if(typeof svgcLangSync==='function')svgcLangSync(l);
-  if(typeof ketLangSync==='function')ketLangSync();
-  if(typeof xdSync==='function')xdSync();
-  if(typeof asLangSync==='function')asLangSync();
-  if(typeof lbOn==='function'&&lbOn()){
-    lbUI();
-    if(LB.f)$('mLbFo').textContent=lbT(LB.f.m==='add'?'Save':'Rename');
-  }
-  if(typeof ziBar==='function'&&tool==='zinset')ziBar();
-  if(typeof cutOn==='function'&&cutOn()){
-    cutSyncTelemetry();
-    cutRenderPicks();
-    cutSetTip(cutModeTip());
-  }
-  if(typeof rulersLang==='function')rulersLang();
-  if(typeof setTheme==='function')setTheme(document.documentElement.dataset.theme==='dark');
-  if(typeof bkPhTop==='function')bkPhTop();
+  SG.emit('lang:changed', {lang:l, initial:false});
   const mEl=$('mMsg');
   if(mEl&&mEl._en)msg(mEl._en);
   // the first switch to Chinese says it is a beta (the user's rule: the core stays English, only the interface is translated)
@@ -29032,26 +29021,8 @@ function lgSet(l){
 function lgInit(){
   LNG=ls('sgLang')==='zh'?'zh':'en' // English until the user picks Chinese, whatever the browser's language (the user's rule, 31 Oct 2026)
   document.documentElement.lang=LNG==='zh'?'zh-CN':'en'
-  if(LNG==='zh'){
-    lgDom()
-    if(root){
-      refresh()
-      sizes()
-      if(typeof lyOn==='function'&&lyOn())lyBuild(0)
-      if(typeof simUI==='function')simUI()
-      if(xcOn())xcBuild(1)
-    }
-    if(typeof lbOn==='function'&&lbOn())lbUI()
-  }
-  if(typeof rulersLang==='function')rulersLang()
-  if(typeof fgLangSync==='function')fgLangSync()
-  if(typeof aiLangSync==='function')aiLangSync()
-  if(typeof aiPopLang==='function')aiPopLang()
-  if(typeof cpkGrLang==='function')cpkGrLang()
-  if(typeof spLangSync==='function')spLangSync()
-  if(typeof pnLangSync==='function')pnLangSync()
-  if(typeof asLangSync==='function')asLangSync()
-  if(typeof setTheme==='function')setTheme(document.documentElement.dataset.theme==='dark')
+  if(LNG==='zh')lgDom();
+  SG.emit('lang:changed', {lang:LNG, initial:true});
   const mEl=$('mMsg')
   if(mEl&&mEl._en)msg(mEl._en)
   lgBtn()
@@ -29299,7 +29270,7 @@ function gradStops(g){
 }
 function stopHex(s){
   const raw=stGet(s,'stop-color');
-  const p=raw&&typeof cpkParse==='function'&&cpkParse(raw);
+  const p=raw&&cpkParse(raw);
   if(p)return p;
   return hex(gcs(s).stopColor);
 }
@@ -29762,14 +29733,14 @@ const guess=rs=>{let a=0,d=0,t=0;const s=new Set;for(const r of rs)r.type==='chi
 // undo (u) lkV when they change a connector's ends (it bumped lkV on every undo, so the next commit queried 100k elements again)
 const svB=(rs,u)=>{let a=0,c=0,l=0;for(const m of rs){const n=m.attributeName;if(m.type==='childList')a=1;else if(n==='clip-path'||n==='style')c=1;else if(n==='data-sg-from'||n==='data-sg-to')l=1;if(a&&c&&(l||!u))break}svn+=a;cpv+=c;if(u)lkV+=l};
 // trim keeps 200 steps; merge joins the last two; once(f,j): all commits inside f make one step (j: join the last one)
-const trim=()=>{while(undos.length>200){const removed=undos.shift();if(typeof pdfDocumentTrim==='function')pdfDocumentTrim(removed)}},merge=n=>{if(undos.length>n){const x=undos.pop(),y=undos.pop(),z=y.concat(x);z.n=y.n||x.n;undos.push(z)}},
+const trim=()=>{while(undos.length>200){const removed=undos.shift();SG.emit('history:trimmed', removed)}},merge=n=>{if(undos.length>n){const x=undos.pop(),y=undos.pop(),z=y.concat(x);z.n=y.n||x.n;undos.push(z)}},
   once=(f,j)=>{const n=undos.length,m=j&&n?n:n+1;hold++;try{return f()}finally{hold--;while(undos.length>m)merge(0);trim()}};
 // commit(sync): closes pend into one named step after lnk() and fgSync() (sync false skips them), then refreshes
 function commit(sync=true){
   if(ed)ed.mrk=null;
   if(sync){
     lnk();
-    fgSync();
+    SG.emit('doc:sync');
   }
   flush();
   const r=pend;
@@ -29780,19 +29751,19 @@ function commit(sync=true){
     redos=[];
     dirty=true;
     svgSources.delete(root);
-    pdfDocumentChanged();
+    SG.emit('doc:mutated');
     dv++;
     docRev++;
     svB(r);
-    if(typeof aiPopDocMutated==='function')aiPopDocMutated();
+    SG.emit('doc:committed', root);
   }
   why='';
   pend=[];
   const moves=r.length>500&&r.every(m=>m.attributeName==='transform');
   if((!moves||root.getElementsByTagName('text').length)&&tHit(r))sizesQ();
   refresh(moves);
-  asQ();
-  psSleepSchedule();
+  SG.emit('doc:updated');
+  SG.emit('history:closed');
 }
 // revert(records): plays them backwards
 function revert(rs){
@@ -29825,11 +29796,11 @@ function undo(r,q){
     redos=[];
     dirty=true;
     svgSources.delete(root);
-    pdfDocumentChanged();
+    SG.emit('doc:mutated');
     dv++;
     docRev++;
     svB(fl);
-    if(typeof aiPopDocMutated==='function')aiPopDocMutated();
+    SG.emit('doc:committed', root);
     if(r){
       refresh();
       return;
@@ -29849,10 +29820,10 @@ function undo(r,q){
   y.psStep=x.psStep;
   (r?undos:redos).push(y);
   dirty=!psAtSavedPoint();
-  pdfDocumentChanged();
+  SG.emit('doc:mutated');
   dv++;
   docRev++;
-  if(typeof aiPopDocMutated==='function')aiPopDocMutated();
+  SG.emit('doc:committed', root);
   // Restore the chat target together with the artwork across undo and redo.
   if(x.aiStep&&x.aiStep.chatId===CH?.id){
     y.aiStep=x.aiStep;
@@ -29887,7 +29858,7 @@ function undo(r,q){
   PNS.seg=null;
   if(tHit(y))sizesQ();
   refresh();
-  asQ();
+  SG.emit('doc:updated');
 }
 
 // ══ 05 Opening ════
@@ -30099,13 +30070,12 @@ function load(txt,nm){
   const b=root.viewBox.baseVal;vb=rb(b.x,b.y,b.width,b.height);U=unitOf(root,vb.w);
   fit(true);stage.insertBefore(root,$('mGW'));
   ghostSync();
-  sel=[];ctx=root;ctx=curParent();undos=[];redos=[];pend=[];psHistoryLimited=false;dirty=false;svd=null;dv++;fh=null;gl=[];gp=gq=null;FQ.b=new Map;FQ.m=[];if(typeof simReset==='function')simReset();pnReset();
+  sel=[];ctx=root;ctx=curParent();undos=[];redos=[];pend=[];psHistoryLimited=false;dirty=false;svd=null;dv++;fh=null;gl=[];gp=gq=null;FQ.b=new Map;FQ.m=[];simReset();pnReset();
   DI=asNewId();docCt=Date.now();docRev=0;asDocKind='svg';asV=0;asBindDoc(DI,name,docCt,'svg');
   mo=new MutationObserver(r=>add(pend,r));mo.observe(root,MOO);
-  sizes();refresh();cmykChk(root);fgChk();
-  asStSync();
-  if(SP.on){spHdr();spZoomUI();}
-  if(!PDFS.opening&&typeof pdfBrowserFollow==='function')pdfBrowserFollow();
+  sizes();
+  refresh();
+  SG.emit('doc:loaded', root);
 }
 const MOO={subtree:true,childList:true,attributes:true,attributeOldValue:true,characterData:true,characterDataOldValue:true};
 // Strip non-inherited surface/layout CSS from overlay copies of root so root backgrounds/borders never cover the drawing.
@@ -30630,7 +30600,7 @@ async function readFile(f,imp){if(f&&isPic(f))return placeImg(f);if(!f)return;
         }finally{
           bzOff();
         }
-        if(!imp&&typeof xcRef==='function')xcRef();
+        if(!imp)xcRef();
         const ne=root.getElementsByTagName('*').length,ms=round(performance.now()-t0);
         requestAnimationFrame(()=>setTimeout(()=>msg(`${imp?'Imported':'Opened'} ${f.name} · ${sz} · ${ne} elements · ${ms} ms`)));
         return;
@@ -30651,7 +30621,7 @@ async function readFile(f,imp){if(f&&isPic(f))return placeImg(f);if(!f)return;
     svgSources.set(root,{bytes,page:svgRaw()});
   }
   if(!imp&&pd)DOC_META.set(root,{...(DOC_META.get(root)||{}),pdf:1,src:f.name,pg:pd.pg||'',note:pd.note||''});
-  if(!imp&&typeof xcRef==='function')xcRef();
+  if(!imp)xcRef();
   const rp=!imp&&DOC_META.get(root)?.rep?' · repaired malformed XML':'';
   const ne=root.getElementsByTagName('*').length,ms=round(performance.now()-t0);requestAnimationFrame(()=>setTimeout(()=>msg(`${imp?'Imported':'Opened'} ${f.name}${pd?pd.pg:''} · ${sz} · ${ne} elements · ${ms} ms${pd?pd.note:''}${rp}`)))}
 // curParent(): where new objects go: ctx, outside clipped groups, else the current visible unlocked layer
@@ -30705,6 +30675,8 @@ function deselectCtx(){
   const c=curParent();
   return c&&isLayer(c)&&layerUsable(c)?c:root;
 }
+SG.on('doc:loaded', drawing => cmykChk(drawing), 1);
+
 // ══ 05a TIFF ════
 // tifPng(f): browsers can't show TIFF, so a TIFF file is decoded here into a PNG file of the same name, which the picture code takes like any
 // other picture. Reads the first full-resolution page of classic TIFF or BigTIFF: uncompressed, PackBits, LZW (MSB/LSB), Deflate/raw Deflate,
@@ -34500,7 +34472,7 @@ function psUiButtons(){
   psUiPagerSync();
 }
 function pdfBrowserUpdate(){
-  if(typeof pdfExportActions==='function')pdfExportActions();
+  pdfExportActions();
   const activeSource=pdfActiveMultiSource();
   const entry=qa('bkVpages');
   if(entry){
@@ -34928,7 +34900,12 @@ async function psUiGoPage(page){
     }
   }
 }
-
+SG.on('lang:changed', ({initial}) => {
+  if(!initial)pdfBrowserUpdate();
+}, 1);
+SG.on('doc:loaded', () => {
+  if(!PDFS.opening)pdfBrowserFollow();
+}, 5);
 
 // ══ 05d Sleeping PDF pages ════
 // A sleeping page owns plain data, not detached SVG nodes. Only the last three complete undo/redo steps travel
@@ -35175,7 +35152,7 @@ async function psSleepTrim(){
 // only in this archive: no identifier, attribute, namespace or user text is added to an exported SVG.
 async function psSleepEncode(t){
   const previous=t.undos||[],start=Math.max(0,previous.length-3),undoSteps=previous.slice(start),redoSteps=(t.redos||[]).slice(-3);
-  if(typeof pdfDocumentBeforeArchive==='function')pdfDocumentBeforeArchive(t,start);
+  pdfDocumentBeforeArchive(t,start);
   const strings=[],pool=new Map(),nodes=[],ids=new Map(),records=[];
   const str=value=>{
     if(value==null)return -1;
@@ -35382,6 +35359,7 @@ async function psWakeTab(i){
   try{return await waking;}
   finally{delete t.waking;}
 }
+SG.on('history:closed', () => psSleepSchedule());
 
 // ══ 05e PDF document workspaces ════
 // Each multi-page PDF/AI owns one document tab. Visited pages stay warm with full undo history while total
@@ -35844,6 +35822,9 @@ async function pdfRevertPage(source,page){
     psSleepSchedule();
   }
 }
+SG.on('history:trimmed', step => pdfDocumentTrim(step));
+SG.on('doc:mutated', () => pdfDocumentChanged());
+SG.on('tab:switched', () => pdfDocumentRemember(tabGet()));
 
 // ══ 05f Document exports ════
 // Export snapshots the document once. Original PDF pages never pass through the SVG reader; ZIP entries
@@ -36058,7 +36039,7 @@ async function pdfExportRaster(svgOrBlob,{dpi=300,signal,onProgress}={}){
   let text=svgOrBlob;
   if(svgOrBlob instanceof Blob)text=await pdfExportRasterWait(svgOrBlob.text(),signal);
   if(typeof text!=='string'||!text.trim())throw Error('The edited page has no SVG content.');
-  const parsed=typeof parse==='function'?parse(text):new DOMParser().parseFromString(text,'image/svg+xml');
+  const parsed=parse(text);
   const svg=parsed.documentElement;
   if(svg.localName!=='svg'||parsed.getElementsByTagName('parsererror').length)throw Error('The edited page is not valid SVG.');
   const dimensions=pdfExportRasterDimensions(svg);
@@ -36066,7 +36047,7 @@ async function pdfExportRaster(svgOrBlob,{dpi=300,signal,onProgress}={}){
   const height=Math.max(1,Math.round(dimensions.pointHeight/72*dpi));
   if(!Number.isSafeInteger(width)||!Number.isSafeInteger(height)||width>16384||height>16384||width*height>60000000)throw Error(`This edited page exceeds the PDF export limit at ${dpi} dpi (60 megapixels, maximum side 16384 px). Choose a lower DPI or export the page as SVG.`);
   // Giving the detached root its final viewport avoids browser-specific intrinsic SVG sizing.
-  if(typeof expCleanForeign==='function')expCleanForeign(svg,typeof root!=='undefined'?root:null);
+  expCleanForeign(svg,typeof root!=='undefined'?root:null);
   svg.setAttribute('xmlns','http://www.w3.org/2000/svg');
   svg.setAttribute('width',String(width));
   svg.setAttribute('height',String(height));
@@ -37510,7 +37491,7 @@ function pptxTextModel(textEl,ctx){
   const M=pptxCtm(textEl,ctx),scale=sc(M);
   const op=pptxOpacity(textEl,ctx);
   const lines=[];
-  const lineEls=(typeof edLn==='function'&&edLn(textEl))||null;
+  const lineEls=edLn(textEl)||null;
   const sources=lineEls&&lineEls.length?lineEls:[textEl];
   for(const le of sources){
     const runs=[];
@@ -37530,8 +37511,8 @@ function pptxTextModel(textEl,ctx){
       info.push({txt:r.txt,cs,fs,shift:r.shift});
     }
     if(!info.length)continue;
-    const x=(typeof at==='function'&&at(le,'x'))??(typeof at==='function'&&at(textEl,'x'))??0;
-    const y=(typeof at==='function'&&at(le,'y'))??(typeof at==='function'&&at(textEl,'y'))??0;
+    const x=(at(le,'x'))??(at(textEl,'x'))??0;
+    const y=(at(le,'y'))??(at(textEl,'y'))??0;
     const csLine=pptxCS(le,ctx)||baseCs;
     const anchor=(csLine&&csLine.textAnchor)||baseCs&&baseCs.textAnchor||'start';
     lines.push({el:le,x,y,width,maxFs,anchor,runs:info});
@@ -37832,8 +37813,8 @@ async function pptxEmitImageItem(ctx,item){
   const cs=pptxCS(el,ctx);
   const cpv=(cs&&cs.clipPath)||stGet(el,'clip-path')||'';
   if(cpv&&cpv!=='none'){
-    const K=typeof cropK==='function'?cropK(cpv):null;
-    const cr=K&&typeof cropRead==='function'?cropRead(K):null;
+    const K=cropK(cpv);
+    const cr=K?cropRead(K):null;
     if(cr&&cr.shape==='rect'){
       const r=cr.r;
       const l=max(0,min(1,(r.x-ib.x)/ib.w));
@@ -37898,8 +37879,8 @@ function pptxNeedsPic(el,ctx){
   const cpv=cs.clipPath||stGet(el,'clip-path')||'';
   if(cpv&&cpv!=='none'){
     if(tag==='image'){
-      const K=typeof cropK==='function'?cropK(cpv):null;
-      const cr=K&&typeof cropRead==='function'?cropRead(K):null;
+      const K=cropK(cpv);
+      const cr=K?cropRead(K):null;
       if(!(cr&&cr.shape==='rect'))return true;
     }else return true;
   }
@@ -40611,7 +40592,7 @@ async function pptxPlaceResult(file,svg,imp,opts={}){
       quiet(()=>{lnk()});
       dv++;
     }
-    if(typeof xcRef==='function')xcRef();
+    xcRef();
   }
   const ne=root.getElementsByTagName('*').length;
   const notes=opts.notes&&opts.notes.length?' · '+opts.notes.map(n=>exT(n)).join('; '):'';
@@ -41550,7 +41531,7 @@ function pptxDropPage(source,index){
 }
 // pptxShowPage swaps the current page's drawing for a fresh conversion, keeping the tab, its place in the deck and the view.
 function pptxShowPage(source,page,converted){
-  const v=typeof vwGet==='function'?vwGet():null;
+  const v=vwGet();
   pdfEndTransient();
   if(mo)mo.disconnect();
   root.remove();
@@ -41559,7 +41540,7 @@ function pptxShowPage(source,page,converted){
   dirty=false;
   svd=null;
   pdfDocumentRemember(tabGet());
-  if(v&&typeof vwSet==='function')vwSet(v);
+  if(v)vwSet(v);
   bar();
 }
 // ── Combine slides into figure: every page's latest content (live, warm, sleeping or original) in document order.
@@ -45163,7 +45144,7 @@ async function expRun(){
       exStat(exT('Building PPTX'));
       if(isDoc){
         const source=EX.source;
-        if(typeof pdfDocumentFlush==='function')await pdfDocumentFlush(source,signal);
+        await pdfDocumentFlush(source,signal);
         pdfAbort(signal);
         if(source.kind==='pptx'){
           // The deck's own slide size: edited slides go back into a copy of the original package.
@@ -45215,7 +45196,7 @@ async function expRun(){
       pdfAbort(signal);
       dl(blob,filename);
       // PDF and SVG ZIP exports of a deck never clear its unsaved marks: only the .pptx write-back does.
-      if(source.kind!=='pptx'&&typeof pdfDocumentMarkSaved==='function')await pdfDocumentMarkSaved(source,EX.fmt==='svg'?indices:Array.from({length:source.count},(_,i)=>i));
+      if(source.kind!=='pptx')await pdfDocumentMarkSaved(source,EX.fmt==='svg'?indices:Array.from({length:source.count},(_,i)=>i));
     }else if(EX.fmt==='svg'){
       const sub=expSubSvg({area:EX.area,marginMm:EX.mar,paper:EX.bg,transparent:!EX.bg});
       const content=EX.area==='page'&&(EX.bg||!paperColour(root))?svgPageBytes(sub.text):sub.text;
@@ -47298,7 +47279,7 @@ let nOc=[];const nOb=()=>{if(nOc[0]===svn&&nOc[2]===root)return nOc[1];const t=(
     const n=nOb();
     // Avoid cold locale initialization for counts with no thousands separator.
     const count=n<1000?String(n):n.toLocaleString('en-US');
-    const ms=typeof pdfActiveMultiSource==='function'?pdfActiveMultiSource():null;
+    const ms=pdfActiveMultiSource();
     const t=[
       ms&&psUiText(ms.kind==='pptx'?'Slide {n}/{total}':'Page {n}/{total}',{n:pdfLink.page+1,total:ms.count}),
       n&&(LNG==='zh'?`${count} 个对象`:`${count} object${n>1?'s':''}`)
@@ -47399,14 +47380,16 @@ function refresh(moves=false){
   if(!e)$('mSel').textContent='';
   else if(LNG==='zh')$('mSel').textContent=sel.length>1?`已选 ${sel.length} 个对象`:`已选 ${e.localName}${e.id?'#'+e.id:''}`+(isGrp(e)?`（含 ${desc} 个子元素）`:'');
   else $('mSel').textContent=sel.length>1?`${sel.length} objects selected`:`Selected ${e.localName}${e.id?'#'+e.id:''}`+(isGrp(e)?` (${desc} descendants)`:'');
-  selChip();
-  if(typeof aiPopSyncRetry==='function'&&AIPOP.open)aiPopSyncRetry();
-  lyRef(flat);
-  fqRef();
-  fgRef();
-  if(typeof xcRef==='function')xcRef();
-  if(typeof svgcRef==='function')svgcRef();
+  // Refresh dependent views even when the same selected nodes changed in place.
+  SG.emit('selection:changed', {selection:sel, flat});
 }
+SG.on('lang:changed', ({initial,lang}) => {
+  if(root&&(!initial||lang==='zh')){
+    refresh();
+    sizes();
+  }
+}, 2);
+
 // ══ 09 Rulers and guides ════
 // Guides (gl, {h,v}: h 1 is a vertical line at x = v) are view state: not exported, not undoable. The ruler
 // canvases take their own pointer events, so down() never sees them.
@@ -47448,6 +47431,13 @@ for(const h of[1,0]){const c=$(h?'mRx':'mRy');let G=null;
     if(e.type==='pointerup')if(g.o&&!g.on){gl.splice(gl.indexOf(g.o),1);msg('Removed the guide')}else if(gp){gl.push(gp);msg(`Guide at ${gmm(gp)}; click its mark on the ruler to remove it`)}
     gp=null;gq=null;c.style.cursor='';bar();hud()};
   c.onpointerleave=()=>{G||(gq=null,c.style.cursor='',hud())};c.ondblclick=c.oncontextmenu=e=>{e.preventDefault();e.stopPropagation()}}
+SG.on('lang:changed', ({initial}) => {
+  if(initial)rulersLang();
+}, 10);
+SG.on('lang:changed', ({initial}) => {
+  if(!initial)rulersLang();
+}, 26);
+
 // ══ 10 Scrollbars ════
 // The range is the page ± 20 px joined with the view; sbR freezes it while a thumb is dragged.
 let sbR=[];const sbg=h=>{const W=h?view.clientWidth:view.clientHeight,o=h?-tx:-ty,P=(h?vb.w:vb.h)*Z*k,R=sbR[+!h]||[min(-20,o),max(P+20,o+W)];return{W,o,R,s:W/(R[1]-R[0])}};
@@ -47690,7 +47680,7 @@ function hud(M,deferRulers=false){
     if(b&&!(found?found.has(t):sel.includes(t)))poly(b,'fill:#ffd60040;stroke:#e0a800');
   });
   fgHud(poly);
-  if(typeof simHud==='function')simHud(poly);
+  simHud(poly);
   cb&&poly(cb,'stroke:#999;stroke-dasharray:1 3');
   const noBox=/^(node|pen|pencil|zinset)$/.test(tool)||!!ped;
   if(!noBox)for(const b of sbs)poly(b,'stroke:#1a73e8;stroke-dasharray:2 2',M);
@@ -47725,13 +47715,13 @@ function hud(M,deferRulers=false){
       const e=sel[0];if(sel.length===1&&e.localName==='rect'){const m=ctm(e),[x,y,w,h,r]=rgeo(e),o=min(max(r,14/(Z*k*sc(m))),w/2,h/2),[cx,cy]=toS(m.transformPoint({x:x+o,y:y+o}));
         mk('title',{},mk('circle',{cx,cy,r:4.5,'data-h':'rad',style:B+'stroke-width:1.5;cursor:default'},H),'Drag to round the corners')}}}
   pnHud(M);
-  if(typeof ziHud==='function')ziHud();
+  ziHud();
   if(D&&D.q&&D.t!=='pnb'&&D.t!=='ziRoi'&&D.t!=='ziBox'){const[a,b]=[D.p,D.q],st=D.tch?'fill:#e8711a11;stroke:#e8711a;stroke-dasharray:3 2':'fill:#1a73e811;stroke:#1a73e8;stroke-dasharray:3 2';D.t==='elbow'?(c=>mk('polyline',{points:ePts(toU(a),c.h,c.v).map(toS).join(' '),style:'fill:none;stroke:#1a73e8'},H))(elR(toU(a),toU(b),[spO(D.sp0),spO(D.sp)],q=>q,3/U)):D.t in SHP?mk('path',{d:shD(SHP[D.t]({x:a[0],y:a[1]},{x:b[0],y:b[1]},Z*k/U)),style:'fill:none;stroke:#1a73e8'},H):D.t in FLW?mk('path',{d:shD(FLW[D.t](min(a[0],b[0]),min(a[1],b[1]),abs(b[0]-a[0]),abs(b[1]-a[1]),b[0]<a[0],Z*k/U)),style:st},H):D.t==='wedge'?mk('polygon',{points:WDG({x:a[0],y:a[1]},{x:b[0],y:b[1]}).join(' '),style:st},H)
     :LNT.test(D.t)?mk('line',{x1:a[0],y1:a[1],x2:b[0],y2:b[1],style:'stroke:#1a73e8'},H)
     :D.t==='ellipse'?mk('ellipse',{cx:(a[0]+b[0])/2,cy:(a[1]+b[1])/2,rx:abs(a[0]-b[0])/2,ry:abs(a[1]-b[1])/2,style:st},H)
     :mk('rect',{x:min(a[0],b[0]),y:min(a[1],b[1]),width:abs(a[0]-b[0]),height:abs(a[1]-b[1]),style:st},H)}
-  if(!M&&typeof gradHud==='function')gradHud();
-  if(typeof aiPopHud==='function')aiPopHud();
+  if(!M)gradHud();
+  aiPopHud();
 }
 // ══ 13 Side panel ════
 // panel() refills the fields from the selection and never writes the document; sizes() lists the text sizes,
@@ -47839,9 +47829,9 @@ function panel(){paperPanel();popSync();const b=sb,v=(f,x)=>f.value=x==null||isN
   const fLbl=l&&(F.nofill.checked?'None':kf==='grad'&&gfCur?cpkGrLabel(gradRead(gfCur)):kf==='pat'?'Pattern':F.fill.value);
   const sLbl=l&&(F.nostroke.checked?'None':ks==='grad'&&gsCur?cpkGrLabel(gradRead(gsCur)):ks==='pat'?'Pattern':F.stroke.value);
   const tLbl=t&&(gtCur?cpkGrLabel(gradRead(gtCur)):F.tc.value);
-  hxS(F.fill,fLbl);hxS(F.stroke,sLbl);hxS(F.tc,tLbl);if(typeof simUI==='function')simUI();if(typeof ketPanel==='function')ketPanel();
-  if(typeof xdPanel==='function')xdPanel();
-  if(typeof bioPanel==='function')bioPanel();if(typeof allTextUI==='function')allTextUI()}
+  hxS(F.fill,fLbl);hxS(F.stroke,sLbl);hxS(F.tc,tLbl);simUI();ketPanel();
+  xdPanel();
+  bioPanel();allTextUI()}
 // mlIn(g): g's first path, line or polyline outside defs and the like: a native query, walking leaves only when that
 // found one inside defs (the leaf walk with a script filter over 50 groups visited ~25k nodes per refresh on svglite
 // files); cached per group and structure version, since only adding or removing nodes changes the answer
@@ -48453,7 +48443,7 @@ function esc(){
 // setTool(t): switches tool (applying an open crop or open pen path)
 function setTool(t){
   if(t==='sel')t='chat';
-  if(typeof aiPopOutside==='function')aiPopOutside('tool');
+  aiPopOutside('tool');
   if(DP.drag?.partial)cancelDrag();
   if(SIM.mode)simCancel();
   if(CR&&t!=='crop')cropOK();
@@ -48572,12 +48562,8 @@ function cancelDrag(){
     if(d.rad0!=null)CR.rad=d.rad0;
     if(d.lm0)quiet(()=>setT(CR.s,d.lm0));
     cropBar();
-  }else if(d.t==='ziRoi'||d.t==='ziBox'){
-    ziBar();
-  }else if(d.t==='grd'){
-    cpkGrCancel();
-    cpkGrDraw();
   }
+  SG.emit('drag:cancelled', d);
   pnBar();
   hud();
 }
@@ -48615,7 +48601,7 @@ function down(e){
     styCopy(l);return sel.length&&!sel.some(x=>x.contains(l))?(styPaste(),msg('Applied the picked style to the selection')):msg('Picked the style; Alt+click an object to apply it')}
   if(pnDown(e,p,u,h,cap))return;
   if(ped&&(tool==='sel'||tool==='chat'))pnClear(1);
-  if(h&&/^gr(0|1|c|r|f|s\d+)$/.test(h)&&typeof cpkGrHudDown==='function'&&cpkGrHudDown(e,p,u,h))return cap();
+  if(h&&/^gr(0|1|c|r|f|s\d+)$/.test(h)&&cpkGrHudDown(e,p,u,h))return cap();
   if(/^p[01]$/.test(h)){D={t:'pt',i:+h[1],e:sel[0],e0:sel[0],p};return cap()}
   if(h==='pb'){D={t:seg(sel[0])?.e?'elb':'bend',e:sel[0],e0:sel[0],p};return cap()}
   if(h==='rad'){const e=sel[0];D={t:'rad',p,e,e0:e,r0:rgeo(e)[4],q0:ctm(e).inverse().transformPoint(u)};return cap()}
@@ -48682,7 +48668,7 @@ function snapSet(){const o=new Set(sel),c=cands(top_(ctx)?root:ctx,1).filter(e=>
   c.length<500&&memoize(()=>c.forEach(e=>{const b=bbox(e);b&&(X.push(b.x,b.x+b.w/2,b.x+b.w),Y.push(b.y,b.y+b.h/2,b.y+b.h))}));for(const G of gl)(G.h?X:Y).push(G.v);D.s0=sb;D.sn=[X,Y]}
 const tog=(t,w)=>{let[ob,c]=grab(t,w);const o=sel.find(s=>s!==ob&&s.contains(ob));o?ob=o:ctx=c;setSel(sel.includes(ob)?sel.filter(x=>x!==ob):[...sel,ob])};
 function cancel(ev){
-  if(typeof aiPopClearPend==='function')aiPopClearPend();
+  aiPopClearPend();
   if(ev&&ev.pointerType==='touch'){
     TPT.delete(ev.pointerId);
     if(TPT.size<2)PINCH=null;
@@ -48815,7 +48801,7 @@ function aiCursorFor(t){
   if(t==='text')return 'text';
   return 'crosshair';
 }
-const apT=s=>LNG==='zh'&&typeof lgZ==='function'&&lgZ(s)||s;
+const apT=s=>LNG==='zh'&&lgZ(s)||s;
 function aiPopMm(v){
   return String(+((+v).toFixed(2)));
 }
@@ -48868,7 +48854,7 @@ function aiPopCancelActive(){
     try{a.abort()}catch(_){}
     if(ac===a){
       ac=null;
-      if(typeof sendUI==='function')sendUI(0);
+      sendUI(0);
     }
   }
   AIPOP.task=null;
@@ -48956,7 +48942,7 @@ function aiPopViewChat(nodeOpt){
   }
   aiPopClose('chat',0);
   if(!document.body.classList.contains('chat'))A.chat();
-  else if(typeof bkFloats==='function'&&bkFloats().includes('chat'))winTop('mChat');
+  else if(bkFloats().includes('chat'))winTop('mChat');
   requestAnimationFrame(()=>{
     if(node&&LG.contains(node))node.scrollIntoView({block:'nearest'});
   });
@@ -49188,7 +49174,7 @@ function aiPopDom(){
   };
   if(d.pm){
     d.pm.onclick=()=>{
-      if(typeof chatModeNext==='function')chatModeNext();
+      chatModeNext();
     };
   }
   d.mod.onclick=()=>{
@@ -50272,7 +50258,7 @@ function aiPopStop(){
   }
   if(a&&ac===a){
     ac=null;
-    if(typeof sendUI==='function')sendUI(0);
+    sendUI(0);
   }
   task.busy=false;
   aiPopTimerStop(task);
@@ -50295,9 +50281,9 @@ function aiPopClearFailedExchange(task){
   task.b=null;
   task.userEntry=null;
   task.assistantEntry=null;
-  if(CH&&typeof chSave==='function')chSave();
-  if(typeof chMountActions==='function')chMountActions();
-  if(typeof selChip==='function')selChip();
+  if(CH)chSave();
+  chMountActions();
+  selChip();
 }
 function aiPopSubmit(retryAgain,overrideTxt){
   const allowParked=!!retryAgain&&AIPOP.phase==='parked';
@@ -50641,7 +50627,7 @@ function aiPopUI(task,to,lk,ef){
       b.append(mt);
       LG.append(b);
       task.b=b;
-      if(typeof chMountActions==='function')chMountActions();
+      chMountActions();
     },
     rt(){}
   };
@@ -50717,6 +50703,9 @@ addEventListener('keydown',e=>{
 addEventListener('resize',()=>{
   if(AIPOP.open)aiPopPlace();
 });
+SG.on('lang:changed', () => aiPopLang(), 13);
+SG.on('doc:committed', () => aiPopDocMutated());
+
 // ══ 19 Drawing ════
 // create() turns a drag into a shape in curParent() and attaches connector ends; MK/mark() hold the markers.
 // create(t,a,b,ends): the shape for tool t from a to b (user units), its ends attached to their snaps
@@ -51504,11 +51493,11 @@ function ungroup(q){
   const out=[],hasSt=!!root.querySelector('style'),PK=hasSt?KQ:KP;
   let unlinked=0;
   for(const g of order(sel)){
-    if(g.localName==='use'&&typeof drUnlinkOne==='function'){
+    if(g.localName==='use'){
       const u=drUnlinkOne(g);
       if(u){out.push(u);unlinked++;continue}
     }
-    if(g.localName==='svg'&&g!==root&&typeof drUnwrapSvgOne==='function'){
+    if(g.localName==='svg'&&g!==root){
       const us=drUnwrapSvgOne(g);
       if(us.length){add(out,us);continue}
     }
@@ -53746,6 +53735,8 @@ function pnHud(M){
     });
   }
 }
+SG.on('lang:changed', () => pnLangSync(), 16);
+
 // ══ 25 Style commands ════
 // sty is the copied style (widths in pt); pen the paint new shapes get; again the last transform about the box centre.
 function dash(e){const w=parseFloat(gcs(e).strokeWidth)||1,d=F.dash.value;return d?[d==='d'?4*w:w,2*w].map(fm).join():null}
@@ -55120,6 +55111,10 @@ function simInit(){
     }
   });
 }
+SG.on('lang:changed', ({initial,lang}) => {
+  if(root&&initial&&lang==='zh')simUI();
+}, 4);
+
 // ══ 26 Crop ════
 // Universal Vector Mask & Crop (C): clips any photo, <g> group or vector shape with a crop… <clipPath>
 // (rectangle, rounded rectangle or ellipse/circle) in the target's own coordinates, chaining any existing clip-path.
@@ -55986,6 +55981,13 @@ $('mZiX').addEventListener('click',()=>{
   setTool(defPtr);
   msg('');
 });
+SG.on('lang:changed', ({initial}) => {
+  if(!initial&&tool==='zinset')ziBar();
+}, 24);
+SG.on('drag:cancelled', drag => {
+  if(drag.t==='ziRoi'||drag.t==='ziBox')ziBar();
+});
+
 // ══ 27 FigKit links ════
 // FigKit objects carry data-figkit (kind) and data-figkit-for (targets). fgSync() runs in each commit and re-places
 // a link whose target signature (data-figkit-at) changed; sa/fgTr/fgSts write only differences.
@@ -56330,6 +56332,9 @@ const fgHud=poly=>{if(!G&&!$('mFg').hidden)for(const v of FG.pv||[]){v.b&&poly(v
     if(v.l){const[a,c]=v.l.map(toS);mk('line',{x1:a[0],y1:a[1],x2:c[0],y2:c[1],style:`stroke:${FGH};stroke-width:1.2`},H)}
     if(v.n!=null){const[x,y]=toS(v.p||{x:v.b.x,y:v.b.y});mk('text',{x:x+(v.dx??3),y:y+(v.dy??12),style:`font:600 11px system-ui,sans-serif;fill:${FGH};stroke:#fff;stroke-width:3px;paint-order:stroke;text-anchor:${v.ta||'start'}`},H,v.n)}}
   for(const f of FG.st)if(root.contains(f)){const b=memoize(()=>bbox(f));b&&poly(b,'stroke:#e5534b;stroke-dasharray:3 2')}};
+SG.on('doc:sync', () => fgSync());
+SG.on('doc:loaded', () => fgChk(), 2);
+
 // ══ 28 FigKit tools ════
 // Every apply goes through fgDo: one named undo step, reverted whole on an exception or a refusal (fgErr).
 // fgv(n): FigKit field n's value (Gf); fgn: as a number; fgm: in user units from the pane's unit; fgDo(name,f): one step,
@@ -57211,7 +57216,7 @@ let CUT={
   trimBox:null
 }; // active cutout studio state
 const cutOn=()=>CUT.open;
-const cutT=s=>LNG==='zh'&&typeof lgZ==='function'&&lgZ(s)||s;
+const cutT=s=>LNG==='zh'&&lgZ(s)||s;
 function cutDbOpen(){
   if(cutDbP)return cutDbP;
   cutDbP=new Promise(ok=>{
@@ -59329,7 +59334,7 @@ async function cutCommit(asCopy){
           elT.setAttribute(FGC,`${cw} ${ch} ${parts[2]} ${parts[3]} ${parts[4]}`);
         }
       }
-      if(typeof fgSync==='function')fgSync();
+      fgSync();
       why='Cut out image';
       commit();
       msg(cutT('Applied image cutout; original cached for re-editing or restore'));
@@ -59531,10 +59536,10 @@ async function cutAutoBatchApply(els,opts){
         }
       }
     }
-    if(typeof fgSync==='function')fgSync();
+    fgSync();
     why=valid.length>1?'Remove backgrounds':'Remove background';
     commit();
-    if(typeof fgUsed==='function')fgUsed();
+    fgUsed();
     const okN=valid.length;
     if(LNG==='zh'){
       msg(`已为 ${okN} 张图片去除背景`+(skipped?`（跳过 ${skipped} 张）`:''));
@@ -59547,7 +59552,7 @@ async function cutAutoBatchApply(els,opts){
     return false;
   }finally{
     CUT.batchBusy=false;
-    if(typeof fgRq==='function')fgRq();
+    fgRq();
   }
 }
 async function cutRestoreEl(elT){
@@ -59572,7 +59577,7 @@ async function cutRestoreEl(elT){
   if(rec.cal)elT.setAttribute(FGC,rec.cal);
   else elT.removeAttribute(FGC);
   elT.removeAttribute('data-sg-cutout');
-  if(typeof fgSync==='function')fgSync();
+  fgSync();
   why='Restore original image';
   commit();
   msg(cutT('Restored original image'));
@@ -59610,10 +59615,10 @@ async function cutRestoreEls(els){
     else elT.removeAttribute(FGC);
     elT.removeAttribute('data-sg-cutout');
   }
-  if(typeof fgSync==='function')fgSync();
+  fgSync();
   why=valid.length>1?'Restore original images':'Restore original image';
   commit();
-  if(typeof fgUsed==='function')fgUsed();
+  fgUsed();
   if(LNG==='zh'){
     msg(`已还原 ${valid.length} 张图片的原图`);
   }else{
@@ -60405,6 +60410,14 @@ async function cutOpen(target){
   if(openHint)cutSetTip(openHint);
   requestAnimationFrame(cutFitView);
 }
+SG.on('lang:changed', ({initial}) => {
+  if(!initial&&cutOn()){
+    cutSyncTelemetry();
+    cutRenderPicks();
+    cutSetTip(cutModeTip());
+  }
+}, 25);
+
 // ══ 29 FigKit window ════
 // Studio two-column floating window: FG_LEN hides the mm/pt/px unit picker on tools that do not use layout units;
 // fgRef runs FGU[pane](c), which returns {pv,st} or {e}; previews live in the HUD only, so closing restores nothing.
@@ -60910,6 +60923,9 @@ const fgX=()=>{
   }
   hud();
 };
+SG.on('lang:changed', () => fgLangSync(), 11);
+SG.on('selection:changed', () => fgRef(), 4);
+
 // ══ 29a Library ════
 // The Library keeps the user's own assets in this browser: IndexedDB sgLib, store f, one record {p,d,t} per asset
 // (path "category/name.svg", the SVG text, the time it was saved). Each asset is a self-contained SVG at its real size
@@ -61301,6 +61317,16 @@ $('mLib').addEventListener('keydown',e=>{
     lbIns(t.dataset.p);
   }
 });
+SG.on('lang:changed', ({initial,lang}) => {
+  if(initial&&lang==='zh'&&lbOn())lbUI();
+}, 9);
+SG.on('lang:changed', ({initial}) => {
+  if(!initial&&lbOn()){
+    lbUI();
+    if(LB.f)$('mLbFo').textContent=lbT(LB.f.m==='add'?'Save':'Rename');
+  }
+}, 23);
+
 // ══ 29b svgcase ════
 // ── Dockable sidebar / floating window (#mCase, integrated with 45b Layout) embedding svgcase's /embed/v1/ page on its
 // own origin so both repos ship independently behind proto 1 while isolating svgcase from svguest's localStorage (API keys).
@@ -61413,7 +61439,7 @@ function svgcFail(idx,run){
   SVGC.failed=true;
   SVGC.mcp=false;
   svgcState('offline');
-  if(typeof scmOnIframeFail==='function')scmOnIframeFail('svgcase iframe offline');
+  scmOnIframeFail('svgcase iframe offline');
 }
 function svgcLoad(idx,bust){
   svgcPdragEnd();
@@ -61429,7 +61455,7 @@ function svgcLoad(idx,bust){
   if(typeof navigator!=='undefined'&&navigator.onLine===false){
     SVGC.failed=true;
     svgcState('offline');
-    if(typeof scmOnIframeFail==='function')scmOnIframeFail('Offline');
+    scmOnIframeFail('Offline');
     return;
   }
   svgcState('loading');
@@ -61866,9 +61892,9 @@ addEventListener('message',e=>{
       svgcPost({type:'select',selection:SVGC.pendingSel});
       SVGC.pendingSel=null;
     }
-    if(typeof scmOnIframeReady==='function')scmOnIframeReady(SVGC.mcp);
+    scmOnIframeReady(SVGC.mcp);
   }else if(d.type==='mcp-result'){
-    if(typeof scmOnIframeResult==='function')scmOnIframeResult(d);
+    scmOnIframeResult(d);
   }else if(d.type==='catalog'){
     if(typeof d.ver==='string'&&d.ver.trim()){
       SVGC.ver=d.ver.trim();
@@ -61986,6 +62012,12 @@ $('mScRs').onpointerdown=e=>{
 addEventListener('blur',()=>{
   if(svgcOn()&&WINS.includes('mCase')&&document.activeElement===$('mScFr'))winTop('mCase');
 });
+SG.on('lang:changed', ({initial,lang}) => {
+  if(!initial)svgcLangSync(lang);
+}, 19);
+SG.on('theme:changed', dark => svgcThemeSync(dark));
+SG.on('selection:changed', () => svgcRef(), 6);
+
 // ══ 29c Ketcher ════
 // ── On-demand chemical and macromolecular editor backed by the independent Apache-2.0 companion svguest_ketcher.
 // Zero Ketcher/Indigo code is bundled into app.html and zero network requests run at startup. Loads across 4 tiers
@@ -63926,7 +63958,7 @@ function ketBuildGroup(doc,rendered,spec,upm,appliedScale,seq,usedIds){
   for(const node of rendered.tplKids){
     g.appendChild(doc.importNode(node,true));
   }
-  if(usedIds&&typeof scmPrefixIds==='function'){
+  if(usedIds){
     scmPrefixIds(g,prefix,usedIds);
   }
   if(usedIds)usedIds.add(gid);
@@ -64040,7 +64072,7 @@ async function ketHydrateSvg(svgText,signal,trace,ui,preview=false){
       seq++;
       const sc=scales.get(i)||1;
       const g=ketBuildGroup(doc,res,it.spec,upm,sc,seq,usedIds);
-      if(typeof scmCopyBindings==='function')scmCopyBindings(it.el,g);
+      scmCopyBindings(it.el,g);
       it.el.replaceWith(g);
       used.push({
         id:g.id,
@@ -64407,6 +64439,11 @@ addEventListener('keydown',e=>{
 },true);
 ketBarSync();
 setTimeout(()=>{ketPkgPeek()},900);
+SG.on('lang:changed', ({initial}) => {
+  if(!initial)ketLangSync();
+}, 20);
+SG.on('theme:changed', dark => ketThemeSync(dark));
+
 // ══ 29d Excalidraw ════
 // One isolated editor per visit. Persist the source scene in the SVG, never a link to browser storage.
 let xd=null,xdMgr=null;
@@ -64878,6 +64915,11 @@ $('mXd').oncancel=e=>{
 $('mXd').onclick=e=>{
   if(e.target===$('mXd'))xdRequest('close');
 };
+SG.on('lang:changed', ({initial}) => {
+  if(!initial)xdSync();
+}, 21);
+SG.on('theme:changed', () => xdSync());
+
 // ══ 30 Lock ════
 // lkd(e): e or an ancestor (layers aside) is locked; locked nodes are kept out of every selection.
 function lock(){finish(true);if(!sel.length)return;const n=sel.length;xns('sodipodi');sel.forEach(e=>setA(e,'sodipodi:insensitive','true'));setSel([],1);commit();msg(`Locked ${nObj(n)}: clicks and box selection pass through; Ctrl+Alt+2 unlocks all`)}
@@ -64993,13 +65035,13 @@ const tabGet=()=>({root,prolog,name,vb,U,Z,k,tx,ty,undos,redos,dirty,svd,fh,gl,D
   tabBlank=()=>!pdfLink&&!xcDraftCount(root)&&!dirty&&!undos.length&&!redos.length&&/^untitled(\.svg)?$/i.test(name||'')&&!root?.querySelector('path,rect,circle,ellipse,line,polyline,polygon,text,image,use');
 function tabCleanTransient(forceExp){
   if(D)cancelDrag();
-  if(typeof aiPopClose==='function')aiPopClose('doc',0);
-  if(typeof adjEnd==='function')adjEnd();
-  if(typeof cutClose==='function'&&CUT&&CUT.open)cutClose();
+  aiPopClose('doc',0);
+  adjEnd();
+  if(CUT&&CUT.open)cutClose();
   svgForget();
   if($('mExp').open&&(forceExp||!EX.busy))expClose();
   if(CPK)cpkClose();
-  if(typeof simReset==='function')simReset();
+  simReset();
   if(root){
     if(pdfLink)pdfEndTransient();
     pnEnd(1);
@@ -65031,7 +65073,7 @@ function tabHold(){
   root.remove();
 }
 function tabShow(i){
-  if(typeof aiPopClose==='function')aiPopClose('doc',0);
+  aiPopClose('doc',0);
   const t=TABS[i];
   if(!t?.root)throw Error('The sleeping page must be restored before it is shown');
   TI=i;
@@ -65066,8 +65108,7 @@ function tabShow(i){
   else place(true);
   sizes();
   setSel((t.sel||[]).filter(node=>root.contains(node)));
-  pdfDocumentRemember(tabGet());
-  asStSync();
+  SG.emit('tab:switched', i);
   msg('Switched to '+name);
 }
 // Make room for a document about to be loaded: reuse the active tab when it is an untouched blank page, else open a new one.
@@ -65100,7 +65141,7 @@ async function tabGo(i){
     tabHold();
     tabShow(i);
     if(SP.on)spHdr();
-    if(typeof pdfBrowserFollow==='function')pdfBrowserFollow();
+    pdfBrowserFollow();
     if(wasAsleep&&psHistoryLimited)msg(psUiText('Restored {name}; recent history is available',{name}));
   }catch(error){
     msg(psUiText('Cannot restore this page: {reason}',{reason:String(error?.message||error)}));
@@ -65149,7 +65190,7 @@ async function tabClose(i){
         if(oldRoot)psSleepReleaseCaches(oldRoot);
         if(source)pdfSourceDispose(source);
         msg('Closed; a new blank page is open');
-        if(typeof pdfBrowserFollow==='function')pdfBrowserFollow();
+        pdfBrowserFollow();
       }
       return;
     }
@@ -65184,7 +65225,7 @@ async function tabClose(i){
     if(source)pdfSourceDispose(source);
     const next=surv&&TABS.includes(surv)?TABS.indexOf(surv):min(i,TABS.length-1);
     tabShow(next);
-    if(typeof pdfBrowserFollow==='function')pdfBrowserFollow();
+    pdfBrowserFollow();
   }catch(error){
     msg(psUiText('Cannot close this page: {reason}',{reason:String(error?.message||error)}));
   }finally{
@@ -65194,7 +65235,7 @@ async function tabClose(i){
 }
 // tabUI(): the tab strip, rebuilt only when what it shows changes: bar() calls it after every commit, and rebuilding
 // plus reading offsetLeft forced a layout of the whole drawing each time (~13 ms per commit at 100k elements)
-function tabUI(){if(typeof pdfBrowserUpdate==='function')pdfBrowserUpdate();const w=$('mTabs');if(!w)return;const n=TABS.length,b=[],tot=n>1?tabTot():0,spKey=SP.on?`${SP.si}:${SP.side}:${+SP.vert}`:'',key=[TI,n,LNG,spKey,tot>TWARN?tabMB(tot)+(tot>THIGH?'!':''):0,...TABS.map((_,i)=>tabNm(i)+'|'+tabPg(i)+(tabDt(i)?'*':'')+(TABS[i].sleep?'~':''))].join('\n');
+function tabUI(){pdfBrowserUpdate();const w=$('mTabs');if(!w)return;const n=TABS.length,b=[],tot=n>1?tabTot():0,spKey=SP.on?`${SP.si}:${SP.side}:${+SP.vert}`:'',key=[TI,n,LNG,spKey,tot>TWARN?tabMB(tot)+(tot>THIGH?'!':''):0,...TABS.map((_,i)=>tabNm(i)+'|'+tabPg(i)+(tabDt(i)?'*':'')+(TABS[i].sleep?'~':''))].join('\n');
   if(w._k===key)return;
   w._k=key;
   for(let i=0;i<n;i++){
@@ -65621,7 +65662,7 @@ async function spFocus(targetSide,clickEv){
     SP.fitK=oldFit?1:0;
     spHdr();
     tabUI();
-    if(typeof pdfBrowserFollow==='function')pdfBrowserFollow();
+    pdfBrowserFollow();
     if(clickEv&&(tool==='sel'||tool==='chat')&&!SIM.mode){
       const t0=hit(clickEv);
       const w=cmd(clickEv);
@@ -65870,7 +65911,12 @@ function spTabMenu(e,i){
     else spPlace();
   }).observe(sv);
 }
-
+SG.on('lang:changed', () => spLangSync(), 15);
+SG.on('doc:loaded', () => {
+  if(!SP.on)return;
+  spHdr();
+  spZoomUI();
+}, 4);
 
 // ══ 33a Figure doctor ════
 // ── Read-only structural diagnostics (drScan) and zero-token deterministic repairs (drFix) for wild SVGs, PDFs and .ai files.
@@ -66905,7 +66951,7 @@ function drAct(it){
   if(!it||!root)return;
   drHovOff();
   if(it.ai===1){
-    if(typeof dgRunOcrCmd==='function')dgRunOcrCmd(it.els);
+    dgRunOcrCmd(it.els);
     return;
   }
   if(it.ai<0){
@@ -67634,11 +67680,11 @@ function aiFigCard(s,k,o){
     act.append(aiFigBtn('Open in tab','o',k,false));
   }
   card.append(pv,ft);
-  if(o&&(o.scUsed?.length||o.scMissing?.length)&&typeof scmBuildProvBar==='function'){
+  if(o&&(o.scUsed?.length||o.scMissing?.length)){
     const bar=scmBuildProvBar(o.scUsed,o.scMissing);
     if(bar)card.append(bar);
   }
-  if(o&&(o.ketUsed?.length||o.ketMissing?.length||o.ketOffline)&&typeof ketBuildProvBar==='function'){
+  if(o&&(o.ketUsed?.length||o.ketMissing?.length||o.ketOffline)){
     const kBar=ketBuildProvBar(o.ketUsed,o.ketMissing,o.ketOffline);
     if(kBar)card.append(kBar);
   }
@@ -67670,20 +67716,18 @@ function aiLangSync(){
     cr.textContent=aiT('CC BY 4.0');
     cr.title=aiT('Copy CC BY 4.0 credit');
   }
-  if(typeof scmTraceLabel==='function'){
-    for(const tr of LG.querySelectorAll('.sc-tr[data-sc-searches]')){
-      const sm=tr.querySelector('summary');
-      if(sm)sm.textContent=scmTraceLabel(+(tr.dataset.scSearches||0),+(tr.dataset.scEls||0),tr.dataset.compiled,+(tr.dataset.ketN||0));
-    }
+  for(const tr of LG.querySelectorAll('.sc-tr[data-sc-searches]')){
+    const sm=tr.querySelector('summary');
+    if(sm)sm.textContent=scmTraceLabel(+(tr.dataset.scSearches||0),+(tr.dataset.scEls||0),tr.dataset.compiled,+(tr.dataset.ketN||0));
   }
-  if(typeof chatModeSyncUI==='function')chatModeSyncUI();
-  if(typeof scmSyncBtn==='function')scmSyncBtn();
-  if(typeof scmSyncCard==='function')scmSyncCard();
-  if(typeof cfgSync==='function')cfgSync();
-  if(typeof sendUI==='function')sendUI(!!$('mSend')._on);
-  if(typeof chActionsLang==='function')chActionsLang();
-  if(typeof chHdr==='function')chHdr();
-  if(typeof balSyncAll==='function')balSyncAll();
+  chatModeSyncUI();
+  scmSyncBtn();
+  scmSyncCard();
+  cfgSync();
+  sendUI(!!$('mSend')._on);
+  chActionsLang();
+  chHdr();
+  balSyncAll();
 }
 function aiHydrateAll(){
   aiUrlFree();
@@ -67718,7 +67762,7 @@ function put(s,open,rep,card,placement,rawPreserve){
   if(open){
     if(!tabFresh())return false;
     load(s,'ai.svg');
-    if(typeof svgcCreditUI==='function')svgcCreditUI(1);
+    svgcCreditUI(1);
     asScheduleInitial(DI);
     msg('Opened the AI figure in a new tab');
     return true;
@@ -67938,7 +67982,7 @@ function put(s,open,rep,card,placement,rawPreserve){
   }
   aiGdv=dv;
   if(undos.length)undos.at(-1).aiStep={chatId:CH?.id,before,after:aiG,clean};
-  if(typeof svgcCreditUI==='function')svgcCreditUI(1);
+  svgcCreditUI(1);
   msg(o?'Replaced the AI figure (Ctrl+Z to undo)':'Placed the AI figure (Ctrl+Z to undo)');
   selChip();
   return true;
@@ -68199,7 +68243,7 @@ function patch(t,dg,scMap,ketMap){
         // never offset those losses. A normal one-for-one redraw is neutral.
         const before=klea(e).length+Number(original.has(e));
         let ketSafeRep=false;
-        if(ketRep&&ketMap&&typeof ketExtractSpec==='function'){
+        if(ketRep&&ketMap){
           const ksp=ketExtractSpec(c,true);
           const khit=ksp?ketMap.get(ketCacheKey(ksp)):null;
           const isMolOrSingle=e.hasAttribute('data-ket')||e.hasAttribute('data-sg-ketcher')||(baseScope.length===1&&e===baseScope[0]);
@@ -68353,7 +68397,7 @@ function patch(t,dg,scMap,ketMap){
         continue;
       }
       if(tg==='svgcase-replace'||tg==='svgcase-insert'){
-        if(!scMap||typeof scmBuildGroup!=='function')continue;
+        if(!scMap)continue;
         const iconId=(c.getAttribute('id')||c.getAttribute('data-svgcase-ref')||'').trim().toLowerCase();
         const edition=(c.getAttribute('edition')||c.getAttribute('data-edition')||'color').trim().toLowerCase()==='mono'?'mono':'color';
         const palette=(c.getAttribute('palette')||c.getAttribute('data-palette')||'').trim();
@@ -68362,7 +68406,7 @@ function patch(t,dg,scMap,ketMap){
         const rotate=Number(c.getAttribute('rotate')||c.getAttribute('data-rotate')||0)||0;
         const overrides=scmParseOverrides(c.getAttribute('overrides')||c.getAttribute('data-overrides'));
         const fit=(c.getAttribute('fit')||c.getAttribute('data-fit')||'').trim().toLowerCase();
-        const extras=typeof scmParseRefExtras==='function'?scmParseRefExtras(c):{};
+        const extras=scmParseRefExtras(c);
         const harmonize=(c.getAttribute('harmonize')??c.getAttribute('data-harmonize'))!=='0';
         const hit=scMap.get(scmCacheKey({id:iconId,edition,palette,tiles,overrides,harmonize}));
         if(!hit||!hit.ok||!hit.data)continue;
@@ -68425,7 +68469,7 @@ function patch(t,dg,scMap,ketMap){
         continue;
       }
       if(tg==='ketcher-replace'||tg==='ketcher-insert'){
-        if(!ketMap||typeof ketBuildGroup!=='function')continue;
+        if(!ketMap)continue;
         const spec=ketExtractSpec(c,true);
         if(!spec)continue;
         const hit=ketMap.get(ketCacheKey(spec));
@@ -68457,7 +68501,7 @@ function patch(t,dg,scMap,ketMap){
           if(tp&&tp!==root)setT(g,ctm(tp).inverse().multiply(lm(g)));
           if(tgt.contains(ctx))ctx=tp;
           drop(tgt);
-          if(typeof scmCopyBindings==='function')scmCopyBindings(tgt,g);
+          scmCopyBindings(tgt,g);
           tgt.replaceWith(g);
           resultEls.push(g);
           for(const[key,value]of pool)if(value===tgt)pool.set(key,g);
@@ -68491,13 +68535,13 @@ function patch(t,dg,scMap,ketMap){
         const usedIds=scMap||ketMap?new Set([...root.querySelectorAll('[id]')].map(y=>y.id).filter(Boolean)):null;
         const upm=U>0?1/U:10;
         const ns=[...c.children].map((x,idx)=>{
-          if(scMap&&x.hasAttribute&&x.hasAttribute('data-svgcase-ref')&&typeof scmBuildGroup==='function'){
+          if(scMap&&x.hasAttribute&&x.hasAttribute('data-svgcase-ref')){
             const refId=(x.getAttribute('data-svgcase-ref')||'').trim().toLowerCase();
             const ed=(x.getAttribute('data-edition')||'color').trim().toLowerCase()==='mono'?'mono':'color';
             const pal=(x.getAttribute('data-palette')||'').trim();
             const tl=max(1,min(4,Math.round(+(x.getAttribute('data-tiles')||1))||1));
             const ov=scmParseOverrides(x.getAttribute('data-overrides'));
-            const ex=typeof scmParseRefExtras==='function'?scmParseRefExtras(x):{};
+            const ex=scmParseRefExtras(x);
             const harmonize=x.getAttribute('data-harmonize')!=='0';
             const hit=scMap.get(scmCacheKey({id:refId,edition:ed,palette:pal,tiles:tl,overrides:ov,harmonize}));
             if(hit&&hit.ok&&hit.data){
@@ -68517,7 +68561,7 @@ function patch(t,dg,scMap,ketMap){
               return g;
             }
           }
-          if(ketMap&&typeof ketExtractSpec==='function'&&typeof ketBuildGroup==='function'){
+          if(ketMap){
             const ksp=ketExtractSpec(x,false);
             if(ksp){
               const khit=ketMap.get(ketCacheKey(ksp));
@@ -68650,7 +68694,7 @@ function patch(t,dg,scMap,ketMap){
       if(ok.length)setSel(ok.slice(0,80));
     }
     sizesQ();
-    if(typeof svgcCreditUI==='function')svgcCreditUI(1);
+    svgcCreditUI(1);
     msg(`Changed ${nObj(n)} in the figure (Ctrl+Z to undo)`);
   }else if(!ocr.length)msg('The AI sent no changes');
   let targetEl=patchedTarget&&root.contains(patchedTarget)?patchedTarget:null;
@@ -68659,6 +68703,8 @@ function patch(t,dg,scMap,ketMap){
   if(!targetEl&&baseScope.length)targetEl=baseScope.find(el=>root.contains(el))||null;
   return{n,ocr,blocked:0,reason:'',targetEl,scUsed:[...scUsedMap.values()],ketUsed,ketMissing,ketOffline:Boolean(ketMap&&ketMap._offline),resultEls:order(resultEls).slice(0,200),clean:wasClean};
 }
+SG.on('lang:changed', () => aiLangSync(), 12);
+
 // ══ 34a Canvas digest ════
 // ── Builds a token-bounded XML digest of the open figure or selection with ephemeral @ref handles (zero DOM mutations),
 // and converts outlined glyph <path> clusters into editable <text> via cropped visual OCR (dgOutlineToText).
@@ -68703,7 +68749,7 @@ function dgBuild(scopeEls,maxChars=24e3){
   };
   const scan=drScan(scope),lines=[];
   const meta=DOC_META.get(root);
-  const srcInfo=pdfLink&&typeof pdfDocumentSource==='function'&&pdfDocumentSource(pdfLink)?`PDF/AI (${pdfDocumentSource(pdfLink).name}, page ${pdfLink.page+1})`:meta?.pdf?`PDF/AI (${meta.src}${meta.pg||''})`:'SVG';
+  const srcInfo=pdfLink&&pdfDocumentSource(pdfLink)?`PDF/AI (${pdfDocumentSource(pdfLink).name}, page ${pdfLink.page+1})`:meta?.pdf?`PDF/AI (${meta.src}${meta.pg||''})`:'SVG';
   lines.push(`Figure (${srcInfo}, ${fm(vb.w*U)}×${fm(vb.h*U)} mm, viewBox="${vb.x} ${vb.y} ${vb.w} ${vb.h}", ${scope.length?`selection: ${scope.length} objects`:'whole canvas'}):`);
   if(scan.issues.length){
     lines.push('Detected issues (publication changes are optional):');
@@ -69213,6 +69259,8 @@ function aiSwap(s,t){
   msg('Replaced the selection (Ctrl+Z to undo)');
   return true;
 }
+SG.on('selection:changed', () => selChip(), 1);
+
 // ══ 36 Models ════
 // REG lists services and models; menus, cards, context limits and palette commands are built from it, so a new
 // model is one line. An Values are "Prov:model" (who reads, vOf writes).
@@ -69283,7 +69331,7 @@ function aiIsSciEdit(q,scope,mode=CHAT_MODE){
     if(host.matches&&host.matches('[data-bio-id],[data-svgcase],[data-ket],[data-sg-ketcher]'))return true;
     if(host.querySelector('[data-bio-id],[data-svgcase],[data-ket],[data-sg-ketcher],metadata[data-bio-scene]'))return true;
   }
-  if(typeof ketPromptWantsChem==='function'&&ketPromptWantsChem(q))return true;
+  if(ketPromptWantsChem(q))return true;
   return /journal[ _-]?polish|publication[- ]?ready|remapPalette|plotClean|journalPolish|okabe|mineral\s*plate|\bnpg\b|ggplot|matplotlib|bio[- ]?scene|svgcase|pathway|signall?ing|phosphorylat|ubiquitinat|promoter|proteasome|期刊|投稿|润色|科研图|机制图|通路图|信号通路|激酶|转录因子|蛋白酶体|清理底色/i.test(String(q||''));
 }
 function chatModeSyncUI(){
@@ -69313,19 +69361,19 @@ function chatModeSyncUI(){
     }
     menu.replaceChildren(...out);
   }
-  if(typeof scmSyncBtn==='function')scmSyncBtn();
-  if(typeof aiPopSyncModeUI==='function')aiPopSyncModeUI();
+  scmSyncBtn();
+  aiPopSyncModeUI();
 }
 function chatModeSet(mode,quiet){
   const next=mode==='sci'||mode==='raw'?mode:'auto';
   CHAT_MODE=next;
   ls('sgChatMode',next);
-  if(next==='raw'&&typeof SCM!=='undefined'&&SCM.on&&typeof scmSetOn==='function'){
+  if(next==='raw'&&typeof SCM!=='undefined'&&SCM.on){
     scmSetOn(false,true);
   }
   chatModeSyncUI();
-  if(typeof cfgSync==='function')cfgSync();
-  if(typeof aiPopLang==='function'&&typeof AIPOP!=='undefined'&&AIPOP.open)aiPopLang();
+  cfgSync();
+  if(typeof AIPOP!=='undefined'&&AIPOP.open)aiPopLang();
   if(!quiet){
     const m=CHAT_MODE_META[next];
     msg(aiT('Prompt mode')+': '+aiT(m.full));
@@ -70170,9 +70218,9 @@ function scmSetOn(v,quiet){
     }else{
       CHAT_MODE='auto';
       ls('sgChatMode','auto');
-      if(typeof chatModeSyncUI==='function')chatModeSyncUI();
-      if(typeof cfgSync==='function')cfgSync();
-      if(typeof aiPopLang==='function'&&typeof AIPOP!=='undefined'&&AIPOP.open)aiPopLang();
+      chatModeSyncUI();
+      cfgSync();
+      if(typeof AIPOP!=='undefined'&&AIPOP.open)aiPopLang();
     }
   }
   SCM.on=!!v;
@@ -70815,13 +70863,11 @@ async function scmExecTool(fnName,rawArgs,signal,trace,ui){
       const hy=await scmHydrate(args.svg,signal,null,null,true);
       let checkedSvg=hy.svg;
       let ketMiss=[];
-      if(typeof ketHydrateSvg==='function'){
-        const svgStr=typeof checkedSvg==='string'?checkedSvg:new XMLSerializer().serializeToString(checkedSvg);
-        if(ketHasRef(svgStr)){
-          const kh=await ketHydrateSvg(svgStr,signal,null,null,true);
-          checkedSvg=kh.svg;
-          ketMiss=kh.missing||[];
-        }
+      const svgStr=typeof checkedSvg==='string'?checkedSvg:new XMLSerializer().serializeToString(checkedSvg);
+      if(ketHasRef(svgStr)){
+        const kh=await ketHydrateSvg(svgStr,signal,null,null,true);
+        checkedSvg=kh.svg;
+        ketMiss=kh.missing||[];
       }
       const audit=aiAuditSvg(checkedSvg,trace?._plan);
       if(!audit)return{ok:false,score:10,issues:['invalid_svg'],measured_boxes:[]};
@@ -76554,7 +76600,7 @@ function pubGenre(q,edit=false,mode=CHAT_MODE){
     return 'quant_plot';
   }
   const explicitIllustration=/科学插图|植物插图|形态图|解剖图|表型图|表型对照|植株形态|器官解剖|局部放大插图|zoom[- ]?in\s+inset|botanical\s+illustration|scientific\s+illustration|anatomical\s+illustration|phenotype\s+comparison|whole[- ]?plant/i.test(qClean);
-  if(typeof ketPromptWantsChem==='function'&&ketPromptWantsChem(qClean)&&!strongMechanism&&!explicitIllustration&&!assay){
+  if(ketPromptWantsChem(qClean)&&!strongMechanism&&!explicitIllustration&&!assay){
     return 'chem_structure';
   }
   const creativeStyle=/\b(?:logo|logotype|wordmark|icon\s*set|app\s*icon|favicon|badge|emblem|mascot|sticker|emoji|avatar|cartoon|chibi|pixel\s*art|isometric|origami|cyberpunk|neon|vaporwave|synthwave|poster|banner|flyer|thumbnail|wallpaper|greeting\s*card|christmas|halloween|ui\s*(?:card|button|component|mockup|dashboard|navbar|widget)|wireframe|landing\s*page|floor\s*plan|world\s*map|city\s*skyline|sunset\s*landscape|flat\s*(?:style|design|vector|icon)|minimalist|minimal|abstract|low[- ]?poly|watercolor|line\s*art|doodle|silhouette|clipart|vector\s*art)\b|图标|徽章|标志|商标|吉祥物|卡通|动漫|像素风|Q版|贴纸|表情包|头像|海报|封面|横幅|壁纸|贺卡|圣诞|赛博朋克|霓虹|扁平风?|极简|抽象|低多边形|折纸|线条画|简笔画|涂鸦|剪影|UI\s*(?:组件|按钮|卡片|界面|原型)|插画风|风景画|平面图/i.test(qClean);
@@ -81632,6 +81678,9 @@ function scmOfflineBioTurn(t,fl,sent,to,keepDraft){
   msg(aiT('Mechanism drawn locally')+` · ${ms} ms`);
   return true;
 }
+SG.on('lang:changed', ({initial}) => {
+  if(!initial&&root)bioPanel();
+}, 17);
 
 // ══ 37 SVG Chat requests ════
 // call(to,msgs,o) is the single path to every model: TBtools through its bridge, DeepSeek through its
@@ -82642,7 +82691,7 @@ async function ask(again,mo,rt,rtG,send){
   const sciEdit=patchMode?aiIsSciEdit(q,patchScope,CHAT_MODE):false;
   const scopeHasKet=Boolean(patchScope&&((patchScope.matches&&patchScope.matches('[data-ket],[data-sg-ketcher]'))||(patchScope.querySelector&&patchScope.querySelector('[data-ket],[data-sg-ketcher]'))));
   const ketExplicit=/\bketcher\b/i.test(q);
-  const chemReq=typeof ketPromptWantsChem==='function'&&ketPromptWantsChem(q);
+  const chemReq=ketPromptWantsChem(q);
   const ketPromptOn=(!isRaw&&(genre==='chem_structure'||chemReq||(patchMode&&scopeHasKet)))||(isRaw&&ketExplicit);
   let sysP=patchMode?(sciEdit?PROMPT.fix():PROMPT.fixGeneral(isRaw)):PROMPT.sys(genre);
   const pd=sl&&!fixMode?`\n\nSelected part of the figure (${nObj(sl.els.length)}, ${fm(sl.b.w*U)} × ${fm(sl.b.h*U)} mm at x ${fm((sl.b.x-vb.x)*U)}, y ${fm((sl.b.y-vb.y)*U)} mm on the page)`:'';
@@ -82947,7 +82996,7 @@ async function ask(again,mo,rt,rtG,send){
       const sTools=!patchMode&&activeGenre!=='bio_mechanism'?scmTools().slice(0,1):scmTools();
       activeTools.push(...sTools);
     }
-    if(ketCanTool&&typeof ketToolDef==='function'){
+    if(ketCanTool){
       activeTools.push(ketToolDef());
       if(!patchMode&&!activeTools.some(tDef=>tDef.function.name==='svgcase_check_layout')){
         activeTools.push(scmTools()[0]);
@@ -83010,7 +83059,7 @@ async function ask(again,mo,rt,rtG,send){
           }
         }
         let ketMap=null;
-        if(typeof ketHasPatchRef==='function'&&ketHasPatchRef(res.out)){
+        if(ketHasPatchRef(res.out)){
           try{
             ketMap=await ketPrepPatch(res.out,C.signal,scTrace,ui);
             if(ketMap&&ketMap._offline){
@@ -83062,7 +83111,7 @@ async function ask(again,mo,rt,rtG,send){
         }
       }
       const preKetSvg=hy?.svg||rawSvg;
-      if(preKetSvg&&typeof ketHasRef==='function'&&ketHasRef(preKetSvg)){
+      if(preKetSvg&&ketHasRef(preKetSvg)){
         try{
           ketHy=await ketHydrateSvg(preKetSvg,C.signal,scTrace,ui);
           if(ketHy.offline){
@@ -83100,7 +83149,7 @@ async function ask(again,mo,rt,rtG,send){
               }
               let repKetHy=null;
               const repPreKet=repHy?.svg||repRaw;
-              if(typeof ketHasRef==='function'&&ketHasRef(repPreKet)){
+              if(ketHasRef(repPreKet)){
                 repKetHy=await ketHydrateSvg(repPreKet,C.signal,scTrace,ui);
               }
               const repSvg=repKetHy?.svg||repHy?.svg||repRaw;
@@ -83174,7 +83223,7 @@ async function ask(again,mo,rt,rtG,send){
         aiPopStaleCleanup(ptask);
         if(aiPopAlive(ptask)&&!ptask.outcome)aiPopComplete(ptask,{state:'stopped',message:apT('Stopped')});
         setTimeout(chSave);
-        setTimeout(()=>{if(typeof chMountActions==='function')chMountActions()},0);
+        setTimeout(()=>{chMountActions()},0);
         return;
       }
       const ctxErr=/context.{0,20}(length|window|limit)|too long|exceed|too_large|1261/i.test(e.message||'');
@@ -83215,7 +83264,7 @@ async function ask(again,mo,rt,rtG,send){
       ui.fin();
       aiPopComplete(ptask,ui._outcome);
       setTimeout(chSave);
-      setTimeout(()=>{if(typeof chMountActions==='function')chMountActions()},0);
+      setTimeout(()=>{chMountActions()},0);
       return;
     }
     if(!LG.contains(ui.b))return;
@@ -83231,7 +83280,7 @@ async function ask(again,mo,rt,rtG,send){
     if(e.name==='AbortError')ui.say('Stopped');
     else ui.fail((tbWhy[e.message]||e.message)+(e.name==='TypeError'?' (network, URL or CORS problem)':''),e.p||to.p!=='Tb'&&/\b40[13]\b|api.?key|unauthori|authenticat|not connected|sign in/i.test(e.message)&&to.p);
     setTimeout(chSave);
-    setTimeout(()=>{if(typeof chMountActions==='function')chMountActions()},0);
+    setTimeout(()=>{chMountActions()},0);
     if(!again&&hist.length&&e.name!=='AbortError'&&/context.{0,20}(length|window|limit)|too long|exceed|too_large|1261/i.test(e.message))setTimeout(async()=>{if(await chRoll(to,100))ask(1)});
     return;
   }finally{
@@ -83333,7 +83382,7 @@ function land({out,cut,miss,hydratedSvg,scUsed,scMissing,ketUsed,ketMissing,ketO
           b._aiG=aiG&&root.contains(aiG)?aiG:null;
           b.append(aiFigCard(snapSvg,sk,{placed:true,st:'Applied to canvas',scUsed:pRes.scUsed||[],scMissing:[],...pKet}));
         }
-        if(pRes.scUsed&&pRes.scUsed.length&&typeof scmBuildProvBar==='function'){
+        if(pRes.scUsed&&pRes.scUsed.length){
           const pBar=scmBuildProvBar(pRes.scUsed,[]);
           if(pBar)b.append(pBar);
         }
@@ -83348,11 +83397,11 @@ function land({out,cut,miss,hydratedSvg,scUsed,scMissing,ketUsed,ketMissing,ketO
         const msgTxt=pRes.blocked&&pRes.diagnostic?pRes.diagnostic:apT(pRes.reason==='invalid_target'?'The AI changes left an empty or disconnected figure.':'The AI sent changes, but none could be applied to the figure.');
         if(ocrN)b.append(el('div',0,`Converted ${ocrN} outlined label${ocrN>1?'s':''} to editable <text>.`));
         b.append(el('div','ai-warn',msgTxt));
-        if(pRes.scUsed&&pRes.scUsed.length&&typeof scmBuildProvBar==='function'){
+        if(pRes.scUsed&&pRes.scUsed.length){
           const pBar=scmBuildProvBar(pRes.scUsed,[]);
           if(pBar)b.append(pBar);
         }
-        if((pKet.ketMissing.length||pKet.ketOffline)&&typeof ketBuildProvBar==='function'){
+        if((pKet.ketMissing.length||pKet.ketOffline)){
           const kBar=ketBuildProvBar([],pKet.ketMissing,pKet.ketOffline);
           if(kBar)b.append(kBar);
         }
@@ -83370,7 +83419,7 @@ function land({out,cut,miss,hydratedSvg,scUsed,scMissing,ketUsed,ketMissing,ketO
         b._aiG=aiG;
         b.append(aiFigCard(snapSvg,sk,{placed:true,st:'Applied to canvas',scUsed:pRes.scUsed||[],scMissing:[],...pKet}));
       }
-      if(pRes.scUsed&&pRes.scUsed.length&&typeof scmBuildProvBar==='function'){
+      if(pRes.scUsed&&pRes.scUsed.length){
         const pBar=scmBuildProvBar(pRes.scUsed,[]);
         if(pBar){
           b.append(pBar);
@@ -83382,14 +83431,14 @@ function land({out,cut,miss,hydratedSvg,scUsed,scMissing,ketUsed,ketMissing,ketO
       warn.textContent=pRes.blocked&&pRes.diagnostic?pRes.diagnostic:aiT(pRes.reason==='invalid_target'?'The AI changes left an empty or disconnected figure.':'The AI sent changes, but none could be applied to the figure.');
       b.append(warn);
       if(ocrN)b.append(el('div',0,`Converted ${ocrN} outlined label${ocrN>1?'s':''} to editable <text>.`));
-      if(pRes.scUsed&&pRes.scUsed.length&&typeof scmBuildProvBar==='function'){
+      if(pRes.scUsed&&pRes.scUsed.length){
         const pBar=scmBuildProvBar(pRes.scUsed,[]);
         if(pBar){
           b.append(pBar);
           LG.scrollTop=LG.scrollHeight;
         }
       }
-      if((pKet.ketMissing.length||pKet.ketOffline)&&typeof ketBuildProvBar==='function'){
+      if((pKet.ketMissing.length||pKet.ketOffline)){
         const kBar=ketBuildProvBar([],pKet.ketMissing,pKet.ketOffline);
         if(kBar){
           b.append(kBar);
@@ -83609,7 +83658,7 @@ function land({out,cut,miss,hydratedSvg,scUsed,scMissing,ketUsed,ketMissing,ketO
 // ══ 38 SVG Chat panel ════
 // mmBuild rebuilds the model menu on every open; connInit builds Models and keys once, connSync refreshes it.
 const sendUI=on=>{
-  if(typeof chActionsBusy==='function')chActionsBusy(on);
+  chActionsBusy(on);
   const b=$('mSend');
   b._on=!!on;
   b.innerHTML=on?IC.stop:IC.up;
@@ -83652,7 +83701,7 @@ function cfgSync(){if(PEND){const t=who(PEND.v),q=PV(t.p),v=t.m==='*'?q&&q.ms[0]
   $('mMdE').textContent=ok&&thk(d)?ucf(EFF):'';
   M.classList.toggle('need',!ok);
   M.title=ok?(LNG==='zh'?`${nameOf(d)} 负责绘图。点击可切换模型、识图方式或密钥`:`${nameOf(d)} draws. Change the model, how images are read, or the keys`):(LNG==='zh'?'尚无可用模型：请在「模型与密钥」中添加密钥':'No model is ready: add a key under Models and keys');
-  setupUI();thumbs();ctxU();$('mMdD').classList.contains('open')&&mmBuild($('mMm').dataset.v);$('mConn').hidden||connSync();if(typeof balSyncAll==='function')balSyncAll()}
+  setupUI();thumbs();ctxU();$('mMdD').classList.contains('open')&&mmBuild($('mMm').dataset.v);$('mConn').hidden||connSync();balSyncAll()}
 function mmBuild(pg){
   const M=$('mMm');
   const d=drawTo();
@@ -83772,7 +83821,7 @@ function mmBuild(pg){
     row(aiT('Models and keys'),0,{conn:''});
   }
   M.replaceChildren(...o);
-  if(typeof balSyncAll==='function')balSyncAll();
+  balSyncAll();
   if(keep){
     list.scrollTop=keep;
   }
@@ -83791,7 +83840,7 @@ function resetChatEndpoint(p){
   KS[p]=null;
   delete RELAY[p];
   ls('sg'+p+'Ep','');
-  if(typeof balInvalidate==='function')balInvalidate(p);
+  balInvalidate(p);
 }
 function testChatEndpoint(p){
   resetChatEndpoint(p);
@@ -84010,9 +84059,7 @@ function connInit(){
     connSync();
   };
   B.append(N,L,relay,...REG.map(card));
-  if(typeof scmCard==='function'){
-    B.append(scmCard());
-  }
+  B.append(scmCard());
   if(!tbBridge()){
     const panel=el('section','card dim');
     const header=el('header');
@@ -84044,7 +84091,7 @@ function connInit(){
   if(LNG==='zh'){
     lgDom(C);
   }
-  if(typeof balSyncAll==='function')balSyncAll();
+  balSyncAll();
 }
 function connSync(){
   const d=drawTo(),ok=rdy(d),r=ok&&reader(d),au=rdAuto(),L=$('mLead'),P=PEND&&PV(who(PEND.v).p);
@@ -84084,10 +84131,8 @@ function connSync(){
       return li;
     }));
   }
-  if(typeof scmSyncCard==='function'){
-    scmSyncCard();
-  }
-  if(typeof balSyncAll==='function')balSyncAll();
+  scmSyncCard();
+  balSyncAll();
 }
 function keySet(p,v,force){
   const key=v.trim();
@@ -84373,7 +84418,7 @@ function balInvalidate(p){
   }
   for(const k of [...BAL.res.keys()])if(k.startsWith(p+'|'))BAL.res.delete(k);
   for(const k of Object.keys(BAL.last))if(k.startsWith(p+'|'))delete BAL.last[k];
-  if(typeof balSyncAll==='function')balSyncAll();
+  balSyncAll();
 }
 function balRun(cap){
   if(!cap||cap.kind!=='query'||!cap.key)return;
@@ -84755,7 +84800,7 @@ function balSyncChip(connections){
     ev.stopPropagation();
     const D=$('mBalD');
     if(!anyQueried){
-      if(typeof menuOff==='function')menuOff(D);
+      menuOff(D);
       D.classList.add('open');
       for(const c of caps){
         if(c.kind==='query'&&c.key&&!balState(c).queried)balRun(c);
@@ -84763,7 +84808,7 @@ function balSyncChip(connections){
     }else if(D.classList.contains('open')){
       D.classList.remove('open');
     }else{
-      if(typeof menuOff==='function')menuOff(D);
+      menuOff(D);
       D.classList.add('open');
     }
   };
@@ -84836,6 +84881,10 @@ $('mChat').addEventListener('click',e=>{const t=e.target,a=s=>t.closest(s);let x
 addEventListener('keydown',e=>{e.key==='Escape'&&!$('mConn').hidden&&!dOpen()&&!dlgOpen()&&$('mK').hidden&&(e.stopImmediatePropagation(),e.preventDefault(),connX())},true);
 $('mChX').onclick=()=>A.chat();
 $('mSend').onclick=()=>ask();
+SG.on('lang:changed', ({initial}) => {
+  if(!initial)balSyncAll();
+}, 18);
+
 // ══ 39 Chats ════
 // A chat CH is {id,t,c,u,hist,html,svgs,fig,n,k}; chSave writes it to IndexedDB sgChats and the list CL to
 // localStorage. Switching is refused while a reply runs (chBusy).
@@ -84860,7 +84909,7 @@ const chNone=()=>{const c={id:'c'+Date.now().toString(36),t:'New chat',c:Date.no
   },
   chSave=()=>{
     if(!CH||!hist.length&&!CH.sum&&!CL.some(c=>c.id===CH.id))return;
-    if(typeof chEditCancel==='function'&&chEdit)chEditCancel();
+    if(chEdit)chEditCancel();
     CH.html=LG.innerHTML.replace(/\s+src="blob:[^"]*"/g,'');
     CH.hist=hist.map(m=>m.reasoning!==undefined?{role:m.role,content:m.content}:m);
     if(aiG&&root&&root.contains(aiG))CH.fig=aiG.id;
@@ -84873,8 +84922,8 @@ const chNone=()=>{const c={id:'c'+Date.now().toString(36),t:'New chat',c:Date.no
     return cdb('readwrite',s=>s.put(CH));
   },
   chShow=c=>{
-    if(typeof chEditCancel==='function'&&chEdit)chEditCancel();
-    if(typeof aiPopChatShow==='function')aiPopChatShow();
+    if(chEdit)chEditCancel();
+    aiPopChatShow();
     if(newChatDoc){
       newChatDoc=null;
       skipFig=0;
@@ -84890,7 +84939,7 @@ const chNone=()=>{const c={id:'c'+Date.now().toString(36),t:'New chat',c:Date.no
     LG.querySelectorAll('button:not([data-ai]):not([data-go]):not([data-sc-id]):not([data-sc-credit])').forEach(b=>b.remove());
     aiHydrateAll();
     setupUI();
-    if(typeof chMountActions==='function')chMountActions();
+    chMountActions();
     if(LG.childElementCount)LG.scrollTop=LG.scrollHeight;
     chHdr();
     if(root){
@@ -85029,13 +85078,13 @@ LG.addEventListener('click',e=>{
   const g=e.target.closest('button[data-go]');
   if(g)return chOpen(g.dataset.go);
   const sc=e.target.closest('button[data-sc-id]');
-  if(sc&&typeof svgcOpen==='function'){
+  if(sc){
     const id=sc.dataset.scId||'';
     if(id)svgcOpen({id,palette:sc.dataset.scPal||'',tiles:max(1,min(4,+(sc.dataset.scTiles||1)||1))});
     return;
   }
   const cr=e.target.closest('button[data-sc-credit]');
-  if(cr&&typeof svgcCopyText==='function'){
+  if(cr){
     const ids=(cr.dataset.scCredit||'').split(',').map(x=>x.trim()).filter(Boolean);
     svgcCredit(svgcReadArray(cr.dataset.scSources)||ids.map(id=>({id})));
     return;
@@ -86440,6 +86489,7 @@ async function rdClr(){
   rdL();
   msg('Cleared Open recent list');
 }
+SG.on('doc:updated', () => asQ());
 
 // ══ 42 Local Backup (File System Access API) ════
 // Independent toggle from Browser Drafts. Stores directory handle in sgDir ('h'/'d').
@@ -87187,6 +87237,8 @@ $('mRecBarAll').onclick=async()=>{
   if(restored)msg(`Restored ${restored} unsaved document${restored===1?'':'s'}`);
   if(multiFirst)recOpen({docId:multiFirst,filter:'unsaved'});
 };
+SG.on('doc:loaded', () => asStSync(), 3);
+SG.on('tab:switched', () => asStSync());
 
 // ══ 40b Recovery Center ════
 const REC={
@@ -88373,6 +88425,7 @@ async function asStartupInit(){
   if(recoverable.length)asRecBarShow(recoverable.length);
   asStSync();
 }
+SG.on('lang:changed', () => asLangSync(), 22);
 
 // ══ 43 Save ════
 // fh keeps the save picker's handle so later saves write back; without the API it downloads.
@@ -88402,7 +88455,7 @@ const saveSvg=async()=>{
   msg('Exported '+n);
 };
 function save(){
-  if(typeof pdfIsDocumentTab==='function'&&pdfIsDocumentTab())return pdfExportOpen();
+  if(pdfIsDocumentTab())return pdfExportOpen();
   return saveSvg();
 }
 // ══ 45a Windows ════
@@ -89731,6 +89784,10 @@ KI.bkReset=KI.again;
 KI.bkDockAll=KI.bkFloat;
 KI.pdfPageSvg=KI.svg;
 for(const k of['drAll','drUnlink','drSplit','drForeign','drMergeT','drInline','drOverlay','drUnwrap','drSyncMk'])KI[k]=KI.drFix;
+SG.on('lang:changed', ({initial}) => {
+  if(!initial)bkPhTop();
+}, 28);
+
 // ══ 46 Actions ════
 // Buttons, menus, keys and the palette all call A[data-a]; AN (filled at startup) names undo steps after them.
 const A={
@@ -89971,6 +90028,8 @@ $('mQl').onclick=()=>{lyOn()||A.layers();lyBuild()};$('mLm').lastElementChild.on
 $('mQo').onclick=()=>{const m=FQ.m[FQ.i];if(!m)return;const r=$('mQr').value;finish(true);fqRep(m.t,[m],r);why='Replace';commit();fqRun(0,1);const j=FQ.m.findIndex(x=>x.t===m.t?x.i>=m.i+r.length:!!(m.t.compareDocumentPosition(x.t)&4));FQ.m.length?(FQ.i=j<0?0:j,fqGo(0)):(hud(),msg('Replaced the last match'))};
 $('mQa').onclick=()=>{const n=FQ.m.length;if(!n)return;finish(true);if(n>=2)vhCheckpoint('batch','Replace all');const g=new Map;for(const m of FQ.m)g.has(m.t)||g.set(m.t,[]),g.get(m.t).push(m);g.forEach((ms,t)=>fqRep(t,ms,$('mQr').value));why='Replace all';commit();fqRun(0);msg(`Replaced ${n} match${n>1?'es':''} in ${g.size} text${g.size>1?'s':''}`)};
 $('mQ').onkeydown=e=>{if(cmd(e)&&e.key.toLowerCase()==='h'){e.preventDefault();$('mQf').select()}else if(e.key==='Escape'){e.preventDefault();fqX()}else if(e.key==='Enter'&&!e.isComposing&&e.keyCode!==229){e.preventDefault();e.target.id==='mQr'?$('mQo').click():fqGo(e.shiftKey?-1:1)}};
+SG.on('selection:changed', () => fqRef(), 3);
+
 // ══ 50 History and status bar ════
 function hiL(){
   const U=undos,R=redos,o=[];
@@ -90151,6 +90210,11 @@ $('mLf').oninput=()=>{clearTimeout(Ly.ft);Ly.ft=setTimeout(()=>{Ly.q=$('mLf').va
 $('mLf').onkeydown=e=>{if(e.key==='Escape'){e.preventDefault();clearTimeout(Ly.ft);$('mLf').value=Ly.q='';$('mLf').blur();lyBuild(1)}
   else if(e.key==='Enter'&&!e.isComposing){clearTimeout(Ly.ft);Ly.q=$('mLf').value.trim();if(!Ly.q)return;lyBuild();const a=Ly.rows.map(r=>r[0]).filter(x=>!lkd(x)&&!isLayer(x));finish(true);
     ctx=a.length&&a.every(x=>x.parentNode===a[0].parentNode)?a[0].parentNode:root;Ly.me=1;setSel(a);msg(a.length?`Selected ${nObj(sel.length)} matching “${Ly.q}”`:'Nothing to select');$('mLf').blur()}};
+SG.on('lang:changed', ({initial,lang}) => {
+  if(root&&(!initial||lang==='zh')&&lyOn())lyBuild(0);
+}, 3);
+SG.on('selection:changed', ({flat}) => lyRef(flat), 2);
+
 // ══ 53a SVG code ════
 // ── A draft belongs to the live document and its exact targets. Only the final,
 // validated operation enters the drawing's MutationObserver and history.
@@ -90524,7 +90588,7 @@ function xcDropEditor(){
 }
 function xcSrcLabel(){
   if(!root)return'';
-  if(pdfLink&&typeof pdfDocumentSource==='function'){
+  if(pdfLink){
     const s=pdfDocumentSource(pdfLink);
     if(s)return`${/\.ai$/i.test(s.name)?'Illustrator .ai':'PDF'} · ${s.name} · page ${pdfLink.page+1}/${s.count} (converted to editable SVG)`;
   }
@@ -91908,6 +91972,11 @@ async function xcAsk(){
 $('mCdAbort').onclick=()=>{xcAskOpen();$('mCdAnswer').textContent=drT('Stopped')};
 $('mCdTask').onchange=xcAskOpen;
 $('mCdSend').onclick=xcAsk;
+SG.on('lang:changed', ({initial,lang}) => {
+  if(root&&(!initial||lang==='zh')&&xcOn())xcBuild(1);
+}, 5);
+SG.on('selection:changed', () => xcRef(), 5);
+
 // ══ 54 Command palette ════
 // kCol gathers commands from the menus, tools and side panel on every open; kRun clicks the original button
 // after 60 ms, which keeps the user activation.
@@ -94536,6 +94605,13 @@ $('mCpGrL').onclick=e=>{
 };
 $('mCpGrP').value=ls('sgCpGrP')||'sci';
 if(!$('mCpGrP').value)$('mCpGrP').value='sci';
+SG.on('lang:changed', () => cpkGrLang(), 14);
+SG.on('drag:cancelled', drag => {
+  if(drag.t!=='grd')return;
+  cpkGrCancel();
+  cpkGrDraw();
+});
+
 // ══ 60 Dialogs ════
 // ── Help (#mHelp): flat single-page 2-column cheat sheet built from HLP in 01a Data,
 //    with quick-launch actions, 36 shortcuts, 16 feature summaries and multi-term bilingual live search.
@@ -94822,6 +94898,10 @@ function hlpOpen(){
   $('mHc').scrollTop=0;
   $('mHq').focus();
 }
+SG.on('lang:changed', ({initial}) => {
+  if(!initial&&HL)hlpRender();
+}, 6);
+
 // ══ 60a What's new ════
 // A card on the first start of each new version (asked for by the user, 31 Oct 2026): what changed, from WN (01a),
 // once per minor version (sgSeen). The version is read from #mBrand's title, so a release bumps it in the usual places only.
@@ -94949,7 +95029,7 @@ $('mWn').addEventListener('click',e=>{
 let wnWillOpen=false;
 $('mWn').addEventListener('close',()=>{
   wnWillOpen=false;
-  if(typeof asStartupAfterWn==='function')asStartupAfterWn();
+  asStartupAfterWn();
 });
 // wnStart(): at startup, the card once per version, a moment after the page has drawn
 function wnStart(){
@@ -95616,6 +95696,10 @@ function aboutOpen(){
   if(!d.open)d.showModal();
   d.focus();
 }
+SG.on('lang:changed', ({initial}) => {
+  if(!initial)aboutResetCopy();
+}, 7);
+
 // ══ 60d Feedback ════
 // ── Compact in-app feedback & bug reporter: zero network calls until user clicks Send,
 //    supports paste/drop/file/canvas-snapshot/window-capture screenshots (auto-compressed
@@ -95683,7 +95767,7 @@ function repEndpoint(){
 }
 function repDiag(){
   let runtime='web';
-  if(typeof tbBridge==='function'&&tbBridge())runtime='tbtools';
+  if(tbBridge())runtime='tbtools';
   else if(location.protocol==='file:')runtime='file';
   const host=runtime==='web'?(location.host||'web'):'local';
   const out={
@@ -96300,6 +96384,10 @@ function repOpen(presetType){
   if(!d.open)d.showModal();
   $('mRepMsg').focus();
 }
+SG.on('lang:changed', ({initial}) => {
+  if(!initial)repLangSync();
+}, 8);
+
 // ══ 61 Events ════
 view.addEventListener('pointerdown',down);addEventListener('pointermove',move);addEventListener('pointerup',up);addEventListener('pointercancel',cancel);
 view.addEventListener('mousedown',e=>e.target.closest('.ed,#mQ,#mAiPop,#mRecBar,#mPnBar input,#mPnBar .f')||e.preventDefault());
@@ -96431,6 +96519,7 @@ let pv=0,lastOut='';addEventListener('paste',e=>{if($('mRep').open||$('mCut').op
   const t=clipSvg(e.clipboardData);
   if(root&&t&&t!==lastOut){pv=0;e.preventDefault();try{doImport(t,'pasted.svg');msg('Imported SVG text from the clipboard')}catch(x){msg('Cannot paste SVG text: '+x.message)}return}
   if(f&&root){pv=0;e.preventDefault();return placeImg(f)}});
+
 // ══ 64 Startup ════
 // Runs last, after every declaration: options, theme, AN, then a blank A4 page.
 const opts={rulers:ls('sgRulers')!=='0',grid:ls('sgGrid')==='1',touch:ls('sgTouch')!=='0',auto:ls('sgAuto')!=='0'};
@@ -96445,10 +96534,9 @@ function setTheme(d){
   const sys=!ls('sgTheme');
   qa('theme').title=LNG==='zh'?`主题：${d?'深色':'浅色'}${sys?'（跟随系统）':''}。点击切换为${d?'浅色':'深色'}界面`:`Theme: ${d?'dark':'light'}${sys?', as the system':''}. Click for the ${d?'light':'dark'} interface`;
   rulers();
-  if(typeof svgcThemeSync==='function')svgcThemeSync(d);
-  if(typeof ketThemeSync==='function')ketThemeSync(d);
-  if(typeof xdSync==='function')xdSync();
+  SG.emit('theme:changed', d);
 }
+SG.on('lang:changed', () => setTheme(document.documentElement.dataset.theme==='dark'), 27);
 // Theme changes cross-fade: the View Transitions API swaps two snapshots of the page, so the drawing isn't restyled frame by frame however large it is; instant without the API, with reduced motion or in a hidden tab.
 function thFade(f){
   if(!document.startViewTransition||document.hidden||matchMedia('(prefers-reduced-motion:reduce)').matches)return f();

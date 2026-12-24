@@ -1,9 +1,11 @@
 ---
 name: jh-svguest-release
-description: Release a new svguest version (vX.Y.Z): bump the version, rebuild the TBtools plugin, tag, move the release branch that GitHub Pages and www.svguest.online deploy from, and publish the GitHub Release with svguest.plugin and app.html. Use whenever the user asks to release, publish, ship, tag or deploy a new version of svguest, update the live site, or write release notes — even without saying "release".
+description: Release svguest across GitHub, GitHub Pages, www.svguest.online and the existing BioAnno plugin listing. Use when asked to release, publish, ship, tag or deploy svguest, update the live site, prepare release notes or sync a published version to BioAnno.
 ---
 
 # Releasing svguest
+
+Every production release (patch, minor or major) includes the BioAnno update in step 7 unless the user limits the scope. For a BioAnno-only update of an existing release, start at step 7. For narrower tasks such as drafting notes or checking a deployment, do only the requested work.
 
 The live sites change only on a release: GitHub Pages (`jieqianghe.github.io/svguest/`) and the EdgeOne Pages mirror (`www.svguest.online`, production environment) both deploy from the `release` branch, root folder. `main` takes every commit; `release` only moves when a version ships. EdgeOne's preview environment (all other branches) has auto-deploy off, so pushes to `main` deploy nowhere.
 
@@ -75,14 +77,48 @@ rm notes.md; git status                                           # clean
 
 Edit notes later with `gh release edit "$new" --notes-file notes.md`.
 
+Keep the two versioned files in `$a` for BioAnno. For a release with a new What's new card, follow **CLAUDE.md › Release images** to produce and inspect both dark images. Use the Chinese long JPEG for the post and deliver both images to the user.
+
 ## 6. Check the sites
 
 - GitHub Pages: `gh api repos/JieqiangHe/svguest/pages` → `source` `{"branch":"release","path":"/"}`, `status` `built`; the cover's footer shows the new version.
 - EdgeOne (this sandbox can reach it, checked 31 Oct 2026; a cloud sandbox may not): `curl -s https://www.svguest.online/app.html | cmp - app.html` verifies the deployed build (both sites matched the tagged commit for v1.2.0). The console › svguest › 项目概览 shows a new production deployment from `release` at the tagged commit (the 代码源 line may still read `main`; the commit is what counts). If it didn't auto-deploy: 构建部署 › deploy production from `release`.
 
+## 7. Update the existing BioAnno plugin
+
+### Prepare the published files
+
+Use the exact published GitHub tag (`new=vX.Y.Z`). Check the [public detail page](https://bioanno.com/plugin-detail/1328) first. If the user already completed the update, verify and finish. If the same version is incomplete, repair only the missing parts in place. Stop on a newer version or an ambiguous target.
+
+Reuse step 5's files. If they are missing, set `a=$(mktemp -d)` and run `gh release download "$new" --dir "$a" --pattern "svguest_${new}.plugin" --pattern "app_${new}.html"` from this repo. Check the release and both files before editing.
+
+```bash
+gh release view "$new" --json tagName,isDraft,isPrerelease,assets \
+  --jq '{tagName,isDraft,isPrerelease,assets:[.assets[]|{name,size,digest}]}'
+shasum -a 256 "$a/svguest_${new}.plugin" "$a/app_${new}.html"
+unzip -tq "$a/svguest_${new}.plugin"
+unzip -p "$a/svguest_${new}.plugin" svguest/index.html | grep -Fc "$new"  # expect 2
+```
+
+Confirm the tag is the intended public release and each SHA-256 matches its GitHub asset. If a digest is absent, compare bytes against a fresh download of that asset. Resolve any mismatch before uploading.
+
+### Edit the listing in the signed-in browser
+
+1. Open [个人中心](https://bioanno.com/personal) → 我的提问 → the **插件** row for `svguest` → **编辑**. Confirm the existing [editor](https://bioanno.com/release-plugin/1328) belongs to the user's svguest listing. Keep its ID, 简介, 预览图, pricing, discussion settings, links and older entries intact. Never create a second listing.
+2. Set **标题** to `svguest vX.Y.Z`. In **添加内容**, put the caret at the start of the first paragraph. Prepend a bold `YYMMDD svguest vX.Y.Z` using today's date on the user's Mac (`date +%y%m%d`). Press Enter twice, then move up to the empty line between the new heading and the previous entry. For example, the v1.34.0 entry began with `261224 svguest v1.34.0`.
+3. On that line use the editor's image menu → **上传图片** to insert this release's Chinese `svguest-X.Y-<feature>-dark.jpg`. Select the image, choose **50%** on its toolbar and verify it loads at half the content width. Keep the original JPEG intact. For a patch without a new image, use a short Chinese sentence describing the actual fix on that line. Never reuse an earlier version's image.
+4. Under **附件 → 文件**, click the blue **点击上传** inside the drop area. Choose `svguest_vX.Y.Z.plugin` and `app_vX.Y.Z.html` together, plugin first. The preview image has its own upload button. Once both new names appear, remove only the superseded plugin and HTML from the attachment list with their row × controls. Preserve unrelated files. BioAnno may prefix stored names with `UUID@`.
+5. Recheck the title, single new entry, image width or patch text, intact history, settings and attachment pair. If nobody has submitted yet, click **保存并更新** once. File uploads can finish during submission. Wait for both files and the save to finish.
+
+### Verify and resume safely
+
+Reopen the public detail page after saving. Check the title, one dated entry above the previous release, the loaded 50%-width image or patch text, and both versioned downloads. Report the BioAnno link and verified status alongside the GitHub release and site checks.
+
+If the session needs sign-in, ask the user to sign in and resume on the same listing. If a save times out or someone else submits, inspect the live result before any retry. Retry only a confirmed missing change. Report any unresolved step separately and resume from it without recreating the GitHub release or duplicating a BioAnno entry.
+
 ## In a cloud sandbox (claude.ai/code)
 
-Seen 21 Oct 2026: the proxy lets `git push` of branches through, but refuses tag pushes ("remote end hung up") and the `repos/…/pages` API (403), and `gh` has no valid token. So do steps 1–3 up to `git push origin main:release`, draft the notes, and hand the user the exact commands for the tag push and step 5 to run on their Mac (`/Users/jh/a/proj/github_repo/svguest`); then verify with `git ls-remote`.
+Some cloud sessions lack GitHub authentication, tag push access or a signed-in BioAnno browser. Complete the available steps in order. If blocked, report exactly what remains and resume at the first unfinished step when access returns. Verify the published GitHub tag and assets before syncing BioAnno.
 
 ## One-time setup (done for v1.0.0, for reference)
 

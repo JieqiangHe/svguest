@@ -7809,65 +7809,91 @@ kbd {
 }
 #mFgDirect button {
   position:absolute;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  gap:4px;
-  padding:0 7px;
-  height:23px;
+  display:grid;
+  place-items:center;
+  width:26px;
+  height:26px;
   min-height:0;
-  min-width:53px;
-  border:1px solid #a6caff8a;
-  background:#16243bef;
-  border-radius:7px;
+  padding:0;
+  border:0;
+  background:none;
+  border-radius:50%;
   transform:translate(-50%,-50%);
   touch-action:none;
   pointer-events:auto;
   cursor:ew-resize;
-  box-shadow:0 1px 4px #00143142;
-  color:white;
-  font-size:11px;
-  font-weight:500;
-  font-variant-numeric:tabular-nums;
-  white-space:nowrap;
+  color:#e8f3ff;
 }
 #mFgDirect button[data-axis=y] {
   cursor:ns-resize;
 }
-#mFgDirect button:is(:hover,:focus-visible,.moving) {
+#mFgDirect button::before {
+  content:"";
+  position:absolute;
+  width:20px;
+  height:20px;
+  border-radius:50%;
+  background:#234d84;
+  box-shadow:inset 0 0 0 1px #add3ffb3,0 1px 4px #00143142;
+}
+#mFgDirect button:is(:hover,:focus-visible,.moving)::before {
   background:#1765d8;
-  border-color:transparent;
-  box-shadow:0 0 0 1px #ffffffc9,0 2px 6px #00143155;
+  box-shadow:0 0 0 1px white,0 1px 5px #00143166;
 }
 #mFgDirect svg {
+  position:relative;
   width:14px;
   height:14px;
-  flex:none;
-  stroke:#91c1ff;
-  stroke-width:1.6;
+  stroke:currentColor;
+  stroke-width:1.55;
   stroke-linecap:round;
   stroke-linejoin:round;
   fill:none;
   pointer-events:none;
 }
-#mFgDirect button:is(:hover,:focus-visible,.moving) svg {
-  stroke:white;
-}
 #mFgDirect button[data-axis=y] svg {
   transform:rotate(90deg);
 }
+#mFgDirect button span {
+  position:absolute;
+  left:calc(50% + 16px);
+  visibility:hidden;
+  padding:0 7px;
+  border-radius:6px;
+  background:#12243df5;
+  color:#fff;
+  font-size:11px;
+  font-weight:500;
+  line-height:21px;
+  font-variant-numeric:tabular-nums;
+  white-space:nowrap;
+  pointer-events:none;
+  box-shadow:0 1px 4px #0003,inset 0 0 0 1px #ffffff36;
+}
+#mFgDirect button.flip span {
+  left:auto;
+  right:calc(50% + 16px);
+}
+#mFgDirect button:is(:hover,:focus-visible,.moving) span {
+  visibility:visible;
+}
 #mFgDirect i {
   position:absolute;
-  background:#3384ed;
-  box-shadow:0 0 0 1px #ffffff33;
+  background:#468ff3;
+  opacity:.75;
 }
-#mFgDirect i.moving {
-  background:#0952b9;
+#mFgDirect i.moving,#mFgDirect i:has(+button:is(:hover,:focus-visible)) {
+  opacity:1;
+  box-shadow:0 0 0 1px #ffffff77;
 }
 @media (pointer:coarse) {
   #mFgDirect button {
-    height:32px;
-    padding:0 9px;
+    width:34px;
+    height:34px;
+  }
+  #mFgDirect button::before {
+    width:24px;
+    height:24px;
   }
 }
 
@@ -16753,8 +16779,10 @@ body:not(.bkLk,.ph) #mChat:not(.flt)>#mChH button {
   color:var(--t3);
 }
 #mFg {
-  --fg-pad:16px;
-  --fg-key:73px;
+  --fg-pad:13px;
+  --fg-key:69px;
+  --fg-ctl:28px;
+  --fg-rail:#eef0f4;
   --fg-in:#fff;
   --fg-well:#edf1f7;
   --fg-grid:#aab9cf83;
@@ -16762,7 +16790,7 @@ body:not(.bkLk,.ph) #mChat:not(.flt)>#mChH button {
   --fg-wash:#d3e4fc;
   --fg-track:#cdd2da;
   --fg-hd:#32486b0a;
-  --fg-face:#f8f9fb;
+  --fg-face:#fafbfc;
   --fg-pri:#2069dd;
   --fg-prih:#1558be;
   --h4:#515969;
@@ -16781,14 +16809,15 @@ body:not(.bkLk,.ph) #mChat:not(.flt)>#mChH button {
   font-variant-numeric:tabular-nums;
 }
 :root[data-theme=dark] #mFg {
-  --fg-in:#35363a;
+  --fg-rail:#202125;
+  --fg-in:#313339;
   --fg-well:#1e2024;
-  --fg-grid:#a6b7d336;
+  --fg-grid:#a6b7d32b;
   --fg-edge:#699ae2;
   --fg-wash:#273e5f;
   --fg-track:#51535a;
   --fg-hd:#ffffff09;
-  --fg-face:#27282b;
+  --fg-face:#26272b;
   --fg-pri:#276ce0;
   --fg-prih:#3279ee;
   --fg:#eeeff3;
@@ -16822,6 +16851,7 @@ body:not(.bkLk,.ph) #mChat:not(.flt)>#mChH button {
   padding:0 4px 0 8px;
   gap:4px;
   background:var(--fg-face);
+  border-bottom:1px solid var(--h4b);
   user-select:none;
   -webkit-user-select:none;
 }
@@ -16964,126 +16994,144 @@ body:not(.bkLk,.ph) #mFg:not(.flt)>header :is(button,select) {
 #mFg .fg-body {
   flex:1;
   min-height:0;
-  display:flex;
-  flex-direction:column;
+  display:grid;
+  grid-template-columns:56px minmax(0,1fr) auto;
+  grid-template-rows:auto auto auto minmax(0,1fr) auto;
+  container:fg / inline-size;
 }
 #mFgN {
-  flex:none;
-}
-#mFgN .fg-tabs,#mFgN .fg-tools {
-  display:flex;
-  align-items:stretch;
-  gap:2px;
+  display:contents;
 }
 #mFgN .fg-tabs {
-  padding:0 var(--fg-pad);
-  gap:12px;
+  grid-column:1;
+  grid-row:1/5;
+  display:flex;
+  flex-direction:column;
+  gap:5px;
+  padding:9px 3px;
+  background:var(--fg-rail);
+  box-shadow:inset -1px 0 var(--h4b);
+}
+#mFgN .fg-tools {
+  grid-column:2/-1;
+  grid-row:2;
+  display:flex;
+  gap:2px;
+  padding:0 8px;
   border-bottom:1px solid var(--h4b);
 }
 #mFgN button {
-  flex:1 1 0;
+  position:relative;
   min-width:0;
   display:flex;
   align-items:center;
   justify-content:center;
-  gap:6px;
+  gap:5px;
+  padding:0;
   background:none;
-  border:0;
-  font-weight:500;
+  border:none;
   color:var(--h4);
+  line-height:1.2;
+  font-weight:500;
 }
 #mFgN .fg-tabs button {
-  position:relative;
-  height:39px;
-  padding:0 2px;
-  font-size:12.5px;
-  border-radius:0;
+  flex:none;
+  height:52px;
+  border-radius:7px;
+  flex-direction:column;
+  font-size:11px;
+  letter-spacing:-.01em;
 }
 #mFgN .fg-tabs button.on {
+  background:var(--on);
   color:var(--onac);
   font-weight:600;
 }
-#mFgN .fg-tabs button.on::after {
+#mFgN .fg-tools button {
+  flex:1 0 auto;
+  height:39px;
+  padding:0 4px;
+  border-radius:0;
+  font-size:12px;
+}
+#mFgN .fg-tools button.on {
+  color:var(--fg);
+  font-weight:600;
+}
+#mFgN .fg-tools button.on::after {
   content:"";
   position:absolute;
   bottom:-1px;
-  left:0;
-  right:0;
+  left:4px;
+  right:4px;
   height:2px;
+  border-radius:2px;
   background:var(--onb);
-  border-radius:1px 1px 0 0;
-}
-#mFgN .fg-tools {
-  margin:14px var(--fg-pad) 0;
-  background:var(--seg);
-  box-shadow:inset 0 0 0 1px var(--btnb);
-  padding:3px;
-  border-radius:8px;
-}
-#mFgN .fg-tools button {
-  height:26px;
-  font-size:12px;
-  padding:0 1px;
-  line-height:1.2;
-  border-radius:5px;
 }
 #mFgN button:not(.on):hover {
   color:var(--fg);
-  background-image:none;
+  background:var(--btnh);
 }
-#mFgN .fg-tools button.on {
-  color:var(--onac);
-  background:var(--on);
-  box-shadow:inset 0 0 0 1px var(--onb);
-  font-weight:600;
+#mFgN button:focus-visible,#mFgH button:focus-visible,#mFgAux button:focus-visible {
+  outline:2px solid var(--onb);
+  outline-offset:-2px;
 }
-#mFgN svg,#mFgH svg {
+#mFgN svg,#mFgH svg,#mFgAux svg,#mFg .row>.pri svg {
+  flex:none;
   width:16px;
   height:16px;
-  flex:none;
   fill:none;
   stroke:currentColor;
   stroke-width:1.4;
   stroke-linecap:round;
   stroke-linejoin:round;
 }
-#mFgN .fg-tools button:not(.on):hover {
-  background:var(--btnh);
-}
 #mFgN button span {
   max-width:100%;
   white-space:nowrap;
-  overflow:hidden;
-  text-overflow:ellipsis;
 }
-#mFgN .fg-tools svg {
+#mFg.fg-rail #mFgN .fg-tools svg {
   display:none;
 }
-#mFgN .fg-tools button[data-p=chan] {
-  flex-grow:1.23;
-}
-#mFg:not(.fg-rail) #mFgN .fg-tools button {
-  gap:4px;
-}
-#mFg:not(.fg-rail) #mFgN .fg-tools svg {
-  display:block;
-}
-#mFgN button:focus-visible,#mFgH button:focus-visible {
-  outline:2px solid var(--onb);
-  outline-offset:-2px;
-}
 #mFgMain {
-  flex:1;
+  grid-column:2/-1;
+  grid-row:4/-1;
   display:flex;
   flex-direction:column;
   min-width:0;
   min-height:0;
 }
+@container fg (width < 330px) {
+  #mFgN .fg-tabs {
+    grid-column:1/-1;
+    grid-row:1;
+    flex-direction:row;
+    gap:4px;
+    padding:5px 9px;
+    box-shadow:inset 0 -1px var(--h4b);
+  }
+  #mFgN .fg-tabs button {
+    flex:1 1 0;
+    flex-direction:row;
+    height:29px;
+    font-size:12px;
+  }
+  #mFgN .fg-tools {
+    grid-column:1/-1;
+    grid-row:2;
+  }
+  #mFgN .fg-tools button {
+    height:34px;
+  }
+  #mFgMain {
+    grid-column:1/-1;
+  }
+}
 #mFgB {
   flex:1;
   min-height:0;
   overflow-y:auto;
-  padding:12px var(--fg-pad) 18px;
+  padding:0 var(--fg-pad) 16px;
   display:flex;
   flex-direction:column;
   gap:13px;
@@ -17091,22 +17139,36 @@ body:not(.bkLk,.ph) #mFg:not(.flt)>header :is(button,select) {
   scrollbar-color:var(--sbt) transparent;
 }
 #mFgH {
+  grid-column:2/-1;
+  grid-row:3;
   display:flex;
   align-items:center;
-  flex:none;
   gap:3px;
-  margin:0 -3px 0 0;
+  padding:9px var(--fg-pad);
+}
+#mFgAux {
+  grid-column:1;
+  grid-row:5;
+  display:flex;
+  align-items:center;
+  flex-direction:column;
+  gap:3px;
+  padding:5px 3px 9px;
+  background:var(--fg-rail);
+  box-shadow:inset -1px 0 var(--h4b);
 }
 #mFgH .fg-htw {
   flex:1;
   min-width:0;
   display:flex;
   align-items:center;
-  gap:7px;
+  gap:5px;
   color:var(--t3);
 }
 #mFgCnt {
-  font-size:12px;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  font-size:11.5px;
   font-weight:500;
   font-variant-numeric:tabular-nums;
   white-space:nowrap;
@@ -17114,29 +17176,69 @@ body:not(.bkLk,.ph) #mFg:not(.flt)>header :is(button,select) {
 #mFgCnt.ok {
   color:var(--fg);
 }
-#mFgH button {
+#mFgH button,#mFgAux button {
   flex:none;
-  width:26px;
-  height:26px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:4px;
+  height:25px;
   min-height:0;
-  padding:0;
   border:0;
   border-radius:6px;
   background:none;
   color:var(--h4);
-  display:grid;
-  place-items:center;
+  font-weight:500;
+  font-size:11px;
+  padding:0 5px;
 }
-#mFgH button:hover {
+#mFgAux button {
+  flex-direction:column;
+  width:100%;
+  height:46px;
+  gap:5px;
+}
+#mFgH button:hover,#mFgAux button:hover {
   color:var(--fg);
   background:var(--btnh);
 }
-#mFgH button.on {
+#mFgH button.on,#mFgAux button.on {
   color:var(--onac);
   background:var(--on);
 }
+#mFgH button.on:hover,#mFgAux button.on:hover {
+  box-shadow:inset 0 0 0 1px var(--onb);
+}
+@container fg (width < 330px) {
+  #mFgH {
+    grid-column:1/3;
+    padding-right:3px;
+  }
+  #mFgAux {
+    grid-column:3;
+    grid-row:3;
+    align-self:center;
+    flex-direction:row;
+    background:none;
+    box-shadow:none;
+    padding:0 9px 0 0;
+  }
+  #mFgAux button {
+    height:25px;
+    width:25px;
+    padding:0;
+  }
+  #mFgAux span {
+    display:none;
+  }
+}
+@container fg (width < 304px) {
+  #mFgH button span {
+    display:none;
+  }
+}
 #mFgProof,.fg-lmap {
-  border-radius:9px;
+  border-radius:7px;
   background-color:var(--fg-well);
   background-image:radial-gradient(circle,var(--fg-grid) .7px,transparent .95px);
   background-size:10px 10px;
@@ -17150,7 +17252,7 @@ body:not(.bkLk,.ph) #mFg:not(.flt)>header :is(button,select) {
   align-items:center;
   justify-content:center;
   gap:2px;
-  margin:-6px 0 3px;
+  margin:0 0 2px;
   padding:10px;
   font-variant-numeric:tabular-nums;
 }
@@ -17265,12 +17367,17 @@ body:not(.bkLk,.ph) #mFg:not(.flt)>header :is(button,select) {
 }
 #mFg .kv {
   grid-template-columns:var(--fg-key) minmax(0,1fr);
-  gap:9px 10px;
+  gap:10px 9px;
   align-items:center;
 }
 #mFg.fg-rail .kv {
-  grid-template-columns:58px minmax(0,1fr);
-  column-gap:8px;
+  grid-template-columns:61px minmax(0,1fr);
+}
+#mFg.fg-rail:lang(zh) {
+  --fg-key:54px;
+}
+#mFg.fg-rail:lang(zh) .kv {
+  grid-template-columns:var(--fg-key) minmax(0,1fr);
 }
 #mFg .kv>span {
   font-size:12px;
@@ -17278,19 +17385,35 @@ body:not(.bkLk,.ph) #mFg:not(.flt)>header :is(button,select) {
   line-height:1.25;
 }
 #mFg .f,#mFg select:not(#mFgT):not(#mFgU),#mFg .kv>input {
-  height:28px;
-  min-height:28px;
+  height:var(--fg-ctl);
+  min-height:var(--fg-ctl);
   background-color:var(--fg-in);
   border-color:var(--btnb);
+  box-shadow:inset 0 1px 1px #00000005;
   border-radius:6px;
-  font-size:12.5px;
+  font-size:12px;
 }
 #mFg .f {
-  padding:0 8px;
+  padding:0 7px;
 }
-#mFg .f:focus-within,#mFg select:not(#mFgT):not(#mFgU):focus,#mFg .kv>input:focus {
+#mFg .f input:not([type=color]),#mFg .kv>input {
+  font-variant-numeric:tabular-nums;
+  font-size:12px;
+}
+#mFg .f em {
+  font-size:11px;
+  color:var(--t3);
+  user-select:none;
+}
+#mFg .f:not(.dis):hover,#mFg select:not(#mFgT):not(#mFgU):not(:disabled):hover,#mFg .kv>input:hover {
+  border-color:var(--swb);
+}
+#mFg .f:focus-within,#mFg select:not(#mFgT):not(#mFgU):focus,#mFg .kv>input:focus,#mFg .f.fg-reading {
   border-color:var(--onb);
   box-shadow:0 0 0 2px var(--on);
+}
+#mFg .f.fg-reading input,#mFg .f.fg-reading em {
+  color:var(--onac);
 }
 #mFg .f.c .hxi {
   flex:1;
@@ -17317,36 +17440,55 @@ body:not(.bkLk,.ph) #mFg:not(.flt)>header :is(button,select) {
   font-size:12.5px;
 }
 #mFg .row {
-  gap:6px;
+  gap:7px;
+  align-items:center;
 }
 #mFg .row>button {
   height:31px;
-  padding:0 10px;
+  padding:0 7px;
   border-radius:7px;
-  font-size:12.5px;
+  font-size:12px;
   font-weight:500;
+}
+#mFg .row>button:not(.pri) {
+  background:var(--fg-in);
+  color:var(--h4);
+}
+#mFg .row>button:not(.pri):not(:disabled):hover {
+  background:var(--btnh);
+  border-color:var(--swb);
+  color:var(--fg);
 }
 #mFg .row select {
   flex:1;
   min-width:0;
   width:auto;
 }
-#mFg .pri {
-  height:31px;
+#mFg .row>.pri {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
   background:var(--fg-pri);
-  border-color:transparent;
+  border:0;
   color:#fff;
   font-weight:600;
-  box-shadow:inset 0 1px #ffffff24,0 1px 2px #0000001a;
+  letter-spacing:.005em;
+  box-shadow:inset 0 1px #ffffff25,0 1px 2px #00000019;
 }
-#mFg .pri:not(:disabled):hover {
+#mFg .row>.pri:hover:not(:disabled) {
   background:var(--fg-prih);
-  background-image:none;
-  color:#fff;
 }
-#mFg .pri:disabled {
+#mFg .row>.pri:active:not(:disabled) {
+  box-shadow:inset 0 1px 3px #001b5360;
+}
+#mFg .row>.pri:disabled {
   opacity:.38;
   box-shadow:none;
+}
+#mFg .row>button:focus-visible,#mFg .fg-pre button:focus-visible {
+  outline:2px solid var(--onb);
+  outline-offset:2px;
 }
 #mFg .pph {
   margin:0;
@@ -17394,7 +17536,7 @@ body:not(.bkLk,.ph) #mFg:not(.flt)>header :is(button,select) {
 }
 #mFg .fg-pre button {
   flex:1 1 auto;
-  height:28px;
+  height:var(--fg-ctl);
   padding:0 8px;
   border:1px solid var(--btnb);
   border-radius:5px;
@@ -17474,13 +17616,13 @@ body:not(.bkLk,.ph) #mFg:not(.flt)>header :is(button,select) {
 }
 #mFg .fg-grid {
   display:grid;
-  gap:11px;
+  gap:10px;
 }
 #mFg .fg-grid-head,#mFg .fg-gaps {
   display:grid;
   grid-template-columns:var(--fg-key) minmax(0,1fr) 72px;
   align-items:center;
-  gap:9px;
+  gap:10px 8px;
   color:var(--h4);
   font-size:12px;
 }
@@ -17492,9 +17634,48 @@ body:not(.bkLk,.ph) #mFg:not(.flt)>header :is(button,select) {
   text-align:right;
   font-variant-numeric:tabular-nums;
 }
+#mFg .fg-step {
+  display:grid;
+  grid-template-columns:19px minmax(0,1fr) 19px;
+  border:1px solid var(--btnb);
+  background:var(--fg-in);
+  border-radius:6px;
+}
+#mFg .fg-step:focus-within {
+  border-color:var(--onb);
+  box-shadow:0 0 0 2px var(--on);
+}
+#mFg .fg-step button {
+  font-size:14px;
+  border:none;
+  padding:0;
+  height:calc(var(--fg-ctl) - 2px);
+  min-height:0;
+  color:var(--h4);
+  background:none;
+}
+#mFg .fg-step button:enabled:hover {
+  background:var(--btnh);
+  color:var(--fg);
+}
+#mFg .fg-step .f {
+  padding:0;
+  border:none;
+  border-radius:0;
+  box-shadow:none;
+  min-height:0;
+  height:100%;
+}
+#mFg .fg-step button:is(:focus-visible,:active) {
+  box-shadow:inset 0 0 0 1px var(--onb);
+  color:var(--onac);
+}
+#mFg .fg-grid .fg-step input {
+  text-align:center;
+}
 #mFg .fg-grid .kv {
   grid-template-columns:var(--fg-key) minmax(0,1fr);
-  gap:9px;
+  gap:10px 8px;
 }
 #mFgGrPre.fg-pre {
   display:grid;
@@ -17522,7 +17703,7 @@ body:not(.bkLk,.ph) #mFg:not(.flt)>header :is(button,select) {
 #mFgGrPre button i {
   display:grid;
   height:12px;
-  width:16px;
+  width:13px;
   grid-template-columns:repeat(var(--cols),1fr);
   gap:2px;
 }
@@ -17530,10 +17711,10 @@ body:not(.bkLk,.ph) #mFg:not(.flt)>header :is(button,select) {
   width:10px;
 }
 #mFgGrPre button[data-gc="2"] i {
-  width:14px;
+  width:12px;
 }
 #mFgGrPre button[data-gc="4"] i {
-  width:18px;
+  width:14px;
 }
 #mFgGrPre button i span {
   background:currentColor;
@@ -17541,9 +17722,13 @@ body:not(.bkLk,.ph) #mFg:not(.flt)>header :is(button,select) {
   border-radius:1px;
 }
 #mFg .fg-gaps input[type=range].fg-rng {
-  height:24px;
+  height:var(--fg-ctl);
   min-width:0;
   accent-color:var(--onb);
+}
+#mFg input.fg-rng:not(:disabled):is(:hover,:focus-visible)+.f {
+  border-color:var(--onb);
+  color:var(--onac);
 }
 #mFg .fg-gaps input[type=range].fg-rng:disabled {
   opacity:.35;
@@ -17556,8 +17741,8 @@ body:not(.bkLk,.ph) #mFg:not(.flt)>header :is(button,select) {
 }
 #mFg .fg-slr {
   display:grid;
-  grid-template-columns:66px minmax(0,1fr) 48px;
-  gap:7px;
+  grid-template-columns:var(--fg-key) minmax(0,1fr) 55px;
+  gap:9px;
   align-items:center;
   min-height:25px;
 }
@@ -17569,10 +17754,7 @@ body:not(.bkLk,.ph) #mFg:not(.flt)>header :is(button,select) {
   text-overflow:ellipsis;
 }
 #mFg .fg-slr .f {
-  width:48px;
-  height:26px;
-  min-height:26px;
-  padding:0 5px;
+  width:100%;
 }
 #mFg .fg-slr .f input {
   text-align:right;
@@ -17584,7 +17766,7 @@ body:not(.bkLk,.ph) #mFg:not(.flt)>header :is(button,select) {
   -webkit-appearance:none;
   appearance:none;
   width:100%;
-  height:18px;
+  height:var(--fg-ctl);
   margin:0;
   padding:0;
   border:0;
@@ -17598,7 +17780,7 @@ body:not(.bkLk,.ph) #mFg:not(.flt)>header :is(button,select) {
 #mFg input[type=range].fg-rng::-webkit-slider-runnable-track {
   height:3px;
   border-radius:3px;
-  background:var(--track,var(--fg-track));
+  background:var(--track);
 }
 #mFg input[type=range].fg-rng::-webkit-slider-thumb {
   -webkit-appearance:none;
@@ -17608,7 +17790,7 @@ body:not(.bkLk,.ph) #mFg:not(.flt)>header :is(button,select) {
   margin-top:-5px;
   border-radius:50%;
   background:#fff;
-  box-shadow:0 0 0 .5px #14264438,0 1px 3px #0b132746;
+  box-shadow:0 0 0 1px #14264426,0 1px 3px #0b132741;
   transition:box-shadow .1s;
 }
 #mFg input[type=range].fg-rng:not(:disabled):is(:hover,:active)::-webkit-slider-thumb {
@@ -17617,7 +17799,7 @@ body:not(.bkLk,.ph) #mFg:not(.flt)>header :is(button,select) {
 #mFg input[type=range].fg-rng::-moz-range-track {
   height:3px;
   border-radius:3px;
-  background:var(--track,var(--fg-track));
+  background:var(--track);
   border:0;
 }
 #mFg input[type=range].fg-rng::-moz-range-thumb {
@@ -17626,7 +17808,7 @@ body:not(.bkLk,.ph) #mFg:not(.flt)>header :is(button,select) {
   border:0;
   border-radius:50%;
   background:#fff;
-  box-shadow:0 0 0 .5px #14264438,0 1px 3px #0b132746;
+  box-shadow:0 0 0 1px #14264426,0 1px 3px #0b132741;
 }
 #mFg input[type=range].fg-rng:not(:disabled):is(:hover,:active)::-moz-range-thumb {
   box-shadow:0 0 0 4px var(--on),0 0 0 1px var(--onb),0 1px 3px #0b132746;
@@ -18094,24 +18276,29 @@ body:not(.bkLk,.ph) #mFg:not(.flt)>header :is(button,select) {
   }
 }
 @media (max-height:535px) {
-  #mFgN .fg-tools {
-    margin-top:6px;
-  }
-  #mFgN .fg-tools button {
-    height:22px;
-  }
   #mFgSzPre.fg-pre button {
     height:44px;
   }
   #mFgSzPre i {
     display:none;
   }
-  #mFgN .fg-tabs button {
-    height:30px;
-  }
   #mFgB {
     padding:8px 10px;
-    gap:6px;
+    gap:8px;
+  }
+  #mFgN .fg-tools button {
+    height:30px;
+  }
+}
+@media (max-height:470px) {
+  #mFgN .fg-tabs button {
+    height:33px;
+  }
+  #mFgN .fg-tabs button svg,#mFgAux span {
+    display:none;
+  }
+  #mFgAux button {
+    height:28px;
   }
 }
 @media (max-height:390px) {
@@ -18120,6 +18307,28 @@ body:not(.bkLk,.ph) #mFg:not(.flt)>header :is(button,select) {
   }
   #mFgT {
     display:block;
+  }
+  #mFgMain {
+    grid-column:1/-1;
+  }
+  #mFgH {
+    grid-column:1/3;
+    padding:3px 6px;
+  }
+  #mFgAux {
+    grid-column:3;
+    grid-row:3;
+    flex-direction:row;
+    background:none;
+    box-shadow:none;
+    padding:3px;
+  }
+  #mFgAux button {
+    height:25px;
+    width:25px;
+  }
+  #mFgH button span,#mFgAux span {
+    display:none;
   }
 }
 @media (prefers-reduced-motion:reduce) {
@@ -22251,17 +22460,18 @@ select.sel-open {
     </header>
     <div class="fg-body">
       <nav id="mFgN" aria-label="FigKit tools"></nav>
+      <div id="mFgH">
+        <div class="fg-htw"><span id="mFgCnt"></span></div>
+        <button id="mFgOrderBtn" type="button" aria-pressed="false" title="Show order on canvas"></button>
+        <button id="mFgHandleBtn" type="button" aria-pressed="true" title="Hide handles on canvas"></button>
+      </div>
+      <div id="mFgAux">
+        <button id="mFgSync" data-a="fgUpd" type="button" title="Update linked objects"><span>Update</span></button>
+        <button id="mFgHelpBtn" type="button" title="Tool notes" aria-label="Tool notes"
+          aria-pressed="false"><span>Help</span></button>
+      </div>
       <div id="mFgMain" role="group">
         <div id="mFgB">
-          <div id="mFgH">
-            <div class="fg-htw">
-              <span id="mFgCnt"></span>
-            </div>
-            <button id="mFgHandleBtn" type="button" aria-pressed="true" title="Hide handles on canvas"></button>
-            <button id="mFgSync" data-a="fgUpd" type="button" title="Update linked objects"></button>
-            <button id="mFgHelpBtn" type="button" title="Tool notes" aria-label="Tool notes"
-              aria-pressed="false"></button>
-          </div>
           <div id="mFgHelpBox" hidden></div>
           <div id="mFgProof" hidden>
             <svg aria-hidden="true" viewBox="0 0 260 96"></svg>
@@ -22340,7 +22550,11 @@ select.sel-open {
                     <i aria-hidden="true"></i>
                   </button>
                 </div>
-                <label class="f"><input id="mFgColumns" type="number" step="1" min="1" data-g="gc" value="2"></label>
+                <div class="fg-step">
+                  <button id="mFgLess" type="button" data-step="-1" aria-label="Fewer columns">−</button>
+                  <label class="f"><input id="mFgColumns" type="number" step="1" min="1" data-g="gc" value="2"></label>
+                  <button type="button" data-step="1" aria-label="More columns">+</button>
+                </div>
               </div>
               <div class="fg-gaps">
                 <label for="mFgGapX">Column gap</label>
@@ -22406,10 +22620,10 @@ select.sel-open {
                 </select>
                 <span>Spacing</span>
                 <select data-g="dm">
-                  <option value="gap">The same gap between edges</option>
-                  <option value="eg">Equal gaps, ends stay</option>
-                  <option value="ec">Equal distances between centres</option>
-                  <option value="tot">Equal gaps over a total length</option>
+                  <option value="gap">Fixed gap</option>
+                  <option value="eg">Equal gaps, fixed ends</option>
+                  <option value="ec">Equal centre spacing</option>
+                  <option value="tot">Fit to total length</option>
                 </select>
                 <div class="r">
                   <span>Gap</span>
@@ -27566,6 +27780,7 @@ const FG_SHORT={
   size:'Size',label:'Labels',zoom:'Inset',bcrop:'Crop',adj:'Adjust',cvd:'Vision'
 };
 const FG_IC={
+  order:'M6.5 2 4 14M12 2 9.5 14M2.5 5.5h11M1.5 10.5h11',
   layout:'M2 2.5h12v11H2zM7.5 2.5v11M7.5 8h6.3',
   note:'M3 11.5 2 14l2.8-.6L14 4.2 11.8 2zM10 4l2 2M9 14h5',
   select:'M4.5 2H2v2.5M7 2h2M11.5 2H14v2.5M2 7v2m0 2.5V14h2.5M9 14H7M14 7v2m0 2.5V14h-2.5M6 6h4v4H6z',
@@ -28822,10 +29037,10 @@ const ZH={
  "Across, left to right":"横向，从左到右",
  "Down, top to bottom":"纵向，从上到下",
  "Spacing":"间距方式",
- "The same gap between edges":"边缘之间间距相同",
- "Equal gaps, ends stay":"等间距，两端不动",
- "Equal distances between centres":"中心之间距离相等",
- "Equal gaps over a total length":"在总长度内等间距",
+ "Fixed gap":"固定间距",
+ "Equal gaps, fixed ends":"等间距，两端不动",
+ "Equal centre spacing":"中心等距",
+ "Fit to total length":"在总长度内等间距",
  "Gap":"间距",
  "Measure":"测量",
  "Total":"总长",
@@ -29620,7 +29835,7 @@ const ZH={
  "FigKit tools":"FigKit 工具",
  "Overall dimensions":"整体尺寸",
  "Frame line":"边框线",
- "Drag the arrows to adjust gaps":"拖动画布上的箭头调整间距",
+ "Drag to set gaps":"拖动画布上的箭头调整间距",
  "First object":"首个对象",
  "Widen FigKit":"加宽 FigKit 面板",
  "Narrow FigKit":"收窄 FigKit 面板",
@@ -29632,6 +29847,12 @@ const ZH={
  "Positions@fk":"位置",
  "Vision@fk":"色觉",
  "Cutout@fk":"抠图",
+ "Numbers":"序号",
+ "Handles":"手柄",
+ "Fewer columns":"减少一列",
+ "More columns":"增加一列",
+ "Show order on canvas":"在画布上显示排列序号",
+ "Hide order on canvas":"隐藏画布上的排列序号",
  "Show handles on canvas":"显示画布调节手柄",
  "Hide handles on canvas":"隐藏画布调节手柄",
  "Column gap":"列间距",
@@ -61694,7 +61915,8 @@ const FGK='data-figkit',FGF=FGK+'-for',FGA=FGK+'-at',FGP=FGK+'-pos',FGC=FGK+'-ca
   FGO={roi:0,inset:1,label:2,frame:2,bar:2,stext:2,zline:3},FGH='#9333ea',RN=['x','y','width','height'],
   UM={nm:1e-3,um:1,mm:1e3},UL={nm:'nm',um:'µm',mm:'mm'},LA={at:[0,0,0,1],lt:[0,0,1,0],tl:[0,0,0,0],tr:[1,0,1,0],bl:[0,1,
     0,1],br:[1,1,1,1]},MC=['#ff0000','#00ff00','#0000ff','#ff00ff','#00ffff','#ffff00','#ffffff'],
-  Gf={},FG={kf:null,a0:null,aq:0,zr:new WeakMap,fv:0,pv:null,st:new Set,ps:null,pd:-1,v:0,c:null,m:'',w:'fill'};
+  Gf={},FG={kf:null,a0:null,aq:0,zr:new WeakMap,fv:0,pv:null,st:new Set,ps:null,pd:-1,v:0,c:null,m:'',w:'fill',
+    showOrder:false};
 document.querySelectorAll('[data-g]').forEach(e=>Gf[e.dataset.g]=e);
 // fgK(e): e's FigKit kind; fgT(e): its targets (supports url(#__canvas__) for root canvas)
 const fgK=e=>e&&e.getAttribute&&e.getAttribute(FGK)||'',fgT=e=>[...(e.getAttribute(FGF)||
@@ -62375,6 +62597,7 @@ const fgHud=poly=>{
       mk('line',{x1:a[0],y1:a[1],x2:c[0],y2:c[1],style:`stroke:${FGH};stroke-width:1.2`},H)
     }
     if(v.n!=null){
+      if(layout&&!FG.showOrder)continue;
       const[x,y]=toS(v.p||{x:v.b.x,y:v.b.y});
       if(numbered&&!v.p&&min(v.b.w,v.b.h)*Z*k>=24){
         const w=10+v.n.length*6;
@@ -67230,15 +67453,31 @@ const FigKit = (() => {
       }
     }
     nav.replaceChildren(tabs,tools);
-    $('mFgSync').append(fgSvg('sync'));
-    $('mFgHandleBtn').append(fgSvg('direct'));
-    $('mFgHelpBtn').append(fgSvg('help'));
+    $('mFgOrderBtn').append(fgSvg('order'),el('span'));
+    $('mFgOrderBtn').onclick=()=>{
+      FG.showOrder=!FG.showOrder;
+      fgHandleToggle();
+      hud();
+    };
+    for(const item of FG_NAV){
+      const action=$('mFgB').querySelector('section[data-p='+item.id+']>.row>.pri:only-child');
+      if(action)action.prepend(fgSvg(item.id));
+    }
+    $('mFgSync').prepend(fgSvg('sync'));
+    $('mFgHandleBtn').append(fgSvg('direct'),el('span'));
+    $('mFgHelpBtn').prepend(fgSvg('help'));
     $('mFgCnt').parentElement.prepend(fgSvg('select'));
     for(const preset of $('mFgGrPre').querySelectorAll('[data-gc]')){
       const icon=preset.firstElementChild;
       const cols=+preset.dataset.gc;
       icon.style.setProperty('--cols',cols);
       for(let i=0;i<cols;i++)icon.append(el('span'));
+    }
+    for(const button of $('mFgB').querySelectorAll('.fg-step button')){
+      button.onclick=()=>{
+        const n=round(fgn('gc'))||1;
+        fgPreviewValue(Gf.gc,max(1,n+Number(button.dataset.step)));
+      };
     }
     nav.onclick=e=>{
       const button=e.target.closest('button');
@@ -67305,11 +67544,19 @@ const FigKit = (() => {
     fgHandleToggle();
   }
   function fgHandleToggle(){
+    const order=$('mFgOrderBtn');
+    order.hidden=!/^(grid|space)$/.test($('mFgT').value);
+    order.classList.toggle('on',FG.showOrder);
+    order.setAttribute('aria-pressed',String(FG.showOrder));
+    order.title=fgTrZ(FG.showOrder?'Hide order on canvas':'Show order on canvas');
+    order.setAttribute('aria-label',order.title);
+    order.lastElementChild.textContent=fgTrZ('Numbers');
     const b=$('mFgHandleBtn');
     b.hidden=!/^(size|grid|space)$/.test($('mFgT').value);
     b.classList.toggle('on',showHandles);
     b.setAttribute('aria-pressed',String(showHandles));
     b.title=fgTrZ(showHandles?'Hide handles on canvas':'Show handles on canvas');
+    b.lastElementChild.textContent=fgTrZ('Handles');
     b.setAttribute('aria-label',b.title);
   }
   // ── The model stores only projected boxes in document units. Pan and zoom reposition the persistent
@@ -67321,6 +67568,7 @@ const FigKit = (() => {
   const handles=$('mFgDirect');
   const handleButtons=[...handles.querySelectorAll('button')];
   let showHandles=true;
+  let proofBounds=null;
   /** @type {Array<FigHandle|null>} */
   let handlePlan=[];
   /** @type {FigDrag|null} */
@@ -67364,49 +67612,71 @@ const FigKit = (() => {
     }
     return plan;
   }
+  // ── Leave the artwork clear. Keep each grip just beyond both the original selection and its preview.
+  // When zoom leaves no margin, use the visible part of the gap. The readout never intercepts a pointer.
+  function fgGripGeometry(spec,axis,w,h,ruler,placed){
+    const point=toS(spec);
+    const horizontal=axis===0;
+    const limit=horizontal?h:w;
+    const edge=point[axis];
+    const middle=point[1-axis];
+    const half=(spec.to-spec.from)*Z*k/2;
+    const inset=14;
+    const reach=19;
+    const bound=(v,maxPx)=>max(ruler+inset,min(maxPx-inset,v));
+    const len=horizontal?'h':'w';
+    let start=middle-half,end=middle+half;
+    for(const box of [sb,proofBounds]){
+      if(!box)continue;
+      const a=toS(box)[1-axis],b=a+box[len]*Z*k;
+      start=min(start,a);
+      end=max(end,b);
+    }
+    const off=edge<ruler||edge>(horizontal?w:h)||end<ruler||start>limit||min(w,h)<ruler+2*inset;
+    if(off&&handleDrag?.button!==handleButtons[axis])return null;
+    const after=end+inset*2<=limit;
+    const before=start-inset*2>=ruler;
+    const at=after?end+reach:before?start-reach:middle;
+    let x=bound(horizontal?edge:at,w);
+    let y=bound(horizontal?at:edge,h);
+    if(placed&&abs(placed.x-x)<28&&abs(placed.y-y)<28){
+      const sign=placed.x>(ruler+w)/2?-1:1;
+      x=bound(placed.x+sign*32,w);
+    }
+    const anchor=horizontal?y:x;
+    const from=after?end:before?start:max(ruler,min(middle-half,limit));
+    const to=after||before?anchor:max(ruler,min(limit,middle+half));
+    const low=round(min(from,to)),span=max(1,round(abs(to-from)));
+    return {x:round(x),y:round(y),left:horizontal?round(edge):low,top:horizontal?low:round(edge),
+      width:horizontal?1:span,height:horizontal?span:1};
+  }
   function fgDrawHandles(){
     if(!handlePlan.length||!root||D||G||CR||ed||!fgOn()||!['sel','chat'].includes(tool)){
       if(!handles.hidden)handles.hidden=true;
       return;
     }
     const w=view.clientWidth,h=view.clientHeight,ruler=opts.rulers?RW:0;
-    const placed=[];
+    let placed=null;
     handles.hidden=false;
     handleButtons.forEach((button,axis)=>{
       const line=button.previousElementSibling;
       const spec=handlePlan[axis];
-      if(!spec){
-        button.hidden=line.hidden=true;
-        return;
-      }
-      const pt=toS(spec),horizontal=axis===0;
-      const length=(spec.to-spec.from)*Z*k;
-      const edge=pt[axis],middle=pt[1-axis];
-      const low=max(ruler,middle-length/2),high=min(horizontal?h:w,middle+length/2);
-      const half=max(38,27+3.8*(fm(+spec.value.toFixed(2)).length+2));
-      const left=ruler+half+4,top=ruler+17;
-      let x=max(left,min(w-half-4,pt[0])),y=max(top,min(h-17,pt[1]));
-      const off=high<low||edge<ruler||edge>(horizontal?w:h)||w<left+half+4||h<top+17;
-      if(off&&button!==handleDrag?.button){
-        button.hidden=line.hidden=true;
-        return;
-      }
-      if(placed.length&&abs(placed[0].x-x)<half+placed[0].half+6&&abs(placed[0].y-y)<36){
-        y=placed[0].y+36<h-17?placed[0].y+36:placed[0].y-36;
-      }
-      placed.push({x,y,half});
-      button.hidden=line.hidden=false;
+      const pos=spec&&fgGripGeometry(spec,axis,w,h,ruler,placed);
+      button.hidden=!pos;
+      line.hidden=!pos;
+      if(!pos)return;
+      placed=pos;
       Object.assign(line.style,{
-        left:round(horizontal?edge:low)+'px',top:round(horizontal?low:edge)+'px',
-        width:(horizontal?1:max(1,high-low))+'px',height:(horizontal?max(1,high-low):1)+'px'
+        left:pos.left+'px',top:pos.top+'px',width:pos.width+'px',height:pos.height+'px'
       });
-      button.style.left=round(x)+'px';
-      button.style.top=round(y)+'px';
+      button.style.left=pos.x+'px';
+      button.style.top=pos.y+'px';
       const text=fm(+spec.value.toFixed(2))+' '+$('mFgU').value;
       if(button.lastElementChild.textContent!==text)button.lastElementChild.textContent=text;
+      button.classList.toggle('flip',pos.x>w-(42+7*text.length));
       button.dataset.field=spec.key;
-      button.title=fgTrZ(spec.name)+' · '+fgTrZ('Drag to preview or click to type a value');
       button.setAttribute('aria-label',fgTrZ(spec.name)+' '+text);
+      button.setAttribute('aria-description',fgTrZ('Drag to preview or click to type a value'));
     });
   }
   function fgPreviewValue(field,v){
@@ -67427,6 +67697,7 @@ const FigKit = (() => {
       button,id:e.pointerId,field,saved:field.value,origin:axis?e.clientY:e.clientX,
       start:spec.value,scale:spec.factor*U/(Z*k*fgU()),moved:false,version:FG.fv
     };
+    field.closest('.f')?.classList.add('fg-reading');
     button.classList.add('moving');
     button.previousElementSibling.classList.add('moving');
   }
@@ -67445,6 +67716,7 @@ const FigKit = (() => {
     const d=handleDrag;
     if(!d)return;
     handleDrag=null;
+    d.field.closest('.f')?.classList.remove('fg-reading');
     d.button.classList.remove('moving');
     d.button.previousElementSibling.classList.remove('moving');
     if(d.button.hasPointerCapture(d.id))d.button.releasePointerCapture(d.id);
@@ -67539,6 +67811,7 @@ const FigKit = (() => {
     if(!box||!btn)return;
     const on=force==null?box.hidden:!!force;
     box.hidden=!on;
+    if(on)$('mFgB').scrollTop=0;
     btn.classList.toggle('on',on);
     btn.setAttribute('aria-pressed',on?'true':'false');
     fgFit();
@@ -67607,6 +67880,7 @@ const FigKit = (() => {
       b.setAttribute('aria-pressed',on?'true':'false');
     }
     const gcVal=String(round(fgn('gc')));
+    $('mFgLess').disabled=!(Number(gcVal)>1);
     for(const b of $('mFgGrPre').querySelectorAll('button[data-gc]')){
       const on=b.dataset.gc===gcVal;
       b.classList.toggle('on',on);
@@ -67629,19 +67903,20 @@ const FigKit = (() => {
       r.style.setProperty('--fill',pct*100+'%');
     }
     const tc=(Gf.tc.value||'').toLowerCase();
-    if($('mFgT').value==='chan'){
-      for(const row of $('mFgC').children){
-        const [colour,low,high]=row.querySelectorAll('input');
-        if(!high)continue;
-        row.style.setProperty('--ink',colour.value);
-        row.style.setProperty('--low',+low.value/2.55+'%');
-        row.style.setProperty('--high',+high.value/2.55+'%');
-      }
-    }
+    if($('mFgT').value==='chan')fgChannelRamps();
     for(const b of $('mFgChDots').querySelectorAll('button[data-c]')){
       const on=b.dataset.c===tc;
       b.classList.toggle('on',on);
       b.setAttribute('aria-pressed',on?'true':'false');
+    }
+  }
+  function fgChannelRamps(){
+    for(const row of $('mFgC').children){
+      const [colour,low,high]=row.querySelectorAll('input');
+      if(!high)continue;
+      row.style.setProperty('--ink',colour.value);
+      row.style.setProperty('--low',+low.value/2.55+'%');
+      row.style.setProperty('--high',+high.value/2.55+'%');
     }
   }
   function fgLangSync(){
@@ -68012,6 +68287,7 @@ const FigKit = (() => {
     const proof=$('mFgProof');
     const cells=r.pv||(r.sample?[{b:r.sample}]:null);
     proof.hidden=true;
+    proofBounds=null;
     if(!cells?.length||!['grid','space','size'].includes(p))return;
     let left=Infinity,top=Infinity,right=-Infinity,bottom=-Infinity;
     for(const {b} of cells){
@@ -68022,6 +68298,7 @@ const FigKit = (() => {
     }
     const w=right-left,h=bottom-top;
     if(!(w>0&&h>0&&Number.isFinite(w+h)))return;
+    proofBounds={x:left,y:top,w,h};
     const svg=proof.firstElementChild;
     const scale=min(226/w,76/h);
     const ox=(260-w*scale)/2,oy=(86-h*scale)/2;
@@ -68065,7 +68342,7 @@ const FigKit = (() => {
       cok=n>0&&!r.e;
     }else{
       const n=/^(label|frame)$/.test(p)&&r.pv?r.pv.length:p==='zoom'?sel.length:fgTg().length;
-      ct=n?(zh?`已选 ${n} 个对象`:fgN(n,'object')+' selected'):(zh?'未选择对象':'No selection');
+      ct=n?(zh?`已选 ${n} 个对象`:`${n} selected`):(zh?'未选择对象':'No selection');
       cok=n>0&&!r.e;
     }
     cnt.textContent=ct;
@@ -68089,7 +68366,7 @@ const FigKit = (() => {
       const cols=min(r.pv.length,max(1,round(fgn('gc'))||1));
       const rows=Math.ceil(r.pv.length/cols);
       const grid=LNG==='zh'?`${cols} 列 × ${rows} 行`:fgN(cols,'column')+' × '+fgN(rows,'row');
-      status=grid+(handlePlan.length?'  ·  '+fgTrZ('Drag the arrows to adjust gaps'):'');
+      status=grid+(handlePlan.length?'  ·  '+fgTrZ('Drag to set gaps'):'');
     }
     s.textContent=status;
     s.classList.toggle('bad',!!r.e&&!h);
@@ -68218,6 +68495,7 @@ const FigKit = (() => {
   const fgX=()=>{
     fgEndDrag(true);
     handlePlan=[];
+    proofBounds=null;
     const was=fgOn();
     adjEnd();
     cvView('');

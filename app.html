@@ -7809,6 +7809,7 @@ kbd {
 }
 #mFgDirect button {
   position:absolute;
+  z-index:1;
   display:grid;
   place-items:center;
   width:26px;
@@ -8065,6 +8066,9 @@ kbd {
   background-image:none;
   border-color:var(--onb);
   color:var(--onac);
+}
+#mQb.tight #mQbAiT {
+  display:none;
 }
 #mQb button.qai svg {
   width:13px;
@@ -56176,15 +56180,39 @@ function qbSync(){
     if(kd)qbButtons(q,kd);
   }
   if(q.hidden)return;
+  // ── The gap controls can move without changing the selection. Read their projected
+  // coordinates, not the drawing, and leave a clear target when the bar sits below it.
+  const grips=$('mFgDirect');
   const pos=[tx,ty,Z,k,vb.x,vb.y,sb.x,sb.y,sb.w,sb.h];
+  const points=[];
+  if(!grips.hidden){
+    for(const button of grips.querySelectorAll('button:not([hidden])')){
+      const x=parseFloat(button.style.left),y=parseFloat(button.style.top);
+      points.push({x,y});
+      pos.push(x,y);
+    }
+  }
   if(same(pos,qbState.pos))return;
   qbState.pos=pos;
-  const a=toS({x:sb.x,y:sb.y}),c=toS({x:sb.x+sb.w,y:sb.y+sb.h}),w=q.offsetWidth,h=q.offsetHeight,W=view.clientWidth,
-    Ht=view.clientHeight,o=opts.rulers?26:8;
+  const a=toS({x:sb.x,y:sb.y}),c=toS({x:sb.x+sb.w,y:sb.y+sb.h}),W=view.clientWidth,Ht=view.clientHeight,
+    o=opts.rulers?26:8,h=q.offsetHeight;
   let y=a[1]-h-32;
   if(y<o)y=c[1]+14;
   if(y>Ht-h-8)y=max(o,Ht-h-8);
-  q.style.left=max(o,min(W-w-8,(a[0]+c[0]-w)/2))+'px';
+  const near=points.filter(p=>p.y>y-21&&p.y<y+h+21);
+  q.classList.toggle('tight',near.length>0&&W<620);
+  const w=q.offsetWidth;
+  let x=max(o,min(W-w-8,(a[0]+c[0]-w)/2));
+  const fits=left=>left>=o&&left+w<=W-8&&near.every(p=>p.x<=left-21||p.x>=left+w+21);
+  if(near.length&&!fits(x)){
+    const side=near.flatMap(p=>[p.x-w-22,p.x+22]).find(fits);
+    if(side!=null)x=side;
+    else{
+      const below=max(...near.map(p=>p.y))+22;
+      y=below+h<=Ht-8?below:max(o,min(...near.map(p=>p.y))-h-22);
+    }
+  }
+  q.style.left=x+'px';
   q.style.top=y+'px';
 }
 function qbButtons(q,kd){

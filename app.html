@@ -7796,6 +7796,81 @@ kbd {
   box-shadow:none!important;
 }
 
+/* Keep a stable hit target above the transient SVG HUD, outside the drawing and its undo observer. */
+#mFgDirect {
+  position:absolute;
+  inset:0;
+  overflow:hidden;
+  pointer-events:none;
+  user-select:none;
+}
+#mFgDirect[hidden],#mFgDirect [hidden] {
+  display:none;
+}
+#mFgDirect button {
+  position:absolute;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:4px;
+  padding:0 7px;
+  height:23px;
+  min-height:0;
+  min-width:53px;
+  border:1px solid #a6caff8a;
+  background:#16243bef;
+  border-radius:7px;
+  transform:translate(-50%,-50%);
+  touch-action:none;
+  pointer-events:auto;
+  cursor:ew-resize;
+  box-shadow:0 1px 4px #00143142;
+  color:white;
+  font-size:11px;
+  font-weight:500;
+  font-variant-numeric:tabular-nums;
+  white-space:nowrap;
+}
+#mFgDirect button[data-axis=y] {
+  cursor:ns-resize;
+}
+#mFgDirect button:is(:hover,:focus-visible,.moving) {
+  background:#1765d8;
+  border-color:transparent;
+  box-shadow:0 0 0 1px #ffffffc9,0 2px 6px #00143155;
+}
+#mFgDirect svg {
+  width:14px;
+  height:14px;
+  flex:none;
+  stroke:#91c1ff;
+  stroke-width:1.6;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+  fill:none;
+  pointer-events:none;
+}
+#mFgDirect button:is(:hover,:focus-visible,.moving) svg {
+  stroke:white;
+}
+#mFgDirect button[data-axis=y] svg {
+  transform:rotate(90deg);
+}
+#mFgDirect i {
+  position:absolute;
+  background:#3384ed;
+  box-shadow:0 0 0 1px #ffffff33;
+}
+#mFgDirect i.moving {
+  background:#0952b9;
+}
+@media (pointer:coarse) {
+  #mFgDirect button {
+    height:32px;
+    padding:0 9px;
+  }
+}
+
 /* ══ 09 Rulers and guides ══ */
 #mRx,#mRy {
   position:absolute;
@@ -16678,26 +16753,55 @@ body:not(.bkLk,.ph) #mChat:not(.flt)>#mChH button {
   color:var(--t3);
 }
 #mFg {
-  --fg-c:color-mix(in srgb,var(--btn) 60%,var(--side));
-  --fg-in:var(--btn);
-  --fg-hd:#00000006;
-  --fg-pri:#1a73e8;
-  --fg-prih:#155ec2;
+  --fg-pad:16px;
+  --fg-key:73px;
+  --fg-in:#fff;
+  --fg-well:#edf1f7;
+  --fg-grid:#aab9cf83;
+  --fg-edge:#6095e4;
+  --fg-wash:#d3e4fc;
+  --fg-track:#cdd2da;
+  --fg-hd:#32486b0a;
+  --fg-face:#f8f9fb;
+  --fg-pri:#2069dd;
+  --fg-prih:#1558be;
+  --h4:#515969;
+  --t3:#676f7c;
+  --btnb:#23344e22;
+  --h4b:#283c591e;
+  --seg:#eaedf2;
   display:flex;
   flex-direction:column;
   min-width:0;
   min-height:0;
   padding:0;
   overflow:hidden;
-  background:var(--side);
+  background:var(--fg-face);
   color:var(--fg);
+  font-variant-numeric:tabular-nums;
 }
 :root[data-theme=dark] #mFg {
-  --fg-c:color-mix(in srgb,var(--btn) 52%,var(--side));
-  --fg-in:var(--btn);
-  --fg-hd:#ffffff07;
-  --fg-pri:#2568d8;
-  --fg-prih:#2f75ed;
+  --fg-in:#35363a;
+  --fg-well:#1e2024;
+  --fg-grid:#a6b7d336;
+  --fg-edge:#699ae2;
+  --fg-wash:#273e5f;
+  --fg-track:#51535a;
+  --fg-hd:#ffffff09;
+  --fg-face:#27282b;
+  --fg-pri:#276ce0;
+  --fg-prih:#3279ee;
+  --fg:#eeeff3;
+  --h4:#bfc2cb;
+  --t3:#a0a5af;
+  --btnb:#e0e5ff16;
+  --h4b:#dde5ff17;
+  --seg:#1c1d20;
+  --onac:#97c0ff;
+}
+#mFg:not(.fg-rail) {
+  --fg-pad:18px;
+  --fg-key:78px;
 }
 #mFg[hidden] {
   display:none!important;
@@ -16713,12 +16817,11 @@ body:not(.bkLk,.ph) #mChat:not(.flt)>#mChH button {
   flex:none;
   display:flex;
   align-items:center;
-  height:36px;
+  height:39px;
   margin:0;
   padding:0 4px 0 8px;
   gap:4px;
-  background:var(--side);
-  border-bottom:1px solid var(--h4b);
+  background:var(--fg-face);
   user-select:none;
   -webkit-user-select:none;
 }
@@ -16745,7 +16848,7 @@ body:not(.bkLk,.ph) #mFg:not(.flt)>header :is(button,select) {
 }
 #mFg>header b {
   margin-right:2px;
-  font-size:12.5px;
+  font-size:14px;
   font-weight:600;
   letter-spacing:-.01em;
   color:var(--fg);
@@ -16759,7 +16862,7 @@ body:not(.bkLk,.ph) #mFg:not(.flt)>header :is(button,select) {
   border:0;
   border-radius:6px;
   background:transparent;
-  color:var(--h4);
+  color:var(--onb);
   display:grid;
   place-items:center;
   transition:background-color .1s,color .1s;
@@ -16774,8 +16877,8 @@ body:not(.bkLk,.ph) #mFg:not(.flt)>header :is(button,select) {
   color:var(--onac);
 }
 #mFgNavBtn svg {
-  width:14px;
-  height:14px;
+  width:16px;
+  height:16px;
   fill:none;
   stroke:currentColor;
   stroke-width:1.45;
@@ -16861,239 +16964,239 @@ body:not(.bkLk,.ph) #mFg:not(.flt)>header :is(button,select) {
 #mFg .fg-body {
   flex:1;
   min-height:0;
-  display:grid;
-  grid-template-columns:158px minmax(0,1fr);
-}
-#mFg.fg-rail .fg-body {
-  grid-template-columns:42px minmax(0,1fr);
-}
-#mFgN {
   display:flex;
   flex-direction:column;
-  min-height:0;
-  overflow-y:auto;
-  padding:6px;
-  background:var(--bar);
-  border-right:1px solid var(--line);
-  gap:2px;
-  scrollbar-width:thin;
-  scrollbar-color:var(--sbt) transparent;
 }
-#mFg.fg-rail #mFgN {
-  padding:6px 5px;
+#mFgN {
+  flex:none;
+}
+#mFgN .fg-tabs,#mFgN .fg-tools {
+  display:flex;
+  align-items:stretch;
   gap:2px;
-  align-items:center;
+}
+#mFgN .fg-tabs {
+  padding:0 var(--fg-pad);
+  gap:12px;
+  border-bottom:1px solid var(--h4b);
 }
 #mFgN button {
-  position:relative;
+  flex:1 1 0;
+  min-width:0;
   display:flex;
   align-items:center;
-  gap:7px;
-  width:100%;
-  height:28px;
-  padding:0 8px;
-  border:0;
-  border-radius:6px;
-  background:transparent;
-  color:var(--h4);
-  font:inherit;
-  font-size:12px;
-  font-weight:500;
-  text-align:left;
-  cursor:pointer;
-  transition:background-color .08s,color .08s;
-}
-#mFg.fg-rail #mFgN button {
-  width:30px;
-  height:28px;
-  padding:0;
   justify-content:center;
-  gap:0;
+  gap:6px;
+  background:none;
+  border:0;
+  font-weight:500;
+  color:var(--h4);
 }
-#mFgN button:hover {
-  background:var(--btnh);
-  background-image:none;
-  color:var(--fg);
+#mFgN .fg-tabs button {
+  position:relative;
+  height:39px;
+  padding:0 2px;
+  font-size:12.5px;
+  border-radius:0;
 }
-#mFgN button.on {
-  background:var(--on);
+#mFgN .fg-tabs button.on {
   color:var(--onac);
   font-weight:600;
 }
-#mFgN button.on::before {
+#mFgN .fg-tabs button.on::after {
   content:"";
   position:absolute;
+  bottom:-1px;
   left:0;
-  top:6px;
-  bottom:6px;
-  width:2.5px;
-  border-radius:0 2px 2px 0;
+  right:0;
+  height:2px;
   background:var(--onb);
+  border-radius:1px 1px 0 0;
 }
-#mFg.fg-rail #mFgN button.on::before {
-  left:-5px;
-  top:6px;
-  bottom:6px;
+#mFgN .fg-tools {
+  margin:14px var(--fg-pad) 0;
+  background:var(--seg);
+  box-shadow:inset 0 0 0 1px var(--btnb);
+  padding:3px;
+  border-radius:8px;
 }
-#mFgN button svg {
-  width:15px;
-  height:15px;
+#mFgN .fg-tools button {
+  height:26px;
+  font-size:12px;
+  padding:0 1px;
+  line-height:1.2;
+  border-radius:5px;
+}
+#mFgN button:not(.on):hover {
+  color:var(--fg);
+  background-image:none;
+}
+#mFgN .fg-tools button.on {
+  color:var(--onac);
+  background:var(--on);
+  box-shadow:inset 0 0 0 1px var(--onb);
+  font-weight:600;
+}
+#mFgN svg,#mFgH svg {
+  width:16px;
+  height:16px;
   flex:none;
   fill:none;
   stroke:currentColor;
-  stroke-width:1.45;
+  stroke-width:1.4;
   stroke-linecap:round;
   stroke-linejoin:round;
-  opacity:.82;
 }
-#mFgN button.on svg {
-  opacity:1;
+#mFgN .fg-tools button:not(.on):hover {
+  background:var(--btnh);
 }
 #mFgN button span {
-  flex:1;
-  min-width:0;
+  max-width:100%;
+  white-space:nowrap;
   overflow:hidden;
   text-overflow:ellipsis;
-  white-space:nowrap;
 }
-#mFg.fg-rail #mFgN button span {
+#mFgN .fg-tools svg {
   display:none;
 }
-#mFgN .fg-nfoot {
-  margin-top:auto;
-  padding-top:6px;
-  border-top:1px solid var(--h4b);
+#mFgN .fg-tools button[data-p=chan] {
+  flex-grow:1.23;
 }
-#mFg.fg-rail #mFgN .fg-nfoot {
-  width:100%;
-  display:flex;
-  justify-content:center;
-  padding-top:6px;
+#mFg:not(.fg-rail) #mFgN .fg-tools button {
+  gap:4px;
 }
-#mFgN .fg-nfoot button {
-  height:28px;
-  color:var(--t3);
-  font-size:11.5px;
+#mFg:not(.fg-rail) #mFgN .fg-tools svg {
+  display:block;
 }
-#mFg.fg-rail #mFgN .fg-nfoot button {
-  width:30px;
-  height:28px;
-}
-#mFgN .fg-nfoot button:hover {
-  color:var(--fg);
+#mFgN button:focus-visible,#mFgH button:focus-visible {
+  outline:2px solid var(--onb);
+  outline-offset:-2px;
 }
 #mFgMain {
+  flex:1;
   display:flex;
   flex-direction:column;
   min-width:0;
   min-height:0;
-  background:var(--side);
 }
 #mFgB {
   flex:1;
   min-height:0;
   overflow-y:auto;
-  padding:10px 10px 12px;
+  padding:12px var(--fg-pad) 18px;
   display:flex;
   flex-direction:column;
-  gap:8px;
+  gap:13px;
   scrollbar-width:thin;
   scrollbar-color:var(--sbt) transparent;
 }
 #mFgH {
   display:flex;
   align-items:center;
-  gap:7px;
-  min-height:26px;
-  padding-bottom:8px;
-  border-bottom:1px solid var(--h4b);
-}
-#mFgH .fg-hic {
   flex:none;
-  width:24px;
-  height:24px;
-  border-radius:6px;
-  background:var(--on);
-  color:var(--onac);
-  display:grid;
-  place-items:center;
-}
-#mFgH .fg-hic svg {
-  width:14px;
-  height:14px;
-  fill:none;
-  stroke:currentColor;
-  stroke-width:1.5;
-  stroke-linecap:round;
-  stroke-linejoin:round;
+  gap:3px;
+  margin:0 -3px 0 0;
 }
 #mFgH .fg-htw {
   flex:1;
   min-width:0;
   display:flex;
   align-items:center;
-  gap:6px;
-}
-#mFgHt {
-  margin:0;
-  font-size:13px;
-  font-weight:600;
-  letter-spacing:-.01em;
-  line-height:1.25;
-  color:var(--fg);
-  white-space:nowrap;
-  overflow:hidden;
-  text-overflow:ellipsis;
-}
-#mFgHs {
-  display:none;
+  gap:7px;
+  color:var(--t3);
 }
 #mFgCnt {
-  flex:none;
-  height:20px;
-  padding:0 7px;
-  border-radius:999px;
-  background:var(--fg-hd);
-  border:1px solid var(--h4b);
-  color:var(--h4);
-  font-size:11px;
-  font-weight:600;
-  line-height:18px;
+  font-size:12px;
+  font-weight:500;
   font-variant-numeric:tabular-nums;
   white-space:nowrap;
 }
-#mFgCnt:empty {
-  display:none;
-}
 #mFgCnt.ok {
-  background:#2e9e5b1a;
-  border-color:#2e9e5b44;
-  color:var(--ok);
-}
-#mFgHelpBtn {
-  flex:none;
-  width:22px;
-  height:22px;
-  padding:0;
-  border:1px solid transparent;
-  border-radius:5px;
-  background:transparent;
-  color:var(--t3);
-  font-size:11.5px;
-  font-weight:700;
-  display:grid;
-  place-items:center;
-  cursor:pointer;
-}
-#mFgHelpBtn:hover {
-  background:var(--btnh);
-  background-image:none;
   color:var(--fg);
 }
-#mFgHelpBtn.on {
-  background:var(--on);
-  border-color:var(--onb);
+#mFgH button {
+  flex:none;
+  width:26px;
+  height:26px;
+  min-height:0;
+  padding:0;
+  border:0;
+  border-radius:6px;
+  background:none;
+  color:var(--h4);
+  display:grid;
+  place-items:center;
+}
+#mFgH button:hover {
+  color:var(--fg);
+  background:var(--btnh);
+}
+#mFgH button.on {
   color:var(--onac);
+  background:var(--on);
+}
+#mFgProof,.fg-lmap {
+  border-radius:9px;
+  background-color:var(--fg-well);
+  background-image:radial-gradient(circle,var(--fg-grid) .7px,transparent .95px);
+  background-size:10px 10px;
+  background-position:center;
+  box-shadow:inset 0 0 0 1px var(--h4b);
+}
+#mFgProof {
+  flex:none;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:2px;
+  margin:-6px 0 3px;
+  padding:10px;
+  font-variant-numeric:tabular-nums;
+}
+#mFgProof svg {
+  display:block;
+  width:100%;
+  height:96px;
+}
+#mFgProof rect {
+  fill:var(--fg-wash);
+  stroke:var(--fg-edge);
+  stroke-width:1;
+  vector-effect:non-scaling-stroke;
+}
+#mFgProof path {
+  fill:none;
+  stroke:var(--t3);
+  opacity:.8;
+}
+#mFgProof text {
+  text-anchor:middle;
+  fill:var(--onac);
+  font-size:11px;
+  font-weight:600;
+}
+#mFgProof output {
+  color:var(--fg);
+  background-color:var(--fg-well);
+  padding:0 6px;
+  font-size:11.5px;
+  line-height:17px;
+  font-weight:500;
+}
+@media (max-height:745px) {
+  #mFgProof {
+    padding-block:8px;
+    gap:3px;
+  }
+  #mFgProof svg {
+    height:68px;
+  }
+}
+@media (max-height:565px) {
+  #mFgProof svg {
+    display:none;
+  }
 }
 #mFgHelpBox {
   margin:0;
@@ -17117,8 +17220,9 @@ body:not(.bkLk,.ph) #mFg:not(.flt)>header :is(button,select) {
 }
 #mFg section {
   display:flex;
+  flex:none;
   flex-direction:column;
-  gap:8px;
+  gap:13px;
 }
 #mFg section[hidden],#mFgI[hidden],#mFg [hidden] {
   display:none!important;
@@ -17132,19 +17236,18 @@ body:not(.bkLk,.ph) #mFg:not(.flt)>header :is(button,select) {
 #mFg .fg-card {
   display:flex;
   flex-direction:column;
-  gap:7px;
-  padding:8px 10px;
-  border:1px solid var(--h4b);
-  border-radius:7px;
-  background:var(--fg-c);
+  gap:10px;
+  min-width:0;
+}
+#mFg .fg-card+.fg-card,#mFg .row+.fg-card {
+  padding-top:10px;
+  border-top:1px solid var(--h4b);
 }
 #mFg .fg-card h5,#mFg h5 {
   margin:0;
-  font-size:10.5px;
-  font-weight:700;
-  letter-spacing:.04em;
-  text-transform:uppercase;
-  color:var(--t3);
+  font-size:12px;
+  font-weight:600;
+  color:var(--fg);
 }
 #mFg .fg-info {
   margin:0;
@@ -17161,13 +17264,13 @@ body:not(.bkLk,.ph) #mFg:not(.flt)>header :is(button,select) {
   display:none;
 }
 #mFg .kv {
-  grid-template-columns:60px minmax(0,1fr);
-  gap:6px 8px;
+  grid-template-columns:var(--fg-key) minmax(0,1fr);
+  gap:9px 10px;
   align-items:center;
 }
 #mFg.fg-rail .kv {
   grid-template-columns:58px minmax(0,1fr);
-  gap:6px 7px;
+  column-gap:8px;
 }
 #mFg .kv>span {
   font-size:12px;
@@ -17175,18 +17278,19 @@ body:not(.bkLk,.ph) #mFg:not(.flt)>header :is(button,select) {
   line-height:1.25;
 }
 #mFg .f,#mFg select:not(#mFgT):not(#mFgU),#mFg .kv>input {
-  height:25px;
-  min-height:25px;
+  height:28px;
+  min-height:28px;
   background-color:var(--fg-in);
   border-color:var(--btnb);
   border-radius:6px;
-  font-size:12px;
+  font-size:12.5px;
 }
 #mFg .f {
-  padding:0 6px;
+  padding:0 8px;
 }
 #mFg .f:focus-within,#mFg select:not(#mFgT):not(#mFgU):focus,#mFg .kv>input:focus {
   border-color:var(--onb);
+  box-shadow:0 0 0 2px var(--on);
 }
 #mFg .f.c .hxi {
   flex:1;
@@ -17207,19 +17311,19 @@ body:not(.bkLk,.ph) #mFg:not(.flt)>header :is(button,select) {
   padding:0;
 }
 #mFg :is(.kv>div,.kv>.r>div)>button:not(.ib) {
-  height:25px;
+  height:28px;
   padding:0 9px;
   border-radius:6px;
-  font-size:12px;
+  font-size:12.5px;
 }
 #mFg .row {
   gap:6px;
 }
 #mFg .row>button {
-  height:27px;
+  height:31px;
   padding:0 10px;
-  border-radius:6px;
-  font-size:12px;
+  border-radius:7px;
+  font-size:12.5px;
   font-weight:500;
 }
 #mFg .row select {
@@ -17228,12 +17332,12 @@ body:not(.bkLk,.ph) #mFg:not(.flt)>header :is(button,select) {
   width:auto;
 }
 #mFg .pri {
-  height:27px;
+  height:31px;
   background:var(--fg-pri);
   border-color:transparent;
   color:#fff;
   font-weight:600;
-  box-shadow:0 1px 2px #0000001e;
+  box-shadow:inset 0 1px #ffffff24,0 1px 2px #0000001a;
 }
 #mFg .pri:not(:disabled):hover {
   background:var(--fg-prih);
@@ -17263,13 +17367,13 @@ body:not(.bkLk,.ph) #mFg:not(.flt)>header :is(button,select) {
   gap:2px;
 }
 #mFg .seg>button {
-  height:22px;
-  min-height:22px;
+  height:24px;
+  min-height:24px;
   border:0;
   border-radius:5px;
   background:transparent;
   color:var(--h4);
-  font-size:11.5px;
+  font-size:12px;
   font-weight:500;
 }
 #mFg .seg>button:hover {
@@ -17290,7 +17394,7 @@ body:not(.bkLk,.ph) #mFg:not(.flt)>header :is(button,select) {
 }
 #mFg .fg-pre button {
   flex:1 1 auto;
-  height:23px;
+  height:28px;
   padding:0 8px;
   border:1px solid var(--btnb);
   border-radius:5px;
@@ -17314,6 +17418,142 @@ body:not(.bkLk,.ph) #mFg:not(.flt)>header :is(button,select) {
   color:var(--onac);
   font-weight:600;
 }
+#mFgSzPre.fg-pre {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:7px;
+}
+#mFgSzPre.fg-pre button {
+  display:flex;
+  min-width:0;
+  height:72px;
+  padding:6px 2px;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  gap:3px;
+  line-height:1.2;
+  border-radius:7px;
+}
+#mFgSzPre b {
+  font-size:12px;
+  font-weight:600;
+  color:var(--fg);
+}
+#mFgSzPre .on b {
+  color:var(--onac);
+}
+#mFgSzPre i {
+  position:relative;
+  margin-bottom:3px;
+  width:35px;
+  height:20px;
+  background:repeating-linear-gradient(to bottom,var(--fg-track) 0 2px,transparent 2px 4px);
+}
+#mFgSzPre i::before,#mFgSzPre i::after {
+  content:"";
+  position:absolute;
+  top:0;
+  left:16px;
+  width:3px;
+  height:100%;
+  background:var(--fg-in);
+}
+#mFgSzPre i::after {
+  left:0;
+  width:16px;
+  height:11px;
+  border-radius:2px;
+  background:var(--fg-edge);
+}
+#mFgSzPre [data-sw="120"] i::after {
+  width:24px;
+}
+#mFgSzPre [data-sw="175"] i::after {
+  width:35px;
+}
+#mFg .fg-grid {
+  display:grid;
+  gap:11px;
+}
+#mFg .fg-grid-head,#mFg .fg-gaps {
+  display:grid;
+  grid-template-columns:var(--fg-key) minmax(0,1fr) 72px;
+  align-items:center;
+  gap:9px;
+  color:var(--h4);
+  font-size:12px;
+}
+#mFg .fg-grid-head .f,#mFg .fg-gaps .f {
+  width:100%;
+  min-width:0;
+}
+#mFg .fg-grid .f input {
+  text-align:right;
+  font-variant-numeric:tabular-nums;
+}
+#mFg .fg-grid .kv {
+  grid-template-columns:var(--fg-key) minmax(0,1fr);
+  gap:9px;
+}
+#mFgGrPre.fg-pre {
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  background:var(--seg);
+  box-shadow:inset 0 0 0 1px var(--btnb);
+  border-radius:7px;
+  padding:2px;
+  gap:2px;
+}
+#mFgGrPre.fg-pre button {
+  height:24px;
+  min-height:0;
+  display:grid;
+  place-items:center;
+  padding:0;
+  border:0;
+  border-radius:5px;
+  background:none;
+}
+#mFgGrPre button.on {
+  background:var(--on);
+  box-shadow:inset 0 0 0 1px var(--onb);
+}
+#mFgGrPre button i {
+  display:grid;
+  height:12px;
+  width:16px;
+  grid-template-columns:repeat(var(--cols),1fr);
+  gap:2px;
+}
+#mFgGrPre button[data-gc="1"] i {
+  width:10px;
+}
+#mFgGrPre button[data-gc="2"] i {
+  width:14px;
+}
+#mFgGrPre button[data-gc="4"] i {
+  width:18px;
+}
+#mFgGrPre button i span {
+  background:currentColor;
+  opacity:.88;
+  border-radius:1px;
+}
+#mFg .fg-gaps input[type=range].fg-rng {
+  height:24px;
+  min-width:0;
+  accent-color:var(--onb);
+}
+#mFg .fg-gaps input[type=range].fg-rng:disabled {
+  opacity:.35;
+  cursor:default;
+}
+#mFg #mFgVl.cvl span {
+  white-space:normal;
+  overflow-wrap:anywhere;
+  line-height:1.35;
+}
 #mFg .fg-slr {
   display:grid;
   grid-template-columns:66px minmax(0,1fr) 48px;
@@ -17322,7 +17562,7 @@ body:not(.bkLk,.ph) #mFg:not(.flt)>header :is(button,select) {
   min-height:25px;
 }
 #mFg .fg-slr>span {
-  font-size:11.5px;
+  font-size:12px;
   color:var(--h4);
   white-space:nowrap;
   overflow:hidden;
@@ -17330,16 +17570,17 @@ body:not(.bkLk,.ph) #mFg:not(.flt)>header :is(button,select) {
 }
 #mFg .fg-slr .f {
   width:48px;
-  height:24px;
-  min-height:24px;
+  height:26px;
+  min-height:26px;
   padding:0 5px;
 }
 #mFg .fg-slr .f input {
   text-align:right;
   font-variant-numeric:tabular-nums;
-  font-size:11.5px;
+  font-size:12px;
 }
 #mFg input[type=range].fg-rng {
+  --track:linear-gradient(to right,var(--onb) var(--fill,0%),var(--fg-track) var(--fill,0%));
   -webkit-appearance:none;
   appearance:none;
   width:100%;
@@ -17350,62 +17591,72 @@ body:not(.bkLk,.ph) #mFg:not(.flt)>header :is(button,select) {
   background:transparent;
   cursor:pointer;
 }
-#mFg input[type=range].fg-rng:focus {
-  outline:none;
+#mFg input[type=range].fg-rng:focus-visible {
+  outline:2px solid var(--onb);
+  outline-offset:1px;
 }
 #mFg input[type=range].fg-rng::-webkit-slider-runnable-track {
-  height:2.5px;
-  border-radius:1.5px;
-  background:var(--btnb);
+  height:3px;
+  border-radius:3px;
+  background:var(--track,var(--fg-track));
 }
 #mFg input[type=range].fg-rng::-webkit-slider-thumb {
   -webkit-appearance:none;
   appearance:none;
-  width:11px;
-  height:11px;
-  margin-top:-4.25px;
+  width:13px;
+  height:13px;
+  margin-top:-5px;
   border-radius:50%;
-  background:var(--fg);
-  border:1.5px solid var(--side);
-  box-shadow:0 1px 2px #00000044;
-  transition:transform .08s,background-color .1s;
+  background:#fff;
+  box-shadow:0 0 0 .5px #14264438,0 1px 3px #0b132746;
+  transition:box-shadow .1s;
 }
-#mFg input[type=range].fg-rng:hover::-webkit-slider-thumb,#mFg
-  input[type=range].fg-rng:focus-visible::-webkit-slider-thumb {
-  background:var(--onb);
-  transform:scale(1.12);
+#mFg input[type=range].fg-rng:not(:disabled):is(:hover,:active)::-webkit-slider-thumb {
+  box-shadow:0 0 0 4px var(--on),0 0 0 1px var(--onb),0 1px 3px #0b132746;
 }
 #mFg input[type=range].fg-rng::-moz-range-track {
-  height:2.5px;
-  border-radius:1.5px;
-  background:var(--btnb);
+  height:3px;
+  border-radius:3px;
+  background:var(--track,var(--fg-track));
   border:0;
 }
 #mFg input[type=range].fg-rng::-moz-range-thumb {
-  width:11px;
-  height:11px;
+  width:13px;
+  height:13px;
+  border:0;
   border-radius:50%;
-  background:var(--fg);
-  border:1.5px solid var(--side);
-  box-shadow:0 1px 2px #00000044;
+  background:#fff;
+  box-shadow:0 0 0 .5px #14264438,0 1px 3px #0b132746;
 }
-#mFg input[type=range].fg-rng:hover::-moz-range-thumb,#mFg input[type=range].fg-rng:focus-visible::-moz-range-thumb {
-  background:var(--onb);
+#mFg input[type=range].fg-rng:not(:disabled):is(:hover,:active)::-moz-range-thumb {
+  box-shadow:0 0 0 4px var(--on),0 0 0 1px var(--onb),0 1px 3px #0b132746;
 }
 #mFg #mFgLh {
-  height:40px;
+  height:68px;
+  padding:5px 7px;
+  background-color:var(--fg-well);
+  background-image:linear-gradient(90deg,var(--h4b) 1px,transparent 1px),
+    linear-gradient(0deg,var(--h4b) 1px,transparent 1px);
+  background-size:25% 100%,100% 50%;
   border-radius:5px;
+}
+#mFgLh .hs {
+  fill:var(--fg-edge);
+  opacity:.72;
 }
 #mFg .fg-cdots {
-  display:grid;
-  grid-template-columns:repeat(8,1fr);
-  gap:4px;
+  display:flex;
+  justify-content:space-between;
+  gap:3px;
+  padding:3px;
 }
 #mFg .fg-cdots button {
-  height:22px;
+  width:24px;
+  height:24px;
+  min-height:0;
   padding:0;
   border:0;
-  border-radius:5px;
+  border-radius:50%;
   box-shadow:inset 0 0 0 1px var(--swb);
   cursor:pointer;
   transition:transform .08s;
@@ -17415,66 +17666,74 @@ body:not(.bkLk,.ph) #mFg:not(.flt)>header :is(button,select) {
   background-image:none;
 }
 #mFg .fg-cdots button.on {
-  outline:1.5px solid var(--onb);
-  outline-offset:1px;
+  outline:2px solid var(--onac);
+  outline-offset:2px;
+}
+#mFg .fg-cdots .f.c::after {
+  content:"+";
+  position:absolute;
+  inset:0;
+  display:grid;
+  place-items:center;
+  color:white;
+  font-size:16px;
+  background:#0003;
+  pointer-events:none;
 }
 #mFg .fg-cdots .f.c {
-  height:22px;
-  min-height:22px;
-  width:100%;
+  position:relative;
+  height:24px;
+  min-height:24px;
+  width:24px;
+  flex:none;
   padding:0;
   border:0;
-  border-radius:5px;
+  border-radius:50%;
   overflow:hidden;
   box-shadow:inset 0 0 0 1px var(--swb);
 }
 #mFg .fg-cdots .f.c input[type=color] {
   width:100%;
   height:100%;
-  border-radius:5px;
+  border-radius:50%;
 }
 #mFg :is(.fgx,.fgk) {
-  border:1px solid var(--h4b);
-  border-radius:7px;
-  background:var(--fg-c);
-  overflow:hidden;
+  border-top:1px solid var(--h4b);
+  padding-top:5px;
 }
 #mFg :is(.fgx,.fgk)>summary {
   display:flex;
   align-items:center;
-  gap:6px;
-  min-height:30px;
-  padding:0 10px;
+  gap:8px;
+  min-height:28px;
+  padding-left:3px;
   cursor:pointer;
   user-select:none;
   list-style:none;
-  font-size:11.5px;
-  font-weight:600;
+  font-size:12px;
+  font-weight:500;
   color:var(--h4);
-  transition:background-color .08s,color .08s;
 }
 #mFg :is(.fgx,.fgk)>summary::-webkit-details-marker {
   display:none;
 }
 #mFg :is(.fgx,.fgk)>summary:hover {
-  background:var(--fg-hd);
   color:var(--fg);
 }
 #mFg :is(.fgx,.fgk)[open]>summary {
   color:var(--fg);
-  border-bottom:1px solid var(--h4b);
+  font-weight:600;
 }
-#mFg :is(.fgx,.fgk)>summary::after {
+#mFg :is(.fgx,.fgk)>summary::before {
   content:"";
-  width:4.5px;
-  height:4.5px;
-  margin-left:auto;
+  width:5px;
+  height:5px;
   border:solid var(--t3);
   border-width:0 1.4px 1.4px 0;
-  transform:rotate(-45deg);
+  transform:translateX(-1px) rotate(-45deg);
   transition:transform .14s;
 }
-#mFg :is(.fgx,.fgk)[open]>summary::after {
+#mFg :is(.fgx,.fgk)[open]>summary::before {
   transform:translateY(-1.5px) rotate(45deg);
 }
 #mFg :is(.fgx,.fgk)>summary i {
@@ -17498,10 +17757,10 @@ body:not(.bkLk,.ph) #mFg:not(.flt)>header :is(button,select) {
   color:var(--wa);
 }
 #mFg :is(.fgx,.fgk)>:not(summary) {
-  margin:8px 10px 0;
+  margin:8px 0 0;
 }
 #mFg :is(.fgx,.fgk)[open] {
-  padding-bottom:9px;
+  padding-bottom:2px;
 }
 #mFg .fgx>.fgc+.fgc {
   margin-top:5px;
@@ -17548,71 +17807,102 @@ body:not(.bkLk,.ph) #mFg:not(.flt)>header :is(button,select) {
   font-weight:500;
   line-height:1.35;
 }
-.fg-lmap {
-  flex:none;
+#mFg .fg-label-place {
   display:grid;
-  grid-template-columns:22px 92px;
-  grid-template-rows:20px 52px;
-  gap:3.5px;
+  gap:8px;
+  margin-top:4px;
+}
+.fg-position {
+  display:flex;
+  align-items:baseline;
+  justify-content:space-between;
+  gap:6px;
+  font-size:12px;
+  line-height:1.4;
+  color:var(--h4);
+}
+#mFgLv {
+  text-align:right;
+  color:var(--t3);
+}
+.fg-lmap {
+  display:grid;
+  grid-template-columns:26px 122px 26px;
+  grid-template-rows:23px 70px;
+  gap:4px;
+  align-items:start;
+  justify-content:center;
+  padding:10px 0 13px;
 }
 .fg-lmap .fg-lp {
+  position:relative;
   display:grid;
   place-items:center;
-  width:22px;
-  height:20px;
+  min-height:0;
+  width:26px;
+  height:23px;
   padding:0;
-  border:1px solid var(--btnb);
-  border-radius:4.5px;
-  background:var(--fg-in);
-  color:var(--h4);
-  font-size:10.5px;
-  font-weight:700;
+  border:none;
+  border-radius:5px;
+  color:transparent;
+  background:none;
+  font-size:13px;
+  font-weight:600;
   line-height:1;
-  transition:border-color .1s,background-color .1s,color .1s;
 }
-.fg-lmap .fg-lp:hover {
-  background:var(--btnh);
-  background-image:none;
-  border-color:var(--swb);
-  color:var(--fg);
+.fg-lmap .fg-lp::before {
+  content:"";
+  position:absolute;
+  width:8px;
+  height:8px;
+  border-radius:50%;
+  box-shadow:inset 0 0 0 1.5px var(--fg-edge);
+  background:var(--fg-well);
 }
-.fg-lmap .fg-lp.on,.fg-lmap .fg-lp.on:hover {
-  background:var(--on);
-  background-image:none;
-  border-color:var(--onb);
+.fg-lmap .fg-lp:is(:hover,:focus-visible,.on) {
+  background:var(--fg-in);
   color:var(--onac);
+  box-shadow:inset 0 0 0 1px var(--fg-edge);
+}
+.fg-lmap .fg-lp:is(:hover,:focus-visible,.on)::before {
+  display:none;
+}
+.fg-lmap .fg-lp.on {
+  background:var(--fg-pri);
+  color:white;
+  box-shadow:0 1px 3px #0002;
 }
 .fg-lmap>.fg-lp[data-v=at] {
   grid-column:2;
   grid-row:1;
-  justify-self:start;
 }
 .fg-lmap>.fg-lp[data-v=lt] {
   grid-column:1;
   grid-row:2;
-  align-self:start;
 }
 .fg-lbox {
   grid-column:2;
   grid-row:2;
+  height:100%;
   display:grid;
   grid-template-columns:1fr 1fr;
   grid-template-rows:1fr 1fr;
-  padding:3.5px;
+  padding:5px;
   border-radius:5px;
-  background:var(--seg);
-  border:1px dashed var(--swb);
-}
-.fg-lbox .fg-lp {
-  width:20px;
-  height:18px;
-  font-size:9.5px;
+  background:var(--fg-wash);
+  border:1px solid var(--fg-edge);
 }
 .fg-lbox .fg-lp[data-v=tr],.fg-lbox .fg-lp[data-v=br] {
   justify-self:end;
 }
 .fg-lbox .fg-lp[data-v=bl],.fg-lbox .fg-lp[data-v=br] {
   align-self:end;
+}
+@media (max-height:650px) {
+  .fg-lmap {
+    padding-block:5px;
+    grid-template-rows:23px 58px;
+  }
 }
 .fg-bmap {
   flex:none;
@@ -17675,16 +17965,16 @@ body:not(.bkLk,.ph) #mFg:not(.flt)>header :is(button,select) {
 #mFgS {
   flex:none;
   margin:0;
-  padding:5px 10px;
+  padding:7px var(--fg-pad);
   min-height:28px;
   border-top:1px solid var(--line);
-  background:var(--bar);
+  background:var(--fg-hd);
   color:var(--h4);
   font-size:11.5px;
   line-height:1.38;
   display:flex;
   align-items:center;
-  gap:7px;
+  gap:9px;
   font-variant-numeric:tabular-nums;
 }
 #mFgS:empty {
@@ -17699,7 +17989,7 @@ body:not(.bkLk,.ph) #mFg:not(.flt)>header :is(button,select) {
   background:var(--ok);
 }
 #mFgS.hint {
-  background:var(--bar);
+  background:var(--fg-hd);
   color:var(--h4);
 }
 #mFgS.hint::before {
@@ -17734,44 +18024,62 @@ body:not(.bkLk,.ph) #mFg:not(.flt)>header :is(button,select) {
 #mFgC {
   display:flex;
   flex-direction:column;
-  gap:5px;
+  gap:7px;
+  margin-bottom:6px;
 }
-#mFgC>div {
+#mFgC>div,#mFg .fg-ch-head {
   display:grid;
-  grid-template-columns:14px 30px 46px 46px minmax(0,1fr);
-  gap:5px;
+  grid-template-columns:17px minmax(0,1fr) 48px 48px 48px;
+  gap:6px;
   align-items:center;
+  text-align:center;
 }
-#mFg.fg-rail #mFgC>div {
-  grid-template-columns:13px 26px 42px 42px minmax(0,1fr);
-  gap:4px;
+#mFg .fg-ch-head {
+  color:var(--t3);
+  font-size:11px;
+}
+#mFg .fg-ch-head span:first-child {
+  grid-column:1/3;
+  text-align:left;
 }
 #mFgC b {
   color:var(--t3);
   font-size:11px;
-  text-align:center;
+  font-weight:500;
 }
 #mFgC input[type=number],#mFgC input[data-nf] {
   width:100%;
   min-width:0;
-  height:24px;
-  font-size:11.5px;
+  height:26px;
+  font-size:12px;
+  text-align:right;
   background:var(--fg-in);
+  border:1px solid var(--btnb);
 }
 #mFgC input[type=color] {
-  width:30px;
-  height:24px;
+  width:28px;
+  height:26px;
+  justify-self:center;
   background:var(--fg-in);
 }
-#mFg.fg-rail #mFgC input[type=color] {
-  width:26px;
-}
 #mFgC span {
+  display:block;
   overflow:hidden;
-  text-overflow:ellipsis;
   white-space:nowrap;
-  color:var(--h4);
+  text-overflow:ellipsis;
+  text-align:left;
   font-size:11.5px;
+  color:var(--h4);
+  padding-right:3px;
+}
+#mFgC span::after {
+  content:"";
+  display:block;
+  margin-top:4px;
+  height:4px;
+  border-radius:2px;
+  background:linear-gradient(to right,#000 var(--low),var(--ink) var(--high));
+  box-shadow:inset 0 0 0 1px #8090a020;
 }
 #mFg.fg-rail #mFgVw button {
   font-size:11px;
@@ -17781,18 +18089,41 @@ body:not(.bkLk,.ph) #mFg:not(.flt)>header :is(button,select) {
   #mFg>header {
     padding-left:8px;
   }
-  #mFg .fg-body {
-    grid-template-columns:minmax(0,1fr);
+  #mFgNavBtn {
+    display:none;
   }
-  #mFgN,#mFgNavBtn {
+}
+@media (max-height:535px) {
+  #mFgN .fg-tools {
+    margin-top:6px;
+  }
+  #mFgN .fg-tools button {
+    height:22px;
+  }
+  #mFgSzPre.fg-pre button {
+    height:44px;
+  }
+  #mFgSzPre i {
+    display:none;
+  }
+  #mFgN .fg-tabs button {
+    height:30px;
+  }
+  #mFgB {
+    padding:8px 10px;
+    gap:6px;
+  }
+}
+@media (max-height:390px) {
+  #mFgN,#mFgNavBtn,#mFg>header b {
     display:none;
   }
   #mFgT {
-    display:block!important;
+    display:block;
   }
 }
 @media (prefers-reduced-motion:reduce) {
-  #mFgN button,#mFgNavBtn,#mFg :is(.fgx,.fgk)>summary::after,.fg-lmap .fg-lp,.fg-bmap button,.fg-cdots button,
+  #mFgN button,#mFgNavBtn,#mFg :is(.fgx,.fgk)>summary::before,.fg-lmap .fg-lp,.fg-bmap button,.fg-cdots button,
     .cvl>div[data-i],#mFg input[type=range].fg-rng::-webkit-slider-thumb {
     transition:none;
   }
@@ -20702,6 +21033,18 @@ select.sel-open {
       </div>
       <div id="mCap"></div>
       <svg id="mHud" xmlns="http://www.w3.org/2000/svg"></svg>
+      <div id="mFgDirect" hidden>
+        <i></i>
+        <button type="button" data-axis="x" hidden>
+          <svg viewBox="0 0 14 14" aria-hidden="true"><path d="M1.5 7h11M5 3.5 1.5 7 5 10.5m4-7L12.5 7 9 10.5"/></svg>
+          <span></span>
+        </button>
+        <i></i>
+        <button type="button" data-axis="y" hidden>
+          <svg viewBox="0 0 14 14" aria-hidden="true"><path d="M1.5 7h11M5 3.5 1.5 7 5 10.5m4-7L12.5 7 9 10.5"/></svg>
+          <span></span>
+        </button>
+      </div>
       <svg id="mCrS" xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true">
         <mask id="mCrM" maskUnits="userSpaceOnUse">
           <rect id="mCrO" fill="#6b6b6b"/>
@@ -21867,9 +22210,13 @@ select.sel-open {
   <!-- ══ 29 FigKit window ══ -->
   <div id="mFg" class="fg-rail" hidden>
     <header>
-      <button id="mFgNavBtn" type="button" title="Expand tool labels" aria-label="Expand tool labels"
+      <button id="mFgNavBtn" type="button" title="Widen FigKit" aria-label="Widen FigKit"
         aria-pressed="false">
-        <svg viewBox="0 0 16 16"><path d="M2.5 3h11v10h-11zM6.5 3v10"/></svg>
+        <svg viewBox="0 0 16 16" aria-hidden="true">
+          <rect x="1" y="2" width="7" height="12" rx="1.5" fill="currentColor" stroke="none"/>
+          <rect x="10" y="2" width="5" height="5" rx="1" fill="currentColor" stroke="none" opacity=".6"/>
+          <rect x="10" y="9" width="5" height="5" rx="1" fill="currentColor" stroke="none"/>
+        </svg>
       </button>
       <b>FigKit</b>
       <select id="mFgT" title="Tool">
@@ -21904,15 +22251,22 @@ select.sel-open {
     </header>
     <div class="fg-body">
       <nav id="mFgN" aria-label="FigKit tools"></nav>
-      <div id="mFgMain">
+      <div id="mFgMain" role="group">
         <div id="mFgB">
           <div id="mFgH">
-            <span class="fg-hic" id="mFgHi" aria-hidden="true"></span>
-            <div class="fg-htw"><h4 id="mFgHt"></h4><p id="mFgHs"></p><span id="mFgCnt"></span></div>
+            <div class="fg-htw">
+              <span id="mFgCnt"></span>
+            </div>
+            <button id="mFgHandleBtn" type="button" aria-pressed="true" title="Hide handles on canvas"></button>
+            <button id="mFgSync" data-a="fgUpd" type="button" title="Update linked objects"></button>
             <button id="mFgHelpBtn" type="button" title="Tool notes" aria-label="Tool notes"
-              aria-pressed="false">?</button>
+              aria-pressed="false"></button>
           </div>
           <div id="mFgHelpBox" hidden></div>
+          <div id="mFgProof" hidden>
+            <svg aria-hidden="true" viewBox="0 0 260 96"></svg>
+            <output aria-label="Overall dimensions"></output>
+          </div>
           <label class="fgc" id="mFgI"
             data-fold="title"
             title="Off: a selected group is one object. On: the objects directly inside each
@@ -21923,9 +22277,15 @@ select.sel-open {
             <ol class="fgst"><li>Select objects</li><li>Set width or height</li><li>Resize each</li></ol>
             <div class="fg-card">
               <div class="fg-pre" id="mFgSzPre">
-                <button type="button" data-sw="85" title="Single-column journal width (85 mm)">1 col · 85</button>
-                <button type="button" data-sw="120" title="1.5-column journal width (120 mm)">1.5 col · 120</button>
-                <button type="button" data-sw="175" title="Full-page journal width (175 mm)">2 col · 175</button>
+                <button type="button" data-sw="85" title="Single-column journal width (85 mm)">
+                  <i aria-hidden="true"></i><b>85 mm</b><span>Single column</span>
+                </button>
+                <button type="button" data-sw="120" title="1.5-column journal width (120 mm)">
+                  <i aria-hidden="true"></i><b>120 mm</b><span>1.5 columns</span>
+                </button>
+                <button type="button" data-sw="175" title="Full-page journal width (175 mm)">
+                  <i aria-hidden="true"></i><b>175 mm</b><span>Full width</span>
+                </button>
               </div>
               <div class="kv">
                 <span>Mode</span>
@@ -21965,27 +22325,34 @@ select.sel-open {
           </section>
           <section data-p="grid">
             <ol class="fgst"><li>Select panels</li><li>Set columns &amp; gaps</li><li>Arrange</li></ol>
-            <div class="fg-card">
-              <div class="fg-pre" id="mFgGrPre">
-                <button type="button" data-gc="1">1 col</button>
-                <button type="button" data-gc="2">2 cols</button>
-                <button type="button" data-gc="3">3 cols</button>
-                <button type="button" data-gc="4">4 cols</button>
+            <div class="fg-grid">
+              <div class="fg-grid-head">
+                <label for="mFgColumns">Columns</label>
+                <div class="fg-pre" id="mFgGrPre">
+                  <button type="button" data-gc="1" aria-label="1 col" title="1 col"><i aria-hidden="true"></i></button>
+                  <button type="button" data-gc="2" aria-label="2 cols" title="2 cols">
+                    <i aria-hidden="true"></i>
+                  </button>
+                  <button type="button" data-gc="3" aria-label="3 cols" title="3 cols">
+                    <i aria-hidden="true"></i>
+                  </button>
+                  <button type="button" data-gc="4" aria-label="4 cols" title="4 cols">
+                    <i aria-hidden="true"></i>
+                  </button>
+                </div>
+                <label class="f"><input id="mFgColumns" type="number" step="1" min="1" data-g="gc" value="2"></label>
+              </div>
+              <div class="fg-gaps">
+                <label for="mFgGapX">Column gap</label>
+                <input type="range" class="fg-rng" min="0" max="12" step="0.1" data-fg-sl="gx" aria-label="Column gap">
+                <label class="f"><input id="mFgGapX" type="number" aria-label="Column gap"
+                  step="0.5" min="0" data-g="gx" value="2"><em class="u">mm</em></label>
+                <label for="mFgGapY">Row gap</label>
+                <input type="range" class="fg-rng" min="0" max="12" step="0.1" data-fg-sl="gy" aria-label="Row gap">
+                <label class="f"><input id="mFgGapY" type="number" aria-label="Row gap"
+                  step="0.5" min="0" data-g="gy" value="2"><em class="u">mm</em></label>
               </div>
               <div class="kv">
-                <span>Columns</span>
-                <label class="f"><input type="number" step="1" min="1" data-g="gc" value="2"></label>
-                <span>Gaps</span>
-                <div>
-                  <label class="f"
-                    title="Between columns">↔<input type="number" step="0.5" min="0" data-g="gx"
-                    value="2"><em
-                    class="u">mm</em></label>
-                  <label class="f"
-                    title="Between rows">↕<input type="number" step="0.5" min="0" data-g="gy"
-                    value="2"><em
-                    class="u">mm</em></label>
-                </div>
                 <span>Order</span>
                 <select data-g="go">
                   <option value="sel">As selected</option>
@@ -22176,28 +22543,27 @@ select.sel-open {
                   <select data-g="lw"><option value="bold">Bold</option><option value="normal">Regular</option></select>
                   <label class="f c nohx" title="Colour"><input type="color" data-g="lc" value="#000000"></label>
                 </div>
-                <span>Place</span>
-                <div class="fg-pick">
-                  <div class="fg-lmap" id="mFgLm" role="group" aria-label="Label placement">
-                    <button type="button" class="fg-lp" data-v="at" title="Above, at the left edge">A</button>
-                    <button type="button" class="fg-lp" data-v="lt" title="Left, at the top edge">A</button>
-                    <div class="fg-lbox">
-                      <button type="button" class="fg-lp" data-v="tl" title="Inside, top left">A</button>
-                      <button type="button" class="fg-lp" data-v="tr" title="Inside, top right">A</button>
-                      <button type="button" class="fg-lp" data-v="bl" title="Inside, bottom left">A</button>
-                      <button type="button" class="fg-lp" data-v="br" title="Inside, bottom right">A</button>
-                    </div>
+              </div>
+              <div class="fg-label-place">
+                <div class="fg-position"><span>Place</span><span id="mFgLv"></span></div>
+                <div class="fg-lmap" id="mFgLm" role="group" aria-label="Label placement">
+                  <button type="button" class="fg-lp" data-v="at" title="Above, at the left edge">A</button>
+                  <button type="button" class="fg-lp" data-v="lt" title="Left, at the top edge">A</button>
+                  <div class="fg-lbox">
+                    <button type="button" class="fg-lp" data-v="tl" title="Inside, top left">A</button>
+                    <button type="button" class="fg-lp" data-v="tr" title="Inside, top right">A</button>
+                    <button type="button" class="fg-lp" data-v="bl" title="Inside, bottom left">A</button>
+                    <button type="button" class="fg-lp" data-v="br" title="Inside, bottom right">A</button>
                   </div>
-                  <span class="fg-pv" id="mFgLv"></span>
-                  <select data-g="la" hidden>
-                    <option value="at">Above, at the left edge</option>
-                    <option value="lt">Left, at the top edge</option>
-                    <option value="tl">Inside, top left</option>
-                    <option value="tr">Inside, top right</option>
-                    <option value="bl">Inside, bottom left</option>
-                    <option value="br">Inside, bottom right</option>
-                  </select>
                 </div>
+                <select data-g="la" hidden>
+                  <option value="at">Above, at the left edge</option>
+                  <option value="lt">Left, at the top edge</option>
+                  <option value="tl">Inside, top left</option>
+                  <option value="tr">Inside, top right</option>
+                  <option value="bl">Inside, bottom left</option>
+                  <option value="br">Inside, bottom right</option>
+                </select>
               </div>
             </div>
             <details class="fgx">
@@ -22247,7 +22613,7 @@ select.sel-open {
             <ol class="fgst"><li>Select panels</li><li>Set line &amp; place</li><li>Add or update</li></ol>
             <div class="fg-card">
               <div class="kv">
-                <span>Line</span>
+                <span>Frame line</span>
                 <div>
                   <label class="f c"><input type="color" data-g="fc" value="#000000"><span class="hx"></span></label>
                   <label class="f">
@@ -22803,6 +23169,9 @@ select.sel-open {
               <p class="pph"
                 id="mFgMh">Select 2 to 7 pictures of the same pixel size, in the order of their channels.</p>
               <div id="mFgMg">
+                <div class="fg-ch-head">
+                  <span>Image</span><span>Colour</span><span>Min</span><span>Max</span>
+                </div>
                 <div id="mFgC"></div>
                 <div class="kv">
                   <span>Blend</span>
@@ -27187,8 +27556,22 @@ const HLP={
  External resources, svgcase, SVG Chat and feedback may use the network. See Models and keys for automatic context and\
  relay settings.'
 };
-// 29 FigKit: flat tool list, descriptions and 16×16 stroke icons
+// 29 FigKit: the palette uses full tool names. The inspector keeps short names at every width.
+const FG_GROUPS=[
+  {id:'layout',title:'Layout',icon:'layout',tools:['grid','size','space','place']},
+  {id:'annotate',title:'Annotate',icon:'note',tools:['label','frame','scale','zoom']},
+  {id:'image',title:'Image',icon:'picture',tools:['adj','bcrop','cutout','chan','cvd']}
+];
+const FG_SHORT={
+  size:'Size',label:'Labels',zoom:'Inset',bcrop:'Crop',adj:'Adjust',cvd:'Vision'
+};
 const FG_IC={
+  layout:'M2 2.5h12v11H2zM7.5 2.5v11M7.5 8h6.3',
+  note:'M3 11.5 2 14l2.8-.6L14 4.2 11.8 2zM10 4l2 2M9 14h5',
+  select:'M4.5 2H2v2.5M7 2h2M11.5 2H14v2.5M2 7v2m0 2.5V14h2.5M9 14H7M14 7v2m0 2.5V14h-2.5M6 6h4v4H6z',
+  help:'M14.3 8A6.3 6.3 0 1 1 1.7 8a6.3 6.3 0 0 1 12.6 0M6.2 6.3a1.85 1.85 0 1 1 2.9 1.5Q8 8.5 8 9.3M8 11.4v.05',
+  picture:'M2 2.5h12v11H2zM2.5 11l3.5-4 3 3 2-2 3 3M11 5.5a.9.9 0 1 0 .01 0',
+  direct:'M2 3v10m12-10v10M4.5 8h7M7 5.5 4.5 8 7 10.5m2-5 2.5 2.5L9 10.5',
   size:'M2.5 5.5v-3h3M13.5 10.5v3h-3M3 3l3.6 3.6M13 13l-3.6-3.6M10.5 2.5h3v3M5.5 13.5h-3v-3',
   grid:'M2.5 2.5h4.5v4.5H2.5zM9 2.5h4.5v4.5H9zM2.5 9h4.5v4.5H2.5zM9 9h4.5v4.5H9z',
   space:'M2.5 2.5v11M13.5 2.5v11M6.2 4.5h3.6v7H6.2z',
@@ -27459,9 +27842,9 @@ const ZH={
  "The chat changed. Open the chat again.":"会话已更改，请重新打开对话框。",
  "Layout unit":"布局单位",
  "Tool notes":"工具说明",
- "1 col · 85":"单栏 · 85",
- "1.5 col · 120":"1.5 栏 · 120",
- "2 col · 175":"双栏 · 175",
+ "Single column":"单栏",
+ "1.5 columns":"1.5 栏",
+ "Full width":"通栏",
  "Single-column journal width (85 mm)":"单栏期刊宽度 (85 mm)",
  "1.5-column journal width (120 mm)":"1.5 栏期刊宽度 (120 mm)",
  "Full-page journal width (175 mm)":"通栏期刊宽度 (175 mm)",
@@ -27472,7 +27855,7 @@ const ZH={
  "4 cols":"4 列",
  "Set spacing":"设置间距",
  "Distribute objects with an exact gap, equal gaps or a total span.":"按固定间距、两端固定均分或总长分布对象。",
- "Add linked A, B, C labels that follow their panels.":"添加跟随面板移动的联动 A、B、C 标签。",
+ "Add linked A, B, C labels that follow their panels.":"添加随分图移动的 A、B、C 图号。",
  "Horizontal":"水平",
  "Vertical":"垂直",
  "Preset":"预设",
@@ -28247,6 +28630,8 @@ const ZH={
  "Unlock all":"全部解锁",
 "Rulers":"标尺",
  "Grid":"网格",
+ "Layout@fk":"排版",
+ "Image@fk":"图像",
  "Box select touches":"框选接触即选中",
  "Clear guides":"清除参考线",
  "Layers":"图层",
@@ -28384,7 +28769,7 @@ const ZH={
  "Size each":"逐个调整大小",
  "Align and space":"对齐与分布",
  "Positions":"位置模板",
- "Panel labels":"分图标签",
+ "Panel labels":"分图编号",
  "Frames":"边框",
  "Colours":"颜色",
  "Colour blindness":"色盲检查",
@@ -29233,8 +29618,29 @@ const ZH={
    "感谢陈程杰（@CJ-Chen）及 TBtools-II 团队支持 svguest 插件集成并向 SVG Chat 开放内置模型。",
  "Thank you for supporting the project.":"感谢 BioAnno 对本项目的支持。",
  "FigKit tools":"FigKit 工具",
- "Compact icon rail":"收起为图标栏",
- "Expand tool labels":"展开工具名称",
+ "Overall dimensions":"整体尺寸",
+ "Frame line":"边框线",
+ "Drag the arrows to adjust gaps":"拖动画布上的箭头调整间距",
+ "First object":"首个对象",
+ "Widen FigKit":"加宽 FigKit 面板",
+ "Narrow FigKit":"收窄 FigKit 面板",
+ "Annotate":"标注",
+ "Labels@fk":"图号",
+ "Frames@fk":"边框",
+ "Scale bar@fk":"比例尺",
+ "Inset@fk":"局部放大",
+ "Positions@fk":"位置",
+ "Vision@fk":"色觉",
+ "Cutout@fk":"抠图",
+ "Show handles on canvas":"显示画布调节手柄",
+ "Hide handles on canvas":"隐藏画布调节手柄",
+ "Column gap":"列间距",
+ "Row gap":"行间距",
+ "Total length":"总长",
+ "Object width":"对象宽度",
+ "Object height":"对象高度",
+ "Drag to preview or click to type a value":"拖动预览，或点击输入数值",
+ "Drag the blue handles to preview. Press Esc while dragging to cancel.":"拖动蓝色手柄预览，拖动时按 Esc 取消。",
  "Update linked":"更新关联对象",
  "Simulate view":"色觉模拟预览",
  "Safe remap":"安全色板重映射",
@@ -30412,7 +30818,7 @@ r,#mTabs,#mSpS0,#mSpS1,#mSpZ0,#mSpZ1,#mSpV,#mCf,#mPdH,#mPdTot,#mLbC,#mLbG,#mLbR>
 #mScGhost,#mScMcpSt,#mScMcpErr,#mKetQSt,#mKetOffBtn,#mKetIns,#mKetMsg,#mKetSub,#mKetMg,#mKetMPkg,#mKetMSt,#mNdCards,#mN\
 dMeta,#mNdDimW,#mNdDimH,#mNdMatch,#mNdSavedN,#mHc,#mHqN,#mHFtK,#mAboutV,#mRepVer,#mRepShots,#mRepHint,#mRepErrN,#mRepEn\
 vBtn,#mRepEnvPre,#mRepSt,#mRepNote,#mRepGo,#mRepZInfo,#mFgH,#mFgHelpBox,#mFgUs,#mFgS,#mFgCi,#mFgBi,#mFgZi,#mFgKi,#mFgM,\
-#mFgVs,#mFgVl,#mFgVm,#mFgC,#mFgLv,#mFgBv,#mFgNavBtn,#mFgCd>summary>i,#mFg\
+#mFgVs,#mFgVl,#mFgVm,#mFgC,#mFgLv,#mFgBv,#mFgNavBtn,#mFgN,#mFgDirect,#mFgCd>summary>i,#mFg\
  .fgx>summary>i,#mDoc,#mMsg,#mPos,#mAsStT,#mAsBrSt,#mAsBrErrT,#mAsDirNm,#mAsDirPill,#mAsDirSt,#mAsStSz,#mAsStLeg,#mAsRc\
 Cnt,#mRecTag,#mRecDocs,#mRecInfo,#mRecPages,#mRecEmpty,#mRecZmVal,#mRecVers,#mRecNote,#mRecBarP,#mKpUse,#mKpEst,#mKpLeg\
 ,#mKpWarn,#mKd,#mKv,#mKc,#mKlb,#mKpDocs,[contenteditable],textarea,script,style';
@@ -51224,6 +51630,7 @@ const rgeo=e=>['x','y','width','height','rx'].map(a=>e[a].baseVal.value).map((v,
 // hud(M): redraws the overlay; M is the drag matrix while a move, scale or rotate runs
 function hud(M,deferRulers=false){
   H.replaceChildren();
+  SG.emit('view:overlay');
   qbQ();
   if(!root)return;
   if(hud.rulerFrame)cancelAnimationFrame(hud.rulerFrame);
@@ -61957,14 +62364,24 @@ const fgCut=(ns,m,cals)=>{
   }
 };
 const fgHud=poly=>{
+  const pane=$('mFgT').value;
+  const layout=/^(grid|space|size)$/.test(pane);
+  const ink=layout?'#5298ff':FGH;
+  const numbered=layout&&FG.pv&&FG.pv.length<=80;
   if(!G&&!$('mFg').hidden)for(const v of FG.pv||[]){
-    if(v.b){poly(v.b,`stroke:${FGH};stroke-dasharray:4 3`);}
+    if(v.b)poly(v.b,`stroke:${ink};stroke-width:1;stroke-dasharray:4 3`);
     if(v.l){
       const[a,c]=v.l.map(toS);
       mk('line',{x1:a[0],y1:a[1],x2:c[0],y2:c[1],style:`stroke:${FGH};stroke-width:1.2`},H)
     }
     if(v.n!=null){
       const[x,y]=toS(v.p||{x:v.b.x,y:v.b.y});
+      if(numbered&&!v.p&&min(v.b.w,v.b.h)*Z*k>=24){
+        const w=10+v.n.length*6;
+        mk('rect',{x:x+5,y:y+5,rx:4,width:w,height:16,style:'fill:#151c29da;stroke:#ffffff7a'},H);
+        mk('text',{x:x+5+w/2,y:y+16.5,style:'font:500 10.5px system-ui;fill:#fff;text-anchor:middle'},H,v.n);
+        continue;
+      }
       mk('text',{x:x+(v.dx??3),y:y+(v.dy??12),
         style:`font:600 11px system-ui,sans-serif;fill:${FGH};stroke:#fff;stroke-width:3px;paint-order:stroke;text-anch\
 or:${v.ta||'start'}`},H,v.n)
@@ -66733,8 +67150,8 @@ const Cutout = (() => {
 
 // ══ 29 FigKit window ════
 const FigKit = (() => {
-  // Studio two-column floating window: FG_LEN hides the mm/pt/px unit picker on tools that do not use layout units;
-  // fgRef runs FGU[pane](c), which returns {pv,st} or {e}; previews live in the HUD only, so closing restores nothing.
+  // The docked and floating inspector share one set of controls and one preview.
+  // fgRef projects the active pane into the HUD. The document stays unchanged until Apply.
   const FG_LEN=/^(size|grid|space|place|label|frame|scale)$/; // panes whose fields use #mFgU layout units
   const fgTrZ=s=>LNG==='zh'&&lgZ(s)||s;
   // fgSvg(name): 16×16 stroke SVG icon from FG_IC
@@ -66790,53 +67207,306 @@ const FigKit = (() => {
     return s;
   }
   const fgOn=()=>!$('mFg').hidden;
-  // fgNavBuild(): populates #mFgN flat tool sidebar once on startup (translated by lgDom)
+  // Each group remembers its last tool for this session.
+  const lastPane=new Map();
+  let opened=false;
+  const toolGroup=p=>FG_GROUPS.find(g=>g.tools.includes(p));
   function fgNavBuild(){
     const nav=$('mFgN');
-    const frag=document.createDocumentFragment();
-    for(const it of FG_NAV){
-      const b=el('button');
-      b.type='button';
-      b.dataset.p=it.id;
-      b.title=it.t+' — '+it.sub;
-      b.append(fgSvg(it.id),el('span',0,it.t));
-      frag.append(b);
+    const tabs=el('div','fg-tabs');
+    const tools=el('div','fg-tools');
+    for(const group of FG_GROUPS){
+      const tab=el('button');
+      tab.type='button';
+      tab.dataset.group=group.id;
+      tab.append(fgSvg(group.icon),el('span'));
+      tabs.append(tab);
+      for(const key of group.tools){
+        const button=el('button');
+        button.type='button';
+        button.dataset.p=key;
+        button.append(fgSvg(key),el('span'));
+        tools.append(button);
+      }
     }
-    const foot=el('div','fg-nfoot');
-    const sync=el('button');
-    sync.type='button';
-    sync.dataset.a='fgUpd';
-    sync.title='Put every panel label, frame, scale bar and zoom inset back in line with what it belongs to';
-    sync.append(fgSvg('sync'),el('span',0,'Update linked'));
-    foot.append(sync);
-    frag.append(foot);
-    nav.replaceChildren(frag);
+    nav.replaceChildren(tabs,tools);
+    $('mFgSync').append(fgSvg('sync'));
+    $('mFgHandleBtn').append(fgSvg('direct'));
+    $('mFgHelpBtn').append(fgSvg('help'));
+    $('mFgCnt').parentElement.prepend(fgSvg('select'));
+    for(const preset of $('mFgGrPre').querySelectorAll('[data-gc]')){
+      const icon=preset.firstElementChild;
+      const cols=+preset.dataset.gc;
+      icon.style.setProperty('--cols',cols);
+      for(let i=0;i<cols;i++)icon.append(el('span'));
+    }
+    nav.onclick=e=>{
+      const button=e.target.closest('button');
+      if(!button)return;
+      const group=button.dataset.group;
+      const first=FG_GROUPS.find(g=>g.id===group)?.tools[0];
+      const pane=button.dataset.p||lastPane.get(group)||first;
+      if(!pane||pane===$('mFgT').value)return;
+      $('mFgT').value=pane;
+      fgShow();
+    };
+    $('mFgHandleBtn').onclick=()=>{
+      fgEndDrag(true);
+      showHandles=!showHandles;
+      fgHandleToggle();
+      fgRef();
+    };
+    fgNavSync();
+  }
+  function fgNavSync(){
+    const pane=$('mFgT').value;
+    const group=toolGroup(pane);
+    lastPane.set(group.id,pane);
+    for(const tab of $('mFgN').querySelectorAll('button[data-group]')){
+      const active=tab.dataset.group===group.id;
+      tab.classList.toggle('on',active);
+      tab.setAttribute('aria-pressed',String(active));
+    }
+    for(const b of $('mFgN').querySelectorAll('button[data-p]')){
+      const on=b.dataset.p===pane;
+      b.hidden=!group.tools.includes(b.dataset.p);
+      b.classList.toggle('on',on);
+      if(on)b.setAttribute('aria-current','page');
+      else b.removeAttribute('aria-current');
+    }
+    fgHandleToggle();
   }
   function fgNavTip(){
-    const b=$('mFgNavBtn');
-    if(b){
-      const rail=$('mFg').classList.contains('fg-rail');
-      const t=fgTrZ(rail?'Expand tool labels':'Compact icon rail');
-      b.title=t;
-      b.setAttribute('aria-label',t);
-      b.setAttribute('aria-pressed',rail?'false':'true');
+    const rail=$('mFg').classList.contains('fg-rail');
+    const toggle=$('mFgNavBtn');
+    toggle.title=fgTrZ(rail?'Widen FigKit':'Narrow FigKit');
+    toggle.setAttribute('aria-label',toggle.title);
+    toggle.setAttribute('aria-pressed',String(!rail));
+    for(const group of FG_GROUPS){
+      const tab=$('mFgN').querySelector('[data-group='+group.id+']');
+      tab.lastElementChild.textContent=LNG==='zh'?lgZ(group.title,'fk'):group.title;
+      tab.title=group.tools.map(k=>fgTrZ(FG_NAV.find(t=>t.id===k).t)).join(' · ');
     }
-    for(const it of FG_NAV){
-      const n=$('mFgN').querySelector(`button[data-p=${it.id}]`);
-      if(!n)continue;
-      const nm=fgTrZ(it.t);
-      n.title=nm+' — '+fgTrZ(it.sub);
-      n.setAttribute('aria-label',nm);
+    for(const item of FG_NAV){
+      const button=$('mFgN').querySelector('button[data-p='+item.id+']');
+      const name=fgTrZ(item.t);
+      const short=FG_SHORT[item.id]||item.t;
+      const compact=LNG==='zh'?lgZ(short,'fk')||short:short;
+      button.lastElementChild.textContent=compact;
+      button.title=name+' — '+fgTrZ(item.sub);
+      button.setAttribute('aria-label',name);
     }
-    const sync=$('mFgN').querySelector('button[data-a=fgUpd]');
-    if(sync){
-      const nm=fgTrZ('Update linked objects');
-      sync.title=nm+' — '+fgTrZ('Put every panel label, frame, scale bar and zoom inset back in line with what it\
- belongs to');
-      sync.setAttribute('aria-label',nm);
+    const sync=$('mFgSync');
+    sync.title=fgTrZ('Put every panel label, frame, scale bar and zoom inset back in line with what it belongs to');
+    sync.setAttribute('aria-label',fgTrZ('Update linked objects'));
+    const help=$('mFgHelpBtn');
+    help.title=fgTrZ('Tool notes');
+    help.setAttribute('aria-label',help.title);
+    fgHandleToggle();
+  }
+  function fgHandleToggle(){
+    const b=$('mFgHandleBtn');
+    b.hidden=!/^(size|grid|space)$/.test($('mFgT').value);
+    b.classList.toggle('on',showHandles);
+    b.setAttribute('aria-pressed',String(showHandles));
+    b.title=fgTrZ(showHandles?'Hide handles on canvas':'Show handles on canvas');
+    b.setAttribute('aria-label',b.title);
+  }
+  // ── The model stores only projected boxes in document units. Pan and zoom reposition the persistent
+  // controls without measuring the drawing. Only the existing Apply actions may touch the selected objects.
+  /** @typedef {{key:string, name:string, x:number, y:number, from:number, to:number,
+   * value:number, factor:number}} FigHandle */
+  /** @typedef {{button:HTMLButtonElement, id:number, field:HTMLInputElement, saved:string, origin:number,
+   * scale:number, start:number, moved:boolean, version:number}} FigDrag */
+  const handles=$('mFgDirect');
+  const handleButtons=[...handles.querySelectorAll('button')];
+  let showHandles=true;
+  /** @type {Array<FigHandle|null>} */
+  let handlePlan=[];
+  /** @type {FigDrag|null} */
+  let handleDrag=null;
+  function fgHandlePlan(p,r){
+    const first=r.pv?.[0]?.b||r.sample;
+    if(!first||!showHandles||!['grid','space','size'].includes(p))return [];
+    const plan=[];
+    // The first column and row can contain unequal or centred panels. Anchor the guide to the
+    // widest/tallest cell edge so it always measures the actual grid gap.
+    function add(axis,key,name,edge,from,to,factor=1){
+      const h=axis===0;
+      const val=fgn(key);
+      const value=Number.isFinite(val)?val:(h?first.w:first.h)*U/fgU();
+      if(![value,edge,from,to].every(Number.isFinite))return;
+      plan[axis]={key,name,x:h?edge:(from+to)/2,y:h?(from+to)/2:edge,from,to,value,factor};
+    }
+    if(p==='grid'&&r.pv){
+      const cols=max(1,round(fgn('gc'))||1);
+      let right=first.x+first.w,bottom=first.y+first.h;
+      for(let i=1;i<r.pv.length;i++){
+        const b=r.pv[i].b;
+        if(i%cols===0)right=max(right,b.x+b.w);
+        if(i<cols)bottom=max(bottom,b.y+b.h);
+      }
+      if(cols>1)add(0,'gx','Column gap',right+(fgm('gx')||0)/2,first.y,bottom);
+      if(cols<r.pv.length){
+        const end=r.pv[min(cols,r.pv.length)-1].b;
+        add(1,'gy','Row gap',bottom+(fgm('gy')||0)/2,end.x,end.x+end.w);
+      }
+    }else if(p==='space'&&r.pv&&/^(gap|tot)$/.test(fgv('dm'))){
+      const h=fgv('dd')==='h',total=fgv('dm')==='tot',key=total?'dt':'dg';
+      const b=total?r.pv[r.pv.length-1].b:first;
+      const edge=(h?b.x+b.w:b.y+b.h)+(total?0:fgm(key)/2);
+      add(h?0:1,key,total?'Total length':'Gap',edge,h?b.y:b.x,h?b.y+b.h:b.x+b.w);
+    }else if(p==='size'){
+      const factor=fgv('sa')==='c'?2:1;
+      const mode=fgv('sm');
+      if(/w|fit/.test(mode))add(0,'sw','Object width',first.x+first.w,first.y,first.y+first.h,factor);
+      if(/h|fit/.test(mode))add(1,'sh','Object height',first.y+first.h,first.x,first.x+first.w,factor);
+    }
+    return plan;
+  }
+  function fgDrawHandles(){
+    if(!handlePlan.length||!root||D||G||CR||ed||!fgOn()||!['sel','chat'].includes(tool)){
+      if(!handles.hidden)handles.hidden=true;
+      return;
+    }
+    const w=view.clientWidth,h=view.clientHeight,ruler=opts.rulers?RW:0;
+    const placed=[];
+    handles.hidden=false;
+    handleButtons.forEach((button,axis)=>{
+      const line=button.previousElementSibling;
+      const spec=handlePlan[axis];
+      if(!spec){
+        button.hidden=line.hidden=true;
+        return;
+      }
+      const pt=toS(spec),horizontal=axis===0;
+      const length=(spec.to-spec.from)*Z*k;
+      const edge=pt[axis],middle=pt[1-axis];
+      const low=max(ruler,middle-length/2),high=min(horizontal?h:w,middle+length/2);
+      const half=max(38,27+3.8*(fm(+spec.value.toFixed(2)).length+2));
+      const left=ruler+half+4,top=ruler+17;
+      let x=max(left,min(w-half-4,pt[0])),y=max(top,min(h-17,pt[1]));
+      const off=high<low||edge<ruler||edge>(horizontal?w:h)||w<left+half+4||h<top+17;
+      if(off&&button!==handleDrag?.button){
+        button.hidden=line.hidden=true;
+        return;
+      }
+      if(placed.length&&abs(placed[0].x-x)<half+placed[0].half+6&&abs(placed[0].y-y)<36){
+        y=placed[0].y+36<h-17?placed[0].y+36:placed[0].y-36;
+      }
+      placed.push({x,y,half});
+      button.hidden=line.hidden=false;
+      Object.assign(line.style,{
+        left:round(horizontal?edge:low)+'px',top:round(horizontal?low:edge)+'px',
+        width:(horizontal?1:max(1,high-low))+'px',height:(horizontal?max(1,high-low):1)+'px'
+      });
+      button.style.left=round(x)+'px';
+      button.style.top=round(y)+'px';
+      const text=fm(+spec.value.toFixed(2))+' '+$('mFgU').value;
+      if(button.lastElementChild.textContent!==text)button.lastElementChild.textContent=text;
+      button.dataset.field=spec.key;
+      button.title=fgTrZ(spec.name)+' · '+fgTrZ('Drag to preview or click to type a value');
+      button.setAttribute('aria-label',fgTrZ(spec.name)+' '+text);
+    });
+  }
+  function fgPreviewValue(field,v){
+    const next=String(+max(field.min===''?-9999999:+field.min,min(9999999,v)).toFixed(3));
+    if(field.value===next)return;
+    field.value=next;
+    field.dispatchEvent(new Event('input',{bubbles:true}));
+  }
+  function fgStartDrag(e,button,axis){
+    const spec=handlePlan[axis];
+    e.stopPropagation();
+    if(!spec||handleDrag||e.button!==0||!e.isPrimary||D||space)return;
+    e.preventDefault();
+    button.focus({preventScroll:true});
+    button.setPointerCapture(e.pointerId);
+    const field=Gf[spec.key];
+    handleDrag={
+      button,id:e.pointerId,field,saved:field.value,origin:axis?e.clientY:e.clientX,
+      start:spec.value,scale:spec.factor*U/(Z*k*fgU()),moved:false,version:FG.fv
+    };
+    button.classList.add('moving');
+    button.previousElementSibling.classList.add('moving');
+  }
+  function fgMoveDrag(e,axis){
+    const d=handleDrag;
+    if(!d||e.pointerId!==d.id)return;
+    e.stopPropagation();
+    const delta=(axis?e.clientY:e.clientX)-d.origin;
+    if(!d.moved&&abs(delta)<3)return;
+    d.moved=true;
+    const step=e.shiftKey ? .01 : .1;
+    const v=round((d.start+delta*d.scale)/step)*step;
+    fgPreviewValue(d.field,/^(sw|sh|dt)$/.test(d.field.dataset.g)?max(step,v):v);
+  }
+  function fgEndDrag(cancelled){
+    const d=handleDrag;
+    if(!d)return;
+    handleDrag=null;
+    d.button.classList.remove('moving');
+    d.button.previousElementSibling.classList.remove('moving');
+    if(d.button.hasPointerCapture(d.id))d.button.releasePointerCapture(d.id);
+    if(cancelled){
+      d.field.value=d.saved;
+      FG.fv=d.version;
+      fgRq();
+    }else if(!d.moved){
+      d.field.focus();
+      d.field.select();
+    }else{
+      fgRq();
     }
   }
+  function fgHandleKey(e,axis){
+    const spec=handlePlan[axis];
+    if(!spec||handleDrag||cmd(e))return;
+    const field=Gf[spec.key];
+    if(e.key==='Enter'||e.key===' '){
+      field.focus();
+      field.select();
+    }else if(e.key.startsWith('Arrow')){
+      const up=e.key==='ArrowRight'||e.key==='ArrowUp';
+      const step=e.shiftKey?1:.1;
+      const base=fgn(spec.key);
+      const v=(Number.isFinite(base)?base:spec.value)+(up?step:-step);
+      fgPreviewValue(field,/^(sw|sh|dt)$/.test(spec.key)?max(.1,v):v);
+    }else return;
+    e.preventDefault();
+    e.stopPropagation();
+  }
+  handleButtons.forEach((button,axis)=>{
+    button.onpointerdown=e=>fgStartDrag(e,button,axis);
+    button.onpointermove=e=>fgMoveDrag(e,axis);
+    button.onpointerup=e=>{
+      if(e.pointerId!==handleDrag?.id)return;
+      fgMoveDrag(e,axis);
+      fgEndDrag(false);
+    };
+    button.onlostpointercapture=button.onpointercancel=e=>{
+      if(e.pointerId===handleDrag?.id)fgEndDrag(true);
+    };
+    button.onkeydown=e=>fgHandleKey(e,axis);
+    button.ondblclick=e=>e.stopPropagation();
+    button.oncontextmenu=e=>{
+      e.preventDefault();
+      e.stopPropagation();
+    };
+  });
+  addEventListener('keydown',e=>{
+    if(!handleDrag||e.key!=='Escape')return;
+    e.stopImmediatePropagation();
+    e.preventDefault();
+    fgEndDrag(true);
+  },true);
+  addEventListener('blur',()=>fgEndDrag(true));
+  SG.on('view:overlay',fgDrawHandles);
+  SG.on('tab:switched',()=>fgEndDrag(true));
+  SG.on('doc:loaded',()=>fgEndDrag(true));
+  SG.on('drag:cancelled',()=>fgEndDrag(true));
   function fgNavSyncW(w){
+    if($('mFg').classList.contains('fg-rail')===(w<430))return;
     $('mFg').classList.toggle('fg-rail',w<430);
     fgNavTip();
   }
@@ -66877,31 +67547,31 @@ const FigKit = (() => {
     const p=$('mFgT').value;
     const item=FG_NAV.find(x=>x.id===p)||null;
     if(item){
-      $('mFgHi').replaceChildren(fgSvg(item.id));
-      $('mFgHt').textContent=fgTrZ(item.t);
-      $('mFgHs').textContent=fgTrZ(item.sub);
+      $('mFgMain').setAttribute('aria-label',fgTrZ(item.t));
       const box=$('mFgHelpBox');
       if(box){
         const sec=$('mFg').querySelector(`section[data-p=${p}] .fgm .pph`);
         const parts=[el('p',0,fgTrZ(item.sub))];
         const detail=sec&&sec.textContent.trim();
+        if(/^(grid|space|size)$/.test(p)){
+          parts.push(el('p',0,fgTrZ('Drag the blue handles to preview. Press Esc while dragging to cancel.')));
+        }
         if(detail)parts.push(el('p',0,detail));
         box.replaceChildren(...parts);
       }
     }
-    for(const b of $('mFgN').querySelectorAll('button[data-p]')){
-      const on=b.dataset.p===p;
-      b.classList.toggle('on',on);
-      if(on)b.setAttribute('aria-current','page');
-      else b.removeAttribute('aria-current');
-    }
+    fgNavSync();
   }
   // fgPickSync(): keeps visual pickers, unit pills, segmented controls, presets, sliders and LUT dots synced with
   // backing inputs
   function fgPickSync(){
     const lv=Gf.la.value,lo=Gf.la.options[Gf.la.selectedIndex];
+    const first=$('mFgT').value==='label'?FG.pv?.[0]?.n:'';
+    const mark=first&&first.length<=2?first:Gf.ls.value;
     for(const b of $('mFgLm').querySelectorAll('button[data-v]')){
       const on=b.dataset.v===lv;
+      if(b.textContent!==mark)b.textContent=mark;
+      b.setAttribute('aria-label',b.title);
       b.classList.toggle('on',on);
       b.setAttribute('aria-pressed',on?'true':'false');
     }
@@ -66947,9 +67617,27 @@ const FigKit = (() => {
       if(!f)continue;
       const v=parseFloat(f.value);
       if(!Number.isFinite(v))continue;
+      const gap=r.dataset.fgSl==='gx'||r.dataset.fgSl==='gy';
+      if(gap){
+        r.max=String(+max(12/fgU(),Math.ceil(v)).toFixed(3));
+        const cols=max(1,round(fgn('gc'))||1);
+        const count=FG.pv?.length||0;
+        r.disabled=r.dataset.fgSl==='gx'?cols===1:count>1&&cols>=count;
+      }
       r.value=String(max(parseFloat(r.min),min(parseFloat(r.max),v)));
+      const pct=(Number(r.value)-Number(r.min))/(Number(r.max)-Number(r.min));
+      r.style.setProperty('--fill',pct*100+'%');
     }
     const tc=(Gf.tc.value||'').toLowerCase();
+    if($('mFgT').value==='chan'){
+      for(const row of $('mFgC').children){
+        const [colour,low,high]=row.querySelectorAll('input');
+        if(!high)continue;
+        row.style.setProperty('--ink',colour.value);
+        row.style.setProperty('--low',+low.value/2.55+'%');
+        row.style.setProperty('--high',+high.value/2.55+'%');
+      }
+    }
     for(const b of $('mFgChDots').querySelectorAll('button[data-c]')){
       const on=b.dataset.c===tc;
       b.classList.toggle('on',on);
@@ -66975,7 +67663,8 @@ const FigKit = (() => {
       const r=fgSizeCalc(),b=fgTg().map(bbox)[0];
       Gf.sw.placeholder=b?fm(+(b.w*U/fgU()).toFixed(2)):'';
       Gf.sh.placeholder=b?fm(+(b.h*U/fgU()).toFixed(2)):'';
-      return typeof r=='string'?{e:r}:{pv:r.map(([e,M,b])=>({b:tb(b,M)})),st:`${fgN(r.length,
+      if(typeof r==='string')return {e:r,sample:r.startsWith('Enter')?b:null};
+      return {pv:r.map(([e,M,b])=>({b:tb(b,M)})),st:`${fgN(r.length,
         'object')}: the new size of each is outlined`}
     },
     grid:()=>{
@@ -67170,6 +67859,7 @@ const FigKit = (() => {
         ` · 裁剪区取自 ${lyName(ref)}`:'')+(o?` · 另有 ${o} 张裁剪不同，也将同步`:''):`${fgN(I.length,
         'picture')}`+(r.n0?`, ${r.n0[0]} × ${r.n0[1]} px`:'')+(ref?` · region from ${lyName(ref)}`:'')+(o?
         ` · ${o} cropped differently, given this crop too`:'');
+      if(!r.n0&&!ref&&!o)$('mFgKi').textContent='';
       if(typeof r==='string')return{e:r};
       return{pv:r.R.map(([i,b],j)=>({b:tb(b,ctm(i)),n:String(j+1)})),st:`${fgN(r.I.length,
         'picture')} cropped to ${fm(fgn('kw'))} × ${fm(fgn('kh'))} px; the outlines show the regions`}
@@ -67189,7 +67879,7 @@ const FigKit = (() => {
         return{e:'Select pictures to remove background'};
       }
       const nm=I.length===1?lyName(I[0]):(zh?`${I.length} 张图片`:fgN(I.length,'picture'));
-      $('mFgCti').textContent=zh?`${nm}${cutN?` · 其中 ${cutN} 张已缓存原图`:''}`:`${nm}${cutN?
+      $('mFgCti').textContent=!cutN&&I.length>1?'':zh?`${nm}${cutN?` · 其中 ${cutN} 张已缓存原图`:''}`:`${nm}${cutN?
         ` · ${cutN} with cached original`:''}`;
       return{
         pv:I.map((i,j)=>({b:bbox(i),n:I.length>1?String(j+1):''})).filter(x=>x.b),
@@ -67238,7 +67928,11 @@ const FigKit = (() => {
           x.value=q[2];
           b.title=zh?'最小':'Min';
           x.title=zh?'最大':'Max';
-          d.append(el('b',0,j+1),a,b,x,el('span',0,lyName(i)));
+          const name=i.getAttributeNS(NS.inkscape,'label')||i.querySelector('title')?.textContent.trim()||lyName(i);
+          const caption=el('span',0,name);
+          caption.title=name;
+          a.title=fgTrZ('Colour');
+          d.append(el('b',0,j+1),caption,a,b,x);
           return d
         }));
         if(I.length>7){
@@ -67312,6 +68006,48 @@ const FigKit = (() => {
     cancelAnimationFrame(fgQ);
     fgQ=requestAnimationFrame(fgRef)
   };
+  // The diagram reads the very same projected boxes as the canvas, without cloning user artwork.
+  // For large selections the overall dimensions remain useful even when individual cells are too small.
+  function fgProof(p,r){
+    const proof=$('mFgProof');
+    const cells=r.pv||(r.sample?[{b:r.sample}]:null);
+    proof.hidden=true;
+    if(!cells?.length||!['grid','space','size'].includes(p))return;
+    let left=Infinity,top=Infinity,right=-Infinity,bottom=-Infinity;
+    for(const {b} of cells){
+      left=min(left,b.x);
+      top=min(top,b.y);
+      right=max(right,b.x+b.w);
+      bottom=max(bottom,b.y+b.h);
+    }
+    const w=right-left,h=bottom-top;
+    if(!(w>0&&h>0&&Number.isFinite(w+h)))return;
+    const svg=proof.firstElementChild;
+    const scale=min(226/w,76/h);
+    const ox=(260-w*scale)/2,oy=(86-h*scale)/2;
+    const frag=document.createDocumentFragment();
+    if(cells.length>100){
+      mk('rect',{x:ox,y:oy,width:w*scale,height:h*scale,rx:2},frag);
+    }else{
+      for(const {b,n} of cells){
+        const x=ox+(b.x-left)*scale,y=oy+(b.y-top)*scale;
+        const width=b.w*scale,height=b.h*scale;
+        mk('rect',{x:x+.5,y:y+.5,width:max(.5,width-1),height:max(.5,height-1),rx:min(3,width/8,height/8)},frag);
+        if(n&&width>=21&&height>=17)mk('text',{x:x+width/2,y:y+height/2+4},frag,n);
+      }
+    }
+    const x2=260-ox,y2=86-oy;
+    if(w*scale>16&&h*scale>16){
+      const d=`M${ox} ${y2+5}v5m0-2.5H${x2}m0-2.5v5M${ox-5} ${oy}h-5m2.5 0V${y2}m-2.5 0h5`;
+      mk('path',{d},frag);
+    }
+    svg.replaceChildren(frag);
+    const fmt=v=>fm(+(v*U/fgU()).toFixed(2));
+    const unit=$('mFgU').value;
+    const prefix=r.sample&&sel.length>1?fgTrZ('First object')+' · ':'';
+    proof.lastElementChild.textContent=prefix+fmt(w)+' × '+fmt(h)+' '+unit;
+    proof.hidden=false;
+  }
   function fgCntSync(p,r){
     const cnt=$('mFgCnt');
     if(!cnt)return;
@@ -67320,16 +68056,16 @@ const FigKit = (() => {
     let cok=false;
     if(p==='cvd'){
       const n=CV&&CV.cs?CV.cs.length:0;
-      ct=sel.length?(zh?`${sel.length} 对象`:`${sel.length} sel`):n?(zh?`${n} 色`:`${n} ${n>1?'colours':'colour'}`):'';
+      ct=zh?`${n} 种颜色`:fgN(n,'colour');
       cok=n>0&&!r.e;
     }else if(p==='scale'||p==='bcrop'||p==='cutout'||p==='adj'||p==='chan'){
       const n=(p==='chan'?sel.filter(e=>e.localName==='image'):p==='bcrop'?bcPics():p==='cutout'?cutFgTargets():
-        fgImgsAll()).length;
-      ct=n?(zh?`${n} 图`:`${n} img`):(zh?'无图片':'No image');
+        p==='scale'?fgImgs():fgImgsAll()).length;
+      ct=n?(zh?`已选 ${n} 张图片`:fgN(n,'image')+' selected'):(zh?'未选择图片':'No image selected');
       cok=n>0&&!r.e;
     }else{
-      const n=/^(size|grid|space|place|label|frame)$/.test(p)?fgTg().length:sel.length;
-      ct=n?(zh?`${n} 项`:`${n} sel`):(zh?'未选':'None');
+      const n=/^(label|frame)$/.test(p)&&r.pv?r.pv.length:p==='zoom'?sel.length:fgTg().length;
+      ct=n?(zh?`已选 ${n} 个对象`:fgN(n,'object')+' selected'):(zh?'未选择对象':'No selection');
       cok=n>0&&!r.e;
     }
     cnt.textContent=ct;
@@ -67339,17 +68075,27 @@ const FigKit = (() => {
     const W=$('mFg');
     if(W.hidden||!root)return;
     const p=$('mFgT').value,c=!FG.ps||!same(FG.ps,sel)||FG.pd!==dv;
+    if(c)fgEndDrag(true);
     FG.ps=sel.slice();
     FG.pd=dv;
     let r={};
     if(sel.length>2e3)r={e:'Too many objects selected to preview'};else try{r=memoize(()=>FGU[p](c))||{}}catch(e){r={e:
       e.message}}
     FG.pv=r.pv||null;
+    handlePlan=fgHandlePlan(p,r);
     const s=$('mFgS'),h=!!r.e&&/^(Select|Enter|Record|Add|Choose|Pick|Type)\b/.test(r.e);
-    s.textContent=fgTx(r.e||r.st||'');
+    let status=fgTx(r.e||r.st||'');
+    if(!r.e&&p==='grid'&&r.pv){
+      const cols=min(r.pv.length,max(1,round(fgn('gc'))||1));
+      const rows=Math.ceil(r.pv.length/cols);
+      const grid=LNG==='zh'?`${cols} 列 × ${rows} 行`:fgN(cols,'column')+' × '+fgN(rows,'row');
+      status=grid+(handlePlan.length?'  ·  '+fgTrZ('Drag the arrows to adjust gaps'):'');
+    }
+    s.textContent=status;
     s.classList.toggle('bad',!!r.e&&!h);
     s.classList.toggle('hint',h);
     fgCntSync(p,r);
+    fgProof(p,r);
     const ok=fgOk(p,r);
     $('mFg').querySelectorAll(`section[data-p=${p}] .fgst li`).forEach((l,i)=>l.classList.toggle('ok',!!ok[i]));
     fgPickSync();
@@ -67358,6 +68104,8 @@ const FigKit = (() => {
   }
   function fgOpen(p){
     if(!root)return;
+    if(!opened&&!p&&sel.length>1)p='grid';
+    opened=true;
     const W=$('mFg'),was=fgOn();
     if(p&&W.querySelector(`section[data-p=${p}]`))$('mFgT').value=p;
     else if(!W.querySelector(`section[data-p=${$('mFgT').value}]`))$('mFgT').value='size';
@@ -67378,6 +68126,7 @@ const FigKit = (() => {
     fgShow();
   }
   function fgShow(){
+    fgEndDrag(true);
     adjEnd();
     const p=$('mFgT').value,W=$('mFg'),S=W.querySelector(`section[data-p=${p}]`)||
       W.querySelector('section[data-p=size]'),x=S.querySelector('.fgx'),I=$('mFgI'),
@@ -67467,6 +68216,8 @@ const FigKit = (() => {
   addEventListener('resize',fgFit);
   $('mFg').addEventListener('toggle',fgFit,true);
   const fgX=()=>{
+    fgEndDrag(true);
+    handlePlan=[];
     const was=fgOn();
     adjEnd();
     cvView('');
@@ -67487,8 +68238,9 @@ const FigKit = (() => {
   SG.on('selection:changed', () => fgRef(), 4);
 
   return Object.freeze({
-    fgNavBuild, fgNavTip, fgNavSyncW, fgLayoutSync, fgNavToggle, fgHelpToggle, fgPickSync, fgCutoutGo,
-    fgCutoutRestore, fgCutoutStudio, fgFov, fgRef, fgOpen, fgShow, fgTrZ, fgOn, fgRq, fgLw, fgUsed, fgCh, fgX
+    fgEndDrag, fgNavBuild, fgNavTip, fgNavSyncW, fgLayoutSync, fgNavToggle, fgHelpToggle, fgPickSync,
+    fgCutoutGo, fgCutoutRestore, fgCutoutStudio, fgFov, fgRef, fgOpen, fgShow, fgTrZ, fgOn, fgRq, fgLw,
+    fgUsed, fgCh, fgX
   });
 })();
 
@@ -71781,8 +72533,8 @@ function hovCalc(){
     h=root&&x&&root.contains(x)?x:null
   }
   else if(e&&root&&!D&&!ed&&!space&&/^(sel|node|drop|text|chat)$/.test(tool)&&view.contains(e.target)&&
-    !e.target.closest('#mHud [data-h],#mSx,#mSy,#mRx,#mRy,#mDk,#mGc,#mBk,#mPgBar,#mCr,#mZiBar,#mPnBar,#mQb,#mQ,#mAiPop,\
-.ed')){
+    !e.target.closest('#mFgDirect,#mHud [data-h],#mSx,#mSy,#mRx,#mRy,#mDk,#mGc,#mBk,#mPgBar,#mCr,#mZiBar,#mPnBar,#mQb,\
+#mQ,#mAiPop,.ed')){
     const t0=performance.now(),t=hit(e);
     hovSlow=performance.now()-t0>12;
     if(t)h=tool==='text'?t.closest('text'):tool==='drop'?t.closest('text')||t:tool==='node'?(pnCan(t)&&t!==ped?t:null):
@@ -98690,7 +99442,7 @@ function bkFloat(id,at){
   if(pageView)psUiRestoreView(pageView);
   if(id==='layers'&&!lyOn())A.layers();
   if(id==='code'&&!document.body.classList.contains('code'))A.code();
-  if(id==='figkit'&&!FigKit.fgOn())FigKit.fgOpen($('mFgT').value||'size');
+  if(id==='figkit'&&!FigKit.fgOn())FigKit.fgOpen();
   if(id==='lib'&&!lbOn())lbOpen();
   if(id==='svgcase'&&!svgcOn())svgcOpen();
   if(id==='chat'&&!document.body.classList.contains('chat'))A.chat()
@@ -99584,7 +100336,7 @@ A.uncrop=()=>{
 A.cutout=()=>Cutout.cutOpen();
 A.cutoutRestore=()=>Cutout.cutRestoreSel();
 // ══ 47 FigKit wiring ════
-Object.assign(A,{figkit:()=>$('mFg').hidden?FigKit.fgOpen($('mFgT').value||'size'):FigKit.fgX(),
+Object.assign(A,{figkit:()=>$('mFg').hidden?FigKit.fgOpen():FigKit.fgX(),
   fgSize:()=>FigKit.fgOpen('size'),fgGrid:()=>FigKit.fgOpen('grid'),fgSpace:()=>FigKit.fgOpen('space'),
   fgPlace:()=>FigKit.fgOpen('place'),fgLabel:()=>FigKit.fgOpen('label'),fgFrame:()=>FigKit.fgOpen('frame'),
   fgScale:()=>FigKit.fgOpen('scale'),fgZoom:()=>FigKit.fgOpen('zoom'),fgAdj:()=>FigKit.fgOpen('adj'),fgAdjGo,
@@ -99613,12 +100365,7 @@ $('mFgT').onchange=e=>{
 };
 $('mFgX').onclick=FigKit.fgX;
 $('mFgNavBtn').onclick=FigKit.fgNavToggle;
-$('mFgN').onclick=e=>{
-  const b=e.target.closest('button[data-p]');
-  if(!b)return;
-  $('mFgT').value=b.dataset.p;
-  FigKit.fgShow();
-};
+
 $('mFgLm').onclick=e=>{
   const b=e.target.closest('button[data-v]');
   if(!b)return;
@@ -99678,6 +100425,7 @@ $('mFg').addEventListener('click',e=>{
   FigKit.fgPickSync();
 });
 $('mFgU').onchange=e=>{
+  FigKit.fgEndDrag(true);
   const t=e.target,uPrev=({mm:1,pt:25.4/72,px:25.4/96})[t._u||'mm'],uCur=fgU(),f=uPrev/uCur;
   $('mFg').querySelectorAll('em.u').forEach(m=>{
     m.textContent=t.value;
@@ -105623,7 +106371,7 @@ function hlpAct(act){
     return;
   }
   if(act==='figkit'){
-    FigKit.fgOpen($('mFgT').value||'size');
+    FigKit.fgOpen();
     return;
   }
   if(act==='svgcase'){

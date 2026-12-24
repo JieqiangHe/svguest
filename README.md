@@ -4,11 +4,24 @@
 
 > I once paid for Adobe, then fell for open-source Inkscape, but at heart I've always loved lightweight tools, ideally ones that run right in the browser; now that AI is here, we can hand-craft the manual parts of our workflows exactly the way we want.
 
-A tiny SVG editor for scientific figures, in one HTML file. Touch up figures from ggplot2, Inkscape, Adobe Illustrator or PowerPoint in your browser or in TBtools. As a single file it may also open in the built-in viewers of VS Code or RStudio (untested). File parsing and manual editing run locally. External resources can trigger network requests. Depending on the mode, SVG Chat may automatically send a selection, a figure summary or SVG along with messages and attachments. A separate vision provider may receive images and the drawing provider may receive their descriptions. Connection relay is enabled by default. After a direct connection fails, www.svguest.online may forward the request body and API key to supported providers and reuse that route. To disable it, uncheck **Allow connection relay** in **Models and keys**.
+A tiny SVG editor for scientific figures, in one HTML file. Open a figure from ggplot2, Inkscape, Adobe Illustrator or PowerPoint in your browser or in TBtools. Edit labels, match colors across plots and arrange panels with **FigKit**.
 
 **Live: https://www.svguest.online**
 
+Open the [web editor](https://www.svguest.online/app.html) or download the [latest HTML file](https://github.com/JieqiangHe/svguest/releases/latest) for offline use. The built-in viewers in VS Code and RStudio may also work (untested).
+
+Choose a drawing tool in the top bar and click **Insert** when you're done. Double-click the drawing to edit it again, even after saving and reopening the SVG.
+
+| Tool | What you can draw | Offline setup |
+| --- | --- | --- |
+| [Ketcher](https://ketcher.svguest.online/) | Chemical structures, reactions, DNA, RNA and peptides | [Download the plugin](https://github.com/JieqiangHe/svguest_ketcher/releases/latest/download/svguest_ketcher.plugin.js), then choose **Offline → Import file**. |
+| [Excalidraw](https://excalidraw.svguest.online/) | Hand-drawn diagrams, flowcharts and experimental workflows | Choose **Offline → Install offline** or [download the plugin](https://excalidraw.svguest.online/svguest_excalidraw.plugin.js) and use **Import file**. |
+
+**Recover a draft.** Choose **Review drafts** at startup. If you dismiss the reminder, your drafts are still available under **File → Recovery Center** in the same browser on the same site.
+
 [TBtools-II](https://github.com/CJ-Chen/TBtools-II) users can use `svguest.plugin` directly. Inside TBtools, SVG Chat can use TBtools' model for free, without an API key, or your own paid ChatGPT plan (Sign in with ChatGPT).
+
+File parsing and manual editing run locally. External resources can trigger network requests. Depending on the mode, SVG Chat may automatically send a selection, a figure summary or SVG along with messages and attachments. A separate vision provider may receive images and the drawing provider may receive their descriptions. Connection relay is enabled by default. After a direct connection fails, www.svguest.online may forward the request body and API key to supported providers and reuse that route. To disable it, uncheck **Allow connection relay** in **Models and keys**.
 
 <h2>
   <a href="https://github.com/JieqiangHe/svgcase"><picture><source media="(prefers-color-scheme: dark)" srcset="asset/svgcase-lockup-dark.svg"><img src="asset/svgcase-lockup.svg" alt="svgcase" height="26"></picture></a>

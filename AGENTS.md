@@ -8,7 +8,7 @@ This file provides guidance to coding agents working in this repository.
 
 svguest, a one-file SVG editor for touching up ggplot2/svglite/Inkscape figures.
 
-- `app.html` — the whole editor (1.28 MB: CSS, JS and two base64 fonts inline). This is the product.
+- `app.html` — the whole editor (CSS, JS and two base64 fonts inline). This is the product.
 - `index.html` — the cover page (static, English only, not shipped in the plugin).
 - `svguest.plugin` — TBtools plugin; it carries its own copy of `app.html` as `svguest/index.html`.
 - `fonts/` — `build-fonts.py`, the two subset woff2 files and their SIL OFL texts. `fonts/src/` holds the downloaded originals and is gitignored.
@@ -20,17 +20,66 @@ There is no build step, no package manager, no bundler and no test suite in the 
 
 ## Commands
 
-Syntax-check every inline `<script>` of both pages (the only check that must pass before any commit):
+Syntax-check and architecture-audit every inline `<script>` of both pages (must pass before any commit; ratchet metrics in `app.html` must never increase):
 
 ```bash
-~/.local/share/mamba/envs/nodejs_26.13.0/bin/node -e '
+NODE=~/.local/share/mamba/envs/nodejs_26.13.0/bin/node
+if [ ! -x "$NODE" ]; then NODE=~/.local/share/mamba/envs/playwright_1.65.1/bin/node; fi
+"$NODE" -e '
 const fs=require("fs");
 for(const f of ["app.html","index.html"]){
- const b=[...fs.readFileSync(f,"utf8").matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)].map(m=>m[1]).filter(t=>t.trim());
- b.forEach((x,i)=>{try{new Function(x)}catch(e){console.log("FAIL",f,i,e.message);process.exit(1)}});
- console.log(f, b.length, "blocks OK");
-}'
+ const src=fs.readFileSync(f,"utf8");
+ const b=[...src.matchAll(/<script(?![^>]*type=["\x27]application\/json["\x27])[^>]*>([\s\S]*?)<\/script>/g)].map(m=>m[1]).filter(t=>t.trim());
+ b.forEach((x,i)=>{try{new Function(x)}catch(e){console.error("SYNTAX_FAIL",f,i,e.message);process.exit(1)}});
+ console.log(f,b.length,"script blocks OK");
+}
+function audit(raw){
+const lines=raw.split("\n");
+const headStyles=(raw.split("</head>")[0].match(/<style\b/g)||[]).length;
+const jsStart=lines.findIndex(l=>l.trim()==="\x27use strict\x27;");
+const firstB=lines.findIndex((l,i)=>i>jsStart&&/^\/\/\s*══\s*\d{2}/.test(l));
+const toc=lines.slice(jsStart+1,firstB).map(l=>(/^\/\/\s*(\d{2}[a-z]?)\s+/.exec(l)||[])[1]).filter(Boolean);
+const bans=[];
+for(let i=firstB;i<lines.length;i++){const m=/^\/\/\s*══\s*(\d{2}[a-z]?)\b/.exec(lines[i]);if(m)bans.push({c:m[1],l:i+1})}
+if(jsStart<0||firstB<0||!toc.length)throw Error("Missing section index");
+const drift=Array.from({length:Math.max(toc.length,bans.length)},(_,i)=>
+ bans[i]?.c!==toc[i]?`${toc[i]}!=${bans[i]?.c}@L${bans[i]?.l}`:null).filter(Boolean);
+if(new Set(toc).size!==toc.length)throw Error("Duplicate section");
+let blob=false,over120=0;
+for(const l of lines){
+ if(/\/\*\s*(?:fonts|blob):start\s*\*\//.test(l))blob=true;
+ if(!blob&&!/^const PFOG=/.test(l)&&l.length>120)over120++;
+ if(/\/\*\s*(?:fonts|blob):end\s*\*\//.test(l))blob=false;
+}
+const bigFns=[];
+for(let i=firstB;i<lines.length;i++){
+ const m=/^\s{0,2}(?:async\s+)?function\s+([A-Za-z0-9_$]+)\s*\(/.exec(lines[i]);
+ if(!m)continue;
+ const ind=lines[i].match(/^\s*/)[0];let j=i+1;
+ while(j<lines.length&&!lines[j].startsWith(ind+"}")&&!/^\/\/\s*══/.test(lines[j])&&!new RegExp(`^${ind}(?:async\\s+)?function\\s+`).test(lines[j]))j++; const span=lines[j]?.startsWith(ind+"}")?(j-i+1):1; if(span>150)bigFns.push(`${m[1]}@L${i+1}(${span}L)`);
+}
+const js=lines.slice(jsStart).join("\n");
+const typeofInternal=(js.match(/typeof\s+(?!(?:window|document|navigator|CompressionStream|DecompressionStream|ResizeObserver|IntersectionObserver|showSaveFilePicker|showDirectoryPicker)\b)[A-Za-z0-9_$]+\s*[!=]==\s*\x27function\x27/g)||[]).length;
+const emptyCatch=(js.match(/catch\s*(?:\([^)]*\))?\s*\{\s*\}/g)||[]).length;
+if(blob)throw Error("Unclosed blob marker");
+return {drift,metrics:{headStyles,tocDrift:drift.length,over120,fnsOver150L:bigFns.length,typeofInternal,emptyCatch}};
+}
+const {metrics,drift}=audit(fs.readFileSync("app.html","utf8"));
+const previous=audit(require("child_process").execFileSync("git",["show","HEAD:app.html"],
+ {encoding:"utf8",maxBuffer:32*1024*1024})).metrics;
+console.log("AUDIT",JSON.stringify(metrics));
+const worse=Object.keys(metrics).filter(k=>metrics[k]>previous[k]);
+if(metrics.headStyles>3||drift.length>9||worse.length){
+ console.error("FAIL: style count, TOC drift or increased debt",drift,worse);
+ process.exit(1);
+}
+'
 ```
+
+Compare the working file with HEAD before staging a commit. The initial limits of 3 sheets and 9 mismatches expire in Phase 1.
+The audit reports the historical line-based counts for comparability. It approximates function spans and feature tests.
+For structural work also parse both scripts in a temporary scratchpad. Check nested functions and callbacks, module
+boundaries, top-level initialization order and actual host probes. Verify exports independently in Chromium.
 
 Rebuild the plugin after **every** `app.html` change (keeps `svguest.jar`, needs no JDK):
 
@@ -61,7 +110,7 @@ Playwright is already installed in micromamba, with its Chromium downloaded — 
 
 ```bash
 PW=~/.local/share/mamba/envs/playwright_1.65.1
-NODE=~/.local/share/mamba/envs/nodejs_26.13.0/bin/node
+NODE=$PW/bin/node
 $NODE -e "const {chromium}=require('$PW/lib/node_modules/playwright');(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1280,height:800},deviceScaleFactor:2,colorScheme:'dark'});await p.goto('file://$PWD/app.html');await p.screenshot({path:'/tmp/shot.png'});await b.close()})()"
 ```
 
@@ -84,17 +133,35 @@ What every change should be checked against (all established practice, see CLAUD
 5. Repeat the same large-figure benchmark on both pages. Record the selection size, proxy state, synchronous time and longest event-loop delay after opening Export. Check that an estimate never starts a large vector export, a real export can be cancelled, and optimized selection results match uncached results on position-dependent CSS.
 6. Review the diff for stale caches, pending timers, leaked URLs, detached nodes, name collisions and missing translations. Run a seeded mix of actions and interrupted edits. Turn each newly found failure into a temporary regression case, fix it and rerun the build and checks. Delete temporary scripts and inspect `git diff --check` and `git status --short` before handing off. State any browser, host or device coverage gaps.
 
-## Code conventions in app.html
+## Code conventions in app.html (Single-File Engineering Contract)
 
-- One statement per line. A function body of more than three statements is spread over several lines. No `&&`, `||` or comma chains for side effects — use `if`.
-- Numbered sections: JS uses `// ══ NN Name ════`, CSS `/* ══ NN Name ══ */`, HTML `<!-- ══ NN Name ══ -->` (HTML only between `<body>`'s children, since the code reads `firstChild`/`lastChild`). A new feature gets its own section plus a line in the contents list after `'use strict'`; inserting between two takes a letter (`12a`).
-- New globals are declared at the head of their section with a short comment, never after load-time code that reaches them (TDZ).
-- Plain constant data (prompts, icons, labels, font names) goes in `01a Data`; static markup the code fills in goes in a `<template>`.
-- Dense one-liner style, but a subsystem carries a short `// ──` comment explaining why it is designed that way, not a line-by-line narration.
-- Do not refactor or rewrite old code unasked; bring it in line only where you are already changing it.
-- Check for global name collisions before adding a helper (a helper named `pick` once broke selection's `pick()`).
-- Segmented controls (`.seg`, `#mNew .nd-or`, `#mExp .ex-seg`, `#mCode>header .seg`, `#mMm .seg`) use the recessed `--seg` track (`inset 0 0 0 1px var(--btnb)`) with blue accent active pill (`--on` / `--onac` / `inset 0 0 0 1px var(--onb)`, `background-image:none` on hover), never grey-on-grey (`--btnh` + `--btn`, which inverts contrast in dark mode). Keep monochrome icon SVGs 1:1 pixel-aligned with their `viewBox`.
-- **Standing UI/UX standard** (user preference, 8 Dec 2026): unless the user specifies otherwise, design every new or redesigned interface at a **professional, compact desktop-tool level** (Affinity Designer / Illustrator / Photoshop / Figma caliber — interactive proofing viewports with zoom/pan/backdrop controls, structured property inspectors, domain presets, real-time preflight/telemetry feedback, balanced baseline alignment, zero decorative bloat). Prefer **compact, high-density** proportions by default (tighter modal footprints, slim headers/footers/HUDs, crisp compact controls, minimal dead whitespace, fitting cleanly without unnecessary scrollbars). Never use trailing ellipses (`…` or `...`) in newly written UI copy (menus, buttons, options, status texts, or replies).
+`app.html` stays a **single, zero-build, zero-dependency offline HTML file**, but it must read like human-authored, peer-reviewable systems software.
+
+- **Line width & diff reviewability (≤ 120 cols)**
+  - Keep CSS, HTML and JS lines `≤ 120` characters so every change produces a clean, line-accurate `git diff`.
+  - Wrap large embedded binary/base64 literals (embedded WOFF2 fonts, ICC profiles such as `PFOG`, large static tables) between `/* fonts:start */ … /* fonts:end */` or `/* blob:start */ … /* blob:end */` markers so formatters and line-width checks skip only those blocks.
+  - One statement per line; spread multi-statement functions across indented lines (`2` spaces). Never use `&&`, `||` or comma chains for side effects — use explicit `if` / blocks.
+  - Keep at most **two** `<style>` elements in `<head>`: the main stylesheet and the `@namespace` rule sheet (`30 Lock`). Never append stray `<style>` blocks for new features; place rules under their matching `/* ══ NN Name ══ */` banner inside the main `<style>`.
+- **DOM whitespace & `firstElementChild` safety**
+  - Before formatting or breaking lines inside any `<body>` HTML element, verify whether JS accesses that element via `.firstChild`, `.lastChild`, `.nextSibling`, `.previousSibling` or `.childNodes`. Use `.firstElementChild` / `.lastElementChild` / `.children` whenever targeting Element nodes; reserve `.firstChild` strictly for intentional `Text` nodes (such as button label text swapped by `lgTx`), and keep HTML comments `<!-- ══ NN Name ══ -->` only between `<body>`'s top-level children.
+- **Section indexing & zero TOC drift**
+  - JS uses `// ══ NN Name ════`, CSS `/* ══ NN Name ══ */`, HTML `<!-- ══ NN Name ══ -->`. Every JS section banner must appear in **exact file order** in the contents list immediately after `'use strict';`. Inserting between two sections takes a letter (`12a`).
+- **In-file modularity & lifecycle bus (no flat global soup)**
+  - Encapsulate self-contained subsystems (`BioScene`, `PPTX`, `PDF`, `Cutout`, `Ketcher`, `FigKit`, `Recovery`, `CodeInspector`, `Gradient`) in frozen IIFEs (`const Subsys = (() => { ... return Object.freeze({ ... }); })();`) so private state and helpers stay off the top-level lexical scope.
+  - **Never** write `if (typeof internalFn === 'function') internalFn()` to couple sections inside `app.html`. Cross-cutting notifications (`doc:committed`, `doc:loaded`, `lang:changed`, `theme:changed`, `drag:cancelled`, `tab:switched`) must flow through a central lifecycle bus (`SG.on` / `SG.emit`) declared in `00 State` so core sections (`04 Undo`, `07 View`, `18 Pointer`) never import upper-layer UI features.
+- **Function size ceiling & naming clarity**
+  - Target `≤ 80` lines per function and treat **120–150 lines as a hard ceiling**. Decompose compilers, parsers, importers and request orchestrators into small, pure pipeline stages (`normalize` → `layout` → `route` → `render`).
+  - Use self-explanatory `camelCase` identifiers for new and touched state/functions (`activeDrag`, `mmPerUnit`, `bumpStructVersion`), `UPPER_SNAKE_CASE` for immutable constants, and avoid adding new 1–2 letter globals. Do not rename untouched legacy globals gratuitously unless scheduled in a dedicated refactor pass.
+- **Explicit data contracts & static data separation**
+  - Check new shared names for collisions. Declare shared state at the head of its section before any startup use.
+    Keep unrelated legacy code unchanged. Preserve exact node positions in SVG, XML, undo and rich text operations.
+  - Document non-trivial state shapes (drag sessions, undo steps, DisplayProxy records, BioScene plans, codec ASTs) at the top of their section with concise **JSDoc `@typedef`** blocks, and add short `// ──` architectural rationale comments explaining invariants (such as byte-identical serialization of untouched SVG nodes), never line-by-line narration.
+  - Keep plain constant data in `01a Data` or declarative `<script type="application/json" id="...">` / `<template>` blocks rather than embedding multi-hundred-line literals inside procedural functions.
+- **No silent error swallowing**
+  - Never add bare empty `catch {}` or `catch (_) {}`. Route expected storage/sandbox probes through dedicated helpers (`ls()`, `safeMatchMedia()`), and either handle errors explicitly, route diagnostics to a gated debug logger, or include a brief inline comment inside `catch` stating which specific exception is intentionally ignored (`catch (_) { /* cross-origin iframe probe */ }`).
+- **UI/UX & visual invariants**
+  - Segmented controls (`.seg`, `#mNew .nd-or`, `#mExp .ex-seg`, `#mCode>header .seg`, `#mMm .seg`) use the recessed `--seg` track (`inset 0 0 0 1px var(--btnb)`) with blue accent active pill (`--on` / `--onac` / `inset 0 0 0 1px var(--onb)`, `background-image:none` on hover), never grey-on-grey (`--btnh` + `--btn`, which inverts contrast in dark mode). Keep monochrome icon SVGs 1:1 pixel-aligned with their `viewBox`.
+  - **Standing UI/UX standard** (user preference, 8 Dec 2026): unless the user specifies otherwise, design every new or redesigned interface at a **professional, compact desktop-tool level** (Affinity Designer / Illustrator / Photoshop / Figma caliber — interactive proofing viewports with zoom/pan/backdrop controls, structured property inspectors, domain presets, real-time preflight/telemetry feedback, balanced baseline alignment, zero decorative bloat). Prefer **compact, high-density** proportions by default (tighter modal footprints, slim headers/footers/HUDs, crisp compact controls, minimal dead whitespace, fitting cleanly without unnecessary scrollbars). Never use trailing ellipses (`…` or `...`) in newly written UI copy (menus, buttons, options, status texts, or replies).
 
 ## Performance and rendering traps (all measured, see CLAUDE.md › Speed)
 

@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- svguest v1.36.1 © 2026 Jieqiang He, GPL-3.0-or-later -->
+<!-- svguest v1.37.0 © 2026 Jieqiang He, GPL-3.0-or-later -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -15319,6 +15319,60 @@ body:not(.bkLk,.ph) #mChat:not(.flt)>#mChH button {
   31%,71% { transform:translateY(-48px); }
   37% { transform:translateY(-64px); }
 }
+.wnh.mol3d .wnp {
+  width:calc(100% - 32px);
+  margin-bottom:12px;
+  padding:0;
+  background:none;
+  box-shadow:none;
+}
+.wnh.mol3d .wnp>i {
+  display:none;
+}
+.wnh.mol3d #mWnG,.wnMol {
+  display:block;
+  width:100%;
+}
+.wnMol {
+  font:600 10px "UI Sans","UI SC",sans-serif;
+  stroke-linejoin:round;
+  stroke-linecap:round;
+}
+.wnMol .wmSequence {
+  font:600 9px ui-monospace,monospace;
+  letter-spacing:2px;
+}
+#mWn[open] .wnMol .wmPin {
+  animation:wnMolPin 6s ease-in-out infinite;
+}
+#mWn[open] .wnMol .wmArrow {
+  animation:wnMolArrow 6s ease-in-out infinite;
+}
+#mWn[open] .wnMol .wmFigure {
+  animation:wnMolFigure 6s ease-in-out infinite;
+}
+#mWn[open] .wnMol .wmSelect {
+  animation:wnMolSelect 6s ease-in-out infinite;
+}
+@keyframes wnMolPin {
+  0%,9%,98%,100%{opacity:0;transform:translateY(3px)}
+  20%,90%{opacity:1;transform:translateY(0)}
+}
+@keyframes wnMolArrow {
+  0%,22%,57%,100%{opacity:.35;transform:translateX(0)}
+  39%{opacity:1;transform:translateX(3px)}
+}
+@keyframes wnMolFigure {
+  0%,35%,99%,100%{opacity:0;transform:translateX(-8px)}
+  53%,90%{opacity:1;transform:translateX(0)}
+}
+@keyframes wnMolSelect {
+  0%,56%,90%,100%{opacity:0}
+  63%,84%{opacity:1}
+}
+@media(prefers-reduced-motion:reduce){
+  #mWn[open] .wnMol :is(.wmPin,.wmArrow,.wmFigure,.wmSelect){animation:none}
+}
 /* Trace the arrow on the whiteboard, then place the complete sketch as one group in a plot. */
 .wnh.whiteboard {
   height:190px;
@@ -20930,7 +20984,7 @@ select.sel-open {
   <!-- ══ 55 Menus ══ -->
   <div id="mBar">
     <div id="mMenuBar">
-      <span id="mBrand" title="svguest v1.36.1">
+      <span id="mBrand" title="svguest v1.37.0">
         <svg viewBox="11 21 863 195" role="img" aria-label="svguest">
           <g fill="none" stroke="currentColor">
             <path d="M29 85.86L113 36.14M127 36.14L211 85.86" stroke-width="12"/>
@@ -30268,6 +30322,42 @@ window.addEventListener('message',startReader);
       </g>
     </svg>
   </template>
+  <template id="mMolHero">
+    <svg class="wnMol" viewBox="0 0 388 122" aria-hidden="true">
+      <defs>
+        <!-- /* blob:start */ -->
+        <image id="sgWnMol" width="132" height="101" href="data:image/webp;base64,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"/>
+        <!-- /* blob:end */ -->
+      </defs>
+      <rect x=".5" y=".5" width="171" height="121" rx="8" fill="#181818" stroke="#444"/>
+      <path d="M1 18.5H171" stroke="#414141"/>
+      <g class="wmSequence" fill="#ccc">
+        <text x="10" y="12.7">1pdb/A</text>
+        <text x="86" y="12.7">AMNHPGHL</text>
+      </g>
+      <use href="#sgWnMol" x="31" y="19"/>
+      <g class="wmPin">
+        <path d="M108 15.5h6" stroke="#83dcbe" stroke-width="1.5"/>
+        <path d="M80.4 54.8 57 35H49" fill="none" stroke="#d5eae2"/>
+        <circle cx="80.4" cy="54.8" r="3.2" fill="#ffb65e" stroke="#151515"/>
+        <text x="9" y="38.5" fill="#f4f5f5">His127</text>
+      </g>
+      <path class="wmArrow" d="M184 61H203M196 54l7 7-7 7" fill="none" stroke="var(--h4)" stroke-width="2"/>
+      <rect x="216.5" y=".5" width="171" height="121" rx="8" fill="#fafaf8" stroke="#c3c6c6"/>
+      <path d="M217 18.5H387" stroke="#dedfdf"/>
+      <text x="225" y="13" fill="#575f62" letter-spacing="1">SVG</text>
+      <path d="M367 6h11m-11 4h11m-11 4h7" stroke="#9ba5ac"/>
+      <g class="wmFigure">
+        <use href="#sgWnMol" x="247" y="19"/>
+        <path d="M296.4 54.8 273 35H265" fill="none" stroke="#485f66"/>
+        <circle cx="296.4" cy="54.8" r="3.2" fill="#ffb65e" stroke="#fff"/>
+        <rect class="wmSelect" x="223" y="28" width="40" height="14" rx="2" fill="#b2e6d8"/>
+        <text x="226" y="38.5" fill="#143b34">His127</text>
+        <path class="wmSelect" d="M262.5 29V41" stroke="#16785e" stroke-width="1.4"/>
+      </g>
+    </svg>
+  </template>
+
   <template id="mXdHero">
     <svg class="wnXd" viewBox="0 0 388 128" aria-hidden="true">
       <defs>
@@ -31660,7 +31750,22 @@ const CM=[['cut','Cut','Ctrl+X'],['copy','Copy','Ctrl+C'],['pasteHere','Paste he
 // release check's count of "vX.Y.Z" stays at the head comment and #mBrand). The card shows the newest entry not newer
 // than the app's own version, so an entry can land before its release and lights up when #mBrand is bumped.
 // Keep v, t and x for the Earlier versions list. Only the active entry needs its full animation and rows.
-const WNS=[{v:'1.36',chip:'New · FigKit',t:'Arrange panels on the canvas',
+const WNS=[
+  {v:'1.37',chip:'New · Mol 3D',t:'Make molecular figures with Mol 3D',
+  x:'Open PyMOL sessions or protein chains and place editable labels on the figure.',
+  mol3d:true,tiles:[],
+  lead:'Open Mol 3D in the top bar to turn a molecular structure into a labeled figure, entirely offline.',
+  items:[
+    ['M2 4h5l1.5 2H14v7H2zM3 9h10','Open a session',
+      'Restore supported colors, ligands, labels and distances from a PyMOL session with WebGL.'],
+    ['M2 11c4 0 3-8 6-8s2 10 6 10M3 7c3 3 7 3 10-1','Choose a chain',
+      'Pick a segment from a PDB or PSE file. Rotate the model and compare views.'],
+    ['M2 13 9 6m-3-2 6-2 2 2-2 6-6-6M3 10l3 3','Pin a residue',
+      'Pick a residue in the sequence, press P to pin its label, then drag the text into place.'],
+    ['M9 2h5v5m0-5L7 9M6 3H2v11h11v-4','Keep labels editable',
+      'Insert the figure or save an SVG. The model is a PNG and the labels remain SVG text.']
+  ]},
+  {v:'1.36',chip:'New · FigKit',t:'Arrange panels on the canvas',
   x:'Preview panel sizes, link the gaps and check the layout before applying it.',
   figPanels:true,tiles:[],
   lead:'Select two or more panels and open FigKit. Drag the blue handles to preview the gaps, then click Arrange.',
@@ -32141,6 +32246,22 @@ const FG_NAV=[
 // Layers rows, the tabs or anything the user typed; it keeps each original on its node (_o, _a), so switching back is
 // exact.
 const ZH={
+  "New · Mol 3D":"新功能 · 分子结构",
+  "Open Mol 3D in the top bar to turn a molecular structure into a labeled figure, entirely offline.":
+    "从顶栏打开「分子结构」，离线制作带标注的分子结构图。",
+  "Make molecular figures with Mol 3D":"制作分子结构图",
+  "Open PyMOL sessions or protein chains and place editable labels on the figure.":"打开 PyMOL 会话或蛋白链，为结构图添加可编辑的标注。",
+  "Open a session":"打开会话",
+  "Restore supported colors, ligands, labels and distances from a PyMOL session with WebGL.":
+    "使用 WebGL 还原 PyMOL 会话中支持的配色、配体、标注和测距。",
+  "Choose a chain":"选择蛋白链",
+  "Pick a segment from a PDB or PSE file. Rotate the model and compare views.":"从 PDB 或 PSE 文件选择蛋白片段，旋转模型，对比不同视角。",
+  "Pin a residue":"标记残基",
+  "Pick a residue in the sequence, press P to pin its label, then drag the text into place.":
+    "在序列中选择残基，按 P 固定标注，再将文字拖到合适的位置。",
+  "Keep labels editable":"继续编辑标注",
+  "Insert the figure or save an SVG. The model is a PNG and the labels remain SVG text.":
+    "插入画布或另存为 SVG。模型以 PNG 嵌入，标注保留为可编辑的 SVG 文字。",
   "PyMOL session@protein":"PyMOL 会话",
   "Saved view@protein":"原始视角",
   "Restore saved view@protein":"恢复保存时的视角",
@@ -111807,6 +111928,11 @@ if(WN.figPanels){
   const hero=$('mWnG');
   hero.closest('.wnh').classList.add('figPanels');
   hero.replaceChildren($('mFigHero').content.cloneNode(true));
+}
+if(WN.mol3d){
+  const hero=$('mWnG');
+  hero.closest('.wnh').classList.add('mol3d');
+  hero.replaceChildren($('mMolHero').content.cloneNode(true));
 }
 if(WN.whiteboard){
   const hero=$('mWnG');

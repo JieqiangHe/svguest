@@ -86,9 +86,15 @@ Keep the two versioned files in `$a` for BioAnno. For a release with a new What'
 
 ## 7. Update the existing BioAnno plugin
 
+### Start in the right-hand in-app browser
+
+For both full releases and BioAnno-only updates, **prefer the visible in-app browser (`iab`) in the right-hand panel**. Reuse the existing BioAnno tab there or open the [public detail page](https://bioanno.com/plugin-detail/1328) with `visible: true`. Check the listing and sign-in state there first, even if Chrome is already signed in. Use the same tab for editing, image and attachment uploads, and final public verification.
+
+If the in-app browser is unavailable or cannot complete a step, fall back to a signed-in browser such as Chrome. Before resuming, check the public listing for changes and continue from the first unfinished step. Avoid opening a second draft or repeating an upload.
+
 ### Prepare the published files
 
-Use the exact published GitHub tag (`new=vX.Y.Z`). Check the [public detail page](https://bioanno.com/plugin-detail/1328) first. If the user already completed the update, verify and finish. If the same version is incomplete, repair only the missing parts in place. Stop on a newer version or an ambiguous target.
+Compare the listing with the exact published GitHub tag (`new=vX.Y.Z`). If the user already completed the update, verify and finish. If the same version is incomplete, repair only the missing parts in place. Stop on a newer version or an ambiguous target.
 
 Reuse step 5's files. If they are missing, set `a=$(mktemp -d)` and run `gh release download "$new" --dir "$a" --pattern "svguest_${new}.plugin" --pattern "app_${new}.html"` from this repo. Check the release and both files before editing.
 

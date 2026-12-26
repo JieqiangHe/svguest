@@ -24300,7 +24300,7 @@ body{--mwH:max(365px,100dvh);--mwRadius:0;--mwBorder:0}
   overflow:auto;scrollbar-width:thin;border-radius:7px;padding:4px;background:var(--bg);box-shadow:0 6px 24px #0004;
   border:1px solid var(--stroke)
 }
-#mw .popup.barMenu{max-height:calc(min(100%,100dvh) - 46px)}
+#mw .popup.barMenu{width:max-content;max-height:calc(min(100%,100dvh) - 46px)}
 #mw .popup button{display:flex;justify-content:flex-start;width:100%;padding:0 8px;height:27px;gap:8px}
 #mw .popup button[aria-pressed]{background:none;box-shadow:none;color:var(--text)}
 #mw .popup button:is(:hover,:focus-visible){background:var(--pick);color:var(--ink)}
@@ -24308,7 +24308,12 @@ body{--mwH:max(365px,100dvh);--mwRadius:0;--mwBorder:0}
 #mw .popup button small{margin-left:auto;padding-left:18px}
 #mw .popup hr{border:none;height:1px;background:var(--stroke);margin:4px 3px}
 #mw .popup .key{display:flex;gap:9px;align-items:center;min-height:26px;padding:0 8px;color:var(--sec)}
-#mw .popup .key kbd{padding:0 4px;font:600 11px var(--mono);color:var(--ink);background:none;border:0}
+#mw .popup kbd{padding:0 4px;font:600 11px var(--mono);color:var(--ink);background:none;border:0}
+#mw .popup .shortcuts{width:100%;border-spacing:0;font:inherit}
+#mw .shortcuts th,#mw .shortcuts td{height:25px;padding:0 8px;text-align:left}
+#mw .shortcuts th{font-weight:500;white-space:nowrap}
+#mw .shortcuts td{color:var(--sec)}
+#mw .shortcuts td:last-child{padding:0 4px;text-align:right;white-space:nowrap}
 #mw .popup .sample{height:13px;width:13px;flex:none;border-radius:3px;box-shadow:0 0 0 1px #80808045}
 #mw .popup .locate{display:flex;gap:5px;padding:4px}
 #mw .popup .locate button{width:auto}
@@ -24365,8 +24370,7 @@ body{--mwH:max(365px,100dvh);--mwRadius:0;--mwBorder:0}
   #mw .proof-dims{display:none}
 }
 @container mol (max-width:530px){
-  #mw .tools .undo,#mw .menubar .menus .wide{display:none}
-  #mw .menubar [data-menu=more]{display:inline-flex}
+  #mw .tools .undo{display:none}
   #mw .cta span,#mw .bgbtn i[data-icon=chev]{display:none}
   #mw .tools .cta{padding:0 7px}
   #mw .tools .palette{padding:0 3px}
@@ -24378,6 +24382,11 @@ body{--mwH:max(365px,100dvh);--mwRadius:0;--mwBorder:0}
 @container mol (max-width:370px){
   #mw .tools .palette{display:none}
   #mw .tools .bgbtn{padding:0 3px}
+  #mw .shortcuts th,#mw .shortcuts td{padding:0 5px}
+}
+@container mol (max-width:319px){
+  #mw .menubar .menus .wide{display:none}
+  #mw .menubar [data-menu=more]{display:inline-flex}
 }
 @media(pointer:coarse){
   #mw .menubar{height:36px}
@@ -24460,7 +24469,6 @@ body{--mwH:max(365px,100dvh);--mwRadius:0;--mwBorder:0}
     <button data-menu="select" data-t="Select"></button>
     <button data-menu="view" data-t="View" aria-expanded="false"></button>
     <button class="wide" data-menu="scene" data-t="Scene"></button>
-    <button class="wide" data-menu="mouse" data-t="Mouse"></button>
     <button class="wide" data-menu="help" data-t="Help"></button>
     <button data-menu="more" data-t="More"></button>
    </nav>
@@ -25706,7 +25714,7 @@ function sync(){
   app.style.setProperty('--back',backgrounds[state.bg]);
   stage.dataset.tool=state.tool;
   for(const field of ['mode','tool','lead']){
-    all('[data-'+field+']').forEach(el=>press(el,el.dataset[field]===String(state[field])));
+    all('button[data-'+field+']').forEach(el=>press(el,el.dataset[field]===String(state[field])));
   }
   for(const k of ['water','side']){
     const btn=action(k);
@@ -26340,6 +26348,28 @@ function viewMenu(trigger){
   command("Language",()=>menu(trigger,'language'),'›');
 }
 
+function shortcutGuide(){
+  const table=node('table','shortcuts');
+  const shortcuts=[
+    ["Rotate","Left drag","R"],
+    ["Pan","Middle drag or Shift + drag","H"],
+    ["Distance","Pick two residues","D"],
+    ["Zoom","Wheel or right drag","= / -"],
+    ["Cancel","Drag or measurement","Esc"],
+    ["Pin label","","P"],
+    ["Focus","","F"],
+    ["Fit","","0"]
+  ];
+  for(const [action,gesture,key] of shortcuts){
+    const tr=table.insertRow();
+    const heading=node('th','',t(action));
+    heading.scope='row';
+    tr.append(heading,node('td','',t(gesture)));
+    tr.insertCell().append(node('kbd','',key));
+  }
+  popup.append(table);
+}
+
 function menuKey(event){
   if(event.target.closest('input,select'))return;
   if(event.key==='Tab'){
@@ -26399,13 +26429,6 @@ function menu(trigger,key){
         row(button.dataset.t,()=>menu(trigger,button.dataset.menu),'›');
       }
       break;
-    case 'mouse':
-      ['rotate','pan','measure'].forEach((key,i)=>change(["Rotate","Pan","Distance"][i],()=>setTool(key),
-        state.tool===key));
-      line();
-      note('⇧',"Drag to pan");
-      note('Esc',"Cancel");
-      break;
     case 'scene':
       item("Store scene",'store');
       item("Previous scene",'prior');
@@ -26426,14 +26449,15 @@ function menu(trigger,key){
       schemeMenu();
       break;
     case 'help':
-    case 'keys':
-      for(const [k,v] of Object.entries(keys))note(k,v);
+      shortcutGuide();
       line();
-      note('R / H / D',"Rotate, pan, distance");
-      note('P / F',"Pin, focus");
-      row("Commands",()=>menu(trigger,'examples'));
+      row("A S H L C menu guide",()=>menu(trigger,'keys'),'›');
+      row("Commands",()=>menu(trigger,'examples'),'›');
       line();
       note('PSE / PDB',"Sessions and segments");
+      break;
+    case 'keys':
+      for(const [k,v] of Object.entries(keys))note(k,v);
       break;
     case 'examples':
       note('>_',"Supported forms only");
@@ -32357,7 +32381,6 @@ const ZH={
   "More@protein":"更多",
   "Display@protein":"显示",
   "Scene@protein":"场景",
-  "Mouse@protein":"鼠标",
   "Help@protein":"帮助",
   "Scenes panel@protein":"场景栏",
   "Sequence@protein":"序列",
@@ -32511,9 +32534,11 @@ const ZH={
   "Rotate@protein":"旋转",
   "Pan@protein":"平移",
   "Distance@protein":"测距",
-  "Drag to pan@protein":"按住并拖动平移",
-  "Rotate, pan, distance@protein":"旋转、平移、测距",
-  "Pin, focus@protein":"固定、聚焦",
+  "Left drag@protein":"左键拖动",
+  "Middle drag or Shift + drag@protein":"中键拖动或 Shift + 拖动",
+  "Pick two residues@protein":"点选两个残基",
+  "Wheel or right drag@protein":"滚轮或右键拖动",
+  "Drag or measurement@protein":"拖动或测距",
   "Commands@protein":"命令示例",
   "Protein segments@protein":"蛋白片段导入",
   "Supported forms only@protein":"仅支持以下命令格式",

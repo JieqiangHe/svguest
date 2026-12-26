@@ -7,6 +7,7 @@ const efforts=new Set(['low','medium','high','xhigh','max']);
 const tools=new Set(['svgcase_check_layout','svgcase_search','svgcase_details','svgcase_overview','ketcher_resolve']);
 const maxBytes=12*1024*1024;
 const responseHeaders={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'};
+const encoder=new TextEncoder();
 
 function fail(status,message,code){
   return new Response(JSON.stringify({error:{message,code}}),{
@@ -14,10 +15,23 @@ function fail(status,message,code){
   });
 }
 
-async function readBody(request){
-  if(!request.body||Number(request.headers.get('Content-Length'))>maxBytes){
-    return null;
+// EdgeOne may deliver strings, raw buffers or views. Uint8Array.set skips raw buffers.
+function chunkBytes(value){
+  if(typeof value==='string')return encoder.encode(value);
+  if(ArrayBuffer.isView(value)){
+    return new Uint8Array(value.buffer,value.byteOffset,value.byteLength);
   }
+  return new Uint8Array(value);
+}
+
+async function readBody(request){
+  const length=Number(request.headers.get('Content-Length'));
+  if(length>maxBytes||!request.body)return null;
+  if(length>0&&!request.headers.has('Content-Encoding')&&request.arrayBuffer){
+    const buffer=await request.arrayBuffer();
+    return buffer.byteLength>maxBytes?null:new Uint8Array(buffer);
+  }
+  // Bound chunked requests while reading, then decode UTF-8 once across chunk boundaries.
   const reader=request.body.getReader();
   const chunks=[];
   let size=0;
@@ -25,12 +39,13 @@ async function readBody(request){
     for(;;){
       const {done,value}=await reader.read();
       if(done)break;
-      size+=value.byteLength;
+      const chunk=chunkBytes(value);
+      size+=chunk.byteLength;
       if(size>maxBytes){
         await reader.cancel();
         return null;
       }
-      chunks.push(value);
+      chunks.push(chunk);
     }
   }finally{
     reader.releaseLock();
@@ -44,7 +59,16 @@ async function readBody(request){
   return bytes;
 }
 
-const encoder=new TextEncoder();
+async function readMessage(request){
+  try{
+    const bytes=await readBody(request);
+    if(!bytes)return fail(413,'Invalid request size.');
+    const message=JSON.parse(new TextDecoder().decode(bytes.buffer));
+    return {bytes,message};
+  }catch{
+    return fail(400,'Invalid JSON.');
+  }
+}
 
 function signedBody({at,request}){
   return encoder.encode(JSON.stringify({at,request}));
@@ -75,17 +99,9 @@ async function signingCheck(){
   return signingReady;
 }
 
-async function authenticate(request,code){
-  const bytes=await readBody(request);
-  if(!bytes)return fail(413,'Invalid request size.');
-  let message;
-  try{
-    message=JSON.parse(new TextDecoder().decode(bytes));
-  }catch{
-    return fail(400,'Invalid JSON.');
-  }
+async function authenticate(request,code,{bytes,message}){
   // v1.37.2 and v1.37.3 signed the entire body with a separate Base64 header.
-  const legacy=request.headers.get('X-Testapi-Signature');
+  const legacy=request.headers.get('X-Testapi-Signature')??null;
   let proof;
   if(legacy!==null){
     if(message?.signature===undefined&&/^[A-Za-z0-9+/]{43}=$/.test(legacy)){
@@ -171,6 +187,9 @@ export async function onRequest({request,env={}}){
   if((check||!signingReady)&&!await signingCheck()){
     return fail(503,'Signature self-test failed.','signing_unavailable');
   }
+  // The public check must exercise the same body reader before reporting success.
+  const parsed=await readMessage(request);
+  if(parsed instanceof Response)return parsed;
   if(check){
     return new Response(JSON.stringify({ok:true,serverTime:Date.now()}),{
       headers:{...responseHeaders,'Content-Type':'application/json'}
@@ -181,7 +200,7 @@ export async function onRequest({request,env={}}){
   if(!key||!code||code.length<24||code===key)return fail(503,'Private access is not configured.');
   let message;
   try{
-    message=await authenticate(request,code);
+    message=await authenticate(request,code,parsed);
   }catch{
     return fail(503,'Signature verification unavailable.','signing_unavailable');
   }

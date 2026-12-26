@@ -13544,6 +13544,16 @@ body:not(.bkLk,.ph) #mChat:not(.flt)>#mChH button {
 #mConn .card.hl {
   box-shadow:inset 0 0 0 1.5px var(--onb);
 }
+#mCdTestApi summary {
+  cursor:pointer;
+  font-weight:500;
+}
+#mCdTestApi[open] summary {
+  margin-bottom:7px;
+}
+#mCdTestApi [role=status]:empty {
+  display:none;
+}
 #mConn .card.dim {
   background:transparent;
 }
@@ -33078,6 +33088,22 @@ const ZH={
  "More models in SVG Chat":"SVG Chat 接入更多模型",
  "Connect five providers or a custom server and check labels against their shapes.":"连接五家服务商或自定义服务，检查标签是否超出图形。",
  "Custom (OpenAI-compatible)":"自定义（兼容 OpenAI）",
+ "Pair browser":"配对浏览器",
+ "Not paired":"未配对",
+ "Paired":"已配对",
+ "Copy public key":"复制公钥",
+ "Public key copied":"公钥已复制",
+ "Browser public key":"浏览器公钥",
+ "Check access":"验证访问",
+ "Unpair":"解除配对",
+ "Remove this browser’s signing key? To pair again, replace the public key in EdgeOne.":
+   "移除此浏览器的签名密钥？重新配对时，需要更换 EdgeOne 中的公钥。",
+ "Copy the browser public key first.":"请先复制浏览器公钥。",
+ "Private access is available on the live svguest site.":"请在 svguest 官网页面配对浏览器。",
+ "Copy the public key from the field below.":"请从下方输入框复制公钥。",
+ "Allow browser storage to pair this browser.":"请允许浏览器存储后再配对。",
+ "Check the EdgeOne deployment and both production variables.":"请检查 EdgeOne 部署和两个生产环境变量。",
+ "Check the paired public key and your system clock.":"请检查配对公钥和系统时间。",
  "OpenRouter, SiliconFlow, Ollama, vLLM":"OpenRouter、硅基流动、Ollama、vLLM",
  "Configure":"配置",
  "Subscription":"套餐订阅",
@@ -82820,6 +82846,7 @@ const PV=p=>REG.find(r=>r.p===p),mOf=t=>PV(t.p)?.ms.find(m=>m.id===t.m),vOf=t=>t
     if(v&&rdy(v)&&canSee(v))return vOf(v)===vOf(d)?null:v;
     if(canSee(d))return null;
     const f=r=>{
+      if(r.private&&r.p!==d.p)return null;
       const m=hasP(r.p)&&r.ms.find(m=>m.see);
       return m?{p:r.p,m:m.id}:null
     };
@@ -96558,6 +96585,10 @@ async function call(to,msgs,o){
     }
   }
   try{
+    const provider=PV(to.p);
+    if(provider?.send){
+      return await provider.send(to,msgs,o);
+    }
     const url=await ep(to.p,o.signal);
     const {key}=cfg(to.p);
     if(url!==chatEndpoint(to.p)){
@@ -99046,7 +99077,8 @@ function mmBuild(pg){
       for(const m of q.ms.filter(m=>m.see)){
         const v=vOf({p:q.p,m:m.id});
         const h=hasP(q.p);
-        const b=row(m.n,(h?'':'off')+(!au&&RD===v?' on':''),{r:v},aiT(h?q.n:q.add||'Add a key'));
+        const hint=q.private?'':aiT(h?q.n:q.add||'Add a key');
+        const b=row(m.n,(h?'':'off')+(!au&&RD===v?' on':''),{r:v},hint);
         if(m.note){
           b.title=aiT(m.note);
           note(m.note);
@@ -99063,6 +99095,7 @@ function mmBuild(pg){
     const multiple=REG.filter(q=>hasP(q.p)).length>1;
     o.push(el('h5',0,aiT('Draw with')));
     for(const q of REG){
+      if(q.private)continue;
       const h=hasP(q.p);
       const s=conn(q.p);
       const g=el('div','pg');
@@ -99094,6 +99127,11 @@ function mmBuild(pg){
     }
     if(!tbBridge()){
       note('In TBtools you can also draw with its own model (no key) or your ChatGPT plan.');
+    }
+    for(const q of REG){
+      if(!q.private)continue;
+      const v=vOf({p:q.p,m:q.ms[0].id});
+      row(q.n,ok&&v===vOf(d)?'on':'',{m:v});
     }
     o.push(el('hr'));
     list.append(...o.splice(0,o.length-1));
@@ -99155,6 +99193,7 @@ function openConn(p,pd){
   $('mConn').hidden=false;
   const c=p&&$('mCd'+p);
   if(!c)return $('mConnX').focus();
+  if(c.tagName==='DETAILS')c.open=true;
   c.classList.add('hl');
   setTimeout(()=>c.classList.remove('hl'),1800);
   c.scrollIntoView({block:'nearest'});
@@ -99180,6 +99219,209 @@ function testChatEndpoint(p){
   resetChatEndpoint(p);
   ep(p).catch(error=>sgDebug('provider check',error));
 }
+// ── Private EdgeOne connection. The fragment only reveals the controls. Each request must be signed
+// by the browser whose public key the owner registered in production.
+const TestApi=(()=>{
+  const provider='TestApi';
+  const model='gpt-6.3-astra';
+  const label='Test API';
+  const pref='sgTestApiPaired';
+  const hosted=['https://www.svguest.online','https://svguest.online'].includes(location.origin);
+  let paired=hosted&&ls(pref)==='1';
+  let checking=false;
+  const encode=buffer=>btoa(String.fromCharCode(...new Uint8Array(buffer)));
+
+  // The only credential in IndexedDB is a non-exportable signing key. Never store the upstream API key.
+  async function storePair(candidate,remove=false){
+    const db=await idbO('sgTestApi','keys');
+    if(!db)throw Error(aiT('Allow browser storage to pair this browser.'));
+    try{
+      return await new Promise((resolve,reject)=>{
+        const tx=db.transaction('keys',candidate||remove?'readwrite':'readonly');
+        const store=tx.objectStore('keys');
+        const read=remove?store.delete('browser'):store.get('browser');
+        // A second tab may already have created a key while Web Crypto was running.
+        read.onsuccess=()=>{
+          if(!read.result&&candidate)store.add(candidate,'browser');
+        };
+        tx.oncomplete=()=>resolve(read.result||candidate);
+        tx.onabort=()=>reject(Error(aiT('Allow browser storage to pair this browser.')));
+      });
+    }finally{
+      db.close();
+    }
+  }
+  async function publicKey(){
+    let pair=await storePair();
+    if(!pair){
+      const algorithm={name:'ECDSA',namedCurve:'P-256'};
+      pair=await storePair(await crypto.subtle.generateKey(algorithm,false,['sign','verify']));
+    }
+    return encode(await crypto.subtle.exportKey('raw',pair.publicKey));
+  }
+  function setPaired(value){
+    paired=value;
+    if(value)ls(pref,'1');
+    else lsRemove(pref);
+    cfgSync();
+  }
+  async function post(request,signal){
+    if(!hosted)throw Error(aiT('Private access is available on the live svguest site.'));
+    const pair=await storePair();
+    if(!pair){
+      setPaired(false);
+      throw Error(aiT('Copy the browser public key first.'));
+    }
+    const body=JSON.stringify({at:Date.now(),request});
+    const algorithm={name:'ECDSA',hash:'SHA-256'};
+    const signature=await crypto.subtle.sign(algorithm,pair.privateKey,new TextEncoder().encode(body));
+    const response=await fetch(location.origin+'/testapi',{
+      method:'POST',credentials:'omit',redirect:'error',cache:'no-store',signal,body,
+      headers:{'Content-Type':'application/json','X-Testapi-Signature':encode(signature)}
+    });
+    if(response.status===401){
+      setPaired(false);
+      throw Error(aiT('Check the paired public key and your system clock.'));
+    }
+    if(request===null){
+      if(response.status!==204)throw Error(aiT('Check the EdgeOne deployment and both production variables.'));
+    }else if([403,404,503].includes(response.status)){
+      throw Error(aiT('Check the EdgeOne deployment and both production variables.'));
+    }else if(!response.ok){
+      throw Object.assign(Error(await chatHttpError(provider,response)),{status:response.status});
+    }else if(!/^text\/event-stream\b/i.test(response.headers.get('Content-Type')||'')){
+      throw Error(aiT('Check the EdgeOne deployment and both production variables.'));
+    }
+    return response;
+  }
+  async function send(to,msgs,options){
+    if(!paired||to.m!==model)throw Error(aiT('Not paired'));
+    const body=nativeChatBody({p:'OpenAI',m:model},msgs,options);
+    body.reasoning.effort='high';
+    const response=await post(body,options.signal);
+    return nativeChatStream('OpenAI',response,options);
+  }
+  function unpairButton(field,result){
+    const remove=btn('Unpair',async()=>{
+      const question='Remove this browser’s signing key? To pair again, replace the public key in EdgeOne.';
+      if(checking||!await cfm(aiT(question),'Remove'))return;
+      try{
+        await storePair(null,true);
+        field.value='';
+        field.hidden=true;
+        result.textContent='';
+        if(who(DRAW).p===provider){
+          DRAW='';
+          lsRemove('sgDraw');
+        }
+        if(who(RD).p===provider){
+          RD='auto';
+          lsRemove('sgVis');
+        }
+        setPaired(false);
+        remove.hidden=true;
+      }catch(error){
+        result.className='ew';
+        result.textContent=error.message;
+      }
+    });
+    remove.className='lk';
+    remove.hidden=!paired;
+    return remove;
+  }
+  function setupCard(){
+    const box=el('div','customCfg');
+    const details=el('details','card');
+    details.id='mCd'+provider;
+    details.append(el('summary',0,label),box);
+    const field=el('input');
+    const result=el('p');
+    const actions=el('div','chatTests');
+    const busy=value=>{
+      for(const button of actions.children)button.disabled=value;
+    };
+    const remove=unpairButton(field,result);
+    const copy=btn('Copy public key',async()=>{
+      try{
+        busy(true);
+        result.textContent='';
+        field.value=await publicKey();
+        field.hidden=false;
+        remove.hidden=false;
+        try{
+          await navigator.clipboard.writeText(field.value);
+          msg(aiT('Public key copied'));
+        }catch{
+          field.select();
+          msg(aiT('Copy the public key from the field below.'));
+        }
+      }catch(error){
+        sgDebug('browser pairing',error);
+        result.className='ew';
+        result.textContent=aiT('Allow browser storage to pair this browser.');
+      }finally{
+        busy(false);
+      }
+    });
+    const check=btn('Check access',async()=>{
+      if(checking)return;
+      const controller=new AbortController();
+      const timeout=setTimeout(()=>controller.abort(),20000);
+      try{
+        checking=true;
+        busy(true);
+        result.textContent='';
+        connSync();
+        await post(null,controller.signal);
+        result.className='';
+        result.textContent='';
+        details.open=false;
+        remove.hidden=false;
+        if(!PEND&&!$('mConn').hidden)PEND={v:provider+':'+model};
+        setPaired(true);
+        msg(aiT('Paired'));
+      }catch(error){
+        result.className='ew';
+        result.textContent=error.name==='AbortError'?aiT('Connection test timed out after 20 s'):error.message;
+      }finally{
+        clearTimeout(timeout);
+        checking=false;
+        busy(false);
+        cfgSync();
+      }
+    });
+    field.type='text';
+    field.readOnly=true;
+    field.hidden=true;
+    field.setAttribute('aria-label','Browser public key');
+    field.onfocus=()=>field.select();
+    result.setAttribute('role','status');
+    actions.append(copy,check,remove);
+    box.append(actions,field);
+    if(!hosted){
+      busy(true);
+      box.append(el('p','ew','Private access is available on the live svguest site.'));
+    }
+    box.append(result);
+    return details;
+  }
+  function open(){
+    const requested=location.hash==='#testapi';
+    if(!requested&&!paired&&who(DRAW).p!==provider)return;
+    if(!PV(provider)){
+      const entry=setupCard();
+      REG.push({
+        p:provider,n:label,to:label,private:true,native:true,add:'Pair browser',ok:()=>paired,send,
+        ms:[{id:model,n:label,see:1,th:0,ctx:mOf({p:'OpenAI',m:model}).ctx}]
+      });
+      $('mConnB').lastElementChild.before(entry);
+      if(LNG==='zh')lgDom(entry);
+      cfgSync();
+    }
+    if(requested)openConn(provider);
+  }
+  return Object.freeze({open});
+})();
 function chatEndpointUI(r){
   const box=$('mEpT').content.firstElementChild.cloneNode(true);
   const preset=box.querySelector('.seg');
@@ -100234,7 +100476,7 @@ function rtOpen(x){
   for(const q of REG)if(hasP(q.p))for(const m of q.ms){
     const v=vOf({p:q.p,m:m.id}),y=el('button',v===d?'on':0,m.n);
     y.dataset.rv=v;
-    y.append(el('small',0,q.n));
+    if(!q.private)y.append(el('small',0,q.n));
     o.push(y)
   }
   M.replaceChildren(...o);
@@ -113778,6 +114020,8 @@ BioScene.scmWarmBioOffline();
 lgInit();
 wnStart();
 asStartupInit();
+TestApi.open();
+window.addEventListener('hashchange',TestApi.open);
 </script>
 </body>
 </html>

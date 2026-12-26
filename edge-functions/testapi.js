@@ -8,14 +8,10 @@ const tools=new Set(['svgcase_check_layout','svgcase_search','svgcase_details','
 const maxBytes=12*1024*1024;
 const responseHeaders={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'};
 
-function fail(status,message){
-  return new Response(JSON.stringify({error:{message}}),{
+function fail(status,message,code){
+  return new Response(JSON.stringify({error:{message,code}}),{
     status,headers:{...responseHeaders,'Content-Type':'application/json'}
   });
-}
-
-function decode(value){
-  return Uint8Array.from(atob(value),c=>c.charCodeAt(0));
 }
 
 async function readBody(request){
@@ -48,10 +44,63 @@ async function readBody(request){
   return bytes;
 }
 
+const encoder=new TextEncoder();
+
+function signedBody({at,request}){
+  return encoder.encode(JSON.stringify({at,request}));
+}
+
+function signatureBytes(hex){
+  if(typeof hex!=='string'||!/^[0-9a-f]{64}$/.test(hex))return null;
+  return Uint8Array.from(hex.match(/../g),part=>parseInt(part,16));
+}
+
 async function verify(code,signature,bytes){
   const algorithm={name:'HMAC',hash:'SHA-256'};
-  const key=await crypto.subtle.importKey('raw',new TextEncoder().encode(code),algorithm,false,['verify']);
-  return crypto.subtle.verify('HMAC',key,decode(signature),bytes);
+  const key=await crypto.subtle.importKey('raw',encoder.encode(code).buffer,algorithm,false,['verify']);
+  return crypto.subtle.verify({name:'HMAC'},key,signature.buffer,bytes.buffer);
+}
+
+// Cache only a successful public known-answer test in this isolate, never a user's authorization.
+let signingReady=false;
+async function signingCheck(){
+  const fixture='svguest-public-signing-self-test';
+  const proof=signatureBytes('16b8cd2cd3ed1fb749758a486c4c911e09487adf26c83e6f79bd3351b78e1b6d');
+  const message=signedBody({at:0,request:null});
+  try{
+    signingReady=await verify(fixture,proof,message)&&!await verify(fixture,new Uint8Array(32),message);
+  }catch{
+    signingReady=false;
+  }
+  return signingReady;
+}
+
+async function authenticate(request,code){
+  const bytes=await readBody(request);
+  if(!bytes)return fail(413,'Invalid request size.');
+  let message;
+  try{
+    message=JSON.parse(new TextDecoder().decode(bytes));
+  }catch{
+    return fail(400,'Invalid JSON.');
+  }
+  // v1.37.2 and v1.37.3 signed the entire body with a separate Base64 header.
+  const legacy=request.headers.get('X-Testapi-Signature');
+  let proof;
+  if(legacy!==null){
+    if(message?.signature===undefined&&/^[A-Za-z0-9+/]{43}=$/.test(legacy)){
+      proof=Uint8Array.from(atob(legacy),c=>c.charCodeAt(0));
+    }
+  }else{
+    proof=signatureBytes(message?.signature);
+  }
+  if(!proof)return fail(401,'Access code required.','missing_signature');
+  const data=legacy?bytes:signedBody(message);
+  if(!await verify(code,proof,data))return fail(401,'Access denied.','access_denied');
+  if(!Number.isSafeInteger(message?.at)||Math.abs(Date.now()-message.at)>60_000){
+    return fail(401,'Signature expired.','expired');
+  }
+  return {request:message.request};
 }
 
 // Only accept the message types made by the editor. File references and hosted tools
@@ -112,29 +161,31 @@ async function forward(body,key){
 }
 
 export async function onRequest({request,env={}}){
-  const site=new URL(request.url).origin;
-  if(!sites.has(site)||request.headers.get('Origin')!==site)return fail(403,'Origin denied.');
+  const url=new URL(request.url);
+  if(!sites.has(url.origin)||request.headers.get('Origin')!==url.origin)return fail(403,'Origin denied.');
   if(request.method!=='POST')return fail(405,'POST required.');
   if(!/^application\/json(?:\s*;|$)/i.test(request.headers.get('Content-Type')||'')){
     return fail(415,'JSON required.');
   }
+  const check=url.searchParams.get('check')==='signing';
+  if((check||!signingReady)&&!await signingCheck()){
+    return fail(503,'Signature self-test failed.','signing_unavailable');
+  }
+  if(check){
+    return new Response(JSON.stringify({ok:true,serverTime:Date.now()}),{
+      headers:{...responseHeaders,'Content-Type':'application/json'}
+    });
+  }
   const key=env.TESTAPI_KEY?.trim();
   const code=env.TESTAPI_ACCESS_CODE?.trim();
   if(!key||!code||code.length<24||code===key)return fail(503,'Private access is not configured.');
-  const signature=request.headers.get('X-Testapi-Signature')||'';
-  if(!/^[A-Za-z0-9+/]{43}=$/.test(signature))return fail(401,'Access code required.');
   let message;
   try{
-    const bytes=await readBody(request);
-    if(!bytes)return fail(413,'Invalid request size.');
-    if(!await verify(code,signature,bytes))return fail(401,'Access denied.');
-    message=JSON.parse(new TextDecoder().decode(bytes));
+    message=await authenticate(request,code);
   }catch{
-    return fail(400,'Invalid signing key or request.');
+    return fail(503,'Signature verification unavailable.','signing_unavailable');
   }
-  if(!Number.isSafeInteger(message?.at)||Math.abs(Date.now()-message.at)>60_000){
-    return fail(401,'Signature expired.');
-  }
+  if(message instanceof Response)return message;
   // An access check must never consume model credit.
   if(message.request===null)return new Response(null,{status:204,headers:responseHeaders});
   const body=responseBody(message.request);

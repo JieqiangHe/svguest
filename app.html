@@ -24300,6 +24300,7 @@ body{--mwH:max(365px,100dvh);--mwRadius:0;--mwBorder:0}
   overflow:auto;scrollbar-width:thin;border-radius:7px;padding:4px;background:var(--bg);box-shadow:0 6px 24px #0004;
   border:1px solid var(--stroke)
 }
+#mw .popup.barMenu{max-height:calc(min(100%,100dvh) - 46px)}
 #mw .popup button{display:flex;justify-content:flex-start;width:100%;padding:0 8px;height:27px;gap:8px}
 #mw .popup button[aria-pressed]{background:none;box-shadow:none;color:var(--text)}
 #mw .popup button:is(:hover,:focus-visible){background:var(--pick);color:var(--ink)}
@@ -24458,7 +24459,6 @@ body{--mwH:max(365px,100dvh);--mwRadius:0;--mwBorder:0}
     <button data-menu="edit" data-t="Edit"></button>
     <button data-menu="select" data-t="Select"></button>
     <button data-menu="view" data-t="View" aria-expanded="false"></button>
-    <button class="wide" data-menu="display" data-t="Display"></button>
     <button class="wide" data-menu="scene" data-t="Scene"></button>
     <button class="wide" data-menu="mouse" data-t="Mouse"></button>
     <button class="wide" data-menu="help" data-t="Help"></button>
@@ -26126,6 +26126,7 @@ function newMenu(trigger){
   activePanel=trigger;
   trigger.classList.add('opened');
   trigger.setAttribute('aria-expanded','true');
+  popup.classList.toggle('barMenu',!!trigger.closest('.menubar'));
   popup.hidden=false;
   return true;
 }
@@ -26234,7 +26235,12 @@ function bgMenu(){
 }
 
 function modes(){
-  ["Cartoon","Backbone","Ball & stick"].forEach((name,i)=>change(name,()=>representation(i),i===state.mode));
+  ["Cartoon","Backbone","Ball & stick"].forEach((name,i)=>{
+    checkedItem(name,i===state.mode,()=>{
+      representation(i);
+      commit();
+    });
+  });
 }
 
 function quickMenu(target,key){
@@ -26298,13 +26304,32 @@ function quickMenu(target,key){
 function checkedItem(text,on,fn){
   const mark=node('i','menuCheck');
   if(on)mark.innerHTML=icon('check');
-  press(row(text,fn,'',false,mark),on);
+  const button=row(text,fn,'',false,mark);
+  press(button,on);
+  return button;
 }
 
 function viewMenu(trigger){
+  const command=(text,fn,hint='')=>row(text,fn,hint,false,node('i','menuCheck'));
   if(SessionView.active()){
+    command("Saved view",()=>SessionView.run('original'));
+    command("Fit",()=>SessionView.run('fit'),'0');
+    line();
+    for(const control of all('#session .tools .group [data-session]')){
+      const text=control.querySelector('[data-t]').dataset.t;
+      const on=control.getAttribute('aria-pressed')==='true';
+      checkedItem(text,on,()=>SessionView.run(control.dataset.session)).disabled=control.disabled;
+    }
+    line();
     checkedItem("Object panel",!$('#pseInfo').hidden,()=>SessionView.run('panel'));
   }else{
+    modes();
+    command("Color schemes",()=>menu(trigger,'scheme'),'›');
+    line();
+    checkedItem("Axes",state.axis,()=>perform('axis'));
+    checkedItem("Labels",state.labels,()=>perform('labels'));
+    command("Fit",()=>perform('fit'),'0');
+    line();
     const items={scenes:"Scenes panel",sequence:"Sequence",command:"Command line",inspector:"Object panel"};
     for(const [key,text] of Object.entries(items)){
       checkedItem(text,!$(panels[key]).hidden,()=>togglePanel(key));
@@ -26312,7 +26337,7 @@ function viewMenu(trigger){
   }
   line();
   checkedItem("Dark mode",darkInterface(),()=>perform('theme'));
-  row("Language",()=>menu(trigger,'language'),'›',false,node('i','menuCheck'));
+  command("Language",()=>menu(trigger,'language'),'›');
 }
 
 function menuKey(event){
@@ -26373,14 +26398,6 @@ function menu(trigger,key){
       for(const button of trigger.parentElement.querySelectorAll('.wide')){
         row(button.dataset.t,()=>menu(trigger,button.dataset.menu),'›');
       }
-      break;
-    case 'display':
-      modes();
-      line();
-      row("Color schemes",()=>menu(trigger,'scheme'),'›');
-      item("Toggle axes",'axis');
-      item("Toggle labels",'labels');
-      item("Fit",'fit','0');
       break;
     case 'mouse':
       ['rotate','pan','measure'].forEach((key,i)=>change(["Rotate","Pan","Distance"][i],()=>setTool(key),
@@ -32489,7 +32506,7 @@ const ZH={
   "Previous residue@protein":"上一个残基",
   "Next residue@protein":"下一个残基",
   "Zoom to selection@protein":"聚焦所选残基",
-  "Toggle axes@protein":"显示或隐藏坐标轴",
+  "Axes@protein":"坐标轴",
   "Fit@protein":"适合窗口",
   "Rotate@protein":"旋转",
   "Pan@protein":"平移",

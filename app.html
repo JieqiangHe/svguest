@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- svguest v1.37.2 © 2026 Jieqiang He, GPL-3.0-or-later -->
+<!-- svguest v1.37.3 © 2026 Jieqiang He, GPL-3.0-or-later -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -20908,7 +20908,7 @@ select.sel-open {
   <!-- ══ 55 Menus ══ -->
   <div id="mBar">
     <div id="mMenuBar">
-      <span id="mBrand" title="svguest v1.37.2">
+      <span id="mBrand" title="svguest v1.37.3">
         <svg viewBox="11 21 863 195" role="img" aria-label="svguest">
           <g fill="none" stroke="currentColor">
             <path d="M29 85.86L113 36.14M127 36.14L211 85.86" stroke-width="12"/>
@@ -99277,7 +99277,7 @@ function testChatEndpoint(p){
   resetChatEndpoint(p);
   ep(p).catch(error=>sgDebug('provider check',error));
 }
-// ── This opt-in route keeps the access code out of preferences, URLs, chats and outbound requests.
+// ── Everyone sees the last model row. Only a verified session can send requests.
 // A non-exportable signing key lives only in this page. The server checks every request, including retries.
 const TestApi=(()=>{
   const provider='TestApi';
@@ -99394,28 +99394,27 @@ const TestApi=(()=>{
     };
     if(!hosted){
       row.hidden=true;
-      result.textContent=aiT('Open the live svguest site to connect.');
+      const link=el('a',0,'Open the live svguest site to connect.');
+      link.href='https://www.svguest.online/app.html#testapi';
+      link.target='_blank';
+      link.rel='noopener noreferrer';
+      result.append(link);
     }
     row.append(field,check);
     box.append(el('summary',0,label),row,leave,result);
     return box;
   }
-  function open(){
-    const requested=location.hash==='#testapi';
-    if(!requested&&who(DRAW).p!==provider&&who(RD).p!==provider)return;
-    if(!PV(provider)){
-      const entry=setupCard();
-      REG.push({
-        p:provider,n:label,to:label,private:true,native:true,add:'Connect',ok:()=>!!session,send,
-        ms:[{id:model,n:label,see:1,ctx:mOf({p:'OpenAI',m:model}).ctx}]
-      });
-      $('mConnB').lastElementChild.before(entry);
-      if(LNG==='zh')lgDom(entry);
-      cfgSync();
-    }
-    if(requested)openConn(provider);
+  function init(){
+    REG.push({
+      p:provider,n:label,to:label,private:true,native:true,add:'Connect',ok:()=>!!session,send,
+      ms:[{id:model,n:label,see:1,ctx:mOf({p:'OpenAI',m:model}).ctx}]
+    });
+    $('mConnB').lastElementChild.before(setupCard());
   }
-  return Object.freeze({open,cancel});
+  function openLink(){
+    if(location.hash==='#testapi')openConn(provider);
+  }
+  return Object.freeze({init,openLink,cancel});
 })();
 function chatEndpointUI(r){
   const box=$('mEpT').content.firstElementChild.cloneNode(true);
@@ -100861,6 +100860,7 @@ LG.addEventListener('click',e=>{
 });
 chShow(chNone());
 connInit();
+TestApi.init();
 BioScene.scmInit();
 chatModeSyncUI();
 // A saved but unverified provider is probed only on use or explicit key entry.
@@ -114017,8 +114017,8 @@ BioScene.scmWarmBioOffline();
 lgInit();
 wnStart();
 asStartupInit();
-TestApi.open();
-window.addEventListener('hashchange',TestApi.open);
+TestApi.openLink();
+window.addEventListener('hashchange',TestApi.openLink);
 </script>
 </body>
 </html>

@@ -111,7 +111,7 @@ function safeMatchMedia(query){
   --bfg:#262626;
   --seg:#e4e4e4;
   /* Interface state and actions are neutral. Art, swatches and alerts keep their own colours. */
-  --on:#0000001a;
+  --on:#00000030;
   --onb:#626262;
   --onfg:#1f1f1f;
   --onac:#191919;
@@ -129,7 +129,7 @@ function safeMatchMedia(query){
   --sbt:#8a8a8a;
   --sbh:#666;
   --sbk:#8883;
-  --t3:#6e6e6e;
+  --t3:#616161;
   --ok:var(--h4);
   --wa:#b4761a;
   --wab:#b4761a17;
@@ -157,7 +157,7 @@ function safeMatchMedia(query){
   --btnh:#ffffff14;
   --bfg:#e3e3e3;
   --seg:#1b1b1b;
-  --on:#ffffff22;
+  --on:#ffffff36;
   --onb:#bcbcbc;
   --onfg:#f5f5f5;
   --onac:#f5f5f5;
@@ -175,7 +175,7 @@ function safeMatchMedia(query){
   --sbt:#8a8a8a;
   --sbh:#b0b0b0;
   --sbk:#8883;
-  --t3:#8c8c8c;
+  --t3:#9e9e9e;
   --ok:var(--h4);
   --wa:#e2a33c;
   --wab:#e2a33c1c;
@@ -289,7 +289,7 @@ button:hover {
   background-image:linear-gradient(var(--btnh),var(--btnh));
 }
 button:disabled {
-  opacity:.4;
+  opacity:.5;
   cursor:default;
 }
 button.on {
@@ -370,7 +370,7 @@ input,select {
 }
 #mTabs .tab.on {
   z-index:2;
-  background:var(--btn);
+  background:var(--on);
   color:var(--onac);
   font-weight:600;
 }
@@ -1120,8 +1120,8 @@ input,select {
   user-select:none;
 }
 #mWork .sp-hd.act {
-  background:var(--btn);
-  color:var(--fg);
+  background:linear-gradient(var(--on),var(--on)),var(--bar);
+  color:var(--onac);
   font-weight:600;
 }
 #mWork .sp-hd>i {
@@ -8833,7 +8833,7 @@ kbd {
   transform:rotate(-45deg);
 }
 .sx.nos>div,#mTsec.not>div,#mAp.nos>.r:not(.ks)>* {
-  opacity:.45;
+  opacity:.58;
   pointer-events:none;
 }
 #mPop h4 {
@@ -15728,10 +15728,9 @@ body:not(.bkLk,.ph) #mChat:not(.flt)>#mChH button {
   color:var(--fg);
 }
 #mTools>button.on,#mTools>.dd>button.on {
-  background:var(--btn);
-  border-color:var(--btnb);
-  color:var(--fg);
-  box-shadow:var(--sh);
+  background:var(--on);
+  border-color:var(--onb);
+  color:var(--onac);
 }
 #mGc,#mCr,#mBz {
   border-color:var(--btnb);
@@ -19915,7 +19914,7 @@ select:focus {
   border-color:var(--onb);
 }
 select:disabled {
-  opacity:.45;
+  opacity:.52;
   cursor:default;
 }
 select.sel-open {

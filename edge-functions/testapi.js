@@ -1,8 +1,10 @@
 // Private SVG Chat endpoint on the svguest production site (GPL-3.0-or-later).
-// In EdgeOne set TESTAPI_KEY (upstream secret) and TESTAPI_PUBLIC_KEY (from app.html#testapi).
-// Only the paired browser signs requests. Never accept a client-supplied upstream, key or model.
+// In production set TESTAPI_KEY and an independent random TESTAPI_ACCESS_CODE (at least 24 characters).
+// Only the server has the upstream credential. Clients sign the body with the shared access code.
 const endpoint='https://api.aicodemirror.net/v1/responses';
 const sites=new Set(['https://www.svguest.online','https://svguest.online']);
+const efforts=new Set(['low','medium','high','xhigh','max']);
+const tools=new Set(['svgcase_check_layout','svgcase_search','svgcase_details','svgcase_overview','ketcher_resolve']);
 const maxBytes=12*1024*1024;
 const responseHeaders={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'};
 
@@ -46,25 +48,45 @@ async function readBody(request){
   return bytes;
 }
 
-async function verify(publicKey,signature,bytes){
-  const algorithm={name:'ECDSA',namedCurve:'P-256'};
-  const key=await crypto.subtle.importKey('raw',decode(publicKey),algorithm,false,['verify']);
-  return crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},key,decode(signature),bytes);
+async function verify(code,signature,bytes){
+  const algorithm={name:'HMAC',hash:'SHA-256'};
+  const key=await crypto.subtle.importKey('raw',new TextEncoder().encode(code),algorithm,false,['verify']);
+  return crypto.subtle.verify('HMAC',key,decode(signature),bytes);
+}
+
+// Only accept the message types made by the editor. File references and hosted tools
+// would grant access to services or data outside the current conversation.
+function editorInput(item){
+  if(!item||typeof item!=='object')return false;
+  if(item.type==='function_call')return tools.has(item.name)&&typeof item.arguments==='string';
+  if(item.type==='function_call_output')return typeof item.output==='string';
+  if(item.type==='reasoning')return typeof item.encrypted_content==='string';
+  if(item.type&&item.type!=='message')return false;
+  if(item.role!=='user'&&item.role!=='assistant')return false;
+  if(typeof item.content==='string')return true;
+  return Array.isArray(item.content)&&item.content.every(part=>{
+    if(part?.type==='input_text'||part?.type==='output_text')return typeof part.text==='string';
+    return part?.type==='input_image'&&!part.file_id&&typeof part.image_url==='string'&&
+      /^data:image\/(?:png|jpe?g|webp|gif);base64,/i.test(part.image_url);
+  });
 }
 
 function responseBody(body){
   if(body?.model!=='gpt-6.3-astra'||!Array.isArray(body.input)||!body.input.length)return null;
+  if(!body.input.every(editorInput))return null;
+  const effort=body.reasoning?.effort;
+  if(!efforts.has(effort))return null;
   const data={
     model:body.model,stream:true,store:false,input:body.input,
     instructions:typeof body.instructions==='string'?body.instructions:'',
-    reasoning:{effort:'high'},max_output_tokens:128000
+    reasoning:{effort},max_output_tokens:128000
   };
   if(Number.isSafeInteger(body.max_output_tokens)){
     data.max_output_tokens=Math.max(16,Math.min(body.max_output_tokens,data.max_output_tokens));
   }
   if(body.reasoning?.summary==='auto')data.reasoning.summary='auto';
   if(body.tools){
-    if(!Array.isArray(body.tools)||body.tools.some(tool=>tool?.type!=='function'))return null;
+    if(!Array.isArray(body.tools)||body.tools.some(t=>t?.type!=='function'||!tools.has(t.name)))return null;
     data.tools=body.tools;
     data.include=['reasoning.encrypted_content'];
   }
@@ -97,15 +119,15 @@ export async function onRequest({request,env={}}){
     return fail(415,'JSON required.');
   }
   const key=env.TESTAPI_KEY?.trim();
-  const publicKey=env.TESTAPI_PUBLIC_KEY?.trim();
-  if(!key||!publicKey||publicKey===key)return fail(503,'Private access is not configured.');
+  const code=env.TESTAPI_ACCESS_CODE?.trim();
+  if(!key||!code||code.length<24||code===key)return fail(503,'Private access is not configured.');
   const signature=request.headers.get('X-Testapi-Signature')||'';
-  if(!/^[A-Za-z0-9+/]{86}==$/.test(signature))return fail(401,'Browser signature required.');
+  if(!/^[A-Za-z0-9+/]{43}=$/.test(signature))return fail(401,'Access code required.');
   let message;
   try{
     const bytes=await readBody(request);
     if(!bytes)return fail(413,'Invalid request size.');
-    if(!await verify(publicKey,signature,bytes))return fail(401,'Browser not paired.');
+    if(!await verify(code,signature,bytes))return fail(401,'Access denied.');
     message=JSON.parse(new TextDecoder().decode(bytes));
   }catch{
     return fail(400,'Invalid signing key or request.');

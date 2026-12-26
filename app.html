@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- svguest v1.37.1 © 2026 Jieqiang He, GPL-3.0-or-later -->
+<!-- svguest v1.37.2 © 2026 Jieqiang He, GPL-3.0-or-later -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -13446,6 +13446,14 @@ body:not(.bkLk,.ph) #mChat:not(.flt)>#mChH button {
   border-radius:5px;
   color:var(--h4);
 }
+#mMm .seg.astra {
+  flex:1 0 100%;
+  grid-template-columns:1fr 1.45fr 1fr 1.15fr 1fr;
+}
+#mMm .seg.astra button {
+  min-width:0;
+  padding:1px 2px;
+}
 #mMm .seg button:hover {
   background-image:none;
 }
@@ -20900,7 +20908,7 @@ select.sel-open {
   <!-- ══ 55 Menus ══ -->
   <div id="mBar">
     <div id="mMenuBar">
-      <span id="mBrand" title="svguest v1.37.1">
+      <span id="mBrand" title="svguest v1.37.2">
         <svg viewBox="11 21 863 195" role="img" aria-label="svguest">
           <g fill="none" stroke="currentColor">
             <path d="M29 85.86L113 36.14M127 36.14L211 85.86" stroke-width="12"/>
@@ -33088,22 +33096,13 @@ const ZH={
  "More models in SVG Chat":"SVG Chat 接入更多模型",
  "Connect five providers or a custom server and check labels against their shapes.":"连接五家服务商或自定义服务，检查标签是否超出图形。",
  "Custom (OpenAI-compatible)":"自定义（兼容 OpenAI）",
- "Pair browser":"配对浏览器",
- "Not paired":"未配对",
- "Paired":"已配对",
- "Copy public key":"复制公钥",
- "Public key copied":"公钥已复制",
- "Browser public key":"浏览器公钥",
- "Check access":"验证访问",
- "Unpair":"解除配对",
- "Remove this browser’s signing key? To pair again, replace the public key in EdgeOne.":
-   "移除此浏览器的签名密钥？重新配对时，需要更换 EdgeOne 中的公钥。",
- "Copy the browser public key first.":"请先复制浏览器公钥。",
- "Private access is available on the live svguest site.":"请在 svguest 官网页面配对浏览器。",
- "Copy the public key from the field below.":"请从下方输入框复制公钥。",
- "Allow browser storage to pair this browser.":"请允许浏览器存储后再配对。",
- "Check the EdgeOne deployment and both production variables.":"请检查 EdgeOne 部署和两个生产环境变量。",
- "Check the paired public key and your system clock.":"请检查配对公钥和系统时间。",
+ "Access code":"访问码",
+ "Connect":"连接",
+ "Disconnect":"断开连接",
+ "Enter an access code.":"请输入访问码。",
+ "Open the live svguest site to connect.":"请在 svguest 官网连接。",
+ "Access is not configured on the server.":"服务器尚未配置访问权限。",
+ "Check the access code and your system clock.":"请检查访问码和系统时间。",
  "OpenRouter, SiliconFlow, Ollama, vLLM":"OpenRouter、硅基流动、Ollama、vLLM",
  "Configure":"配置",
  "Subscription":"套餐订阅",
@@ -33201,7 +33200,12 @@ const ZH={
  "Built in, no key":"内置，无需密钥",
  "Thinking level":"思考强度",
  "Low":"低",
+ "Medium":"中",
  "High":"高",
+ "XHigh":"超高",
+ "Max@astra":"最高",
+ "Balance speed and reasoning":"平衡速度与推理深度",
+ "Extra reasoning for complex figures":"加强推理，适合复杂图形",
  "Quickest":"最快",
  "Careful: the default for drawing":"细致，默认绘图强度",
  "Most careful and slowest":"最细致，速度最慢",
@@ -33249,6 +33253,8 @@ const ZH={
  "(Auto)":"（自动）",
  "High thinking":"高强度思考",
  "Low thinking":"低强度思考",
+ "Medium thinking":"中等强度思考",
+ "XHigh thinking":"超高强度思考",
  "Max thinking":"最高强度思考",
  "this browser":"此浏览器",
  "Add a key":"添加密钥",
@@ -82811,7 +82817,7 @@ const PV=p=>REG.find(r=>r.p===p),mOf=t=>PV(t.p)?.ms.find(m=>m.id===t.m),vOf=t=>t
     return i<0?{p:s,m:''}:{p:s.slice(0,i),m:s.slice(i+1)};
   },
   nameOf=t=>mOf(t)?.n||t.m||PV(t.p)?.n||t.p,canSee=t=>!!mOf(t)?.see,thk=t=>!!mOf(t)&&mOf(t).th!==0,
-    ucf=s=>s[0].toUpperCase()+s.slice(1),
+    ucf=s=>s==='xhigh'?'XHigh':s[0].toUpperCase()+s.slice(1),
   cfg=p=>({key:(ls('sg'+p+'Key')||'').trim()}),
   hasP=p=>{
     const r=PV(p);
@@ -82855,6 +82861,40 @@ const PV=p=>REG.find(r=>r.p===p),mOf=t=>PV(t.p)?.ms.find(m=>m.id===t.m),vOf=t=>t
 // the model that draws and the one that reads images ('Prov:model'); their thinking; prompt mode; a choice waiting for
 // its key
 let DRAW=ls('sgDraw')||'',RD=ls('sgVis')||'auto',EFF=ls('sgThink')||'high',EFFR=ls('sgThinkR')||'max',PEND=null;
+// ── Both Astra routes share preferences. Other providers keep their original three levels.
+const ChatEffort=(()=>{
+  const common=Object.freeze(['low','high','max']);
+  const astra=Object.freeze(['low','medium','high','xhigh','max']);
+  const keys={d:'sgAstraThink',r:'sgAstraThinkR'};
+  function saved(role,previous,fallback){
+    const value=ls(keys[role]);
+    if(astra.includes(value))return value;
+    return common.includes(previous)?previous:fallback;
+  }
+  const choices={d:saved('d',EFF,'high'),r:saved('r',EFFR,'max')};
+  const applies=t=>t?.m==='gpt-6.3-astra'&&(t.p==='OpenAI'||t.p==='TestApi');
+  const levels=t=>applies(t)?astra:common;
+  const get=(t,role='d')=>applies(t)?choices[role]:role==='r'?EFFR:EFF;
+  function set(t,role,value){
+    if(!t||!levels(t).includes(value))return;
+    if(applies(t)){
+      choices[role]=value;
+      ls(keys[role],value);
+    }else if(role==='r'){
+      EFFR=value;
+      ls('sgThinkR',value);
+    }else{
+      EFF=value;
+      ls('sgThink',value);
+    }
+  }
+  function reset(){
+    choices.d='high';
+    choices.r='max';
+    for(const key of Object.values(keys))lsRemove(key);
+  }
+  return Object.freeze({applies,levels,get,set,reset});
+})();
 let CHAT_MODE=(()=>{
   const v=ls('sgChatMode');
   return v==='sci'||v==='raw'?v:'auto';
@@ -83145,7 +83185,8 @@ const isApiProv=p=>!!p&&p!=='Tb'&&(p!=='Custom'||ls('sgCustomTools')!=='0');
 // Native protocols share the editor history. Only the current tool loop replays signed blocks.
 function nativeChatBody({p,m},msgs,o){
   const system=msgs.filter(v=>v.role==='system').map(v=>v.content).join('\n\n');
-  const effort=o.noThink?'low':['low','medium','high','max'].includes(o.eff)?o.eff:'high';
+  const supported=ChatEffort.applies({p,m})?ChatEffort.levels({p,m}):['low','medium','high','max'];
+  const effort=o.noThink?'low':supported.includes(o.eff)?o.eff:'high';
   const limit=PV(p).cap;
   const cap=Math.min(o.maxTok||limit,limit);
   const tools=(o.tools||[]).map(t=>t.function);
@@ -91228,10 +91269,13 @@ l|Nature|Science|NEJM|Lancet|PNAS|JACS';
     // a deep plan that times out, fails or truncates its JSON is retried once without thinking before giving up.
     const family=PV(visionTo.p)?.fast;
     const chosenFast=!!family&&visionTo.m===family;
-    const deep=architect&&EFF!=='low'&&!chosenFast&&!/^(?:Ds|Glm)/.test(visionTo.p);
+    const astra=architect&&ChatEffort.applies(visionTo);
+    const selected=astra?planRequest.effort:EFF;
+    const deep=architect&&selected!=='low'&&!chosenFast&&!/^(?:Ds|Glm)/.test(visionTo.p);
     const quick=architect?{noThink:true,eff:'low',maxTok:6400}:{noThink:true,eff:'low',maxTok:4800};
-    const target=deep||chosenFast||!family?visionTo:{p:visionTo.p,m:family};
-    const cfg=deep?{noThink:false,eff:EFF==='max'?'medium':'low',maxTok:8192}:quick;
+    const target=astra||deep||chosenFast||!family?visionTo:{p:visionTo.p,m:family};
+    const eff=astra?selected:selected==='max'?'medium':'low';
+    const cfg=deep?{noThink:false,eff,maxTok:8192}:quick;
     if(trace){
       trace.planner=target.p+':'+(target.m||'');
       trace.steps.push(aiT('Mechanism planner')+' · '+(target.m||target.p)+(deep?' · effort '+cfg.eff:''));
@@ -91263,7 +91307,7 @@ l|Nature|Science|NEJM|Lancet|PNAS|JACS';
       }
     };
     let got=await attempt(target,cfg);
-    if(!cfg.noThink&&!(signal&&signal.aborted)){
+    if(!astra&&!cfg.noThink&&!(signal&&signal.aborted)){
       let failed=!!got.err;
       if(!failed){
         // A salvaged (truncated) reply or a mechanism without any links is as unusable as no reply.
@@ -91294,7 +91338,8 @@ l|Nature|Science|NEJM|Lancet|PNAS|JACS';
     planRequest.raw=got.out;
   }
 
-  async function scmPlanBio(prompt,signal,rids,trace,to,ui,fresh=false,architect=false,images=[],readerModel=null){
+  async function scmPlanBio(prompt,signal,rids,trace,to,ui,fresh=false,architect=false,images=[],readerModel=null,
+    options={}){
     const planRequest = {};
     const q=String(prompt||'').trim();
     if(!q||q.length<2){
@@ -91328,6 +91373,8 @@ l|Nature|Science|NEJM|Lancet|PNAS|JACS';
     ];
     planRequest.raw='';
     if(!B){
+      const reading=visionTo!==to;
+      planRequest.effort=(reading?options.readEffort:options.drawEffort)||ChatEffort.get(visionTo,reading?'r':'d');
       const scmRequestPlanExit = await scmRequestPlan(planRequest, {signal, trace, ui, architect, visionTo, t0, msgs});
       if(scmRequestPlanExit)return scmRequestPlanExit.value;
     }else if(B){
@@ -96721,6 +96768,7 @@ const join=(o,c)=>{
 // draw(to,base,o): runs optional MCP tool loop, then continues truncated SVG/patch replies up to 3 times; returns
 // {out,cut,reasoning}
 async function draw(to,base,o){
+  const fixed=ChatEffort.applies(to);
   let conv=base.slice();
   let firstRes=null;
   let lastRsn='';
@@ -96731,7 +96779,7 @@ async function draw(to,base,o){
     let hasDraftSvg=false;
     for(let rd=0;rd<=SCM_MAX_ROUNDS;rd++){
       let eff=o.eff;
-      if(checked||rd>0&&!hasDraftSvg&&(eff==='max'||eff==='high')){
+      if(!fixed&&(checked||rd>0&&!hasDraftSvg&&(eff==='max'||eff==='high'))){
         eff='low';
       }
       let r;
@@ -96792,14 +96840,14 @@ async function draw(to,base,o){
       cut=1;
       break
     }
-    let r,e=n?'low':o.eff;
+    let r,e=n&&!fixed?'low':o.eff;
     if(n===0&&firstRes){
       r=firstRes;
       firstRes=null;
     }else{
       for(;;){
         r=await call(to,more,{...o,tools:null,eff:e,img:n?null:o.img,on:o.quiet?null:s=>o.ui.text(prev+s)});
-        if(r.out||!r.cut||e==='low'||to.p==='Tb')break;
+        if(r.out||!r.cut||e==='low'||to.p==='Tb'||fixed)break;
         e='low';
         o.ui.note('The token limit was reached while thinking; trying again with less thinking');
       }
@@ -96895,7 +96943,7 @@ async function drawPanels(to,ps,sp,q,o,genre){
   st();
   const rs=await Promise.allSettled(ps.map(async P=>{
     const r=await draw(to,[sys,...hs,{role:'user',content:q+'\n\n'+PROMPT.units(sp)+PROMPT.panel(P.name,
-      P.b)+'\nDescription: '+JSON.stringify({items:P.items})}],{...o,eff:EFF,quiet:1});
+      P.b)+'\nDescription: '+JSON.stringify({items:P.items})}],{...o,eff:o.drawEffort||ChatEffort.get(to),quiet:1});
     done++;
     st();
     return{...r,P}
@@ -97542,7 +97590,8 @@ async function look(to,src,text,o){
   o.ui.stage(aiT('Reading the image'));
   o.ui.who(to);
   const r=await call(to,[{role:'system',content:PROMPT.look},{role:'user',content:[{type:'image_url',
-    image_url:{url:src}},{type:'text',text}]}],{...o,eff:EFFR,img:src,prompt:PROMPT.look+'\n\n'+text,on:null}),
+    image_url:{url:src}},{type:'text',text}]}],{...o,eff:o.readEffort||ChatEffort.get(to,'r'),img:src,
+      prompt:PROMPT.look+'\n\n'+text,on:null}),
     j=json(r.out);
   if(!j)throw Error('The reading model gave no readable description'+(r.out?': '+r.out.slice(0,200):''));
   return j
@@ -97921,8 +97970,11 @@ function chatStartRequest(requestData, send){
   ub.append(...sent.map(img),...(onS?[chip('f',`${drT('Selection')}: ${nObj(pop&&requestData.popEdit?
     requestData.popTargets.length:sel.length)}`)]:onF?[chip('f',drT('Current figure'))]:[]),...fl.map(f=>chip('f',
     f.n)));
-  const ui=pop?aiPopUI(ptask,to,lk,viaTb?'':EFF):bubbleUI(to,lk,viaTb?'':EFF),C=new AbortController(),rids=new Set(),
-    go={signal:C.signal,rids,ui};
+  const drawEffort=ChatEffort.get(to);
+  const shown=viaTb?'':drawEffort;
+  const ui=pop?aiPopUI(ptask,to,lk,shown):bubbleUI(to,lk,shown);
+  const C=new AbortController(),rids=new Set();
+  const go={signal:C.signal,rids,ui,drawEffort,readEffort:ChatEffort.get(lk,'r')};
   if(pop){
     go.beforeWrite=()=>{
       const v=aiPopVerifyWrite(ptask);
@@ -97992,7 +98044,7 @@ function chatStartRequest(requestData, send){
 
 async function chatPlanRequest(requestData){
   const {sent, isRaw, to, viaTb, lk, useMcp, nativeTools, freshAsk, prior, bioStructural,
-    patchMode, genre, sciEdit, sketchToBio, qb, ui, C, rids, scTrace, imageRedraw} = requestData;
+    patchMode, genre, sciEdit, sketchToBio, qb, ui, C, rids, go, scTrace, imageRedraw} = requestData;
   if(sent.length&&!sketchToBio){
     await imageRedraw();
   }
@@ -98036,7 +98088,7 @@ async function chatPlanRequest(requestData){
   if(bioStructural&&CH&&CH.bioScene){
     const delta='Prior BioScene JSON: '+JSON.stringify(CH.bioScene)+
       '\nApply this change to that scene and return the complete updated BioScene JSON. Change: '+requestData.q;
-    const plan=await BioScene.scmPlanBio(delta,C.signal,rids,scTrace,to,ui,false,true);
+    const plan=await BioScene.scmPlanBio(delta,C.signal,rids,scTrace,to,ui,false,true,[],null,go);
     requestData.planned=true;
     if(plan){
       scTrace._plan=plan;
@@ -98046,7 +98098,7 @@ async function chatPlanRequest(requestData){
   if(!requestData.planned&&sketchToBio){
     let plan=null;
     try{
-      plan=await BioScene.scmPlanBio(qb,C.signal,rids,scTrace,to,ui,freshAsk,true,sent,lk);
+      plan=await BioScene.scmPlanBio(qb,C.signal,rids,scTrace,to,ui,freshAsk,true,sent,lk,go);
     }catch(err){
       if(C.signal.aborted||err.name==='AbortError'){
         throw err;
@@ -98065,9 +98117,9 @@ async function chatPlanRequest(requestData){
 }
 
 async function chatCheckPlan(requestData){
-  const {sent, to, viaTb, sees, useMcp, freshAsk, patchMode, genre, qb, ui, C, rids, scTrace} = requestData;
+  const {sent, to, viaTb, sees, useMcp, freshAsk, patchMode, genre, qb, ui, C, rids, go, scTrace} = requestData;
   if(!requestData.planned&&scTrace.compile&&!useMcp&&genre==='bio_mechanism'){
-    const plan=await BioScene.scmPlanBio(qb,C.signal,rids,scTrace,to,ui,freshAsk,true);
+    const plan=await BioScene.scmPlanBio(qb,C.signal,rids,scTrace,to,ui,freshAsk,true,[],null,go);
     if(plan){
       scTrace._plan=plan;
     }
@@ -98172,8 +98224,8 @@ async function chatInvokeProvider(requestData){
   const bioFallback=scTrace.compile&&requestData.activeGenre==='bio_mechanism';
   const capHigh=bioFallback||(!patchMode&&(requestData.activeGenre==='tech_workflow'||requestData.activeGenre===
     'bio_illustration'||requestData.activeGenre==='chem_structure'));
-  const eff=capHigh&&EFF==='max'?'high':EFF;
-  if(!requestData.res&&(bioFallback||eff!==EFF)&&!viaTb)ui.effort(eff);
+  const eff=capHigh&&!ChatEffort.applies(to)&&go.drawEffort==='max'?'high':go.drawEffort;
+  if(!requestData.res&&(bioFallback||eff!==go.drawEffort)&&!viaTb)ui.effort(eff);
   const useScmTools=!isRaw&&nativeTools&&requestData.mcpLive&&(patchMode?sciEdit:(requestData.activeGenre!==
     'tech_workflow'&&requestData.activeGenre!=='quant_plot'&&requestData.activeGenre!=='chem_structure'&&
     requestData.activeGenre!=='raw_svg'&&(requestData.activeGenre!=='general_svg'||/\bsvgcase\b/i.test(requestData
@@ -98351,7 +98403,8 @@ async function chatCheckDraft(requestData){
         const repConv=scTrace.motifPrompt?[scTrace.motifPrompt,{role:'user',content:issues+'\n'+requestData.res.out}]:
           [...(requestData.res.conv||base),{role:'assistant',content:requestData.res.out,
           reasoning_content:requestData.res.reasoning??''},{role:'user',content:repMsg}];
-        const rep=await draw(to,repConv,{...go,eff:'low',quiet:1,tools:null});
+        const eff=ChatEffort.applies(to)?go.drawEffort:'low';
+        const rep=await draw(to,repConv,{...go,eff,quiet:1,tools:null});
         const repRaw=scTrace.motifPrompt?BioScene.scmFillMotifs(requestData.rawSvg,rep.out):svgOf(rep.out,rep.cut);
         if(repRaw&&!rep.cut){
           let repHy=null;
@@ -99017,7 +99070,7 @@ function cfgSync(){
   }
   const d=drawTo(),ok=rdy(d),M=$('mMd');
   $('mMdN').textContent=ok?shortModel(d):(LNG==='zh'?'选择模型':'Choose a model');
-  $('mMdE').textContent=ok&&thk(d)?ucf(EFF):'';
+  $('mMdE').textContent=ok&&thk(d)?ucf(ChatEffort.get(d)):'';
   M.classList.toggle('need',!ok);
   M.title=ok?(LNG==='zh'?`${nameOf(d)} 负责绘图。点击可切换模型、识图方式或密钥`:
     `${nameOf(d)} draws. Change the model, how images are read, or the keys`):(LNG==='zh'?'尚无可用模型：请在「模型与密钥」中添加密钥':
@@ -99044,15 +99097,19 @@ function mmBuild(pg){
     o.push(b);
     return b;
   };
-  const sg=(k,v)=>{
+  const sg=(k,t)=>{
+    const v=ChatEffort.get(t,k);
     const r=el('div','mr');
-    const g=el('div','seg');
+    const g=el('div',ChatEffort.applies(t)?'seg astra':'seg');
     r.append(el('span',0,aiT('Thinking level')),g);
-    for(const x of ['low','high','max']){
-      const b=el('button',x===v?'on':0,aiT(ucf(x)));
+    for(const x of ChatEffort.levels(t)){
+      const label=ucf(x);
+      const b=el('button',x===v?'on':0,LNG==='zh'&&ChatEffort.applies(t)?lgZ(label,'astra'):aiT(label));
+      b.setAttribute('aria-pressed',String(x===v));
       b.dataset.e=k;
       b.dataset.x=x;
-      b.title=aiT({low:'Quickest',high:'Careful: the default for drawing',max:'Most careful and slowest'}[x]);
+      b.title=aiT({low:'Quickest',medium:'Balance speed and reasoning',high:'Careful: the default for drawing',
+        xhigh:'Extra reasoning for complex figures',max:'Most careful and slowest'}[x]);
       g.append(b);
     }
     o.push(r);
@@ -99089,7 +99146,7 @@ function mmBuild(pg){
     o.push(list);
     if(r&&thk(r)){
       o.push(el('hr'));
-      sg('r',EFFR);
+      sg('r',r);
     }
   }else{
     const multiple=REG.filter(q=>hasP(q.p)).length>1;
@@ -99137,7 +99194,7 @@ function mmBuild(pg){
     list.append(...o.splice(0,o.length-1));
     o.unshift(list);
     if(ok&&thk(d)){
-      sg('d',EFF);
+      sg('d',d);
     }
     {
       const pr=el('div','mr');
@@ -99201,6 +99258,7 @@ function openConn(p,pd){
   if(i&&!i.value){i.focus();}
 }
 function connX(){
+  TestApi.cancel();
   $('mConn').hidden=true;
   PEND=null;
   $('mAsk').focus()
@@ -99219,200 +99277,137 @@ function testChatEndpoint(p){
   resetChatEndpoint(p);
   ep(p).catch(error=>sgDebug('provider check',error));
 }
-// ── Private EdgeOne connection. The fragment only reveals the controls. Each request must be signed
-// by the browser whose public key the owner registered in production.
+// ── This opt-in route keeps the access code out of preferences, URLs, chats and outbound requests.
+// A non-exportable signing key lives only in this page. The server checks every request, including retries.
 const TestApi=(()=>{
   const provider='TestApi';
   const model='gpt-6.3-astra';
   const label='Test API';
-  const pref='sgTestApiPaired';
   const hosted=['https://www.svguest.online','https://svguest.online'].includes(location.origin);
-  let paired=hosted&&ls(pref)==='1';
-  let checking=false;
-  const encode=buffer=>btoa(String.fromCharCode(...new Uint8Array(buffer)));
-
-  // The only credential in IndexedDB is a non-exportable signing key. Never store the upstream API key.
-  async function storePair(candidate,remove=false){
-    const db=await idbO('sgTestApi','keys');
-    if(!db)throw Error(aiT('Allow browser storage to pair this browser.'));
-    try{
-      return await new Promise((resolve,reject)=>{
-        const tx=db.transaction('keys',candidate||remove?'readwrite':'readonly');
-        const store=tx.objectStore('keys');
-        const read=remove?store.delete('browser'):store.get('browser');
-        // A second tab may already have created a key while Web Crypto was running.
-        read.onsuccess=()=>{
-          if(!read.result&&candidate)store.add(candidate,'browser');
-        };
-        tx.oncomplete=()=>resolve(read.result||candidate);
-        tx.onabort=()=>reject(Error(aiT('Allow browser storage to pair this browser.')));
-      });
-    }finally{
-      db.close();
+  const encoder=new TextEncoder();
+  let session=null;
+  let checking=null;
+  function cancel(){
+    const field=$('mTestAccess')?.querySelector('input');
+    if(field)field.value='';
+    if(checking){
+      checking.abort();
+      checking=null;
     }
   }
-  async function publicKey(){
-    let pair=await storePair();
-    if(!pair){
-      const algorithm={name:'ECDSA',namedCurve:'P-256'};
-      pair=await storePair(await crypto.subtle.generateKey(algorithm,false,['sign','verify']));
-    }
-    return encode(await crypto.subtle.exportKey('raw',pair.publicKey));
-  }
-  function setPaired(value){
-    paired=value;
-    if(value)ls(pref,'1');
-    else lsRemove(pref);
+  function disconnect(){
+    session=null;
+    $('mTestAccess').hidden=false;
+    $('mTestLeave').hidden=true;
     cfgSync();
   }
-  async function post(request,signal){
-    if(!hosted)throw Error(aiT('Private access is available on the live svguest site.'));
-    const pair=await storePair();
-    if(!pair){
-      setPaired(false);
-      throw Error(aiT('Copy the browser public key first.'));
-    }
+  async function post(request,signal,key){
+    if(!hosted||!key)throw Error(aiT('Enter an access code.'));
     const body=JSON.stringify({at:Date.now(),request});
-    const algorithm={name:'ECDSA',hash:'SHA-256'};
-    const signature=await crypto.subtle.sign(algorithm,pair.privateKey,new TextEncoder().encode(body));
+    const bytes=await crypto.subtle.sign('HMAC',key,encoder.encode(body));
+    if(request!==null&&session!==key)throw new DOMException('Stopped','AbortError');
+    const signature=btoa(String.fromCharCode(...new Uint8Array(bytes)));
     const response=await fetch(location.origin+'/testapi',{
       method:'POST',credentials:'omit',redirect:'error',cache:'no-store',signal,body,
-      headers:{'Content-Type':'application/json','X-Testapi-Signature':encode(signature)}
+      headers:{'Content-Type':'application/json','X-Testapi-Signature':signature}
     });
     if(response.status===401){
-      setPaired(false);
-      throw Error(aiT('Check the paired public key and your system clock.'));
+      if(key===session)disconnect();
+      throw Error(aiT('Check the access code and your system clock.'));
     }
     if(request===null){
-      if(response.status!==204)throw Error(aiT('Check the EdgeOne deployment and both production variables.'));
+      if(response.status!==204)throw Error(aiT('Access is not configured on the server.'));
     }else if([403,404,503].includes(response.status)){
-      throw Error(aiT('Check the EdgeOne deployment and both production variables.'));
+      throw Error(aiT('Access is not configured on the server.'));
     }else if(!response.ok){
       throw Object.assign(Error(await chatHttpError(provider,response)),{status:response.status});
     }else if(!/^text\/event-stream\b/i.test(response.headers.get('Content-Type')||'')){
-      throw Error(aiT('Check the EdgeOne deployment and both production variables.'));
+      throw Error(aiT('Access is not configured on the server.'));
     }
     return response;
   }
   async function send(to,msgs,options){
-    if(!paired||to.m!==model)throw Error(aiT('Not paired'));
+    if(!session||to.m!==model)throw Error(aiT('Enter an access code.'));
     const body=nativeChatBody({p:'OpenAI',m:model},msgs,options);
-    body.reasoning.effort='high';
-    const response=await post(body,options.signal);
+    const response=await post(body,options.signal,session);
     return nativeChatStream('OpenAI',response,options);
   }
-  function unpairButton(field,result){
-    const remove=btn('Unpair',async()=>{
-      const question='Remove this browser’s signing key? To pair again, replace the public key in EdgeOne.';
-      if(checking||!await cfm(aiT(question),'Remove'))return;
-      try{
-        await storePair(null,true);
-        field.value='';
-        field.hidden=true;
-        result.textContent='';
-        if(who(DRAW).p===provider){
-          DRAW='';
-          lsRemove('sgDraw');
-        }
-        if(who(RD).p===provider){
-          RD='auto';
-          lsRemove('sgVis');
-        }
-        setPaired(false);
-        remove.hidden=true;
-      }catch(error){
-        result.className='ew';
-        result.textContent=error.message;
-      }
-    });
-    remove.className='lk';
-    remove.hidden=!paired;
-    return remove;
-  }
   function setupCard(){
-    const box=el('div','customCfg');
-    const details=el('details','card');
-    details.id='mCd'+provider;
-    details.append(el('summary',0,label),box);
+    const box=el('details','card');
+    const row=el('div','kf');
     const field=el('input');
-    const result=el('p');
-    const actions=el('div','chatTests');
-    const busy=value=>{
-      for(const button of actions.children)button.disabled=value;
-    };
-    const remove=unpairButton(field,result);
-    const copy=btn('Copy public key',async()=>{
-      try{
-        busy(true);
-        result.textContent='';
-        field.value=await publicKey();
-        field.hidden=false;
-        remove.hidden=false;
-        try{
-          await navigator.clipboard.writeText(field.value);
-          msg(aiT('Public key copied'));
-        }catch{
-          field.select();
-          msg(aiT('Copy the public key from the field below.'));
-        }
-      }catch(error){
-        sgDebug('browser pairing',error);
-        result.className='ew';
-        result.textContent=aiT('Allow browser storage to pair this browser.');
-      }finally{
-        busy(false);
+    const result=el('p','ew');
+    const leave=btn('Disconnect',disconnect);
+    box.id='mCd'+provider;
+    row.id='mTestAccess';
+    leave.id='mTestLeave';
+    leave.hidden=true;
+    field.type='password';
+    field.autocomplete='off';
+    field.spellcheck=false;
+    field.placeholder='Access code';
+    field.setAttribute('aria-label','Access code');
+    result.setAttribute('role','status');
+    const check=btn('Connect',async()=>{
+      if(checking||!hosted)return;
+      const code=encoder.encode(field.value.trim());
+      field.value='';
+      if(!code.length){
+        result.textContent=aiT('Enter an access code.');
+        return;
       }
-    });
-    const check=btn('Check access',async()=>{
-      if(checking)return;
       const controller=new AbortController();
       const timeout=setTimeout(()=>controller.abort(),20000);
+      checking=controller;
+      check.disabled=true;
+      field.disabled=true;
+      result.textContent='';
       try{
-        checking=true;
-        busy(true);
-        result.textContent='';
-        connSync();
-        await post(null,controller.signal);
-        result.className='';
-        result.textContent='';
-        details.open=false;
-        remove.hidden=false;
+        const algorithm={name:'HMAC',hash:'SHA-256'};
+        const candidate=await crypto.subtle.importKey('raw',code,algorithm,false,['sign']);
+        code.fill(0);
+        await post(null,controller.signal,candidate);
+        if(checking!==controller)return;
+        session=candidate;
+        leave.hidden=false;
+        row.hidden=true;
+        box.open=false;
         if(!PEND&&!$('mConn').hidden)PEND={v:provider+':'+model};
-        setPaired(true);
-        msg(aiT('Paired'));
+        msg(aiT('Connected'));
       }catch(error){
-        result.className='ew';
+        if(checking!==controller)return;
         result.textContent=error.name==='AbortError'?aiT('Connection test timed out after 20 s'):error.message;
       }finally{
+        code.fill(0);
         clearTimeout(timeout);
-        checking=false;
-        busy(false);
+        if(checking===controller)checking=null;
+        check.disabled=false;
+        field.disabled=false;
         cfgSync();
       }
     });
-    field.type='text';
-    field.readOnly=true;
-    field.hidden=true;
-    field.setAttribute('aria-label','Browser public key');
-    field.onfocus=()=>field.select();
-    result.setAttribute('role','status');
-    actions.append(copy,check,remove);
-    box.append(actions,field);
+    field.onkeydown=e=>{
+      if(e.key==='Enter'){
+        e.preventDefault();
+        check.click();
+      }
+    };
     if(!hosted){
-      busy(true);
-      box.append(el('p','ew','Private access is available on the live svguest site.'));
+      row.hidden=true;
+      result.textContent=aiT('Open the live svguest site to connect.');
     }
-    box.append(result);
-    return details;
+    row.append(field,check);
+    box.append(el('summary',0,label),row,leave,result);
+    return box;
   }
   function open(){
     const requested=location.hash==='#testapi';
-    if(!requested&&!paired&&who(DRAW).p!==provider)return;
+    if(!requested&&who(DRAW).p!==provider&&who(RD).p!==provider)return;
     if(!PV(provider)){
       const entry=setupCard();
       REG.push({
-        p:provider,n:label,to:label,private:true,native:true,add:'Pair browser',ok:()=>paired,send,
-        ms:[{id:model,n:label,see:1,th:0,ctx:mOf({p:'OpenAI',m:model}).ctx}]
+        p:provider,n:label,to:label,private:true,native:true,add:'Connect',ok:()=>!!session,send,
+        ms:[{id:model,n:label,see:1,ctx:mOf({p:'OpenAI',m:model}).ctx}]
       });
       $('mConnB').lastElementChild.before(entry);
       if(LNG==='zh')lgDom(entry);
@@ -99420,7 +99415,7 @@ const TestApi=(()=>{
     }
     if(requested)openConn(provider);
   }
-  return Object.freeze({open});
+  return Object.freeze({open,cancel});
 })();
 function chatEndpointUI(r){
   const box=$('mEpT').content.firstElementChild.cloneNode(true);
@@ -99652,6 +99647,7 @@ function connInit(){
     RD='auto';
     EFF='high';
     EFFR='max';
+    ChatEffort.reset();
     CHAT_MODE='auto';
     for(const k of ['sgDraw','sgVis','sgThink','sgThinkR','sgChatMode']){
       lsRemove(k);
@@ -99669,7 +99665,7 @@ function connInit(){
 }
 function connSync(){
   const d=drawTo(),ok=rdy(d),r=ok&&reader(d),au=rdAuto(),L=$('mLead'),P=PEND&&PV(who(PEND.v).p);
-  const draw=ok?nameOf(d)+(thk(d)?' · '+aiT(ucf(EFF)+' thinking'):''):aiT('No model is ready yet');
+  const draw=ok?nameOf(d)+(thk(d)?' · '+aiT(ucf(ChatEffort.get(d))+' thinking'):''):aiT('No model is ready yet');
   const images=!ok?'–':r?psUiText('{model} reads them',{model:nameOf(r)})+(au?' '+aiT('(Auto)'):''):canSee(d)?
     psUiText('{model} reads them itself',{model:nameOf(d)}):aiT('No connected model can read them');
   $('mNow').replaceChildren(el('span',0,aiT('Draws')),el('b',0,draw),el('span',0,aiT('Images')),el('b',0,images));
@@ -100509,7 +100505,8 @@ $('mChat').addEventListener('click',e=>{
   }
   if(x=a('[data-e]')){
     e.stopPropagation();
-    if(x.dataset.e==='d'){ls('sgThink',EFF=x.dataset.x);}else{ls('sgThinkR',EFFR=x.dataset.x);}
+    const role=x.dataset.e;
+    ChatEffort.set(role==='r'?reader():drawTo(),role,x.dataset.x);
     return cfgSync()
   }
   if(x=a('[data-pm-seg]')){

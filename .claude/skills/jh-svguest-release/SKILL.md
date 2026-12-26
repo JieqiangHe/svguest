@@ -29,7 +29,7 @@ sed -i "s/$old/$new/g" app.html index.html # macOS: sed -i ''
 grep -c "$new" app.html index.html        # expect 2 and 2
 ```
 
-The What's new card (`WNS` in `app.html` › 01a Data: newest first, one entry per minor version with `v:'X.Y'` and no `v` prefix, chip, lead, four rows, optional `note` and `also`, plus the animated `#mWnG` hero) shows once on the first start of each minor version; prepend a new entry to `WNS` for a minor release, in user terms, every claim matching the app, and add its Chinese to `ZH` (01b) word for word, or it stays English in Chinese mode. Older entries fold automatically under Earlier versions. A patch release leaves `WNS` and its hero alone and shows no new card.
+The What's new card (`WNS` in `app.html` › 01a Data: newest first, one entry per minor version with `v:'X.Y'` and no `v` prefix, chip, lead, four rows, optional `note` and `also`, plus the animated `#mWnG` hero) shows once on the first start of each minor version; prepend a new entry to `WNS` for a minor release, in user terms, every claim matching the app, and add its Chinese to `ZH` (01b) word for word, or it stays English in Chinese mode. Show only the current release in the card. Keep the Release notes link. Check both languages for any leftover history list or empty divider. A patch release leaves `WNS` and its hero alone and shows no new card.
 
 The README carries no release steps (the user wants it short); this skill is the only place for them. The plugin has no version field of its own; it carries `app.html`, so rebuild it:
 

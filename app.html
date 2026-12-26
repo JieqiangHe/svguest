@@ -19959,7 +19959,7 @@ body:not(.bkLk,.ph) #mCase:not(.flt)>header :is(button,a) {
   overflow:hidden;
 }
 #mProtein::backdrop {
-  background:#080b1090;
+  background:#08080890;
 }
 #mProtein iframe {
   display:block;
@@ -21197,7 +21197,7 @@ select.sel-open {
       <button id="mKetTop" data-a="ketcher"
         title="Ketcher: draw chemical structures and macromolecules (or edit the selected one)">Ketcher</button>
       <button id="mProteinTop" data-a="protein"
-        title="Open PyMOL sessions and PDB structures">Mol 3D</button>
+        title="Open PyMOL sessions and PDB structures">Mol3D</button>
       <button id="mXdTop" data-a="excalidraw" title="Draw or edit an Excalidraw diagram">Excalidraw</button>
       <button data-a="chat"
         data-fold="title"
@@ -23937,9 +23937,9 @@ select.sel-open {
     </div>
   </dialog>
 <!-- ══ 29e Protein structures ══ -->
-  <dialog id="mProtein" aria-label="Molecular workbench">
+  <dialog id="mProtein" aria-label="Mol3D molecular workbench">
     <div id="mProteinStatus">
-      <span role="status">Opening molecular workbench</span>
+      <span role="status">Opening Mol3D</span>
       <button id="mProteinCancel" type="button">Cancel</button>
     </div>
   </dialog>
@@ -23978,23 +23978,25 @@ body{--mwH:max(365px,100dvh);--mwRadius:0;--mwBorder:0}
 #mw[data-skin=light]{color-scheme:light}
 #mw[data-skin=dark]{color-scheme:dark}
 #mw .pw {
-  --bg:light-dark(#f3f3f1,#292929);
-  --bar:light-dark(#fafaf9,#202020);
-  --toolbar:light-dark(#ededeb,#303030);
+  --bg:light-dark(#f4f4f4,#272727);
+  --bar:light-dark(#fafafa,#202020);
+  --toolbar:light-dark(#eee,#303030);
   --in:light-dark(#fff,#1e1e1e);
-  --sep:light-dark(#cdcdca,#121212);
-  --hair:light-dark(#dededb,#393939);
-  --stroke:light-dark(#c9c9c6,#4b4b4b);
-  --text:light-dark(#242524,#e7e7e5);
-  --sec:light-dark(#525653,#bdbfbc);
-  --mute:light-dark(#686b68,#a6a7a4);
-  --hover:light-dark(#e3e4e1,#414141);
-  --ink:light-dark(#10695c,#a3e6d4);
-  --pick:light-dark(#d5ece5,#2f4a43);
-  --edge:light-dark(#82baaa,#56897b);
-  --primary:light-dark(#187662,#207a66);
-  --accent:light-dark(#106652,#80cdb8);
-  --slate:light-dark(#e8e8e6,#202020);
+  --sep:light-dark(#ccc,#121212);
+  --hair:light-dark(#ddd,#3b3b3b);
+  --stroke:light-dark(#c8c8c8,#505050);
+  --text:light-dark(#242424,#e5e5e5);
+  --sec:light-dark(#505050,#c1c1c1);
+  --mute:light-dark(#686868,#a6a6a6);
+  --hover:light-dark(#e4e4e4,#393939);
+  --ink:light-dark(#111,#fff);
+  --pick:light-dark(#dadada,#4c4c4c);
+  --edge:light-dark(#888,#858585);
+  --primary:light-dark(#252525,#e9e9e9);
+  --on-primary:light-dark(#fff,#181818);
+  --accent:light-dark(#333,#dedede);
+  --slate:light-dark(#eaeaea,#202020);
+  accent-color:var(--primary);
   --back:#151515;
   --mono:"SFMono-Regular","Cascadia Mono",Menlo,Consolas,monospace;
   --right:clamp(258px,22cqw,296px);
@@ -24034,11 +24036,8 @@ body{--mwH:max(365px,100dvh);--mwRadius:0;--mwBorder:0}
 }
 #mw .menubar .menus{gap:0}
 #mw .menubar button{height:22px;padding:0 8px}
-#mw .menubar .mobile-icon{display:none}
-#mw .tweaks,#mw .toggles{gap:2px;color:var(--sec);font:550 11px/1 Arial}
-#mw .toggles button{padding:0 5px;min-width:23px}
-#mw .toggles button[aria-pressed=true]{color:var(--ink);box-shadow:none;background:transparent}
-#mw .toggles button[aria-pressed=true]:hover{background:var(--hover)}
+#mw .menubar [data-menu=more]{display:none}
+#mw .menubar :is([data-act=dismiss],[data-session=dismiss]){color:var(--sec);padding:0 5px}
 #mw .tools{height:38px;padding:0 9px;gap:5px;background:var(--toolbar);border-bottom:1px solid var(--sep)}
 #mw :is(.undo,.viewtools,.pointer){gap:2px}
 #mw .group{
@@ -24046,17 +24045,18 @@ body{--mwH:max(365px,100dvh);--mwRadius:0;--mwBorder:0}
 }
 #mw .group button{height:23px;border-radius:3px}
 #mw .representation button{padding:0 9px;font-size:12px}
-#mw .representation i[data-icon="ribbon"]{color:light-dark(#036e86,#66d6c7)}
-#mw .representation i[data-icon="tube"]{color:light-dark(#675c49,#d4c6ad)}
-#mw .representation i[data-icon="ball"]{color:light-dark(#ae6019,#f3b875)}
+#mw .representation button[aria-pressed=true]{font-weight:600}
 #mw .tools .palette,#mw .tools .bgbtn{height:26px;gap:7px;padding:0 7px}
 #mw .spectrum{display:flex;width:30px;height:12px;border-radius:3px;overflow:hidden;box-shadow:0 0 0 1px #0002}
 #mw .spectrum i{flex:1}
 #mw [data-icon=chev] svg{width:12px;height:12px}
 #mw .tools .viewtools button{padding:0 7px}
 #mw .bgchip{height:15px;width:15px;box-shadow:0 0 0 1px var(--mute);border-radius:50%;background:var(--back)}
-#mw .cta,#mw .cta:hover:not(:disabled){color:#fff;background:var(--primary);height:26px;padding:0 11px;font-weight:550}
-#mw .cta:hover:not(:disabled){filter:brightness(1.12)}
+#mw .cta,#mw .cta:hover:not(:disabled){
+  color:var(--on-primary);background:var(--primary);height:26px;padding:0 11px;font-weight:600
+}
+#mw .cta:hover:not(:disabled){background:var(--ink)}
+#mw button.cta:focus-visible{outline-offset:1px}
 #mw .deck{display:flex;flex:1;min-height:0;position:relative}
 #mw aside{display:flex;flex-direction:column;background:var(--bg);flex:none;overflow:hidden}
 #mw .hd{height:29px;padding:0 9px;gap:6px;border-bottom:1px solid var(--hair);background:var(--bg)}
@@ -24103,7 +24103,7 @@ body{--mwH:max(365px,100dvh);--mwRadius:0;--mwBorder:0}
 #mw #shotNumber{font:11px var(--mono)}
 #mw .middle{display:flex;flex:1;flex-direction:column;min-width:0;min-height:0}
 #mw .track{
-  height:49px;gap:2px;background:light-dark(#f8f8f7,#1b1b1b);border-bottom:1px solid var(--sep);
+  height:49px;gap:2px;background:light-dark(#f8f8f8,#1b1b1b);border-bottom:1px solid var(--sep);
   font-family:var(--mono);padding:0 3px
 }
 #mw .track>button{padding:0;min-width:19px;color:var(--sec);height:33px}
@@ -24114,7 +24114,7 @@ body{--mwH:max(365px,100dvh);--mwRadius:0;--mwBorder:0}
 #mw #residues{flex:1;gap:0;align-items:stretch;min-width:0}
 #mw #residues button{
   display:flex;flex:1;position:relative;font:600 12px/1 var(--mono);padding:0;
-  color:color-mix(in srgb,var(--swatch) 63%,var(--text));width:0;min-width:0;flex-direction:column;
+  color:var(--text);width:0;min-width:0;flex-direction:column;
   margin-top:13px;height:19px;border-radius:3px;gap:0;box-shadow:none;
 }
 #mw #residues small{position:absolute;bottom:calc(100% + 2px);font:10px/1 var(--mono);letter-spacing:-.3px}
@@ -24122,11 +24122,12 @@ body{--mwH:max(365px,100dvh);--mwRadius:0;--mwBorder:0}
   content:"";
   position:absolute;
   top:calc(100% + 1px);
-  background:var(--swatch);
+  background:var(--sec);
   height:3px;
   width:100%
 }
-#mw #residues button[data-type=c]::after{height:1px;top:calc(100% + 2px)}
+#mw #residues button[data-type=s]::after{background:none;border-block:1px solid var(--sec)}
+#mw #residues button[data-type=c]::after{height:1px;top:calc(100% + 2px);background:var(--edge)}
 #mw #residues button[data-mark]::before{
   position:absolute;
   content:"";
@@ -24135,10 +24136,10 @@ body{--mwH:max(365px,100dvh);--mwRadius:0;--mwBorder:0}
   width:3px;
   height:3px;
   border-radius:50%;
-  background:var(--marker)
+  background:currentColor
 }
-#mw #residues button[aria-pressed=true]{color:#fff;background:#267764}
-#mw #residues button[data-mark][aria-pressed=true]::before{background:#ffe2ad}
+#mw #residues button[aria-pressed=true]{color:var(--on-primary);background:var(--primary)}
+#mw #residues button[aria-pressed=true]:focus-visible{outline-offset:1px}
 #mw #stage{
   flex:1;
   position:relative;
@@ -24200,17 +24201,13 @@ body{--mwH:max(365px,100dvh);--mwRadius:0;--mwBorder:0}
   color:var(--text);text-align:left;overflow:hidden;white-space:nowrap;padding-left:5px
 }
 #mw .obj .object-label::before{
-  content:"";border-radius:8px;flex:none;width:6px;height:6px;background:#65c594;
-  box-shadow:0 0 0 1px #0001
+  content:"";border-radius:50%;flex:none;width:7px;height:7px;background:var(--text);
+  border:1px solid var(--text)
 }
-#mw .obj .object-label[data-off=true]::before{background:var(--stroke)}
+#mw .obj .object-label[data-off=true]::before{background:none;border-color:var(--mute)}
 #mw .obj .object-label[data-off=true]{color:var(--mute)}
 #mw .obj .object-label small{font:10px var(--mono);color:var(--mute)}
 #mw .object-label span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#mw .obj button[data-quick$=C]{
-  background:linear-gradient(105deg,#519d94,#4eabac 41%,#dfad50 80%,#e98669);color:white;
-  text-shadow:0 1px 3px #36372ca6;border-color:#ffffff30
-}
 #mw .obj[data-target=sele] .object-label{color:var(--ink)}
 #mw .waterline{padding:2px 9px 8px;gap:7px}
 #mw .waterline button{flex:1;height:24px;border:1px solid var(--stroke);gap:5px;color:var(--sec);font-size:11px}
@@ -24236,6 +24233,7 @@ body{--mwH:max(365px,100dvh);--mwRadius:0;--mwBorder:0}
   flex:none;display:flex;align-items:center;gap:6px;height:25px;min-width:0;padding:0 4px;border-radius:4px;
 }
 #mw #marked .row[data-current=true]{background:var(--pick);color:var(--ink)}
+#mw #marked .row[data-current=true] button:first-child{font-weight:600}
 #mw .row>button:first-child{
   flex:1;
   min-width:0;
@@ -24248,8 +24246,7 @@ body{--mwH:max(365px,100dvh);--mwRadius:0;--mwBorder:0}
 #mw .row>button span:first-of-type{overflow:hidden;text-overflow:ellipsis;flex:1;text-align:left}
 #mw .row>button[data-remove]{color:var(--sec);min-width:21px;padding:0;height:21px}
 #mw .row>button[data-remove] svg{width:13px;height:13px}
-#mw #marked .row:hover{background:var(--hover)}
-#mw .row .spot{height:7px;width:7px;border-radius:50%;background:var(--spot)}
+#mw #marked .row[data-current=false]:hover{background:var(--hover)}
 #mw .row .ss{color:var(--sec);font-size:11px}
 #mw .row[data-current=true] .ss{color:var(--ink)}
 #mw #chosen{color:var(--ink);font:11px var(--mono)}
@@ -24304,7 +24301,9 @@ body{--mwH:max(365px,100dvh);--mwRadius:0;--mwBorder:0}
   border:1px solid var(--stroke)
 }
 #mw .popup button{display:flex;justify-content:flex-start;width:100%;padding:0 8px;height:27px;gap:8px}
-#mw .popup button:hover{background:var(--pick);color:var(--ink)}
+#mw .popup button[aria-pressed]{background:none;box-shadow:none;color:var(--text)}
+#mw .popup button:is(:hover,:focus-visible){background:var(--pick);color:var(--ink)}
+#mw .popup .menuCheck{width:16px}
 #mw .popup button small{margin-left:auto;padding-left:18px}
 #mw .popup hr{border:none;height:1px;background:var(--stroke);margin:4px 3px}
 #mw .popup .key{display:flex;gap:9px;align-items:center;min-height:26px;padding:0 8px;color:var(--sec)}
@@ -24360,15 +24359,13 @@ body{--mwH:max(365px,100dvh);--mwRadius:0;--mwBorder:0}
 @container mol (max-width:699px){
   #mw .inspect{position:absolute;right:0;inset-block:0;z-index:6;width:min(286px,100%);box-shadow:-5px 0 20px #0003}
   #mw .inspect .drawer{display:flex}
-  #mw .menubar .menus button:nth-child(n+5){display:none}
   #mw .representation span,#mw .meta{display:none}
   #mw .menubar .menus button{padding:0 6px}
-  #mw .menubar .menus button:first-child .mobile-icon{display:flex}
-  #mw .menubar .menus button:first-child span{display:none}
   #mw .proof-dims{display:none}
 }
 @container mol (max-width:530px){
-  #mw .tools .undo,#mw .menubar .menus button:nth-child(n+3){display:none}
+  #mw .tools .undo,#mw .menubar .menus .wide{display:none}
+  #mw .menubar [data-menu=more]{display:inline-flex}
   #mw .cta span,#mw .bgbtn i[data-icon=chev]{display:none}
   #mw .tools .cta{padding:0 7px}
   #mw .tools .palette{padding:0 3px}
@@ -24391,7 +24388,6 @@ body{--mwH:max(365px,100dvh);--mwRadius:0;--mwBorder:0}
   #mw #residues button{height:24px}
   #mw #cmd,#mw .fields input{font-size:16px}
 }
-#mw [data-act=dismiss]:hover{background:#be3841;color:white}
 #mw .proof button[data-act=insert] span{display:inline}
 #mw .proof .tools{gap:6px}
 #mw .proof .tools [data-act=download]{border:1px solid var(--stroke);padding:0 8px}
@@ -24403,8 +24399,6 @@ body{--mwH:max(365px,100dvh);--mwRadius:0;--mwBorder:0}
   #mw .proof .tools em,#mw .proof .tools [data-act=insert] i{display:none}
 }
 @container mol (max-width:350px){
-  #mw [data-act=language],#mw [data-act=theme]{display:none}
-  #mw .toggles em{display:none}
   #mw .proof .tools{font-size:11px}
 }
 
@@ -24418,9 +24412,10 @@ body{--mwH:max(365px,100dvh);--mwRadius:0;--mwBorder:0}
 #mw #pseName{font:12px var(--mono);overflow:hidden;text-overflow:ellipsis}
 #mw #pseInfo{overflow:auto;scrollbar-width:thin}
 #mw #pseInfo .hd{background:var(--toolbar);border-top:1px solid var(--sep)}
-#mw #pseInfo .fields{display:flex;flex-direction:row;gap:7px;padding:8px 10px}
-#mw #pseInfo #pseSize{width:44px}
-#mw #pseColor{background:var(--in);padding:0;width:25px;height:19px;cursor:pointer}
+#mw #pseInfo .fields{display:flex;gap:4px;padding:8px 10px}
+#mw #pseInfo .fields label{font-size:11px}
+#mw #pseInfo #pseSize{flex:none;width:38px;padding:0 4px;text-align:center}
+#mw #pseColor{flex:none;background:var(--in);padding:0;width:25px;height:19px;cursor:pointer}
 #mw :is(#pseObjects,#pseCompounds,#pseTexts){
   padding:5px 7px;overflow:auto;flex:none;max-height:22cqh;scrollbar-width:thin
 }
@@ -24437,16 +24432,17 @@ body{--mwH:max(365px,100dvh);--mwRadius:0;--mwBorder:0}
 #mw .pseItem input:is(:hover,:focus){background:var(--in);border-color:var(--stroke)}
 #mw .pseItem input[type=color]{flex:none;width:16px;height:21px;padding:0;cursor:pointer}
 #mw .pseItem input[type=color]::-webkit-color-swatch{border:1px solid var(--mute);border-radius:2px}
-#mw #pseWarnings{font-size:11px;padding:7px 11px;overflow-wrap:anywhere;color:light-dark(#924718,#f6bf80)}
+#mw #pseWarnings{font-size:11px;padding:7px 11px;overflow-wrap:anywhere}
+#mw #pseWarnings,#mw #check[data-warning]{color:light-dark(#924718,#f6bf80)}
+#mw #check[data-error]{color:light-dark(#a03918,#ffb58d)}
 #mw #pseStats{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #mw #pseInfo .mouse{margin-top:0}
-#mw [data-session=dismiss]:hover{background:#be3841;color:white}
 #mw [data-act=session]{color:var(--ink)}
 @container mol (max-width:970px){
   #mw #session .group span{display:none}
 }
 @container mol (max-width:699px){
-  #mw #session .tools button span,#mw #session [data-session=open] span{display:none}
+  #mw #session .tools button span{display:none}
   #mw #session .tools button{padding:0 4px}
   #mw #session .tools{gap:2px;padding:0 3px}
   #mw #session .tools em{display:none}
@@ -24454,33 +24450,25 @@ body{--mwH:max(365px,100dvh);--mwRadius:0;--mwBorder:0}
 }
 
 </style>
-<div id="mw" data-aria="Molecular workbench">
+<div id="mw" data-aria="Mol3D molecular workbench">
  <div class="pw">
   <div class="bar menubar">
    <nav class="bar menus" data-aria="Menus">
-    <button data-menu="file"><i data-icon="menu" class="mobile-icon"></i><span data-t="File"></span></button>
+    <button data-menu="file" data-t="File"></button>
     <button data-menu="edit" data-t="Edit"></button>
     <button data-menu="select" data-t="Select"></button>
-    <button data-menu="display" data-t="Display"></button>
-    <button data-menu="scene" data-t="Scene"></button>
-    <button data-menu="mouse" data-t="Mouse"></button>
-    <button data-menu="help" data-t="Help"></button>
+    <button data-menu="view" data-t="View" aria-expanded="false"></button>
+    <button class="wide" data-menu="display" data-t="Display"></button>
+    <button class="wide" data-menu="scene" data-t="Scene"></button>
+    <button class="wide" data-menu="mouse" data-t="Mouse"></button>
+    <button class="wide" data-menu="help" data-t="Help"></button>
+    <button data-menu="more" data-t="More"></button>
    </nav>
    <button data-act="session" data-tip="PyMOL session" hidden>
     <i data-icon="prev"></i><span data-t="PyMOL session"></span>
    </button>
    <span class="flex"></span>
-   <div class="bar toggles">
-    <button data-act="scenes" data-tip="Scenes panel" data-icon="left"></button>
-    <button data-act="sequence" data-tip="Sequence">SEQ</button>
-    <button data-act="command" data-tip="Command line" data-icon="terminal"></button>
-    <button data-act="inspector" data-tip="Object panel" data-icon="right"></button>
-    <em></em>
-    <button data-act="theme" data-tip="Light or dark interface" data-icon="moon"></button>
-    <button data-act="language" data-tip="Switch language">ZH</button>
-    <em></em>
-    <button data-act="dismiss" data-tip="Close workbench" data-icon="close"></button>
-   </div>
+   <button data-act="dismiss" data-tip="Close workbench" data-icon="close"></button>
   </div>
   <div class="bar tools">
    <div class="bar undo">
@@ -24632,18 +24620,12 @@ body{--mwH:max(365px,100dvh);--mwRadius:0;--mwBorder:0}
   <div class="popup" hidden></div>
 <section id="session" data-aria="PyMOL session" hidden>
    <div class="bar menubar">
-    <button data-session="open" data-tip="Open structure">
-     <i data-icon="menu"></i><span data-t="Open structure"></span>
-    </button>
+    <nav class="bar menus" data-aria="Menus">
+     <button data-session="open" data-t="Open structure"></button>
+     <button data-menu="view" data-t="View" aria-expanded="false"></button>
+    </nav>
     <em></em><span id="pseName"></span><span class="flex"></span>
-    <div class="bar toggles">
-     <button data-session="panel" data-tip="Object panel" data-icon="right"></button>
-     <em></em>
-     <button data-session="theme" data-tip="Light or dark interface" data-icon="moon"></button>
-     <button data-session="language" data-t="ZH" data-tip="Switch language"></button>
-     <em></em>
-     <button data-session="dismiss" data-tip="Close workbench" data-icon="close"></button>
-    </div>
+    <button data-session="dismiss" data-tip="Close workbench" data-icon="close"></button>
    </div>
    <div class="bar tools">
     <button data-session="original" data-tip="Restore saved view">
@@ -24984,6 +24966,7 @@ function handleMessage({data}){
     return;
   }
   if(data.kind==='error'){
+    $('#check').setAttribute('data-error','');
     $('#check').textContent=t('Could not transfer this figure.');
     return;
   }
@@ -25031,12 +25014,6 @@ function initialize({source:sender,ports,data}){
 }
 window.addEventListener('message',initialize);
 const paths={
-menu:'M3 5h14M3 10h14M3 15h14',
-  left:'M2 3h16v14H2z M7 3v14m-2.5-11v8',
-  right:'M2 3h16v14H2z M13 3v14m2.5-11v8',
-  moon:'M17 12.5A7.3 7.3 0 0 1 7.5 3 7.3 7.3 0 1 0 17 12.5Z',
-  sun:"M13.5 10a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0M10 1v2m0 14v2M1 10h2m14 0h2M4"+
-    " 4l1.4 1.4m9.2 9.2L16 16 M4 16l1.4-1.4m9.2-9.2L16 4",
   terminal:'M3 5l5 5-5 5M10 15h7',
   undo:'M7 4 3 8l4 4M4 8h8a4 4 0 0 1 0 8H9',
   redo:'M13 4l4 4-4 4M16 8H8a4 4 0 0 0 0 8h3',
@@ -25448,15 +25425,16 @@ function tip(el,name){
   el.setAttribute('title',text);
 }
 
+function darkInterface(){
+  return host.dataset.skin?host.dataset.skin==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
+}
+
 function localize(){
   host.lang=lang;
   document.documentElement.lang=lang;
   all('[data-aria]').forEach(el=>el.setAttribute('aria-label',t(el.dataset.aria)));
   all('[data-t]').forEach(el=>el.textContent=t(el.dataset.t));
   all('[data-tip]').forEach(el=>tip(el,el.dataset.tip));
-  action('language').textContent=t('ZH');
-  const dark=host.dataset.skin?host.dataset.skin==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
-  action('theme').innerHTML=icon(dark?'sun':'moon');
   const example=source.numbers?numberAt(state.active):'114';
   $('#cmd').placeholder=t("Command, e.g. select resi ")+example;
   const [atoms,total]=all('span.meta');
@@ -25473,8 +25451,12 @@ function localize(){
 
 function inks(){
   const bg=renderBG||state.bg;
-  return bg==='dark'||bg==='black'?['#e7e8e6','#bdc4bf',backgrounds[bg],'#90e2c9']:
-    ['#29342f','#626e69',backgrounds[bg]||'#ffffff','#126754'];
+  const dark=bg==='dark'||bg==='black';
+  // Keep figure inks independent of the editor's selection and interface theme.
+  if(renderBG){
+    return dark?['#e7e8e6','#bdc4bf',backgrounds[bg]]:['#29342f','#626e69',backgrounds[bg]||'#ffffff'];
+  }
+  return dark?['#e8e8e8','#bcbcbc',backgrounds[bg],'#fff']:['#292929','#606060',backgrounds[bg],'#171717'];
 }
 
 function feedback(message,ms=2200){
@@ -25635,8 +25617,6 @@ function sequence(follow){
     const r=residues[i],el=node('button','',r.code);
     el.dataset.aa=i;
     el.dataset.type=r.ss;
-    el.style.setProperty('--swatch',state.colors[r.ss]);
-    el.style.setProperty('--marker',state.accent);
     press(el,state.active===i);
     if(state.marks.includes(i))el.dataset.mark='';
     if((i+1)%5===0)el.append(node('small','',numberAt(i)));
@@ -25707,12 +25687,10 @@ function updateMarks(){
   list.replaceChildren();
   $('#total').textContent=state.marks.length;
   for(const id of state.marks){
-    const row=node('div','row'),main=node('button'),spot=node('i','spot'),remove=node('button');
+    const row=node('div','row'),main=node('button'),remove=node('button');
     row.dataset.current=id===state.active;
     main.dataset.pin=id;
-    const color=id===state.active?state.accent:state.colors[residues[id].ss];
-    spot.style.setProperty('--spot',state.resColors[id]||color);
-    main.append(spot,node('span','',caption(id)),node('span','ss',t(types[residues[id].ss])));
+    main.append(node('span','',caption(id)),node('span','ss',t(types[residues[id].ss])));
     tip(main,source.chain+' / '+label(id));
     remove.dataset.remove=id;
     remove.innerHTML=icon('pin');
@@ -25766,7 +25744,7 @@ function sync(){
 
 function plotAxes(){
   const rotation=camera(),svg=create('svg',{width:54,height:54,viewBox:'0 0 54 54'});
-  const variants=['#e7686d','#32bc95','#649dff'];
+  const [fg,line]=inks();
   const placed=[];
   for(let j=0;j<3;j++){
     const dx=rotation[0][j],dy=-rotation[1][j];
@@ -25777,17 +25755,17 @@ function plotAxes(){
       y=safe(y+(dx<0?-10:10),9,52);
     }
     placed.push([x,y]);
-    svg.append(create('path',{d:'M27 27L'+end.join(' '),stroke:variants[j],'stroke-width':1.6,'stroke-linecap':
+    svg.append(create('path',{d:'M27 27L'+end.join(' '),stroke:line,'stroke-width':1.6,'stroke-linecap':
       'round'}));
-    svg.append(create('text',{x,y,'text-anchor':'middle',fill:variants[j],
+    svg.append(create('text',{x,y,'text-anchor':'middle',fill:fg,
       'font-size':9,'font-weight':700,'font-family':'Arial'},'XYZ'[j]));
   }
-  svg.append(create('circle',{cx:27,cy:27,r:2.5,fill:'#8e9aad'}));
+  svg.append(create('circle',{cx:27,cy:27,r:2.5,fill:fg}));
   $('.su-axis').replaceChildren(svg);
 }
 
 function leader(id,x,y,target,size,active){
-  const [fg,line,bg,blue]=inks();
+  const [fg,line,bg,selection]=inks();
   const text=caption(id);
   const p=canvas.getContext('2d');
   p.font=(state.bold?'600 ':'400 ')+size+'px '+state.font;
@@ -25797,7 +25775,7 @@ function leader(id,x,y,target,size,active){
   const group=create('g',{'data-res':id,'data-x':a,'data-y':b});
   const edge=a+(a<x?1:-1)*(tw/2-2);
   const knee=edge+(x>edge?1:-1)*Math.min(23,Math.abs(x-edge)*.45);
-  const stroke=active?blue:line;
+  const stroke=active?selection:line;
   const d='M'+x+' '+y+(state.lead==='elbow'?' L'+knee+' '+b:'')+' L'+edge+' '+b;
   if(state.lead!=='none'){
     for(const [clr,width] of renderBG==='transparent'?[[stroke,state.weight]]:[[bg,state.weight+1.2],[stroke,
@@ -25806,13 +25784,14 @@ function leader(id,x,y,target,size,active){
         'pointer-events':'none'}));
     }
   }
-  group.append(create('circle',{cx:x,cy:y,r:active?4.1:3,fill:active?blue:fg,stroke:bg,'stroke-width':1.4,
+  group.append(create('circle',{cx:x,cy:y,r:active?4.1:3,fill:active?selection:fg,stroke:bg,'stroke-width':1.4,
     'pointer-events':'none'}));
   group.append(create('rect',{x:a-tw/2,y:b-th/2,width:tw,height:th,fill:renderBG==='transparent'?'none':bg,rx:4,
     'fill-opacity':.96}));
-  if(active&&!renderBG)group.append(create('rect',{x:a-tw/2,y:b-th/2,width:tw,height:th,fill:blue,stroke:blue,
-    'stroke-width':1,'fill-opacity':.08,rx:4,'data-editor':'selection'}));
-  group.append(create('text',{x:a,y:b+.34*size,fill:active?blue:fg,'font-family':state.font,
+  if(active){
+    group.append(create('rect',{x:a-tw/2,y:b-th/2,width:tw,height:th,fill:selection,rx:4,'data-editor':'selection'}));
+  }
+  group.append(create('text',{x:a,y:b+.34*size,fill:active?bg:fg,'font-family':state.font,
     'font-weight':state.bold?'bold':'normal','font-size':size,'text-anchor':'middle'},text));
   return {node:group,x:a,y:b,w:tw,h:th};
 }
@@ -25844,16 +25823,16 @@ function drawOverlay(){
   if(state.measure.length){
     const [i,j]=state.measure;
     const [x,y]=xy[i];
-    const red=['dark','black'].includes(renderBG||state.bg)?'#ffba65':'#ae4c16';
+    const measureInk=renderBG?(['dark','black'].includes(renderBG)?'#ffba65':'#ae4c16'):inks()[0];
     const group=create('g',{'pointer-events':'none'});
-    group.append(create('circle',{cx:x,cy:y,r:5,stroke:red,fill:'none','stroke-width':2}));
+    group.append(create('circle',{cx:x,cy:y,r:5,stroke:measureInk,fill:'none','stroke-width':2}));
     if(j!==undefined){
       const [a,b]=xy[j],cx=(x+a)*.5,cy=(y+b)*.5;
       const dst=Math.hypot(...residues[i].p.map((n,k)=>n-residues[j].p[k]));
-      group.append(create('line',{x1:x,y1:y,x2:a,y2:b,stroke:red,'stroke-width':1.8,'stroke-dasharray':'4 3'}));
-      group.append(create('circle',{cx:a,cy:b,r:4,stroke:red,fill:inks()[2],'stroke-width':2}));
+      group.append(create('line',{x1:x,y1:y,x2:a,y2:b,stroke:measureInk,'stroke-width':1.8,'stroke-dasharray':'4 3'}));
+      group.append(create('circle',{cx:a,cy:b,r:4,stroke:measureInk,fill:inks()[2],'stroke-width':2}));
       group.append(create('text',{x:cx,y:cy+4,'text-anchor':'middle','font-family':'Arial','font-weight':600,
-        fill:red,stroke:inks()[2],'paint-order':'stroke','stroke-width':4,'font-size':13},dst.toFixed(2)+' Å'));
+        fill:measureInk,stroke:inks()[2],'paint-order':'stroke','stroke-width':4,'font-size':13},dst.toFixed(2)+' Å'));
     }
     overlay.append(group);
   }
@@ -25923,7 +25902,6 @@ function commit(follow=false){
 const panels={scenes:'.scenes',inspector:'.inspect',sequence:'.track',command:'.command'};
 function panel(name,on){
   $(panels[name]).hidden=!on;
-  press(action(name),on);
 }
 
 function layout(){
@@ -25954,6 +25932,8 @@ function togglePanel(k){
 }
 
 function makeProof(){
+  $('#check').removeAttribute('data-error');
+  $('#check').removeAttribute('data-warning');
   if(SessionView.active())return SessionView.preview();
   const art=$('#art');
   const w=canvas.width,h=canvas.height;
@@ -25982,6 +25962,7 @@ function makeProof(){
   $('.proof-dims').textContent=W+' × '+H+' px';
   const invisible=state.labels?state.marks.filter(id=>!list.some(g=>+g.dataset.res===id)).length:0;
   const warn=(overlaps?' · '+overlaps+t(" label overlaps"):'')+(invisible?' · '+invisible+t(" hidden pins"):'');
+  $('#check').toggleAttribute('data-warning',!!warn);
   $('#check').textContent=w+' × '+h+' px '+t("image")+'  ·  '+list.length+t(" vector labels")+warn;
 }
 
@@ -26032,8 +26013,7 @@ function perform(key){
       paper='original';
       return SessionView.show(true);
     case 'theme':
-      host.dataset.skin=host.dataset.skin==='dark'||(!host.dataset.skin&&matchMedia(
-        '(prefers-color-scheme:dark)').matches)?'light':'dark';
+      host.dataset.skin=darkInterface()?'light':'dark';
       localize();
       if(SessionView.active())return SessionView.update();
       break;
@@ -26131,6 +26111,7 @@ function examples(){
 }
 
 function closePopup(){
+  if(popup.contains(document.activeElement))activePanel?.focus({preventScroll:true});
   activePanel?.classList.remove('opened');
   activePanel?.setAttribute('aria-expanded','false');
   activePanel=null;
@@ -26314,6 +26295,41 @@ function quickMenu(target,key){
   }else if(key==='C')colorMenu(local);
 }
 
+function checkedItem(text,on,fn){
+  const mark=node('i','menuCheck');
+  if(on)mark.innerHTML=icon('check');
+  press(row(text,fn,'',false,mark),on);
+}
+
+function viewMenu(trigger){
+  if(SessionView.active()){
+    checkedItem("Object panel",!$('#pseInfo').hidden,()=>SessionView.run('panel'));
+  }else{
+    const items={scenes:"Scenes panel",sequence:"Sequence",command:"Command line",inspector:"Object panel"};
+    for(const [key,text] of Object.entries(items)){
+      checkedItem(text,!$(panels[key]).hidden,()=>togglePanel(key));
+    }
+  }
+  line();
+  checkedItem("Dark mode",darkInterface(),()=>perform('theme'));
+  row("Language",()=>menu(trigger,'language'),'›',false,node('i','menuCheck'));
+}
+
+function menuKey(event){
+  if(event.target.closest('input,select'))return;
+  if(event.key==='Tab'){
+    closePopup();
+    return;
+  }
+  if(event.key!=='ArrowUp'&&event.key!=='ArrowDown')return;
+  const options=Array.from(popup.querySelectorAll('button:enabled'));
+  if(!options.length)return;
+  event.preventDefault();
+  const index=options.indexOf(document.activeElement);
+  const next=event.key==='ArrowDown'?index+1:(index<=0?options.length-1:index-1);
+  options[next%options.length].focus();
+}
+
 function menu(trigger,key){
   if(!newMenu(trigger))return;
   if(trigger.dataset.quick){
@@ -26326,14 +26342,6 @@ function menu(trigger,key){
       item("Store scene",'store');
       line();
       note(source.object.slice(0,16),source.numbers?t("Chain ")+source.chain:"Example · Chain A");
-      if(lastWidth<531){
-        line();
-        item("Sequence",'sequence');
-        item("Previous scene",'prior');
-        item("Next scene",'next');
-        row("Go to residue",()=>menu(trigger,'goto'));
-        row("Color schemes",()=>menu(trigger,'scheme'));
-      }
       break;
     case 'edit':
       item("Undo",'undo','⌘Z').disabled=!undo.length;
@@ -26351,9 +26359,25 @@ function menu(trigger,key){
       item("Zoom to selection",'focus','F');
       item("Toggle pin",'pin','P');
       break;
+    case 'view':
+      viewMenu(trigger);
+      break;
+    case 'language':
+      for(const [code,text] of [['en','English'],['zh','Chinese']]){
+        checkedItem(text,lang===code,()=>{
+          if(lang!==code)perform('language');
+        });
+      }
+      break;
+    case 'more':
+      for(const button of trigger.parentElement.querySelectorAll('.wide')){
+        row(button.dataset.t,()=>menu(trigger,button.dataset.menu),'›');
+      }
+      break;
     case 'display':
       modes();
       line();
+      row("Color schemes",()=>menu(trigger,'scheme'),'›');
       item("Toggle axes",'axis');
       item("Toggle labels",'labels');
       item("Fit",'fit','0');
@@ -26406,6 +26430,9 @@ function menu(trigger,key){
       break;
   }
   positionPopup();
+  if(trigger.matches(':focus-visible')&&!popup.contains(document.activeElement)){
+    popup.querySelector('button:enabled')?.focus();
+  }
 }
 
 function run(value){
@@ -26646,7 +26673,7 @@ const SessionView=(()=>{
     if(current)current.shown=on;
     section.hidden=!on;
     for(const el of app.children){
-      if(el===section||el.matches('dialog,.proof'))continue;
+      if(el===section||el===popup||el.matches('dialog,.proof'))continue;
       el.inert=on;
     }
     if(on){
@@ -26778,7 +26805,6 @@ const SessionView=(()=>{
     if(narrow!==(host.clientWidth<=699)){
       narrow=!narrow;
       info.hidden=narrow;
-      press(button('panel'),!narrow);
     }
     current.viewer.resize();
     queueLabels();
@@ -26975,19 +27001,16 @@ const SessionView=(()=>{
     const warnings=$('#pseWarnings');
     warnings.hidden=!unsupported.length;
     warnings.textContent=t('Not restored')+' · '+unsupported.map(value=>t(value)).join(', ');
-    button('theme').innerHTML=action('theme').innerHTML;
     button('labels').disabled=!labels.length;
     button('measure').disabled=!shapes.length&&!labels.some(item=>item.owner===undefined);
     button('surface').disabled=!surfaces.length;
     button('position').disabled=!Object.keys(style.offsets).length;
     for(const key of ['labels','measure','surface'])press(button(key),!button(key).disabled&&style[key]);
-    press(button('panel'),!info.hidden);
     populate();
     queueLabels();
   }
   function toggleInfo(){
     info.hidden=!info.hidden;
-    press(button('panel'),!info.hidden);
     resize();
   }
 
@@ -27023,9 +27046,6 @@ const SessionView=(()=>{
       case 'panel':return toggleInfo();
       case 'dismiss':return dismiss();
       case 'proof':return proof();
-      case 'language':
-      case 'theme':
-        return perform(key);
       case 'fit':return viewer.zoomTo();
       case 'plus':return viewer.zoom(1.18);
       case 'minus':return viewer.zoom(1/1.18);
@@ -27049,6 +27069,7 @@ const SessionView=(()=>{
     update();
   }
   section.addEventListener('click',event=>{
+    if(event.target.closest('[data-menu]'))return;
     event.stopPropagation();
     const control=event.target.closest('[data-session]');
     if(control)run(control.dataset.session);
@@ -27093,8 +27114,7 @@ function openReader(selected=null){
   frame.setAttribute('sandbox','allow-scripts');
   frame.hidden=true;
   info.setAttribute('role','status');
-  const dark=host.dataset.skin?host.dataset.skin==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
-  frame.name=lang+'-'+(dark?'dark':'light');
+  frame.name=lang+'-'+(darkInterface()?'dark':'light');
   pendingReader=frame;
   frame.onload=()=>{
     if(frame===pendingReader&&frame.hasAttribute('srcdoc')){
@@ -27166,6 +27186,13 @@ function openReader(selected=null){
   app.append(dialog);
   dialog.showModal();
   send('reader');
+}
+for(const bar of all('.menubar .menus')){
+  bar.addEventListener('pointerover',event=>{
+    if(event.pointerType!=='mouse'||!bar.contains(activePanel))return;
+    const trigger=event.target.closest('[data-menu]');
+    if(trigger&&trigger!==activePanel)menu(trigger,trigger.dataset.menu);
+  });
 }
 host.addEventListener('click',e=>{
   const el=e.target.closest('button');
@@ -27290,7 +27317,8 @@ document.addEventListener('keydown',e=>{
     escapeWorkspace();
     return;
   }
-  if(!$('.proof').hidden||!popup.hidden)return;
+  if(!popup.hidden)return menuKey(e);
+  if(!$('.proof').hidden)return;
   if(SessionView.active()){
     if(!e.target.matches('input,select')&&!e.metaKey&&!e.ctrlKey&&!e.altKey){
       const key={'0':'fit','=':'plus','+':'plus','-':'minus'}[e.key];
@@ -27339,16 +27367,17 @@ for(const k in panels)panel(k,true);
 
 :root{
   color-scheme:light dark;
-  --ink:light-dark(#242524,#e7e7e5);
-  --sub:light-dark(#585c59,#bdbfbc);
-  --line:light-dark(#c9c9c6,#525252);
+  --ink:light-dark(#242424,#e5e5e5);
+  --sub:light-dark(#505050,#c1c1c1);
+  --line:light-dark(#c8c8c8,#525252);
   --fill:light-dark(#fff,#202020);
-  --face:light-dark(#fafaf9,#353535);
-  --hover:light-dark(#e5e6e3,#414141);
-  --muted:light-dark(#e5e5e2,#383838);
-  --faint:light-dark(#6e706c,#acadaa);
-  --primary:light-dark(#187662,#207a66);
-  --focus:light-dark(#106652,#80cdb8)
+  --face:light-dark(#fafafa,#353535);
+  --hover:light-dark(#e5e5e5,#414141);
+  --muted:light-dark(#e5e5e5,#383838);
+  --faint:light-dark(#696969,#adadad);
+  --primary:light-dark(#252525,#e9e9e9);
+  --on-primary:light-dark(#fff,#181818);
+  --focus:light-dark(#333,#dedede)
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -27392,15 +27421,15 @@ select:enabled:hover{border-color:var(--faint)}
 #status:empty,#issue:empty{display:none}
 #status[data-issue],#issue{color:light-dark(#a03918,#ffb58d)}
 footer{
-  display:flex;align-items:center;gap:7px;border-top:1px solid light-dark(#d9d9d6,#414141);
+  display:flex;align-items:center;gap:7px;border-top:1px solid light-dark(#d9d9d9,#414141);
   padding:9px 15px 10px
 }
 #local{
   display:flex;gap:6px;align-items:center;flex:1;min-width:0;color:var(--sub);font-size:11px
 }
 footer button{min-width:68px}
-#import:enabled{background:var(--primary);border-color:transparent;color:white}
-#import:enabled:hover{filter:brightness(1.12)}
+#import:enabled{background:var(--primary);border-color:transparent;color:var(--on-primary)}
+#import:enabled:hover{background:light-dark(#111,#fff)}
 @media(max-width:350px){
   main{padding:11px}
   #pick{gap:8px;padding:7px 8px}
@@ -28012,7 +28041,7 @@ window.addEventListener('message',startReader);
           <circle cx="3" cy="12.5" r="2"/>
           <circle cx="13" cy="12.5" r="2"/>
         </svg>
-        <span>Mol 3D</span>
+        <span>Mol3D</span>
       </button>
     </div>
 
@@ -32298,16 +32327,17 @@ const ZH={
   "simultaneous display of all states@protein":"同时显示所有状态",
   "Toggle ligand sticks@protein":"切换配体棒状显示",
   "Label color@protein":"标注颜色",
-  "Mol 3D":"分子结构",
-  "Molecular workbench":"分子结构工作台",
+  "Mol3D molecular workbench":"Mol3D 分子结构工作台",
   "Open PyMOL sessions and PDB structures":"打开 PyMOL 会话和 PDB 结构",
-  "Opening molecular workbench":"正在打开分子结构工作台",
-  "Could not open the molecular workbench.":"无法打开分子结构工作台。",
+  "Opening Mol3D":"正在打开 Mol3D",
+  "Could not open Mol3D.":"无法打开 Mol3D。",
   "Insert molecular structure":"插入分子结构",
   "Molecular structure inserted. Labels and leaders are editable.":"已插入分子结构。标注和引线可以继续编辑。",
   "File@protein":"文件",
   "Edit@protein":"编辑",
   "Select@protein":"选择",
+  "View@protein":"视图",
+  "More@protein":"更多",
   "Display@protein":"显示",
   "Scene@protein":"场景",
   "Mouse@protein":"鼠标",
@@ -32316,8 +32346,9 @@ const ZH={
   "Sequence@protein":"序列",
   "Command line@protein":"命令行",
   "Object panel@protein":"对象栏",
-  "Light or dark interface@protein":"界面明暗",
-  "Switch language@protein":"切换语言",
+  "Dark mode@protein":"深色模式",
+  "Language@protein":"语言",
+  "Chinese@protein":"中文",
   "Close workbench@protein":"关闭工作台",
   "Undo (⌘Z)@protein":"撤销 (⌘Z)",
   "Redo (⇧⌘Z)@protein":"重做 (⇧⌘Z)",
@@ -32382,7 +32413,7 @@ const ZH={
   "Save SVG@protein":"保存 SVG",
   "Insert into canvas@protein":"插入画布",
   "Insert@protein":"插入",
-  "Molecular workbench@protein":"分子结构工作台",
+  "Mol3D molecular workbench@protein":"Mol3D 分子结构工作台",
   "Menus@protein":"菜单",
   "Residues and distances@protein":"残基与测量",
   "Objects and properties@protein":"对象与属性",
@@ -32491,7 +32522,6 @@ const ZH={
   "Could not load the built-in reader.@protein":"无法载入内置读取器。",
   "Incomplete segment. Current view preserved.@protein":"此片段的数据不完整，未替换当前结构。",
   "Unknown command. Click ? for examples@protein":"命令未识别。点 ? 查看支持的格式",
-  "ZH@protein":"EN",
   "Could not transfer this figure.@protein":"无法传送插图。",
   "Limit of 2,000 residues or 30,000 waters exceeded@protein":"片段过大，最多支持 2,000 个残基和 30,000 个水分子",
   " residues · @protein":" 个残基 · ",
@@ -77655,7 +77685,7 @@ const ProteinStudio=(()=>{
     if(active!==visit)return;
     sgDebug('protein workspace',error);
     dispose();
-    msg('Could not open the molecular workbench.');
+    msg('Could not open Mol3D.');
   }
 
   function receive(active,message){
@@ -77729,7 +77759,7 @@ const ProteinStudio=(()=>{
     visit=active;
     notice.hidden=false;
     frame.setAttribute('sandbox','allow-scripts');
-    frame.title=apT('Molecular workbench');
+    frame.title=apT('Mol3D molecular workbench');
     frame.style.visibility='hidden';
     active.port.onmessage=e=>receive(active,e.data);
     frame.addEventListener('load',()=>{
@@ -108373,7 +108403,7 @@ function kCol(){
   for(const[a,n]of[['help','Shortcuts and tips'],['feedback','Send feedback'],['about','About svguest'],['figkit',
     'Show or hide FigKit'],['chat','Show or hide SVG Chat'],['code','Show or hide SVG Code'],['lib',
     'Show or hide the Library'],['svgcase','Show or hide svgcase'],['ketcher','Draw molecule'],
-    ['protein','Molecular workbench'],
+    ['protein','Mol3D molecular workbench'],
     ['excalidraw','Draw or edit an Excalidraw diagram'],
     ['scCredit','Copy svgcase attribution'],['news',"What's new"],['libAdd','Add the selection to the Library'],
     ['theme','Switch light or dark theme']])ad(drT('General'),qa(a),drT(n),a==='help'?'?':a==='code'?'Ctrl+Shift+X':'');

@@ -102,34 +102,34 @@ function safeMatchMedia(query){
 :root {
   --swb:#00000047;
   --fsd:#f7f7f7;
-  --fg:#262626;
-  --bar:#e9e9e9;
-  --line:#0000001a;
-  --btn:#fafafa;
-  --btnb:#00000021;
+  --fg:#26282b;
+  --bar:#f4f3f0;
+  --line:#2423201b;
+  --btn:#fff;
+  --btnb:#25232028;
   --btnh:#00000012;
-  --bfg:#262626;
-  --seg:#e4e4e4;
-  /* Interface state and actions are neutral. Art, swatches and alerts keep their own colours. */
-  --on:#00000030;
-  --onb:#626262;
-  --onfg:#1f1f1f;
-  --onac:#191919;
-  --pri:#282828;
+  --bfg:var(--fg);
+  --seg:#eae9e6;
+  /* Warm paper and sky blue are shared with the isolated Mol3D frames. Artwork keeps its own colours. */
+  --on:#d8e9ff;
+  --onb:#628cca;
+  --onfg:var(--onac);
+  --onac:#224f89;
+  --pri:#356bb0;
   --pri-fg:#fff;
-  --pri-hover:#101010;
+  --pri-hover:#2b5994;
   --proof-bg:#e5e5e5;
   --proof-grid:repeating-conic-gradient(#ddd 0 25%,#fff 0 50%);
   --switch-off:#bcbcbc;
-  --view:#d4d4d4;
-  --side:#f2f2f2;
-  --h4:#595959;
+  --view:#e2e2e0;
+  --side:#faf9f6;
+  --h4:#54565a;
   --h4b:#00000014;
   --pageb:#00000038;
   --sbt:#8a8a8a;
   --sbh:#666;
   --sbk:#8883;
-  --t3:#616161;
+  --t3:#646466;
   --ok:var(--h4);
   --wa:#b4761a;
   --wab:#b4761a17;
@@ -149,33 +149,33 @@ function safeMatchMedia(query){
   color-scheme:dark;
   --swb:#ffffff4d;
   --fsd:#2a2a2a;
-  --fg:#e3e3e3;
-  --bar:#1f1f1f;
+  --fg:#ececef;
+  --bar:#242527;
   --line:#ffffff1a;
-  --btn:#303030;
-  --btnb:#ffffff1f;
+  --btn:#38383a;
+  --btnb:#ffffff28;
   --btnh:#ffffff14;
-  --bfg:#e3e3e3;
-  --seg:#1b1b1b;
-  --on:#ffffff36;
-  --onb:#bcbcbc;
-  --onfg:#f5f5f5;
-  --onac:#f5f5f5;
-  --pri:#e9e9e9;
-  --pri-fg:#181818;
-  --pri-hover:#fff;
+  --bfg:var(--fg);
+  --seg:#202123;
+  --on:#354e6c;
+  --onb:#8bb7ef;
+  --onfg:var(--onac);
+  --onac:#deedff;
+  --pri:#a5cbff;
+  --pri-fg:#202124;
+  --pri-hover:#c5dfff;
   --proof-bg:#141414;
   --proof-grid:repeating-conic-gradient(#292929 0 25%,#1d1d1d 0 50%);
   --switch-off:#474747;
-  --view:#383838;
-  --side:#262626;
-  --h4:#a6a6a6;
+  --view:#3b3c3e;
+  --side:#2b2c2e;
+  --h4:#c1c1c5;
   --h4b:#ffffff14;
   --pageb:#00000066;
   --sbt:#8a8a8a;
   --sbh:#b0b0b0;
   --sbk:#8883;
-  --t3:#9e9e9e;
+  --t3:#b0b0b3;
   --ok:var(--h4);
   --wa:#e2a33c;
   --wab:#e2a33c1c;
@@ -370,7 +370,7 @@ input,select {
 }
 #mTabs .tab.on {
   z-index:2;
-  background:var(--on);
+  background:color-mix(in srgb,var(--on) 70%,var(--btn));
   color:var(--onac);
   font-weight:600;
 }
@@ -8833,6 +8833,9 @@ kbd {
   transform:rotate(-45deg);
 }
 .sx.nos>div,#mTsec.not>div,#mAp.nos>.r:not(.ks)>* {
+  --on:var(--btnh);
+  --onac:var(--fg);
+  --onb:var(--t3);
   opacity:.58;
   pointer-events:none;
 }
@@ -23881,25 +23884,24 @@ body{--mwH:max(365px,100dvh);--mwRadius:0;--mwBorder:0}
 #mw[data-skin=light]{color-scheme:light}
 #mw[data-skin=dark]{color-scheme:dark}
 #mw .pw {
-  --bg:light-dark(#f4f4f4,#272727);
-  --bar:light-dark(#fafafa,#202020);
-  --toolbar:light-dark(#eee,#303030);
-  --in:light-dark(#fff,#1e1e1e);
-  --sep:light-dark(#ccc,#121212);
-  --hair:light-dark(#ddd,#3b3b3b);
-  --stroke:light-dark(#c8c8c8,#505050);
-  --text:light-dark(#242424,#e5e5e5);
-  --sec:light-dark(#505050,#c1c1c1);
-  --mute:light-dark(#686868,#a6a6a6);
-  --hover:light-dark(#e4e4e4,#393939);
-  --ink:light-dark(#111,#fff);
-  --pick:light-dark(#dadada,#4c4c4c);
-  --edge:light-dark(#888,#858585);
-  --primary:light-dark(#252525,#e9e9e9);
-  --on-primary:light-dark(#fff,#181818);
-  --accent:light-dark(#333,#dedede);
-  --slate:light-dark(#eaeaea,#202020);
-  accent-color:var(--primary);
+  --bg:var(--side);
+  --toolbar:var(--bar);
+  --in:var(--btn);
+  --sep:var(--line);
+  --hair:var(--h4b);
+  --stroke:var(--btnb);
+  --text:var(--fg);
+  --sec:var(--h4);
+  --mute:var(--t3);
+  --hover:var(--btnh);
+  --ink:var(--onac);
+  --pick:var(--on);
+  --edge:var(--onb);
+  --primary:var(--pri);
+  --on-primary:var(--pri-fg);
+  --accent:var(--onb);
+  --slate:var(--bar);
+  accent-color:var(--onb);
   --back:#151515;
   --mono:"SFMono-Regular","Cascadia Mono",Menlo,Consolas,monospace;
   --right:clamp(258px,22cqw,296px);
@@ -23922,8 +23924,8 @@ body{--mwH:max(365px,100dvh);--mwRadius:0;--mwBorder:0}
   gap:5px;min-width:25px;height:25px;padding:0 5px;white-space:nowrap;cursor:var(--cursor-interaction,pointer);
   background:transparent;border-radius:4px;border:none;font-weight:450;
 }
-#mw button:disabled{opacity:.34;cursor:default}
-#mw button:not(:disabled):hover,#mw button.opened{background:var(--hover);color:var(--text)}
+#mw button:disabled{opacity:.5;cursor:default}
+#mw button:enabled:where(:not([aria-pressed=true])):hover,#mw button.opened{background:var(--hover);color:var(--text)}
 #mw button[aria-pressed=true]{color:var(--ink);background:var(--pick);box-shadow:inset 0 0 0 1px var(--edge)}
 #mw :is(input,select,button):focus-visible{outline:2px solid var(--accent);outline-offset:-1px}
 #mw svg.ico{display:block;flex:none;width:16px;height:16px}
@@ -23944,7 +23946,7 @@ body{--mwH:max(365px,100dvh);--mwRadius:0;--mwBorder:0}
 #mw .tools{height:38px;padding:0 9px;gap:5px;background:var(--toolbar);border-bottom:1px solid var(--sep)}
 #mw :is(.undo,.viewtools,.pointer){gap:2px}
 #mw .group{
-  padding:2px;gap:1px;box-shadow:inset 0 0 0 1px var(--stroke);background:var(--in);border-radius:5px;
+  padding:2px;gap:1px;box-shadow:inset 0 0 0 1px var(--stroke);background:var(--seg);border-radius:5px;
 }
 #mw .group button{height:23px;border-radius:3px}
 #mw .representation button{padding:0 9px;font-size:12px}
@@ -23958,7 +23960,7 @@ body{--mwH:max(365px,100dvh);--mwRadius:0;--mwBorder:0}
 #mw .cta,#mw .cta:hover:not(:disabled){
   color:var(--on-primary);background:var(--primary);height:26px;padding:0 11px;font-weight:600
 }
-#mw .cta:hover:not(:disabled){background:var(--ink)}
+#mw .cta:hover:not(:disabled){background:var(--pri-hover)}
 #mw button.cta:focus-visible{outline-offset:1px}
 #mw .deck{display:flex;flex:1;min-height:0;position:relative}
 #mw aside{display:flex;flex-direction:column;background:var(--bg);flex:none;overflow:hidden}
@@ -24006,7 +24008,7 @@ body{--mwH:max(365px,100dvh);--mwRadius:0;--mwBorder:0}
 #mw #shotNumber{font:11px var(--mono)}
 #mw .middle{display:flex;flex:1;flex-direction:column;min-width:0;min-height:0}
 #mw .track{
-  height:49px;gap:2px;background:light-dark(#f8f8f8,#1b1b1b);border-bottom:1px solid var(--sep);
+  height:49px;gap:2px;background:var(--in);border-bottom:1px solid var(--sep);
   font-family:var(--mono);padding:0 3px
 }
 #mw .track>button{padding:0;min-width:19px;color:var(--sec);height:33px}
@@ -24030,7 +24032,7 @@ body{--mwH:max(365px,100dvh);--mwRadius:0;--mwBorder:0}
   width:100%
 }
 #mw #residues button[data-type=s]::after{background:none;border-block:1px solid var(--sec)}
-#mw #residues button[data-type=c]::after{height:1px;top:calc(100% + 2px);background:var(--edge)}
+#mw #residues button[data-type=c]::after{height:1px;top:calc(100% + 2px);background:var(--mute)}
 #mw #residues button[data-mark]::before{
   position:absolute;
   content:"";
@@ -24070,7 +24072,7 @@ body{--mwH:max(365px,100dvh);--mwRadius:0;--mwBorder:0}
   font-family:var(--mono);padding:0 6px
 }
 #mw .command button{height:22px;min-width:22px;padding:0 3px}
-#mw .command button:first-child{color:var(--accent)}
+#mw .command button:first-child{color:var(--ink)}
 #mw .command button:first-child svg{width:18px;height:18px}
 #mw #cmd{
   flex:1;
@@ -24117,10 +24119,9 @@ body{--mwH:max(365px,100dvh);--mwRadius:0;--mwBorder:0}
 #mw .waterline button svg{width:14px;height:14px}
 #mw .waterline button i:last-child{margin-left:auto}
 #mw .waterline button[aria-pressed=true]{
-  border-color:var(--stroke);
+  border-color:var(--edge);
   box-shadow:none;
-  background:var(--in);
-  color:var(--text)
+  color:var(--ink)
 }
 #mw #marked{
   display:flex;
@@ -24211,7 +24212,7 @@ body{--mwH:max(365px,100dvh);--mwRadius:0;--mwBorder:0}
 #mw .popup button small{margin-left:auto;padding-left:18px}
 #mw .popup hr{border:none;height:1px;background:var(--stroke);margin:4px 3px}
 #mw .popup .key{display:flex;gap:9px;align-items:center;min-height:26px;padding:0 8px;color:var(--sec)}
-#mw .popup kbd{padding:0 4px;font:600 11px var(--mono);color:var(--ink);background:none;border:0}
+#mw .popup kbd{padding:0 4px;font:600 11px var(--mono);color:var(--sec);background:none;border:0}
 #mw .popup .shortcuts{width:100%;border-spacing:0;font:inherit}
 #mw .shortcuts th,#mw .shortcuts td{height:25px;padding:0 8px;text-align:left}
 #mw .shortcuts th{font-weight:500;white-space:nowrap}
@@ -24227,7 +24228,7 @@ body{--mwH:max(365px,100dvh);--mwRadius:0;--mwBorder:0}
   border-radius:4px;
   width:120px
 }
-#mw .proof{position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;background:var(--slate)}
+#mw .proof{position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;background:var(--view)}
 #mw .proof #art{display:flex;align-items:center;justify-content:center;min-height:0;flex:1;padding:15px}
 #mw #art svg{display:block;max-height:100%;max-width:100%;width:auto;height:auto;box-shadow:0 3px 14px #0002}
 #mw #art[data-sheet=transparent] svg{
@@ -27311,27 +27312,24 @@ for(const k in panels)panel(k,true);
 
 :root{
   color-scheme:light dark;
-  --ink:light-dark(#242424,#e5e5e5);
-  --sub:light-dark(#505050,#c1c1c1);
-  --line:light-dark(#c8c8c8,#525252);
-  --fill:light-dark(#fff,#202020);
-  --face:light-dark(#fafafa,#353535);
-  --hover:light-dark(#e5e5e5,#414141);
-  --muted:light-dark(#e5e5e5,#383838);
-  --faint:light-dark(#696969,#adadad);
-  --primary:light-dark(#252525,#e9e9e9);
-  --on-primary:light-dark(#fff,#181818);
-  --focus:light-dark(#333,#dedede)
+  --ink:var(--fg);
+  --sub:var(--h4);
+  --fill:var(--btn);
+  --face:var(--bar);
+  --hover:var(--on);
+  --muted:var(--seg);
+  --faint:var(--t3);
+  --focus:var(--onb)
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{
   font:12px/1.45 "UI Sans","UI SC",-apple-system,"Segoe UI","PingFang SC",sans-serif;
-  margin:0;color:var(--ink);user-select:none
+  margin:0;color:var(--ink);background:var(--side);user-select:none
 }
 main{display:grid;gap:10px;padding:13px 15px}
 button,select{
-  appearance:none;color:inherit;font:inherit;min-width:0;min-height:27px;border:1px solid var(--line);
+  appearance:none;color:inherit;font:inherit;min-width:0;min-height:27px;border:1px solid var(--btnb);
   background:var(--face);border-radius:4px;padding:3px 10px;cursor:pointer
 }
 button{font-weight:500;white-space:nowrap}
@@ -27341,7 +27339,7 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--focus);outline
 svg{display:block;flex:none;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
 #pick{
   display:flex;width:100%;align-items:center;gap:11px;min-height:56px;padding:8px 10px 8px 13px;text-align:left;
-  background:var(--fill);border:1px solid var(--line);border-radius:5px
+  background:var(--fill);border:1px solid var(--btnb);border-radius:5px
 }
 #pick:enabled:is(:hover,:focus-visible),#pick.dragging{border-color:var(--focus)}
 #pick:enabled:hover #browse,#pick.dragging #browse{background:var(--hover)}
@@ -27349,7 +27347,7 @@ svg{display:block;flex:none;fill:none;stroke:currentColor;stroke-linecap:round;s
 #details{flex:1;min-width:0;display:grid;gap:2px}
 #name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:550}
 #meta{font-size:11px;font-weight:400;color:var(--sub);white-space:normal}
-#browse{background:var(--face);border:1px solid var(--line);border-radius:4px;padding:4px 10px}
+#browse{background:var(--face);border:1px solid var(--btnb);border-radius:4px;padding:4px 10px}
 .field{display:grid;grid-template-columns:65px minmax(0,1fr);align-items:center;gap:8px}
 label{color:var(--sub)}
 .control{position:relative;display:block;min-width:0}
@@ -27365,15 +27363,15 @@ select:enabled:hover{border-color:var(--faint)}
 #status:empty,#issue:empty{display:none}
 #status[data-issue],#issue{color:light-dark(#a03918,#ffb58d)}
 footer{
-  display:flex;align-items:center;gap:7px;border-top:1px solid light-dark(#d9d9d9,#414141);
+  display:flex;align-items:center;gap:7px;border-top:1px solid var(--line);
   padding:9px 15px 10px
 }
 #local{
   display:flex;gap:6px;align-items:center;flex:1;min-width:0;color:var(--sub);font-size:11px
 }
 footer button{min-width:68px}
-#import:enabled{background:var(--primary);border-color:transparent;color:var(--on-primary)}
-#import:enabled:hover{background:light-dark(#111,#fff)}
+#import:enabled{background:var(--pri);border-color:transparent;color:var(--pri-fg)}
+#import:enabled:hover{background:var(--pri-hover)}
 @media(max-width:350px){
   main{padding:11px}
   #pick{gap:8px;padding:7px 8px}
@@ -27521,6 +27519,7 @@ is licensed under a BSD-3-Clause license.
 const $=id=>document.getElementById(id);
 const [lang,skin]=window.name.split('-');
 document.documentElement.lang=lang==='en'?'en':'zh-CN';
+document.documentElement.dataset.skin=skin;
 document.documentElement.style.colorScheme=skin==='dark'?'dark':'light';
 let lexicon={};
 const tr=text=>lang==='zh'&&Object.hasOwn(lexicon,text)?lexicon[text]:text;
@@ -77692,11 +77691,18 @@ const ProteinStudio=(()=>{
     }
   }
   function frameSource(template){
-    // The opaque document cannot inherit the parent's web fonts. Reuse the two existing local WOFF2 rules.
+    // Sandboxed frames cannot inherit fonts or colours. Copy both palettes on demand so the View menu
+    // can switch skins without reloading the molecule or changing its figure colours.
     const rules=document.head.querySelector('style').sheet.cssRules;
-    const fonts=[];
-    for(let i=0;i<rules.length&&rules[i].type===CSSRule.FONT_FACE_RULE;i++)fonts.push(rules[i].cssText);
-    const source=template.innerHTML.replace('<style>',()=>'<style>\n'+fonts.join('\n'));
+    const shared=[];
+    for(const rule of rules){
+      if(rule.type===CSSRule.FONT_FACE_RULE||rule.selectorText===':root')shared.push(rule.cssText);
+      if(rule.selectorText?.replace(/["']/g,'')==='[data-theme=dark]'){
+        shared.push('[data-skin=dark]{'+rule.style.cssText+'}');
+        break;
+      }
+    }
+    const source=template.innerHTML.replace('<style>',()=>'<style>\n'+shared.join('\n'));
     return '<!doctype html>'+source;
   }
   function settings(){

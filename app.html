@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- svguest v1.39.0 © 2026 Jieqiang He, GPL-3.0-or-later -->
+<!-- svguest v1.39.1 © 2026 Jieqiang He, GPL-3.0-or-later -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -7562,7 +7562,7 @@ kbd {
 #mTools>i {
   width:24px;
   height:1px;
-  background:var(--line);
+  background:var(--swb);
   margin:2px 0;
 }
 @media (max-height:760px) {
@@ -19101,6 +19101,10 @@ body:not(.bkLk,.ph) #mFg:not(.flt)>header :is(button,select) {
   color:var(--pri-fg);
   box-shadow:var(--sh);
 }
+.fg-lmap>.fg-lp[data-v=otl] {
+  grid-area:1 / 1;
+  place-self:end;
+}
 .fg-lmap>.fg-lp[data-v=at] {
   grid-column:2;
   grid-row:1;
@@ -21755,7 +21759,7 @@ select.sel-open {
   <!-- ══ 55 Menus ══ -->
   <div id="mBar">
     <div id="mMenuBar">
-      <span id="mBrand" title="svguest v1.39.0">
+      <span id="mBrand" title="svguest v1.39.1">
         <svg viewBox="11 21 863 195" role="img" aria-label="svguest">
           <g fill="none" stroke="currentColor">
             <path d="M29 85.86L113 36.14M127 36.14L211 85.86" stroke-width="12"/>
@@ -23886,6 +23890,7 @@ select.sel-open {
               <div class="fg-label-place">
                 <div class="fg-position"><span>Place</span><span id="mFgLv"></span></div>
                 <div class="fg-lmap" id="mFgLm" role="group" aria-label="Label placement">
+                  <button type="button" class="fg-lp" data-v="otl" title="Outside, top left">A</button>
                   <button type="button" class="fg-lp" data-v="at" title="Above, at the left edge">A</button>
                   <button type="button" class="fg-lp" data-v="lt" title="Left, at the top edge">A</button>
                   <div class="fg-lbox">
@@ -23900,6 +23905,7 @@ select.sel-open {
                   </div>
                 </div>
                 <select data-g="la" hidden>
+                  <option value="otl" selected>Outside, top left</option>
                   <option value="at">Above, at the left edge</option>
                   <option value="lt">Left, at the top edge</option>
                   <option value="ctl">On corner, top left</option>
@@ -23931,7 +23937,7 @@ select.sel-open {
                 <div>
                   <label class="f"
                     title="Right is positive">X<input type="number" step="0.5" data-g="lx"
-                    value="0"><em
+                    value="-1"><em
                     class="u">mm</em></label>
                   <label class="f"
                     title="Down is positive">Y<input type="number" step="0.5" data-g="ly"
@@ -34833,6 +34839,7 @@ const ZH={
  "Bold":"粗体",
  "Regular":"常规",
  "Place":"位置",
+ "Outside, top left":"左上角外侧",
  "Above, at the left edge":"上方，与左边缘对齐",
  "Left, at the top edge":"左侧，与顶边对齐",
  "Inside, top left":"内部左上",
@@ -67891,10 +67898,13 @@ const LUT={Red:[1,0,0],Green:[0,1,0],Blue:[0,0,1],Cyan:[0,1,1],Magenta:[1,0,1],Y
   lutH=n=>'#'+LUT[n].map(x=>x?'ff':'00').join('');
 const FGK='data-figkit',FGF=FGK+'-for',FGA=FGK+'-at',FGP=FGK+'-pos',FGC=FGK+'-cal',FGB=FGK+'-bar',FGR=FGK+'-roi',
   FGO={roi:0,inset:1,label:2,frame:2,bar:2,stext:2,zline:3},FGH='#9333ea',RN=['x','y','width','height'],
-  UM={nm:1e-3,um:1,mm:1e3},UL={nm:'nm',um:'µm',mm:'mm'},LA={at:[0,0,0,1],lt:[0,0,1,0],tl:[0,0,0,0],tr:[1,0,1,0],bl:[0,1,
-    0,1],br:[1,1,1,1],ctl:[0,0,.5,.5],ctr:[1,0,.5,.5],cbl:[0,1,.5,.5],cbr:[1,1,.5,.5]},LA_DEF={at:[0,-1],lt:[-1,0],
-    tl:[1,1],tr:[-1,1],bl:[1,-1],br:[-1,-1],ctl:[0,0],ctr:[0,0],cbl:[0,0],cbr:[0,0]},
+  UM={nm:1e-3,um:1,mm:1e3},UL={nm:'nm',um:'µm',mm:'mm'},
+  LA={otl:[0,0,1,1],at:[0,0,0,1],lt:[0,0,1,0],tl:[0,0,0,0],tr:[1,0,1,0],bl:[0,1,0,1],br:[1,1,1,1],
+    ctl:[0,0,.5,.5],ctr:[1,0,.5,.5],cbl:[0,1,.5,.5],cbr:[1,1,.5,.5]},
+  LA_DEF={otl:[-1,-1],at:[0,-1],lt:[-1,0],tl:[1,1],tr:[-1,1],bl:[1,-1],br:[-1,-1],
+    ctl:[0,0],ctr:[0,0],cbl:[0,0],cbr:[0,0]},
   fgIsCorner=k=>k==='ctl'||k==='ctr'||k==='cbl'||k==='cbr',
+  fgInkAnchor=k=>k==='otl'||fgIsCorner(k),
   MC=['#ff0000','#00ff00','#0000ff','#ff00ff','#00ffff','#ffff00','#ffffff'],
   Gf={},FG={kf:null,a0:null,aq:0,zr:new WeakMap,fv:0,pv:null,st:new Set,ps:null,pd:-1,v:0,c:null,m:'',w:'fill',
     showOrder:false};
@@ -68256,9 +68266,9 @@ function fgPureUniform(m){
   return m.a>1e-9&&m.d>1e-9&&abs(m.b)<=1e-9&&abs(m.c)<=1e-9&&abs(m.a-m.d)<=1e-5*max(m.a,m.d);
 }
 function fgLabelGeom(box,text,opt,dxMm,dyMm){
-  const A=LA[opt.place]||LA.at,corner=fgIsCorner(opt.place),fs=opt.pt/PT/U;
+  const A=LA[opt.place]||LA.at,fs=opt.pt/PT/U;
   const ink=fgTextMetrics(text,fs,opt.ff,opt.fw,'normal','start',true)||rb(0,-fs*0.72,fs*0.65,fs*0.72);
-  const ref=corner?ink:(fgTextMetrics(text,fs,opt.ff,opt.fw,'normal','start',false)||ink);
+  const ref=fgInkAnchor(opt.place)?ink:(fgTextMetrics(text,fs,opt.ff,opt.fw,'normal','start',false)||ink);
   const cx=box.x+A[0]*box.w,cy=box.y+A[1]*box.h,tx=cx+dxMm/U,ty=cy+dyMm/U;
   const ox=tx-(ref.x+A[2]*ref.w),oy=ty-(ref.y+A[3]*ref.h);
   return{ox,oy,fs,cx,cy,tx,ty,ink:rb(ox+ink.x,oy+ink.y,ink.w,ink.h),ref:rb(ox+ref.x,oy+ref.y,ref.w,ref.h)};
@@ -68268,12 +68278,12 @@ const FGD={
     box:(f,[t])=>fgPureUniform(ctm(f.parentNode))?fgBox(t,f.parentNode):bbox(t),
     sig(f,t,b){
       const P=fgPos(f);
-      if(!fgIsCorner(P[0]))return fgS([b.x,b.y,b.w,b.h]);
+      if(!fgInkAnchor(P[0]))return fgS([b.x,b.y,b.w,b.h]);
       const M=fgPureUniform(ctm(f.parentNode))?lm(f):ctm(f),l=fgLabelBox(f,M,true);
       return fgS([b.x,b.y,b.w,b.h,l?l.w:0,l?l.h:0]);
     },
     q(f,b){
-      const P=fgPos(f),A=LA[P[0]]||LA.at,c=fgIsCorner(P[0]);
+      const P=fgPos(f),A=LA[P[0]]||LA.at,c=fgInkAnchor(P[0]);
       const M=fgPureUniform(ctm(f.parentNode))?lm(f):ctm(f),l=fgLabelBox(f,M,c);
       return l&&[b.x+A[0]*b.w,b.y+A[1]*b.h,l.x+A[2]*l.w,l.y+A[3]*l.h];
     },
@@ -93867,6 +93877,21 @@ const BioScene = (() => {
     }
     return '';
   }
+  // A protein may rank first because its description mentions the requested signal or ion.
+  // Prefer the signal itself, or a generic pore when the named channel is absent.
+  function scmBioStructure(n,query,hits,mounted){
+    if(hits.some(h=>h.id===query))return query;
+    const term=query.trim().replace(/[-_]+/g,' ');
+    if(!mounted&&/^(?:ros(?: burst)?|oxidative burst)(?: mark)?$/i.test(term)){
+      return 'mark-ros-burst';
+    }
+    const ionChannel=/\b(?:anion|cation|ion|potassium|calcium|chloride|sodium) channels?\b/i;
+    if(!mounted||!ionChannel.test(term))return '';
+    const tokens=new Set((n.name+' '+term).toLowerCase().match(/\b[a-z]+\d+[a-z\d]*\b/g));
+    const named=hits.find(h=>SCM_ID_RE.test(h.id)&&tokens.has(h.id.split('-')[0])&&scmHasMemStubs(h));
+    if(!named&&/\b(?:mechanosensitive|stretch activated|aquaporin)\b/i.test(term))return '';
+    return named?.id||'ion-channel-gated';
+  }
   async function scmResolveBio(scene,signal,trace){
     const refs=new Map();
     if(!SCM.on||scmIsOffline())return refs;
@@ -93885,8 +93910,10 @@ const BioScene = (() => {
       trace.searches++;
       for(const n of wants){
         const hits=results.results_by_query?.[query(n)]?.hits||[];
+        const structure=scmBioStructure(n,query(n),hits,mounted.has(n.id));
         const best=hits.find(h=>{
-          if(!SCM_ID_RE.test(h.id)||!(h.score>=550||h.id===query(n)))return false;
+          if(!SCM_ID_RE.test(h.id))return false;
+          if(structure?h.id!==structure:!(h.score>=550))return false;
           if(mounted.has(n.id)&&!scmHasMemStubs(h))return false;
           if(n.shape==='vesicle'&&h.usageRole&&h.usageRole!=='container-archetype'&&h.usageRole!=='context-organelle')
             return false;

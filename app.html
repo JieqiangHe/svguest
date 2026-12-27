@@ -85987,6 +85987,14 @@ const SCM_PLAN_TIMEOUT=45000; // timeout (ms) for fast non-thinking biological m
 const SCM_COOLDOWN=12000; // circuit-breaker cooldown (ms) before retrying remote HTTP endpoint
 const SCM_MAX_ROUNDS=4; // max tool-calling rounds per chat turn
 const SCM_MAX_CALLS=12; // max individual MCP tool calls per chat turn
+// An explicit opt-out applies to this turn only, including plans compiled after an image read.
+const SCM_NO_SVGCASE=new RegExp([
+  '(?:不要|不想|不用|别|勿|禁止|无需|禁用|不)(?:\\s*(?:使用|用|调用|检索|引用|插入|采用|从)){0,2}',
+  '\\s*(?:任何|内置|外部)?(?:svg\\s*case|图库|素材库|图标库)',
+  '|\\b(?:do not|don[’\\x27]t|never|avoid|without|no|skip|disable)\\s+',
+  '(?:(?:use|using|call|search|fetch|from)\\s+)?(?:(?:any|the)\\s+)?(?:svg\\s*case|(?:asset|icon|vector) library)\\b',
+  '|\\bsvg\\s*case\\s+(?:off|disabled)\\b'
+].join(''),'i');
 const SCM_MAX_REFS=30; // max data-svgcase-ref placeholders hydrated per figure
 const SCM_MAX_CACHE=200; // LRU session cache limit for rendered inline SVGs
 const SCM_HEX_RE=/^#[0-9a-f]{6}$/i; // strict 6-digit hex color guard
@@ -86145,6 +86153,9 @@ For molecular, physiological or cellular mechanisms build BioScene v2. Return\
 s":[],"edges":[],"legend":[]}. No coordinates. Use short unique IDs, preserve exact symbols, evidence and all causal\
  directions, include every endpoint and phenotype. Omit irrelevant fields. No invented data. Keep labels concise.
 ${SCM_BIO_RULE}
+For compared structures keep the object, state and condition together in each panel's name and search term.\
+ Use a panel override for a changed structure. Reuse unchanged anatomy. Never infer an unreported change or\
+ attach a callout to a different object just because it is nearby.
 For two to four compared conditions (genotypes, treatments, timepoints) use layout split_compare. Preferred: write the\
  shared topology once in top-level zones/tracks/nodes/attachments/edges and add\
  panels:[{id,label,overrides:{id:{...}},remove:[ids],add_zones:[...],add_tracks:[...],add_nodes:[...],add_attachments:[\
@@ -87128,7 +87139,7 @@ async function scmReviewSvgTool(scmExecToolState, {fnName, signal, trace, t0}){
   if(fnName==='svgcase_check_layout'){
     if(typeof scmExecToolState.args.svg!=='string'||!scmExecToolState.args.svg.trim()||scmExecToolState.args.svg.length>
       512000)throw Error('Expected an SVG draft up to 512000 characters');
-    const hy=await BioScene.scmHydrate(scmExecToolState.args.svg,signal,null,null,true,trace?._plan?.subject);
+    const hy=await BioScene.scmHydrate(scmExecToolState.args.svg,signal,null,null,true,trace);
     let checkedSvg=hy.svg;
     let ketMiss=[];
     const svgStr=typeof checkedSvg==='string'?checkedSvg:new XMLSerializer().serializeToString(checkedSvg);
@@ -93935,7 +93946,7 @@ const BioScene = (() => {
   }
   async function scmResolveBio(scene,signal,trace){
     const refs=new Map();
-    if(!SCM.on||scmIsOffline())return refs;
+    if(!SCM.on||trace?.skipLibrary||scmIsOffline())return refs;
     const mounted=new Set(scene.attachments.filter(a=>a.mode==='mount_membrane').map(a=>a.child));
     const queries=new Map();
     for(const n of scene.nodes){
@@ -93947,10 +93958,14 @@ const BioScene = (() => {
     if(!wants.length)return refs;
     const query=n=>queries.get(n.id);
     try{
-      const results=await scmBatchSearch(wants.map(query),4,undefined,signal,trace,scene);
+      const states=new Map(wants.map(n=>[n.id,scmNodeState(n)]));
+      const limit=wants.some(n=>states.get(n.id))?8:4;
+      const results=await scmBatchSearch(wants.map(query),limit,undefined,signal,trace,scene);
       trace.searches++;
       for(const n of wants){
-        const hits=results.results_by_query?.[query(n)]?.hits||[];
+        const candidates=results.results_by_query?.[query(n)]?.hits||[];
+        const state=states.get(n.id);
+        const hits=state?candidates.filter(h=>h.id===state):candidates;
         const structure=scmBioStructure(n,query(n),hits,mounted.has(n.id));
         const best=hits.find(h=>{
           if(!SCM_ID_RE.test(h.id))return false;
@@ -96204,6 +96219,136 @@ l|Nature|Science|NEJM|Lancet|PNAS|JACS';
   }
   const SCM_WATERED=/正常浇水|正常灌溉|充分浇水|水分充足|\bwell[\s‐‑–-]*watered\b/i;
   const SCM_DROUGHT=/干旱|缺水|水分亏缺|\bdrought\b|\bwater deficit\b/i;
+  const SCM_ILL_STOP=new Set((
+    'of in on to at by as is be or an it if so up no do vs both all any each every some only one two three four '+
+    'over under compare comparison contrast versus like across panels views close detail magnified zoom inset '+
+    'zoom-in zoomed-in side-by-side surface same identical states state stress sections cross well-watered svgcase '+
+    'without not bar scale white background magnification fibers using edges callout full image view').split(' '));
+  const SCM_GRASS=/水稻|小麦|玉米|大麦|禾本科|\b(?:rice|wheat|corn|maize|barley|grasses|poaceae)\b/i;
+  const SCM_OPEN=/开放|张开|打开|开启|\b(?:open|opened|opening)\b/i;
+  const SCM_CLOSED=/闭合|关闭|紧闭|\b(?:closed|closing|closure)\b/i;
+  /** @typedef {[string, RegExp|null, string]} ScmVariant State, label synonyms, catalogue ID. */
+  // Scope conditions to each object and only bind IDs verified by the current batch search.
+  const SCM_FAMILIES=[
+    {query:'soil',role:/土壤|土层|\bsoils?\b/i,variants:[
+      ['watered',/浇水充足|湿润|充分供水|湿土|水分充足|\b(?:wet|moist|watered|hydrated)\b/i,'soil-hydrated'],
+      ['drought',/干裂|干燥|干土|\b(?:dry|cracked|dehydrated)\b/i,'soil-drought-cracked'],
+      ['saline',/盐土|盐渍|\bsaline\b/i,'soil-saline'],
+      ['alkaline',/碱土|碱性|\balkaline\b/i,'soil-alkaline']
+    ]},
+    {query:'stomata',role:/气孔|保卫细胞|\b(?:stoma|stomata[l]?|guard cells?)\b/i,variants:[
+      ['open',SCM_OPEN,'stoma-kidney-open'],['closed',SCM_CLOSED,'stoma-kidney-closed']
+    ]},
+    {query:'chromatin',role:/染色质|\bchromatin\b/i,variants:[
+      ['open',SCM_OPEN,'chromatin-open-fiber'],['closed',SCM_CLOSED,'chromatin-closed-fiber']
+    ]},
+    {query:'seedling',role:/幼苗|幼株|\bseedlings?\b/i,variants:[
+      ['light',/光照|光下|\b(?:light|illuminated)\b/i,'seedling-dicot-light'],
+      ['dark',/黑暗|暗处|暗生|黄化幼苗|\b(?:dark|darkness|etiolated)\b/i,'seedling-etiolated-dark']
+    ]},
+    {query:'tss',role:/转录起始位点|\btss\b/i,variants:[
+      ['active',/活跃|激活|\bactive\b/i,'tss-active'],['repressed',/抑制|沉默|\brepressed\b/i,'tss-repressed']
+    ]},
+    {query:'vesicle',role:/囊泡|\bvesicles?\b/i,variants:[
+      ['coated',/网格蛋白包被|\bclathrin[ -]coated\b/i,'vesicle-clathrin-coated'],
+      ['uncoated',/脱衣|无包被|去包被|\buncoated\b/i,'vesicle-uncoated']
+    ]}
+  ];
+  function scmStateMatches([key,re],text){
+    if(!re)return (text.toLowerCase().match(/[a-z0-9]+/g)||[]).includes(key);
+    return re.test(text)||key==='drought'&&SCM_DROUGHT.test(text)||key==='watered'&&SCM_WATERED.test(text);
+  }
+  function scmPositiveText(raw){
+    return raw.replace(/(?:不要|不应|禁止|不画|不含|避免|无需|\b(?:do not|not|no|without|avoid)\b)[^,.;，。；\n]*/gi,' ');
+  }
+  function scmOnlyGrass(text){
+    return SCM_GRASS.test(text)&&!/拟南芥|双子叶|\b(?:arabidopsis|dicot\w*)\b/i.test(text);
+  }
+  function scmStateRequests(raw){
+    const text=scmPositiveText(raw);
+    const requests=[];
+    const grass=scmOnlyGrass(text);
+    for(const {query,role,variants} of SCM_FAMILIES){
+      if(!role.test(text))continue;
+      if(grass&&query==='seedling')continue;
+      if(query==='soil'&&/盐碱|saline[ -]alkali/i.test(text))continue;
+      // "Open stomata and closed chromatin" is not two open/closed comparisons.
+      let scope=text;
+      if((query==='stomata'||query==='chromatin')&&SCM_FAMILIES.some(f=>
+        f.query!==query&&f.variants[0][1]===SCM_OPEN&&f.role.test(text))){
+        scope=text.split(/[,;.，、。；\n]|和|与|以及|\b(?:and|vs|versus|with)\b/i)
+          .filter(s=>role.test(s)&&!SCM_FAMILIES.some(f=>f.query!==query&&f.variants[0][1]===SCM_OPEN&&f.role.test(s)))
+          .join(' ');
+      }
+      const states=variants.filter(v=>scmStateMatches(v,scope));
+      if(grass&&query==='stomata'){
+        requests.push({query,states:[['grass',SCM_GRASS,'stoma-grass-dumbbell']]});
+      }else if(states.length){
+        requests.push({query,states});
+      }
+    }
+    return requests;
+  }
+  // A new catalogue family can participate without a local ID table. Accept exactly one pair
+  // with the same stem and one differentiating token explicitly named on each side of a comparison.
+  function scmCatalogPair(words,hits){
+    if(!words)return null;
+    const groups=new Map();
+    for(const {id,score} of hits.slice(0,8)){
+      if(!(score>=550)||!SCM_ID_RE.test(id))continue;
+      const tokens=id.split('-');
+      if(tokens.length<3)continue;
+      for(let i=1;i<tokens.length;i++){
+        const key=tokens[i];
+        if(key.length<3||!words.has(key))continue;
+        if(!words.has(tokens[0])&&!tokens.some(t=>t!==key&&/\d/.test(t)&&words.has(t)))continue;
+        const stem=tokens.map((token,j)=>i===j?'*':token).join('-');
+        if(!groups.has(stem))groups.set(stem,[]);
+        groups.get(stem).push([key,null,id]);
+      }
+    }
+    const pairs=[...groups.values()].filter(list=>list.length===2&&list[0][0]!==list[1][0]);
+    return pairs.length===1?{states:pairs[0]}:null;
+  }
+  // A generic term like "leaf" may tie for a transverse section, a trichome and a stress
+  // comparison. Do not present an arbitrary specialisation as the model's verified first choice.
+  function scmIllustrationHit(query,hits,raw){
+    if(!raw||hits.length<2||hits[0].score!==hits[1].score||hits[0].id===query)return hits[0];
+    const tied=hits.filter(h=>h.score===hits[0].score&&h.id.startsWith(query.toLowerCase()+'-'));
+    if(tied.length<2)return hits[0];
+    const words=new Set(raw.toLowerCase().match(/[a-z0-9]+/g));
+    const named=tied.filter(h=>h.id.split('-').slice(1).some(t=>words.has(t)&&!SCM_ILL_STOP.has(t)));
+    return named.length===1?named[0]:null;
+  }
+  function scmStateHits(data,q,hits,matched,missing,seenId){
+    const request=data.requests?.find(r=>r.query===q)||scmCatalogPair(data.contrast,hits);
+    if(!request)return false;
+    const found=[];
+    for(const variant of request.states){
+      const [key,,id]=variant;
+      const hit=hits.find(h=>h.id===id&&h.score>=550);
+      if(!hit){
+        missing.push('- "'+q+' / '+key+'" -> DRAW CUSTOM without substituting another state.');
+        continue;
+      }
+      found.push(variant);
+      if(seenId.has(id))continue;
+      seenId.add(id);
+      // A synopsis may point to another, incompatible icon. Keep the verified name and placement metadata.
+      const meta=scmFormatHitMeta({...hit,summary:''});
+      matched.push('- "'+q+' / '+key+'" -> svgcase "'+id+'" ('+meta+'): '+hit.name);
+    }
+    if(found.length===2&&found.length===request.states.length&&!data.pairs.some(a=>a[0][2]===found[0][2])){
+      data.pairs.push(found);
+    }
+    return true;
+  }
+  function scmNodeState(node){
+    if(node.shape&&node.shape!=='svgcase_ref')return '';
+    const requests=scmStateRequests([node.name,node.search].join(' '));
+    if(requests.length!==1||requests[0].states.length!==1)return '';
+    return requests[0].states[0][2];
+  }
   // Respect specified phenotypes and page geometry even when the panel headings match a drought comparison.
   function scmWaterComparison(raw){
     const same=/一致|相同|一样|不变|保持原|原样|耐旱|抗旱|复水|轻度|早期|仅.*气孔|只.*气孔变化|挺立|直立/;
@@ -96216,12 +96361,12 @@ l|Nature|Science|NEJM|Lancet|PNAS|JACS';
   // Only bind a whole plant when it is the requested subject. A species name alone may describe a leaf or a cell.
   function scmPlantIntent(raw){
     raw=raw.replace(/\b(?:Nature Plants|Molecular Plant|Plant (?:Cell|Physiology|Communications))\b/gi,' ');
-    if(/(?:不要|不用|禁止|不使用|without|no|avoid|do not)\s*(?:使用|use)?\s*(?:svg\s*case|图库|素材库)/i.test(raw))return null;
     const top=/俯视|正上方|顶视|top[ -](?:down|view)|arabidopsis-rosette/i.test(raw);
     const whole=/植株|整株|全株|[一两二\d]株|抽薹|\bplants?\b|bolting|side (?:view|profile)/i;
     const pair=/[两二2]株|左右各|两侧(?:都|各|均)|\b(?:two|2) (?:arabidopsis )?plants|both panels|side.by.side/i;
     if(/[三四五六七八九十多]株|(?:\d{2,}|[3-9])株|\b(?:three|four|five) (?:arabidopsis )?plants/i.test(raw))return null;
-    const contrast=SCM_WATERED.test(raw)&&SCM_DROUGHT.test(raw);
+    const positive=scmPositiveText(raw);
+    const contrast=SCM_WATERED.test(positive)&&SCM_DROUGHT.test(positive);
     const single=/[一1]株|\b(?:one|single) plant/i.test(raw);
     const count=pair.test(raw)||contrast&&!single?2:1;
     const rosette=/莲座|rosette/i.test(raw);
@@ -96263,10 +96408,23 @@ l|Nature|Science|NEJM|Lancet|PNAS|JACS';
         return {value:''};
       }
       const raw=String(prompt||'');
-      const subject=local==='bio_illustration'&&!trace?.existingArt?scmPlantIntent(raw):null;
+      const illustration=local==='bio_illustration'&&!trace?.existingArt;
+      const searchText=illustration?scmPositiveText(raw):raw;
+      const subject=illustration?scmPlantIntent(raw):null;
       if(subject){
         prefetchData.subject=subject;
         addQ(subject.id);
+      }
+      if(illustration&&/对比|对照|比较|\b(?:compare|versus|vs|comparison|contrast)\b/i.test(searchText)){
+        prefetchData.contrast=new Set(searchText.toLowerCase().match(/[a-z0-9]+/g));
+      }
+      if(illustration)prefetchData.description=searchText;
+      const inset=/引线|放大|局部|特写|\b(?:callouts?|insets?|magnif\w*|close[ -]up|zoom\w*)\b/i;
+      if(trace)trace.inset=illustration&&inset.test(searchText);
+      prefetchData.grass=illustration&&scmOnlyGrass(searchText);
+      prefetchData.requests=illustration?scmStateRequests(searchText):[];
+      for(const {query} of prefetchData.requests){
+        if(qs.length<6)addQ(query);
       }
       const illMap=[
         [/拟南芥|\barabidopsis\b/i,'arabidopsis'],
@@ -96291,13 +96449,21 @@ l|Nature|Science|NEJM|Lancet|PNAS|JACS';
       ];
       for(const [re,term] of illMap){
         if(subject&&/^(arabidopsis|rice|maize|wheat)$/.test(term))continue;
-        if(re.test(raw)&&qs.length<6)addQ(term);
+        if(illustration&&term==='guard cell'&&qs.includes('stomata'))continue;
+        if(re.test(searchText)&&qs.length<6)addQ(term);
       }
       if(qs.length<6){
-        const illSkip=
-          EDITOR_PATTERNS.publicationFormat;
-        for(const tok of scmExtractTerms(raw)){
-          if(/[\u3400-\u9fff]/.test(tok)||illSkip.test(tok)||/^\d/.test(tok))continue;
+        for(const tok of scmExtractTerms(searchText)){
+          if(/[\u3400-\u9fff]/.test(tok)||/^\d/.test(tok)||EDITOR_PATTERNS.publicationFormat.test(tok))continue;
+          if(!illustration){
+            addQ(tok);
+            if(qs.length>=6)break;
+            continue;
+          }
+          if(tok!==tok.toUpperCase()&&SCM_ILL_STOP.has(tok.toLowerCase()))continue;
+          if(EDITOR_PATTERNS.creativeStyle.test(tok)||SCM_OPEN.test(tok)||SCM_CLOSED.test(tok))continue;
+          if(illMap.some(([re,term])=>re.test(tok)&&(qs.includes(term)||subject&&subject.id.startsWith(term))))continue;
+          if(prefetchData.requests.some(r=>r.states.some(v=>v[1]&&scmStateMatches(v,tok))))continue;
           addQ(tok);
           if(qs.length>=6)break;
         }
@@ -96363,7 +96529,12 @@ l|Nature|Science|NEJM|Lancet|PNAS|JACS';
       for(const ent of prefetchData.plan.entities){
         const entry=res.results_by_query&&res.results_by_query[ent.search];
         const rawHits=entry&&Array.isArray(entry.hits)?entry.hits:[];
-        const mod=rawHits.filter(h=>h?.score>=300&&scmHitCompatible(h,ent,prefetchData.plan));
+        const state=scmNodeState(ent);
+        const mod=rawHits.filter(h=>h?.score>=300&&(!state||h.id===state)&&scmHitCompatible(h,ent,prefetchData.plan));
+        if(state&&!mod.length){
+          lines.push('- '+ent.name+' -> draw the requested state directly. No verified matching variant.');
+          continue;
+        }
         const good=mod.filter(h=>h.score>=550);
         const zTag=ent.zone?`[${ent.zone}] `:'';
         if(good.length){
@@ -96440,7 +96611,12 @@ l|Nature|Science|NEJM|Lancet|PNAS|JACS';
   }
 
   async function scmPrefetch(prompt,signal,trace,ui,rids,to,light=false,fresh=false){
-    const prefetchData = {};
+    if(trace){
+      trace.statePairs=null;
+      trace.inset=false;
+    }
+    if(trace?.skipLibrary||SCM_NO_SVGCASE.test(prompt))return '';
+    const prefetchData={pairs:[]};
     const local=pubGenre(prompt,false,CHAT_MODE);
     if(local==='raw_svg'){
       if(trace&&!light){
@@ -96472,7 +96648,10 @@ l|Nature|Science|NEJM|Lancet|PNAS|JACS';
     if(ui)ui.stage(aiT('Searching svgcase')+': '+batchQs.slice(0,4).join(', '));
     const t0=performance.now();
     try{
-      const res=await scmBatchSearch(batchQs,3,undefined,signal,trace,prefetchData.plan);
+      const variants=prefetchData.requests?.length||prefetchData.contrast||prefetchData.plan?.entities?.some(
+        ent=>scmNodeState(ent));
+      const limit=variants?8:3;
+      const res=await scmBatchSearch(batchQs,limit,undefined,signal,trace,prefetchData.plan);
       const srvGuide=scmGuidance(res);
       const needs=new Map();
       for(const q of batchQs){
@@ -96504,17 +96683,22 @@ l|Nature|Science|NEJM|Lancet|PNAS|JACS';
       for(const q of batchQs){
         const entry=res.results_by_query&&res.results_by_query[q];
         const hits=entry&&Array.isArray(entry.hits)?entry.hits.filter(h=>h?.id&&(h.score==null||h.score>=220)&&
+          !(prefetchData.grass&&/arabidopsis|stoma-kidney/.test(h.id))&&
           scmHitCompatible(h,{name:q,search:q},prefetchData.plan)):[];
-        if(hits.length&&(hits[0].score||0)>=550){
-          const top=hits[0];
+        if(scmStateHits(prefetchData,q,hits,matched,missing,seenId))continue;
+        const top=scmIllustrationHit(q,hits,prefetchData.description);
+        if(hits.length&&!top){
+          missing.push('- "'+q+'" -> Draw directly if needed. No unique variant matches this description.');
+          continue;
+        }
+        if(top?.score>=550){
           if(!seenId.has(top.id)){
             seenId.add(top.id);
             matched.push(`- "${q}" -> svgcase "${top.id}" (${scmFormatHitMeta(top)}): ${top.name}`);
           }
         }else{
           const g=srvGuide.get(q)||scmMissingGuidance(q);
-          if(hits.length&&g.strategy!=='adapt_archetype'){
-            const top=hits[0];
+          if(top&&g.strategy!=='adapt_archetype'){
             if(!seenId.has(top.id)){
               seenId.add(top.id);
               matched.push(`- "${q}" (moderate) -> svgcase "${top.id}" (${scmFormatHitMeta(top)}): ${top.name}`);
@@ -96532,6 +96716,20 @@ l|Nature|Science|NEJM|Lancet|PNAS|JACS';
       }
       if(!matched.length&&!missing.length)return'';
       const out=[];
+      if(prefetchData.requests?.length||prefetchData.pairs.length){
+        out.push('Match each object to its own condition, using the actual panel headings. '+
+          'Do not infer state from left/right order. Draw missing states directly. '+
+          'Do not reuse one variant for opposing states or add a comparison that was not requested.');
+        if(prefetchData.grass&&prefetchData.requests?.some(r=>r.query==='stomata')){
+          out.push('Grass anatomy is a reference only. Draw distinct apertures directly when needed.');
+        }
+        const preserve=/相同|不变|保持一致|原样|\b(?:same|identical|unchanged|retain|preserve)\b/i;
+        if(trace&&!preserve.test(prompt))trace.statePairs=prefetchData.pairs;
+      }
+      if(trace?.inset&&matched.length){
+        out.push('For magnified insets, give the source placeholder a unique id and mark each dashed leader '+
+          '<line data-callout-target="source-id"/>. Join both lines at a small filled source circle.');
+      }
       const subject=prefetchData.subject;
       if(subject&&trace?._plan&&seenId.has(subject.id)){
         trace._plan.subject=subject;
@@ -97298,6 +97496,230 @@ l|Nature|Science|NEJM|Lancet|PNAS|JACS';
       wrap.remove();
     }
   }
+  // Measure in one screen coordinate system after fitting and styling the assets. Only the
+  // source end moves. Keep the inset, the opposite endpoints and all biological edges intact.
+  const SCM_LEADERS='line[stroke-dasharray],line[data-callout-target]';
+  const SCM_NOT_ART='defs,symbol,mask,clipPath,marker,pattern,[mask],[clip-path]';
+  function scmNearRect(box,p){
+    return Math.hypot(Math.max(box.left-p.x,0,p.x-box.right),Math.max(box.top-p.y,0,p.y-box.bottom));
+  }
+  function scmNearestContour(group,p,limit){
+    const shapes=group.querySelectorAll('path,ellipse,circle,rect,polygon,polyline,line');
+    if(shapes.length>500)return null;
+    let best=null;
+    for(const shape of shapes){
+      if(shape.closest(SCM_NOT_ART)||scmNearRect(shape.getBoundingClientRect(),p)>limit)continue;
+      const style=getComputedStyle(shape);
+      const fill=style.fill!=='none'&&+style.fillOpacity>0&&shape.localName!=='line';
+      const stroke=style.stroke!=='none'&&+style.strokeOpacity>0&&parseFloat(style.strokeWidth)>0;
+      if(!fill&&!stroke||!scmVisibleInProbe(shape))continue;
+      const matrix=shape.getScreenCTM();
+      const inverse=matrix.inverse();
+      const touches=point=>{
+        const local=point.matrixTransform(inverse);
+        return fill&&shape.isPointInFill(local)||stroke&&shape.isPointInStroke(local);
+      };
+      if(touches(p))return {point:p,distance:0};
+      const length=shape.getTotalLength();
+      if(!length||!Number.isFinite(length))continue;
+      // Coarse samples then a bounded neighborhood search on the closest part of the contour.
+      let nearest=Infinity,pos=0,point;
+      const sample=s=>{
+        const candidate=shape.getPointAtLength(Math.min(length,Math.max(0,s))).matrixTransform(matrix);
+        const d=Math.hypot(candidate.x-p.x,candidate.y-p.y);
+        if(d<nearest){
+          nearest=d;
+          pos=s;
+          point=candidate;
+        }
+      };
+      for(let i=0;i<=48;i++)sample(length*i/48);
+      for(let step=length/96;step>length/50000;step/=2){
+        const at=pos;
+        sample(at-step);
+        sample(at+step);
+      }
+      if(nearest>=limit)continue;
+      if(!touches(point)){
+        const d=Math.min(0.15,nearest/8)/nearest;
+        const inner=new DOMPoint(point.x+(point.x-p.x)*d,point.y+(point.y-p.y)*d);
+        if(!touches(inner))continue;
+        point=inner;
+      }
+      best={point,distance:nearest};
+      limit=nearest;
+    }
+    return best;
+  }
+  function scmLeaderTarget(assets,id,p,reach){
+    const candidates=[];
+    for(const group of assets){
+      if(id&&group.id!==id)continue;
+      const box=group.getBoundingClientRect();
+      const limit=Math.min(reach,Math.hypot(box.width,box.height)*0.15);
+      const gap=scmNearRect(box,p);
+      if(limit>0&&gap<limit)candidates.push({group,limit,gap});
+    }
+    const inside=candidates.filter(c=>!c.gap);
+    const pool=inside.length?inside:candidates;
+    if(pool.length!==1)return null;
+    const hit=scmNearestContour(pool[0].group,p,pool[0].limit);
+    return hit?.distance>0?hit.point:null;
+  }
+  function scmLeaderParts(nodes,probe){
+    const parts=[];
+    const clones=probe.querySelectorAll(SCM_LEADERS+',circle');
+    if(clones.length!==nodes.length)return parts;
+    for(const [i,el] of clones.entries()){
+      if(el.closest(SCM_NOT_ART+',[data-svgcase],[data-from],[data-to],[data-bio-edge],[data-relation]'))continue;
+      if(!scmVisibleInProbe(el))continue;
+      const style=getComputedStyle(el);
+      if([style.markerStart,style.markerMid,style.markerEnd].some(v=>v&&v!=='none'))continue;
+      const m=el.getScreenCTM();
+      const part={node:nodes[i],inv:m.inverse()};
+      if(!Number.isFinite(part.inv.a)||el.localName!==part.node.localName)continue;
+      const point=(x,y)=>new DOMPoint(el[x].baseVal.value,el[y].baseVal.value).matrixTransform(m);
+      if(el.localName==='circle'){
+        if(style.fill==='none'||!+style.fillOpacity)continue;
+        parts.push({...part,p:point('cx','cy'),radius:el.getBoundingClientRect().width/2});
+      }else{
+        const id=el.getAttribute('data-callout-target')?.replace(/^#/,'')||'';
+        if(style.stroke==='none'||!+style.strokeOpacity||!id&&style.strokeDasharray==='none')continue;
+        const a=point('x1','y1'),b=point('x2','y2');
+        const len=Math.hypot(a.x-b.x,a.y-b.y);
+        if(len>0)parts.push({...part,id,len,a,b,stroke:style.stroke,dash:style.strokeDasharray});
+      }
+    }
+    return parts;
+  }
+  function scmAttachLeaders(svg,mounted,inset){
+    if(!svg.querySelector(inset?SCM_LEADERS:'line[data-callout-target]'))return;
+    const nodes=svg.querySelectorAll(SCM_LEADERS+',circle');
+    if(nodes.length>500)return;
+    const {wrap,probe}=scmProbe(svg);
+    try{
+      const ids=new Set(mounted.map(g=>g.id));
+      const assets=[...probe.querySelectorAll('g[data-svgcase]')].filter(g=>ids.has(g.id));
+      if(assets.length!==ids.size||new Set(assets.map(g=>g.id)).size!==ids.size)return;
+      const parts=scmLeaderParts(nodes,probe);
+      const lines=parts.filter(d=>d.len);
+      if(!lines.length||lines.length>64)return;
+      const move=(part,p,x,y)=>{
+        const local=p.matrixTransform(part.inv);
+        part.node.setAttribute(x,String(+local.x.toFixed(5)));
+        part.node.setAttribute(y,String(+local.y.toFixed(5)));
+      };
+      const handled=new Set();
+      for(const dot of parts){
+        if(!dot.radius)continue;
+        const {p,radius}=dot;
+        const near=q=>Math.hypot(q.x-p.x,q.y-p.y)<radius*0.4;
+        const rays=lines.filter(l=>near(l.a)||near(l.b));
+        if(!rays.length||rays.some(l=>handled.has(l)))continue;
+        for(const l of rays)handled.add(l);
+        const [l,r]=rays;
+        if(rays.length>2||rays.some(t=>t.id!==l.id||t.len<radius*6))continue;
+        if(!l.id){
+          if(!inset||!r||l.node.parentNode!==r.node.parentNode||l.stroke!==r.stroke||l.dash!==r.dash)continue;
+          if(Math.max(l.len,r.len)>Math.min(l.len,r.len)*1.8)continue;
+          const a=near(l.a)?l.b:l.a,b=near(r.a)?r.b:r.a;
+          const cos=((a.x-p.x)*(b.x-p.x)+(a.y-p.y)*(b.y-p.y))/(l.len*r.len);
+          if(cos<0.2||cos>0.99)continue;
+        }
+        const to=scmLeaderTarget(assets,l.id,p,Math.min(...rays.map(t=>t.len))*0.25);
+        if(!to)continue;
+        move(dot,to,'cx','cy');
+        for(const ray of rays){
+          const end=near(ray.a)?'1':'2';
+          move(ray,to,'x'+end,'y'+end);
+        }
+      }
+    }catch(error){
+      sgDebug('BioScene inset anchors',error);
+    }finally{
+      wrap.remove();
+    }
+  }
+  function scmVisibleInProbe(el){
+    if(getComputedStyle(el).visibility!=='visible')return false;
+    for(let node=el;node;node=node.parentElement){
+      const css=getComputedStyle(node);
+      if(css.display==='none'||Number(css.opacity)===0)return false;
+    }
+    return true;
+  }
+  // Only disambiguate two identical, uncustomized placeholders in a fresh illustration. The draft's
+  // actual headings and explicit bindings must agree. Never infer a condition from left/right order.
+  function scmStateLabels(probe){
+    const labels=[];
+    const texts=probe.querySelectorAll('text');
+    if(texts.length>150)return labels;
+    const inv=probe.getScreenCTM().inverse();
+    for(const el of texts){
+      if(el.closest('defs,mask,clipPath,symbol,[data-svgcase],[data-svgcase-ref]'))continue;
+      const box=el.getBoundingClientRect();
+      if(!box.width||!box.height||!scmVisibleInProbe(el))continue;
+      const center=new DOMPoint(box.left+box.width/2,box.top+box.height/2).matrixTransform(inv);
+      labels.push({text:el.textContent,center});
+    }
+    return labels;
+  }
+  function scmPlaceStates(items,labels,states){
+    const pair=items.filter(it=>states.some(v=>v[2]===it.spec.id));
+    if(pair.length!==2||pair[0].spec.id!==pair[1].spec.id)return;
+    const centers=[];
+    const evidence=[new Set(),new Set()];
+    for(const [i,{el,spec}] of pair.entries()){
+      if(spec.palette||spec.overrides||spec.hide||spec.text||spec.tiles>1||spec.anchor||!scmParseBox(el))return;
+      if(el.closest('defs,mask,clipPath,symbol,[data-svgcase],[display="none"],[visibility="hidden"]'))return;
+      const binding=el.closest('[data-bio-condition]')?.getAttribute('data-bio-condition');
+      if(binding){
+        const match=states.filter(v=>v[0]===binding||scmStateMatches(v,binding));
+        if(match.length!==1)return;
+        evidence[i].add(match[0][2]);
+      }
+      const [x,y,w,h]=spec.box;
+      const matrix=lms(spec.parentTransform).multiply(lms(spec.elTransform));
+      const middle=new DOMPoint(x+w/2,y+h/2).matrixTransform(matrix);
+      centers.push({x:middle.x,y:middle.y,height:Math.abs(matrix.b*w)+Math.abs(matrix.d*h)});
+    }
+    const [a,b]=centers;
+    const dx=Math.abs(a.x-b.x),dy=Math.abs(a.y-b.y);
+    const axis=dx>2*dy?'x':dy>2*dx?'y':'';
+    if(!axis)return;
+    const span=Math.max(dx,dy);
+    // In a vertical stack a heading is usually above the top edge. Include side labels at mid-height too.
+    const headings=centers.map(c=>axis==='x'?c.x:c.y-Math.min(c.height,span)/4);
+    for(const {text,center} of labels){
+      const key=scmPositiveText(text);
+      const index=headings.findIndex(v=>Math.abs(center[axis]-v)<span*0.38);
+      if(index<0)continue;
+      for(const state of states){
+        if(!scmStateMatches(state,key))continue;
+        const other=SCM_FAMILIES.some(f=>f.role.test(key)&&f.variants.some(v=>v[0]===state[0]&&v[2]!==state[2]));
+        if(!other)evidence[index].add(state[2]);
+      }
+    }
+    if(evidence.some(set=>set.size!==1))return;
+    const ids=evidence.map(set=>[...set][0]);
+    if(ids[0]===ids[1])return;
+    for(const [i,it] of pair.entries()){
+      it.spec.id=ids[i];
+      it.boundState=true;
+    }
+  }
+  function scmBindStates(svg,items,pairs){
+    if(!pairs?.length||items.length<2)return;
+    const {wrap,probe}=scmProbe(svg);
+    try{
+      const labels=scmStateLabels(probe);
+      for(const states of pairs)scmPlaceStates(items,labels,states);
+    }catch(error){
+      sgDebug('BioScene condition binding',error);
+    }finally{
+      wrap.remove();
+    }
+  }
   function scmReadAssetSpecs(svgEl, refs, defBox){
     const items=refs.map(el=>{
       const refId=(el.getAttribute('data-svgcase-ref')||'').trim().toLowerCase();
@@ -97331,7 +97753,9 @@ l|Nature|Science|NEJM|Lancet|PNAS|JACS';
     return items;
   }
 
-  async function scmHydrate(svgText,signal,trace,ui,preview=false,subject=trace?._plan?.subject){
+  async function scmHydrate(svgText,signal,trace,ui,preview=false,context=trace){
+    const subject=context?._plan?.subject;
+    const fresh=context?._plan?.genre==='bio_illustration'&&!context.existingArt&&!context.compiled;
     if(!svgText||!subject&&!/data-svgcase(?:-ref)?\s*=/i.test(svgText)){
       return{svg:svgText,used:[],missing:[],ms:0};
     }
@@ -97377,6 +97801,7 @@ l|Nature|Science|NEJM|Lancet|PNAS|JACS';
     const vbParts=(svgEl.getAttribute('viewBox')||'0 0 1200 800').trim().split(/[\s,]+/).map(Number);
     const defBox=[round((vbParts[2]||1200)*0.35),round((vbParts[3]||800)*0.35),240,240];
     const items=scmReadAssetSpecs(svgEl, refs, defBox);
+    if(fresh)scmBindStates(svgEl,items,context.statePairs);
 
     const validSpecs=items.filter(it=>SCM_ID_RE.test(it.spec.id)).map(it=>it.spec);
     let renderedMap=new Map();
@@ -97391,7 +97816,7 @@ l|Nature|Science|NEJM|Lancet|PNAS|JACS';
       const k=scmCacheKey(it.spec);
       const hit=renderedMap.get(k);
       if(hit?.ok||hit?.unavailable)continue;
-      if(preview||!it.spec.id||slots.has(it.el))continue;
+      if(preview||!it.spec.id||slots.has(it.el)||it.boundState)continue;
       try{
         const query=it.spec.id.replace(/-/g,' ');
         const plan=trace?._plan;
@@ -97420,6 +97845,7 @@ l|Nature|Science|NEJM|Lancet|PNAS|JACS';
     }
     if(!svgEl.getAttribute('xmlns:inkscape'))svgEl.setAttribute('xmlns:inkscape',NS.inkscape);
 
+    const mounted=[];
     const usedMap=new Map();
     const missing=[];
     let seq=0;
@@ -97443,6 +97869,7 @@ l|Nature|Science|NEJM|Lancet|PNAS|JACS';
         }
         scmCopyBindings(it.el,g);
         it.el.replaceWith(g);
+        mounted.push(g);
         const uKey=`${res.data.id}|${res.data.tiles||1}`;
         if(usedMap.has(uKey)){
           usedMap.get(uKey).count++;
@@ -97464,13 +97891,11 @@ l|Nature|Science|NEJM|Lancet|PNAS|JACS';
     if(subject?.water&&!missing.length&&usedMap.get(subject.id+'|1')?.count===2){
       scmStylePlantPair(svgEl,subject.water);
     }
-    if(!preview){
-      scmSnapBioPorts(svgEl);
-    }
+    if(fresh&&mounted.length)scmAttachLeaders(svgEl,mounted,context.inset);
+    if(!preview)scmSnapBioPorts(svgEl);
     const used=[...usedMap.values()];
     const ms=round(performance.now()-t0);
     if(trace){
-
       trace.hydrated+=seq;
       trace.ms+=ms;
       trace.steps.push(`hydrated ${seq} element${seq===1?'':'s'}${missing.length?` (${missing.length} missing)`:
@@ -102694,7 +103119,8 @@ async function chatPrepareDigest(requestData, rt, rtG){
     (onS||onF||polish));
   const isScOn=!isRaw&&!!(CH&&chatScOn.get(CH.id));
   if(!isRaw&&isScOn!==SCM.on)scmSetOn(isScOn,true);
-  const useMcp=isScOn&&!sent.length&&!scmIsOffline();
+  const skipLibrary=SCM_NO_SVGCASE.test(requestData.q);
+  const useMcp=isScOn&&!skipLibrary&&!sent.length&&!scmIsOffline();
   const nativeTools=useMcp&&isApiProv(to.p);
   const previous=pop?null:(rt?rtG:live?aiG:null);
   const freshAsk=pop?!!requestData.popNew:(freshRedraw||fromScratch||!fixMode&&!onS&&!sent.length&&!!previous&&rt&&
@@ -102760,7 +103186,7 @@ async function chatPrepareDigest(requestData, rt, rtG){
   requestData.qf=qb;
   requestData.cx=dg?dgBlk:cur?PROMPT.cur(cur.x,!isRaw&&genre!=='general_svg'):'';
   requestData.kl=0;
-  Object.assign(requestData, {onF, fixMode, useMcp, nativeTools, freshAsk, prior, curHasSc, dg, sl,
+  Object.assign(requestData, {onF, fixMode, skipLibrary, useMcp, nativeTools, freshAsk, prior, curHasSc, dg, sl,
     bioStructural, patchMode, genre, patchScope, sciEdit, chemReq, ketPromptOn, pd, pa, fn, sx, cur,
     sketchToBio, bioReadMode, bioTextOnly, qb});
 }
@@ -102890,6 +103316,7 @@ function chatStartRequest(requestData, send){
   // compose together.
   const wantBioCompile=sketchToBio||requestData.bioReadMode==='draw_from_read'||
     (!patchMode&&!sent.length&&!cur&&genre==='bio_mechanism');
+  scTrace.skipLibrary=requestData.skipLibrary;
   scTrace.compile=!isRaw&&!chemReq&&!requestData.bioTextOnly&&wantBioCompile;
   requestData.activeGenre=genre;
   const imageRedraw=async()=>{
@@ -102915,7 +103342,7 @@ function chatStartRequest(requestData, send){
   };
   if(isRaw&&/\bsvgcase\b/i.test(requestData.q)){
     ui.note(aiT('svgcase is paused in Raw SVG mode — switch to Auto or Science to use library icons.'));
-  }else if(!isRaw&&!SCM.on&&/\bsvgcase\b/i.test(requestData.q)){
+  }else if(!isRaw&&!scTrace.skipLibrary&&!SCM.on&&/\bsvgcase\b/i.test(requestData.q)){
     ui.note(aiT('svgcase search is off — drawn with built-in shapes. Turn on svgcase in the toolbar to use library\
  icons.'));
   }
@@ -103055,7 +103482,7 @@ async function chatPlanRequest(requestData){
     genre!=='raw_svg'&&(genre!=='general_svg'||/\bsvgcase\b/i.test(requestData.q))));
   requestData.mcpLive=useMcp&&mcpGenreOk;
   if(useMcp&&mcpGenreOk){
-    scTrace.existingArt=!!(requestData.cur||requestData.sl||requestData.dg);
+    scTrace.existingArt=!!(patchMode||requestData.cur||requestData.sl||requestData.dg);
     if(patchMode)requestData.sysRun+=PROMPT.mcpFix();
     const lookup=!patchMode||!nativeTools&&/增添|添加|加入|替换|换成|插入|add|insert|replace|swap/i.test(requestData.q);
     if(lookup){
@@ -103084,7 +103511,7 @@ async function chatPlanRequest(requestData){
       ui.stage(aiT('Drawing'));
     }
   }
-  if(!isRaw&&SCM.on&&mcpGenreOk&&!sent.length&&!requestData.mcpLive)ui.note(aiT(
+  if(!isRaw&&!scTrace.skipLibrary&&SCM.on&&mcpGenreOk&&!sent.length&&!requestData.mcpLive)ui.note(aiT(
     'svgcase offline — drawing without library'));
   if(bioStructural&&CH&&CH.bioScene){
     const delta='Prior BioScene JSON: '+JSON.stringify(CH.bioScene)+

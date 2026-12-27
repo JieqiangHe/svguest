@@ -96202,6 +96202,17 @@ l|Nature|Science|NEJM|Lancet|PNAS|JACS';
     }
     return lines;
   }
+  const SCM_WATERED=/正常浇水|正常灌溉|充分浇水|水分充足|\bwell[\s‐‑–-]*watered\b/i;
+  const SCM_DROUGHT=/干旱|缺水|水分亏缺|\bdrought\b|\bwater deficit\b/i;
+  // Respect specified phenotypes and page geometry even when the panel headings match a drought comparison.
+  function scmWaterComparison(raw){
+    const same=/一致|相同|一样|不变|保持原|原样|耐旱|抗旱|复水|轻度|早期|仅.*气孔|只.*气孔变化|挺立|直立/;
+    const matched=/identical|same (?:plant|size|posture|shape)|unchanged|toleran|resistan|rewater|mild|early|upright/i;
+    const noWilt=/(?:不|无|别|避免|不要|禁止|no\b|not\b|without|avoid).{0,12}(?:萎|下垂|wilt|droop)/i;
+    const size=/\d\s*(?:mm|cm|px|inches|毫米|厘米|像素|英寸|[x×*:：]\s*\d)|\b[ab][0-6]\b/i;
+    const layout=/留白|固定|原布局|宽高比|纵横比|等高|方形|aspect|fixed|square|white\s*space|keep .{0,12}layout/i;
+    return {wilt:!same.test(raw)&&!matched.test(raw)&&!noWilt.test(raw),trim:!size.test(raw)&&!layout.test(raw)};
+  }
   // Only bind a whole plant when it is the requested subject. A species name alone may describe a leaf or a cell.
   function scmPlantIntent(raw){
     raw=raw.replace(/\b(?:Nature Plants|Molecular Plant|Plant (?:Cell|Physiology|Communications))\b/gi,' ');
@@ -96210,7 +96221,7 @@ l|Nature|Science|NEJM|Lancet|PNAS|JACS';
     const whole=/植株|整株|全株|[一两二\d]株|抽薹|\bplants?\b|bolting|side (?:view|profile)/i;
     const pair=/[两二2]株|左右各|两侧(?:都|各|均)|\b(?:two|2) (?:arabidopsis )?plants|both panels|side.by.side/i;
     if(/[三四五六七八九十多]株|(?:\d{2,}|[3-9])株|\b(?:three|four|five) (?:arabidopsis )?plants/i.test(raw))return null;
-    const contrast=/正常浇水|正常灌溉|well[- ]watered/i.test(raw)&&/干旱|drought/i.test(raw);
+    const contrast=SCM_WATERED.test(raw)&&SCM_DROUGHT.test(raw);
     const single=/[一1]株|\b(?:one|single) plant/i.test(raw);
     const count=pair.test(raw)||contrast&&!single?2:1;
     const rosette=/莲座|rosette/i.test(raw);
@@ -96225,14 +96236,23 @@ l|Nature|Science|NEJM|Lancet|PNAS|JACS';
     if(!whole.test(raw)&&!(contrast&&/土壤|soil|根系|roots?/i.test(raw)))return null;
     if(/幼苗|未抽薹|不抽薹|seedling|pre[- ]bolting/i.test(raw))return null;
     if(arabidopsis&&rosette&&!/抽薹|花茎|bolting|侧视/i.test(raw))return null;
-    return {id:species[0][1],count};
+    const subject={id:species[0][1],count};
+    if(arabidopsis&&count===2&&contrast)subject.water=scmWaterComparison(raw);
+    return subject;
   }
   function scmPlantInstructions(subject){
-    const {id,count}=subject;
-    return 'PRIMARY SUBJECT: use '+count+' separate <g data-svgcase-ref="'+id+
+    const {id,count,water}=subject;
+    let prompt='PRIMARY SUBJECT: use '+count+' separate <g data-svgcase-ref="'+id+
       '" data-space="root" data-box="x y w h"/> placeholders, one in each requested plant position. '+
       'Use absolute viewBox numbers and no extra transform. Align the root crown with the soil surface if shown. '+
-      'Do not redraw or duplicate these plants. Preserve differences between conditions using separate annotations.';
+      'Do not redraw or duplicate these plants.';
+    if(!water)return prompt+' Preserve differences between conditions using separate annotations.';
+    prompt+=' Match each heading to its plant. Keep soil lines level, leaf callouts near the rosette and labels'+
+      ' clear of soil cracks.';
+    if(water.trim)prompt+=' Leave just one or two lines of space between the headings and the illustration.';
+    if(water.wilt)prompt+=' Mark the placeholders with data-bio-condition="watered" or "drought" as appropriate.'+
+      ' The renderer can lower drought leaves. Do not rotate or shrink the whole plant or invent quantitative changes.';
+    return prompt;
   }
   async function scmPlanSearches(prefetchData, {prompt, signal, trace, ui, rids, to, light, fresh, local, qs, addQ}){
     if(!light&&(local==='bio_illustration'||local==='general_svg')){
@@ -97131,6 +97151,153 @@ l|Nature|Science|NEJM|Lancet|PNAS|JACS';
     }
     return slots;
   }
+  function scmWiltArabidopsis(plant){
+    // The bolting asset has a closed stem outline. Pivot the flowering shoot around its base, never the roots.
+    if(plant.querySelector('[transform]'))return;
+    const parts=new Map();
+    for(const el of plant.querySelectorAll('[id]')){
+      const name=el.id.replace(/^.*__(?:\d+_)?/,'');
+      if(parts.has(name))return;
+      parts.set(name,el);
+    }
+    const points=name=>pnParsePath(parts.get(name)?.getAttribute('d'))?.subs[0]?.nodes;
+    const stem=points('main-bolt');
+    if(!stem||!parts.has('root-system')||stem.length<4)return;
+    const start=stem[0],end=stem[stem.length-1];
+    const cx=(start.x+end.x)/2,cy=(start.y+end.y)/2;
+    if(abs(cx-127.5)>1||abs(cy-180)>1)return;
+    const edits=new Map();
+    const lean='rotate(-3 '+fm(cx)+' '+fm(cy)+')';
+    for(const name of ['inflorescence-stems','pedicels','siliques','floral-cluster','cauline-leaves']){
+      const group=parts.get(name);
+      if(!group||group.parentElement!==plant||!group.childElementCount)return;
+      edits.set(group,lean);
+    }
+    // Rotate about the midpoint of the petiole base. Its vein must undergo exactly the same rotation.
+    const byCrown=(a,b)=>hypot(a.x-cx,a.y-cy)-hypot(b.x-cx,b.y-cy);
+    const droop={'rosette-rear':[43,41,21,15],'rosette-front':[24,22,16,16],
+      'rosette-young':[25,15,11],'cauline-leaf':[40,32,44,32]};
+    for(const [key,angles] of Object.entries(droop)){
+      for(const [i,angle] of angles.entries()){
+        const name=key+'-'+(i+1);
+        const nodes=points(name);
+        if(!nodes||nodes.length<3)return;
+        const [a,b]=key==='cauline-leaf'?[nodes[0],nodes[nodes.length-1]]:nodes.slice().sort(byCrown);
+        const x=(a.x+b.x)/2,y=(a.y+b.y)/2;
+        if(key!=='cauline-leaf'&&hypot(x-cx,y-cy)>12)return;
+        const distance=p=>hypot(p.x-x,p.y-y);
+        const tip=nodes.reduce((a,b)=>distance(a)>distance(b)?a:b);
+        const dx=tip.x-x;
+        const length=distance(tip);
+        if(!(length>0))return;
+        const down=Math.atan2(abs(dx),tip.y-y)*180/Math.PI;
+        const turn=Math.sign(dx)*min(down,angle*(.55+.45*abs(dx)/length));
+        const rotate='rotate('+fc(turn)+' '+fm(x)+' '+fm(y)+')';
+        edits.set(parts.get(name),rotate);
+        if(key==='rosette-front')edits.set(parts.get(key+'-vein-'+(i+1)),rotate);
+      }
+    }
+    if(edits.has(undefined))return;
+    for(const [el,rotate] of edits)el.setAttribute('transform',rotate);
+  }
+  // Match the visible headings, not document order. Conflicting labels or model tags leave both plants intact.
+  function scmDroughtPanel(probe,pair){
+    const boxes=pair.map(el=>el.getBoundingClientRect());
+    const centers=boxes.map(b=>b.left+b.width/2);
+    const span=abs(centers[1]-centers[0]);
+    if(!boxes.every(b=>b.height>0&&b.width>0&&b.width<span))return -1;
+    if(max(boxes[0].top,boxes[1].top)>=min(boxes[0].bottom,boxes[1].bottom))return -1;
+    const tags=pair.map(el=>el.getAttribute('data-bio-condition'));
+    for(const text of probe.querySelectorAll('text')){
+      if(text.closest('defs,symbol,clipPath,mask,marker,pattern,[data-svgcase],[opacity="0"]'))continue;
+      if(getComputedStyle(text).visibility!=='visible')continue;
+      const b=text.getBoundingClientRect();
+      if(!b.width||!b.height||b.bottom>min(boxes[0].top,boxes[1].top))continue;
+      const x=b.left+b.width/2;
+      const side=centers.findIndex(cx=>abs(x-cx)<span*.45);
+      if(side<0)continue;
+      const wet=SCM_WATERED.test(text.textContent);
+      const dry=SCM_DROUGHT.test(text.textContent);
+      if(!wet&&!dry)continue;
+      const tag=dry?'drought':'watered';
+      if(wet&&dry||tags[side]&&tags[side]!==tag)return -1;
+      tags[side]=tag;
+    }
+    return tags.includes('watered')?tags.indexOf('drought'):-1;
+  }
+  // Cut only a continuous blank strip across two matching panels. A single translation keeps callouts,
+  // their targets and local clip paths together without changing the size of any artwork or text.
+  function scmTrimPlantGap(svg,probe,pair){
+    if(svg.matches('[style],[transform]')||svg.children.length!==probe.children.length||svg.children.length>512)return;
+    if(svg.querySelector('style,use,svg,[data-bio-id],[style*="transform"],[y$="%"],[cy$="%"]'))return;
+    const size=/^(\d+(?:\.\d+)?)(mm|cm|in|pt|px)?$/.exec(svg.getAttribute('height'));
+    const vb=(svg.getAttribute('viewBox')||'').trim().split(/[\s,]+/).map(Number);
+    if(!size||!(+size[1]>0)||vb.length!==4||!vb.every(Number.isFinite)||vb[2]<=0||vb[3]<=0)return;
+    const page=probe.getBoundingClientRect();
+    const {width,height}=page;
+    if(!width||!height||abs(width*vb[3]/(height*vb[2])-1)>.01)return;
+    const panels=[],backdrops=[],headings=[],body=[];
+    for(const [i,node] of [...probe.children].entries()){
+      const el=svg.children[i];
+      if(el.localName!==node.localName)return;
+      if(node.matches('defs,metadata,title,desc'))continue;
+      const b=node.getBoundingClientRect();
+      if(!b.width&&!b.height)return;
+      const flat=node.matches('rect:not([transform])');
+      const layer={el,b};
+      if(flat&&b.width>=width*.96&&b.height>=height*.96){
+        backdrops.push(layer);
+      }else if(flat&&b.width>=width*.35&&b.width<=width*.52&&b.height>=height*.65){
+        panels.push(layer);
+      }else if(b.bottom<=page.top+height*.3&&(node.matches('text')||
+        node.matches('g')&&node.querySelector('text')&&!node.querySelector('path,rect,circle,ellipse,image'))){
+        headings.push(layer);
+      }else{
+        body.push(layer);
+      }
+    }
+    if(panels.length!==2||headings.length<2||!body.length)return;
+    const [left,right]=panels.map(p=>p.b).sort((a,b)=>a.left-b.left);
+    if(left.right>right.left||abs(left.top-right.top)>height*.04||abs(left.bottom-right.bottom)>height*.04)return;
+    for(const col of [left,right]){
+      const inside=b=>b.left>=col.left&&b.right<=col.right;
+      if(!pair.some(g=>inside(g.getBoundingClientRect()))||!headings.some(h=>inside(h.b)))return;
+    }
+    const bottom=max(...headings.map(h=>h.b.bottom));
+    const gap=min(...body.map(it=>it.b.top))-bottom;
+    const keep=max(height*.05,...headings.map(h=>h.b.height*1.5));
+    if(gap<max(height*.12,keep*2))return;
+    const cut=round((gap-keep)*vb[3]/height);
+    if(cut<=0||cut>=vb[3]/2)return;
+    const frames=[...panels,...backdrops].map(({el})=>el).filter(el=>el.getAttribute('height')!=='100%');
+    if(frames.some(el=>!(Number(el.getAttribute('height'))>cut)))return;
+    for(const el of frames)el.setAttribute('height',fm(Number(el.getAttribute('height'))-cut));
+    for(const {el} of body){
+      const previous=el.getAttribute('transform');
+      el.setAttribute('transform','translate(0 '+fm(-cut)+')'+(previous?' '+previous:''));
+    }
+    svg.setAttribute('height',fm(+size[1]*(vb[3]-cut)/vb[3])+(size[2]||''));
+    vb[3]-=cut;
+    svg.setAttribute('viewBox',vb.map(fm).join(' '));
+  }
+  function scmStylePlantPair(svg,water){
+    const selector='g[data-svgcase="arabidopsis-bolting"]';
+    const plants=svg.querySelectorAll(selector);
+    if(plants.length!==2||!water.trim&&!water.wilt)return;
+    const {wrap,probe}=scmProbe(svg);
+    try{
+      const pair=[...probe.querySelectorAll(selector)];
+      if(pair.length!==2||pair.some((g,i)=>g.id!==plants[i].id))return;
+      if(pair.some(g=>g.closest('defs,symbol,mask,clipPath,pattern,marker,[opacity="0"]')))return;
+      if(pair.some(g=>getComputedStyle(g).visibility!=='visible'))return;
+      const dry=scmDroughtPanel(probe,pair);
+      if(dry<0)return;
+      if(water.wilt)scmWiltArabidopsis(plants[dry]);
+      if(water.trim)scmTrimPlantGap(svg,probe,pair);
+    }finally{
+      wrap.remove();
+    }
+  }
   function scmReadAssetSpecs(svgEl, refs, defBox){
     const items=refs.map(el=>{
       const refId=(el.getAttribute('data-svgcase-ref')||'').trim().toLowerCase();
@@ -97293,6 +97460,10 @@ l|Nature|Science|NEJM|Lancet|PNAS|JACS';
     }
 
     if(!seq&&slots.size&&slots.size===refs.length)return {svg:svgText,used:[],missing,ms:round(performance.now()-t0)};
+    // Style only the new pair, after cloning cached artwork and before preview and insertion diverge.
+    if(subject?.water&&!missing.length&&usedMap.get(subject.id+'|1')?.count===2){
+      scmStylePlantPair(svgEl,subject.water);
+    }
     if(!preview){
       scmSnapBioPorts(svgEl);
     }

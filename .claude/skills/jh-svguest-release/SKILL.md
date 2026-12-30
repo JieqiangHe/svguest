@@ -1,11 +1,11 @@
 ---
 name: jh-svguest-release
-description: Release svguest across GitHub, GitHub Pages, www.svguest.online and the existing BioAnno plugin listing. Use when asked to release, publish, ship, tag or deploy svguest, update the live site, prepare release notes or sync a published version to BioAnno.
+description: Publish svguest on GitHub, the live sites and BioAnno, and archive each release in svguest4tb. Use for releases, deployment, release notes, BioAnno synchronization or restoring a published version's local archive.
 ---
 
 # Releasing svguest
 
-Every production release (patch, minor or major) includes the BioAnno update in step 7 unless the user limits the scope. For a BioAnno-only update of an existing release, start at step 7. For narrower tasks such as drafting notes or checking a deployment, do only the requested work.
+Every production release (patch, minor or major) includes the local `svguest4tb` archive in step 5 and the BioAnno update in step 7 unless the user limits the scope. For an archive-only request, use step 5's resume command. For a BioAnno-only update, start at step 7. For narrower tasks such as drafting notes or checking a deployment, do only the requested work.
 
 The live sites change only on a release: GitHub Pages (`jieqianghe.github.io/svguest/`) and the EdgeOne Pages mirror (`www.svguest.online`, production environment) both deploy from the `release` branch, root folder. `main` takes every commit; `release` only moves when a version ships. EdgeOne's preview environment (all other branches) has auto-deploy off, so pushes to `main` deploy nowhere.
 
@@ -64,20 +64,45 @@ Draft in English, short, in a file outside the repo (scratchpad), and show it to
 
 Every claim must match the app (CLAUDE.md › Cover page has the rules). The notes live on the Release page only: never commit `notes.md`.
 
-## 5. Publish
+## 5. Publish and archive in svguest4tb
+
+Run from the repository root on the user's Mac. Archive immediately after publication, before waiting for site deployments, updating BioAnno or cleaning the scratch directory. If a retry publishes a draft with `gh release edit`, continue at the archive command below.
 
 ```bash
-a=$(mktemp -d); v=${new#v}   # release assets carry the version; the repo keeps app.html / svguest.plugin
-cp app.html "$a/app_v$v.html"; cp svguest.plugin "$a/svguest_v$v.plugin"
-gh release create "$new" "$a/app_v$v.html" "$a/svguest_v$v.plugin" --title "svguest $new" --notes-file notes.md --latest
+set -e
+scratch=$(mktemp -d)
+cp app.html "$scratch/app_${new}.html"
+cp svguest.plugin "$scratch/svguest_${new}.plugin"
+gh release create "$new" "$scratch/app_${new}.html" "$scratch/svguest_${new}.plugin" \
+  --verify-tag --title "svguest $new" --notes-file notes.md --latest
+archive_tool=.claude/skills/jh-svguest-release/archive.py
+archive=$(python3 "$archive_tool" "$new" --source "$scratch")
+printf 'Archived %s\n' "$archive"
 gh release view "$new"
 gh api repos/JieqiangHe/svguest/releases/latest --jq .tag_name   # expect $new
-rm notes.md; git status                                           # clean
 ```
 
-Edit notes later with `gh release edit "$new" --notes-file notes.md`.
+The [archive helper](archive.py) uses the GitHub publication date in local time and the exact tag. The destination is `~/a/proj/svguest4tb/YYMMDD_svguest_vX.Y.Z/`, for example `261231_svguest_v1.40.1/`. It saves the published `app_vX.Y.Z.html`, `svguest_vX.Y.Z.plugin` and `sgrelease.json` with the tag, release URL, draft and prerelease flags, filenames, byte sizes and SHA-256 digests. Keep this archive outside Git.
 
-Keep the two versioned files in `$a` for BioAnno. For a release with a new What's new card, follow **CLAUDE.md › Release images** to produce and inspect both dark images. Use the Chinese long JPEG for the post and deliver both images to the user.
+For a release with a new What's new card, produce and inspect both dark images per **CLAUDE.md › Release images**. Save them in `$scratch`, set `long_jpeg` to the current Chinese JPEG path and archive both originals with the same helper.
+
+```bash
+python3 "$archive_tool" "$new" --images "$scratch/whatsnew-en-dark.png" "$long_jpeg"
+```
+
+Use the archived Chinese JPEG for the post and deliver both images to the user. A patch without new artwork needs just the three release files. Never copy an earlier version's artwork.
+
+### Resume an existing release or repair an archive
+
+Set `new` to the exact published tag. Run only the following command to restore the core archive. It reuses the existing version folder, keeps matching files, downloads missing assets from GitHub and preserves unrelated files. Supply `--images` as above when restoring current release artwork.
+
+```bash
+archive_tool=.claude/skills/jh-svguest-release/archive.py
+archive=$(python3 "$archive_tool" "$new") || exit 1
+printf 'Archived %s\n' "$archive"
+```
+
+On a conflict, preserve both sources and report the affected path. If the Mac archive is unavailable, retain the release files and report the archive as pending. Resume step 5 on the Mac without republishing the tag or repeating a completed BioAnno update. Edit notes later with `gh release edit "$new" --notes-file notes.md`.
 
 ## 6. Check the sites
 
@@ -96,7 +121,7 @@ If the in-app browser is unavailable or cannot complete a step, fall back to a s
 
 Compare the listing with the exact published GitHub tag (`new=vX.Y.Z`). If the user already completed the update, verify and finish. If the same version is incomplete, repair only the missing parts in place. Stop on a newer version or an ambiguous target.
 
-Reuse step 5's files. If they are missing, set `a=$(mktemp -d)` and run `gh release download "$new" --dir "$a" --pattern "svguest_${new}.plugin" --pattern "app_${new}.html"` from this repo. Check the release and both files before editing.
+For a full release, use the verified step 5 files for BioAnno (`a="$archive"`). For a BioAnno-only update or an unavailable archive, reuse the verified release files if available. Otherwise set `a=$(mktemp -d)` and run `gh release download "$new" --dir "$a" --pattern "svguest_${new}.plugin" --pattern "app_${new}.html"` from this repo. Check the release and both files before editing.
 
 ```bash
 gh release view "$new" --json tagName,isDraft,isPrerelease,assets \
@@ -121,6 +146,10 @@ Confirm the tag is the intended public release and each SHA-256 matches its GitH
 Reopen the public detail page after saving. Check the title, one dated entry above the previous release, the loaded 50%-width image or patch text, and both versioned downloads. Report the BioAnno link and verified status alongside the GitHub release and site checks.
 
 If the session needs sign-in, ask the user to sign in and resume on the same listing. If a save times out or someone else submits, inspect the live result before any retry. Retry only a confirmed missing change. Report any unresolved step separately and resume from it without recreating the GitHub release or duplicating a BioAnno entry.
+
+## 8. Finish the release
+
+For every full release, include a link to the actual local archive folder in the final report. Confirm both release files, `sgrelease.json` and any new artwork are present before reporting the archive complete. Only then clean up the temporary copies in `$scratch` and the scratch notes. Preserve `$archive` and all its contents.
 
 ## In a cloud sandbox (claude.ai/code)
 

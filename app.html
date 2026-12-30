@@ -314,11 +314,56 @@ input,select {
 }
 #mMenuBar {
   display:flex;
-  flex-wrap:wrap;
+  flex-wrap:nowrap;
   align-items:center;
   gap:3px;
   padding:4px calc(6px + env(safe-area-inset-right,0px)) 4px calc(6px + env(safe-area-inset-left,0px));
   border-bottom:1px solid var(--h4b);
+}
+body:not(.ph) #mMenuBar>* {
+  flex:none;
+  white-space:nowrap;
+}
+body:not(.ph) #mMenuBar.tb-tight {
+  gap:1px;
+  padding:4px calc(4px + env(safe-area-inset-right,0px)) 4px calc(4px + env(safe-area-inset-left,0px));
+}
+body:not(.ph) #mMenuBar.tb-tight>i {
+  margin:0 2px;
+}
+body:not(.ph) #mMenuBar.tb-tight #mBrand {
+  padding:0 5px 0 4px;
+}
+body:not(.ph) #mMenuBar>.tb-ov {
+  display:none;
+}
+#mTopMore {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  width:24px;
+  height:24px;
+  padding:0;
+  color:var(--fg);
+}
+#mTopMore[hidden] {
+  display:none;
+}
+#mTopMore[aria-expanded=true] {
+  background:var(--btnh);
+}
+#mTopMore.has-on {
+  color:var(--onac);
+}
+#mTopMore svg {
+  width:13px;
+  height:13px;
+  flex:none;
+  fill:none;
+  stroke:currentColor;
+  stroke-width:1.6;
+  stroke-linecap:round;
+  stroke-linejoin:round;
 }
 #mBar button,#mSt button,#mKept header button,#mLay header button,#mPh button {
   border-color:transparent;
@@ -705,6 +750,22 @@ body.ph #mBar #mTabs.has-sp .nt {
   background:var(--side);
   border:1px solid var(--btnb);
   border-radius:4px;
+}
+body:not(.ph) #mMenuBar.tb-nokbd #mKb kbd {
+  display:none;
+}
+body:not(.ph) #mMenuBar.tb-nokbd #mKb {
+  padding:0 8px;
+}
+body:not(.ph) #mMenuBar.tb-icon #mKb kbd,body:not(.ph) #mMenuBar.tb-icon #mKb>span {
+  display:none;
+}
+body:not(.ph) #mMenuBar.tb-icon #mKb {
+  width:24px;
+  padding:0;
+  justify-content:center;
+  gap:0;
+  cursor:pointer;
 }
 body.ph #mBar #mKb {
   margin:0;
@@ -7349,6 +7410,49 @@ kbd {
 }
 #mPhPop[hidden] {
   display:none!important;
+}
+#mTopMorePop {
+  position:fixed;
+  z-index:38;
+  margin:0;
+  min-width:152px;
+  max-width:min(260px,calc(100vw - 12px));
+  overflow-y:auto;
+}
+#mTopMorePop:not([hidden]) {
+  display:block;
+}
+#mTopMorePop:focus {
+  outline:none;
+}
+#mTopMorePop button {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:16px;
+  width:100%;
+  padding:3px 8px 3px 22px;
+  position:relative;
+  text-align:left;
+  white-space:nowrap;
+  border-color:transparent;
+  background:transparent;
+}
+#mTopMorePop button.on {
+  background:transparent;
+  color:var(--bfg);
+}
+#mTopMorePop button.on::before {
+  content:'✓';
+  position:absolute;
+  left:7px;
+}
+#mTopMorePop button:hover,#mTopMorePop button:focus {
+  background:var(--btnh);
+  outline:none;
+}
+#mTopMorePop button:disabled:hover {
+  background:transparent;
 }
 .ph-phead {
   flex:none;
@@ -22053,6 +22157,12 @@ select.sel-open {
       <button data-a="help" title="Shortcuts and tips (?)">Help</button>
       <button data-a="feedback" title="Send feedback, report a bug or suggest a feature">Feedback</button>
       <button data-a="about" title="About svguest: version, license and credits">About</button>
+      <button type="button" id="mTopMore" hidden aria-haspopup="menu" aria-expanded="false"
+        aria-controls="mTopMorePop" title="More options" aria-label="More options">
+        <svg viewBox="0 0 16 16" aria-hidden="true">
+          <path d="M4.2 4.2 8 8l-3.8 3.8M8.4 4.2 12.2 8l-3.8 3.8"/>
+        </svg>
+      </button>
       <button type="button" id="mPhChat" class="ph-only ph-ic" title="SVG Chat" aria-label="SVG Chat">
         <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 3h11v7.5H8L4.5 13v-2.5h-2z"/></svg>
       </button>
@@ -29044,6 +29154,7 @@ window.addEventListener('message',startReader);
   <!-- ══ 32 Context menu ══ -->
   <div id="mCM" class="menu"></div>
   <div id="mPhPop" hidden role="menu"></div>
+  <div id="mTopMorePop" class="menu" hidden role="menu" tabindex="-1" aria-label="More options"></div>
   <!-- ══ 55a Custom select ══ -->
   <div id="mSelMenu" role="listbox" popover="manual" hidden></div>
   <!-- ══ 54 Command palette ══ -->
@@ -37110,7 +37221,7 @@ vBtn,#mRepEnvPre,#mRepSt,#mRepNote,#mRepGo,#mRepZInfo,#mFgH,#mFgHelpBox,#mFgProo
 #mFgKi,#mFgM,#mFgVs,#mFgVl,#mFgVm,#mFgC,#mFgLv,#mFgBv,#mFgNavBtn,#mFgN,#mFgDirect,#mFgCd>summary>i,#mFg\
  .fgx>summary>i,#mDoc,#mMsg,#mPos,#mAsStT,#mAsBrSt,#mAsBrErrT,#mAsDirNm,#mAsDirPill,#mAsDirSt,#mAsStSz,#mAsStLeg,#mAsRc\
 Cnt,#mRecTag,#mRecDocs,#mRecInfo,#mRecPages,#mRecEmpty,#mRecZmVal,#mRecVers,#mRecNote,#mRecBarP,#mKpUse,#mKpEst,#mKpLeg\
-,#mKpWarn,#mKd,#mKv,#mKc,#mKlb,#mKpDocs,[contenteditable],textarea,script,style';
+,#mKpWarn,#mKd,#mKv,#mKc,#mKlb,#mKpDocs,#mTopMorePop,[contenteditable],textarea,script,style';
 function lgZ(k,o){
   return ZH[o?k+'@'+o:k]||ZH[k]
 }
@@ -62910,6 +63021,7 @@ async function aiPopAutoRetry(task,pr){
   aiPopSubmit(1,txt);
 }
 addEventListener('keydown',e=>{
+  if(e.target?.closest?.('#mTopMorePop'))return;
   if(e.key==='Escape'){
     if(AIPOP.open&&AIPOP.phase!=='parked'){
       e.preventDefault();
@@ -115793,7 +115905,8 @@ document.body.addEventListener('click',e=>{
 });
 document.body.addEventListener('mousedown',
   e=>e.target.closest('#mBar button,#mTools button,#mSide button,#mSideL button,.blkw button,#mPop button,#mFg\
- button,#mLib header button,#mLbBar button,#mCase header button,#mCM button,#mPhPop button,#mSt button,#mLay\
+ button,#mLib header button,#mLbBar button,#mCase header button,#mCM button,#mPhPop button,#mTopMorePop button,#mSt\
+ button,#mLay\
  button,#mCode>header button,#mCdMode button,#mCdBar button,#mCdMenu button,#mCdFt button,#mCdTop button,#mChH\
  .pb,#mChH .fb,#mChDr button,#mDk button,.sp-hd button,#mGc,#mBk,#mPgBar button,#mPnBar button,#mCr button,#mZiBar\
  button,#mQb button,#mQb label')&&e.preventDefault());
@@ -115804,7 +115917,8 @@ const MENUS=[...document.querySelectorAll('.dd,.sub')],SUBS=MENUS.filter(d=>d.cl
   menuOff=x=>{
     MENUS.forEach(d=>d.classList.contains('open')&&d!==x&&!(x&&x.contains(d)&&d.classList.contains('sub'))&&
       d.classList.remove('open'));
-    SUBS.forEach(s=>x&&x.contains(s)||s.classList.remove('hv','flip-l'))
+    SUBS.forEach(s=>x&&x.contains(s)||s.classList.remove('hv','flip-l'));
+    TopBar.close();
   };
 function toolMenuPos(d){
   if(!d||!d.classList.contains('open')||!$('mTools').contains(d))return;
@@ -116120,6 +116234,291 @@ const PhoneMenu=(()=>{
     if(d)toolMenuPos(d);
   });
   return Object.freeze({close});
+})();
+// ── Single-row desktop menu bar: progressively shrink Search, tighten spacing, then move tail tools into #mTopMore.
+const TopBar=(()=>{
+  const bar=$('mMenuBar'),more=$('mTopMore'),pop=$('mTopMorePop'),kb=$('mKb');
+  const TOGGLE_A=new Set(['figkit','lib','svgcase','ketcher','protein','excalidraw','chat','code']);
+  const items=[...bar.children].filter(e=>e.tagName==='BUTTON'&&e.hasAttribute('data-a'));
+  const fixed=[...bar.children].filter(e=>!e.classList.contains('ph-only')&&e!==more&&e!==kb&&!items.includes(e));
+  let cache=null,applied='',hiddenItems=[],raf=0,pendingMeasure=false,wasPh=false;
+  const scRe=/\(([A-Z?\\{]|(?:Ctrl|Shift|Alt)[^)]*)\)/;
+  const scOf=s=>(scRe.exec(s||'')||[])[1]||'';
+  const outerW=e=>{
+    const cs=getComputedStyle(e);
+    return e.getBoundingClientRect().width+(parseFloat(cs.marginLeft)||0)+(parseFloat(cs.marginRight)||0);
+  };
+  const kbW=()=>{
+    const cs=getComputedStyle(kb);
+    return kb.getBoundingClientRect().width+(parseFloat(cs.marginRight)||0);
+  };
+  const kbLabel=()=>{
+    const name=kb.firstElementChild?.nextElementSibling?.textContent.trim()||'Search';
+    kb.setAttribute('aria-label',`${name} (${MAC?'⌘K':'Ctrl+K'})`);
+  };
+  function syncActive(){
+    more.classList.toggle('has-on',hiddenItems.some(b=>b.classList.contains('on')));
+  }
+  function close(retFocus){
+    if(pop.hidden)return;
+    pop.hidden=true;
+    more.setAttribute('aria-expanded','false');
+    if(retFocus&&!more.hidden)more.focus();
+  }
+  function renderPop(){
+    const hadFocus=pop.contains(document.activeElement);
+    const prevIdx=hadFocus?[...pop.children].indexOf(document.activeElement):-1;
+    const frag=document.createDocumentFragment();
+    for(const orig of hiddenItems){
+      const b=el('button');
+      b.type='button';
+      const tog=TOGGLE_A.has(orig.dataset.a)||orig.classList.contains('on');
+      b.setAttribute('role',tog?'menuitemcheckbox':'menuitem');
+      if(tog){
+        const on=orig.classList.contains('on');
+        b.setAttribute('aria-checked',String(on));
+        if(on)b.classList.add('on');
+      }
+      b.disabled=orig.disabled;
+      if(orig.title)b.title=orig.title;
+      b.append(el('span',0,orig.textContent.trim()));
+      const k=scOf(orig.title);
+      if(k)b.append(el('kbd',0,kTx(k)));
+      b.onclick=()=>{
+        if(orig.disabled)return;
+        close();
+        orig.click();
+      };
+      frag.append(b);
+    }
+    pop.replaceChildren(frag);
+    if(hadFocus){
+      const next=pop.children[prevIdx];
+      if(next&&!next.disabled)next.focus();
+      else pop.focus({preventScroll:true});
+    }
+  }
+  function placePop(){
+    if(pop.hidden||more.hidden)return;
+    const r=more.getBoundingClientRect(),top=round(r.bottom+4),botH=$('mSt')?.offsetHeight||0;
+    pop.style.maxHeight=max(120,innerHeight-top-botH-8)+'px';
+    const w=pop.offsetWidth||160;
+    pop.style.left=max(6,min(round(r.right-w),innerWidth-w-6))+'px';
+    pop.style.top=top+'px';
+  }
+  function open(focusMode){
+    const wasOpen=!pop.hidden;
+    menuOff();
+    PhoneMenu.close();
+    if(wasOpen||!hiddenItems.length)return;
+    renderPop();
+    pop.hidden=false;
+    more.setAttribute('aria-expanded','true');
+    placePop();
+    const list=[...pop.querySelectorAll('button:not(:disabled)')];
+    const pick=focusMode==='last'?list.at(-1):focusMode==='first'?list[0]:null;
+    if(pick)pick.focus();
+    else pop.focus({preventScroll:true});
+  }
+  function measure(){
+    pendingMeasure=false;
+    const prevCls=bar.className,prevMore=more.hidden;
+    const prevOv=items.map(e=>e.classList.contains('tb-ov'));
+    bar.classList.remove('tb-nokbd','tb-icon','tb-tight');
+    for(const e of items)e.classList.remove('tb-ov');
+    more.hidden=false;
+    const cs=getComputedStyle(bar);
+    const pad=(parseFloat(cs.paddingLeft)||0)+(parseFloat(cs.paddingRight)||0);
+    const gap=parseFloat(cs.columnGap)||0;
+    const fixedW=fixed.reduce((s,e)=>s+outerW(e),0);
+    const itemW=items.map(e=>outerW(e));
+    const moreW=outerW(more),kbFull=kbW();
+    bar.classList.add('tb-nokbd');
+    const kbNoKbd=kbW();
+    bar.classList.remove('tb-nokbd');
+    bar.classList.add('tb-icon');
+    const kbIcon=kbW();
+    bar.classList.add('tb-tight');
+    const csT=getComputedStyle(bar);
+    const padT=(parseFloat(csT.paddingLeft)||0)+(parseFloat(csT.paddingRight)||0);
+    const gapT=parseFloat(csT.columnGap)||0;
+    const fixedWT=fixed.reduce((s,e)=>s+outerW(e),0);
+    bar.className=prevCls;
+    more.hidden=prevMore;
+    items.forEach((e,i)=>e.classList.toggle('tb-ov',prevOv[i]));
+    cache={pad,gap,fixedW,padT,gapT,fixedWT,itemW,moreW,kbFull,kbNoKbd,kbIcon,fixedN:fixed.length};
+  }
+  function fits(avail,tight,kbSize,vis,showMore){
+    const c=cache,pad=tight?c.padT:c.pad,gap=tight?c.gapT:c.gap,fixedW=tight?c.fixedWT:c.fixedW;
+    let sum=fixedW+kbSize+pad+(showMore?c.moreW:0)+2,slots=c.fixedN+1+(showMore?1:0);
+    for(let i=0;i<vis;i++){
+      if(items[i].hidden)continue;
+      sum+=c.itemW[i];
+      slots++;
+    }
+    return sum+gap*max(0,slots-1)<=avail;
+  }
+  function apply(kbMode,tight,vis){
+    const active=items.filter(e=>!e.hidden);
+    const nextHidden=items.slice(vis).filter(e=>!e.hidden);
+    const key=`${kbMode}:${tight}:${vis}:${active.length}:${nextHidden.length}`;
+    if(key===applied){
+      if(!pop.hidden)placePop();
+      return;
+    }
+    applied=key;
+    hiddenItems=nextHidden;
+    bar.classList.toggle('tb-nokbd',kbMode==='nokbd');
+    bar.classList.toggle('tb-icon',kbMode==='icon');
+    bar.classList.toggle('tb-tight',tight);
+    items.forEach((e,i)=>e.classList.toggle('tb-ov',i>=vis));
+    more.hidden=!hiddenItems.length;
+    syncActive();
+    kbLabel();
+    if(!hiddenItems.length)close();
+    else if(!pop.hidden){
+      renderPop();
+      placePop();
+    }
+  }
+  function layout(remeasure){
+    const ph=document.body.classList.contains('ph');
+    if(ph){
+      wasPh=true;
+      if(applied){
+        applied='';
+        hiddenItems=[];
+        close();
+        bar.classList.remove('tb-nokbd','tb-icon','tb-tight');
+        for(const e of items)e.classList.remove('tb-ov');
+        more.hidden=true;
+        more.classList.remove('has-on');
+      }
+      kbLabel();
+      return;
+    }
+    if(remeasure||!cache||wasPh){
+      wasPh=false;
+      measure();
+      applied='';
+    }
+    const avail=bar.clientWidth,n=items.length,c=cache;
+    if(avail<=0)return;
+    if(fits(avail,false,c.kbFull,n,false))return apply('full',false,n);
+    if(fits(avail,false,c.kbNoKbd,n,false))return apply('nokbd',false,n);
+    if(fits(avail,false,c.kbIcon,n,false))return apply('icon',false,n);
+    if(fits(avail,true,c.kbIcon,n,false))return apply('icon',true,n);
+    for(let vis=n-1;vis>=0;vis--){
+      if(fits(avail,true,c.kbIcon,vis,true))return apply('icon',true,vis);
+    }
+    apply('icon',true,0);
+  }
+  const schedule=remeasure=>{
+    if(remeasure)pendingMeasure=true;
+    if(raf)return;
+    raf=requestAnimationFrame(()=>{
+      const need=pendingMeasure;
+      raf=0;
+      pendingMeasure=false;
+      layout(need);
+    });
+  };
+  more.onclick=e=>{
+    e.stopPropagation();
+    open('');
+  };
+  more.onkeydown=e=>{
+    if(!pop.hidden)return;
+    if(e.key==='ArrowDown'||e.key==='Enter'||e.key===' '){
+      e.preventDefault();
+      e.stopPropagation();
+      open('first');
+    }else if(e.key==='ArrowUp'){
+      e.preventDefault();
+      e.stopPropagation();
+      open('last');
+    }
+  };
+  pop.onclick=e=>e.stopPropagation();
+  addEventListener('keydown',e=>{
+    if(pop.hidden||e.isComposing||e.keyCode===229)return;
+    const list=[...pop.querySelectorAll('button:not(:disabled)')];
+    const i=list.indexOf(document.activeElement);
+    if(e.key==='Escape'){
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      close(true);
+      return;
+    }
+    if(e.key==='Tab'){
+      e.stopImmediatePropagation();
+      close(true);
+      return;
+    }
+    if(e.key==='ArrowDown'){
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      if(list.length)list[(i+1)%list.length].focus();
+      return;
+    }
+    if(e.key==='ArrowUp'){
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      if(list.length)list[i<0?list.length-1:(i-1+list.length)%list.length].focus();
+      return;
+    }
+    if(e.key==='Home'){
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      if(list.length)list[0].focus();
+      return;
+    }
+    if(e.key==='End'){
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      if(list.length)list.at(-1).focus();
+      return;
+    }
+    if(e.key==='Enter'||e.key===' '){
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      if(i>=0)list[i].click();
+      return;
+    }
+    if(/^(ArrowLeft|ArrowRight|Delete|Backspace|PageUp|PageDown)$/.test(e.key))e.preventDefault();
+    e.stopImmediatePropagation();
+  },true);
+  const obs=new MutationObserver(muts=>{
+    let dirtySize=false,dirtyAct=false;
+    for(const m of muts){
+      if(!items.includes(m.target))continue;
+      if(m.attributeName==='hidden')dirtySize=true;
+      else dirtyAct=true;
+    }
+    if(dirtySize)schedule(true);
+    else if(dirtyAct){
+      syncActive();
+      if(!pop.hidden){
+        renderPop();
+        placePop();
+      }
+    }
+  });
+  for(const e of items)obs.observe(e,{attributes:true,attributeFilter:['class','disabled','hidden']});
+  if(typeof ResizeObserver==='function'){
+    new ResizeObserver(()=>schedule(false)).observe(bar);
+  }
+  SG.on('lang:changed',()=>{
+    close();
+    layout(true);
+  });
+  SG.on('layout:resized',()=>{
+    close();
+    schedule(false);
+  });
+  if(document.fonts?.ready)document.fonts.ready.then(()=>schedule(true));
+  layout(true);
+  return Object.freeze({close,layout:()=>layout(true)});
 })();
 // ══ 55a Custom select ════
 // ── One studio-styled popup (#mSelMenu) in place of the OS-native <select> dropdown, which varies

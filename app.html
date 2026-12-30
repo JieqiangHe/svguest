@@ -63595,7 +63595,12 @@ function edLines(d,t=ed?.t){
     }
   };
   walk(d,[]);
-  if(!t?.hasAttribute('data-sg-para'))while(L.length>1&&!L.at(-1).length)L.pop();
+  if(t?.hasAttribute('data-sg-para')){
+    // In preformatted contenteditable, Chromium pads the last empty line with a newline or a final BR.
+    // The walker already skips a final BR. Discard only the equivalent text padding, never the user's rows.
+    const padded=d.lastChild?.localName!=='br'&&d.textContent.endsWith('\n');
+    if(padded&&L.length>1&&!L.at(-1).length)L.pop();
+  }else while(L.length>1&&!L.at(-1).length)L.pop();
   return L
 }
 // setLines(t,run,ln,lines): writes edited lines into t (run: the edited tspan; ln: t is written as lines), only what
@@ -63779,6 +63784,8 @@ const edSrc=(t,h)=>{
         if(row.getAttribute('data-sg-row')==='hard')d.append('\n');
         mirror(row,d,ks);
       }
+      // Give imported trailing breaks their own caret line, just like a newly typed break.
+      if(d.textContent.endsWith('\n'))d.append(el('br'));
       return ks;
     }
     (L||[r]).forEach((l,i)=>{

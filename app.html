@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- svguest v1.39.4 © 2026 Jieqiang He, GPL-3.0-or-later -->
+<!-- svguest v1.40.0 © 2026 Jieqiang He, GPL-3.0-or-later -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -15913,6 +15913,48 @@ body:not(.bkLk,.ph) #mChat:not(.flt)>#mChH button {
   stroke-linecap:round;
   stroke-linejoin:round;
 }
+.wnDeck .wdOld,.wnDeck .wdSelect,.wnDeck .wdCaret {
+  opacity:0;
+}
+.wnDeck .wdCopy {
+  font-size:12px;
+  font-weight:500;
+}
+@media (prefers-reduced-motion:no-preference) {
+  #mWn[open] .wnDeck .wdOld {
+    animation:wdOld 6s steps(1) infinite;
+  }
+  #mWn[open] .wnDeck .wdSelect {
+    animation:wdSelect 6s steps(1) infinite;
+  }
+  #mWn[open] .wnDeck .wdNew {
+    animation:wdNew 6s steps(1) infinite;
+  }
+  #mWn[open] .wnDeck .wdCaret {
+    animation:wdCaret 6s steps(1) infinite;
+  }
+}
+@media (prefers-reduced-motion:reduce) {
+  #mWn[open] .wnDeck :is(.wdOld,.wdSelect,.wdNew,.wdCaret) {
+    animation:none;
+  }
+}
+@keyframes wdOld {
+  0%,94% { opacity:1 }
+  41% { opacity:0 }
+}
+@keyframes wdSelect {
+  0%,41% { opacity:0 }
+  16% { opacity:.3 }
+}
+@keyframes wdNew {
+  0%,94% { opacity:0 }
+  41% { opacity:1 }
+}
+@keyframes wdCaret {
+  0%,50%,68%,86% { opacity:0 }
+  41%,59%,77% { opacity:1 }
+}
 .wnFp .fpGlyph {
   font:700 15px "UI Sans","UI SC",sans-serif;
   text-anchor:middle;
@@ -21759,7 +21801,7 @@ select.sel-open {
   <!-- ══ 55 Menus ══ -->
   <div id="mBar">
     <div id="mMenuBar">
-      <span id="mBrand" title="svguest v1.39.4">
+      <span id="mBrand" title="svguest v1.40.0">
         <svg viewBox="11 21 863 195" role="img" aria-label="svguest">
           <g fill="none" stroke="currentColor">
             <path d="M29 85.86L113 36.14M127 36.14L211 85.86" stroke-width="12"/>
@@ -31146,6 +31188,45 @@ window.addEventListener('message',startReader);
       </g>
     </svg>
   </template>
+  <template id="mDeckHero">
+    <svg class="wnFp wnDeck" viewBox="0 0 388 120" aria-hidden="true">
+      <rect x="1" y="1" width="386" height="118" rx="9" fill="var(--fp-paper)" stroke="var(--fp-line)"/>
+      <path d="M190 17v86" stroke="var(--fp-line)"/>
+      <text x="22" y="35" font-size="16" font-weight="700">Growth assay</text>
+      <g class="wdSelect" fill="var(--fp-blue)">
+        <rect x="21" y="49" width="112" height="18" rx="2"/>
+        <rect x="21" y="67" width="91" height="18" rx="2"/>
+      </g>
+      <g class="wdCopy">
+        <g class="wdOld">
+          <text x="22" y="62">Leaf area over time</text>
+          <text x="22" y="80">in both groups.</text>
+        </g>
+        <g class="wdNew">
+          <text x="22" y="62" font-weight="700">Mean leaf area (cm²)</text>
+          <text x="22" y="80">over 14 days.</text>
+        </g>
+        <path class="wdCaret" d="M101 68v15" stroke="var(--fp-blue)" stroke-width="1.5"/>
+      </g>
+      <g transform="translate(214 19)">
+        <path d="M0 4h150M0 29h150M0 54h150" stroke="var(--fp-line)" stroke-dasharray="3 4"/>
+        <path d="M0 0v76h152" fill="none" stroke="var(--fp-muted)"/>
+        <g fill="none" stroke-width="2.2">
+          <path d="M12 63 54 52 96 42 138 31" stroke="var(--fp-coral)"/>
+          <path d="M12 58 54 44 96 23 138 5" stroke="var(--fp-teal)"/>
+        </g>
+        <g fill="var(--fp-coral)">
+          <circle cx="12" cy="63" r="3.5"/><circle cx="54" cy="52" r="3.5"/>
+          <circle cx="96" cy="42" r="3.5"/><circle cx="138" cy="31" r="3.5"/>
+        </g>
+        <path fill="var(--fp-teal)" d="M8 61l4-7 4 7zM50 47l4-7 4 7zM92 26l4-7 4 7zM134 8l4-7 4 7z"/>
+        <g fill="var(--fp-muted)" text-anchor="middle">
+          <text x="12" y="90">2</text><text x="54" y="90">6</text>
+          <text x="96" y="90">10</text><text x="138" y="90">14 d</text>
+        </g>
+      </g>
+    </svg>
+  </template>
   <template id="mReadHero">
     <svg class="wnFp wnRead" viewBox="0 0 388 117" aria-hidden="true">
       <defs>
@@ -32758,6 +32839,20 @@ const CM=[['cut','Cut','Ctrl+X'],['copy','Copy','Ctrl+C'],['pasteHere','Paste he
 // than the app's own version, so an entry can land before its release and lights up when #mBrand is bumped.
 // Historical entries stay in WNS for version lookup; only the active entry is shown in the card.
 const WNS=[
+  {v:'1.40',chip:'New · PowerPoint text',t:'Edit whole paragraphs in PowerPoint slides',
+  x:'Change the text or its formatting and keep the original slide artwork.',
+  deckText:true,tiles:[],
+  lead:'Edit a PowerPoint paragraph in place and keep the original artwork.',
+  items:[
+    ['M2 3h12M2 6.4h12M2 9.8h12M2 13h7','Edit a paragraph',
+      'Open a PPTX. Double-click the text and select all to replace a paragraph.'],
+    ['M2 13 6 3h1l4 10M3.5 10h6M11 4h3M12.5 4v9','Format a few words',
+      'Change the font, size or color of a selection. Soft wraps follow the text.'],
+    ['M2 2.5h12v11H2zM2 11l4-4 3 3 2-2 3 3M10.5 5h.1','Keep the artwork',
+      'Save the full deck at its original size to keep pictures, crops and connectors.'],
+    ['M3 2h7l3 3v9H3zM10 2v4h3M5 9h6M5 12h3','PDF and Illustrator',
+      'Import more JPEG 2000 images and edit nearby axis labels separately.']
+  ]},
   {v:'1.39',chip:'New · BioScene',t:'Read mechanism diagrams in SVG Chat',
   x:'Review a diagram with BioScene and draw the supported connections as an editable SVG.',
   figureRead:true,tiles:[],
@@ -33278,6 +33373,22 @@ const FG_NAV=[
 // Layers rows, the tabs or anything the user typed; it keeps each original on its node (_o, _a), so switching back is
 // exact.
 const ZH={
+  "New · PowerPoint text":"新功能 · PPT 文字编辑",
+  "Edit whole paragraphs in PowerPoint slides":"整段编辑 PowerPoint 文字",
+  "Change the text or its formatting and keep the original slide artwork.":"修改文字或格式，保留幻灯片中的原图。",
+  "Edit a PowerPoint paragraph in place and keep the original artwork.":"直接在 PPT 上整段改字，保留原图。",
+  "Edit a paragraph":"整段改字",
+  "Open a PPTX. Double-click the text and select all to replace a paragraph.":
+    "打开 PPTX，双击文字，按 Ctrl+A 或 ⌘A 选中整段。",
+  "Format a few words":"调整局部格式",
+  "Change the font, size or color of a selection. Soft wraps follow the text.":
+    "选中几个字就能改字体、字号或颜色。文字变长时会自动换行。",
+  "Keep the artwork":"保留原图",
+  "Save the full deck at its original size to keep pictures, crops and connectors.":
+    "只改文字或格式，按原尺寸保存整份文档，保留图片、裁切和连接线。",
+  "PDF and Illustrator":"PDF 和 Illustrator",
+  "Import more JPEG 2000 images and edit nearby axis labels separately.":
+    "能导入更多 JPEG 2000 图片。相邻的坐标轴标签可分别编辑。",
   "New · BioScene":"新功能 · BioScene",
   "Read mechanism diagrams in SVG Chat":"在 SVG Chat 中解读机制图",
   "Review a diagram with BioScene and draw the supported connections as an editable SVG.":
@@ -48435,9 +48546,6 @@ spPr>`;
     pkg.envCache.set(slideInfo.part,env);
     return env;
   }
-  function pptxTextIsCJK(s){
-    return /[\u2e80-\u9fff\uf900-\ufaff\uff00-\uffef]/.test(String(s||''));
-  }
   function pptxResolveTypeface(name,env,forCJK){
     const raw=String(name||'');
     if(!raw)return '';
@@ -49253,9 +49361,12 @@ spPr>`;
     if(e&&e.getAttribute('typeface'))st.ea=pptxResolveTypeface(e.getAttribute('typeface'),env,true);
     return st;
   }
-  function pptxRunFamily(st,text){
-    if(pptxTextIsCJK(text)&&st.ea)return st.ea;
-    return st.latin||st.ea||'Arial';
+  // The font pair belongs to the run. Keep it when the user replaces the text with a different mix of scripts.
+  function pptxRunFamily(st){
+    const latin=st.latin||st.ea||'Arial';
+    if(!st.ea||st.ea===latin)return latin;
+    const quote=name=>'"'+name.replace(/["\\]/g,'\\$&')+'"';
+    return quote(latin)+', '+quote(st.ea);
   }
   function pptxTextTokenize(text){
     const out=[];
@@ -49286,8 +49397,8 @@ spPr>`;
   // ── One editable <text> per DrawingML paragraph. Only explicit breaks enter the editor.
   /** @typedef {{c:string,ch:Array<Element|string>,width:number}} PptxToken */
   /** @typedef {{chars:Array<PptxToken>,hard:boolean}} PptxRow */
-  function pptxRunSpan(builder,st,value,index){
-    const attrs={'font-family':pptxRunFamily(st,value),'font-size':fm(st.size*(st.shift?0.68:1)),
+  function pptxRunSpan(builder,st,index){
+    const attrs={'font-family':pptxRunFamily(st),'font-size':fm(st.size*(st.shift?0.68:1)),
       'font-weight':st.bold?'700':'400','font-style':st.italic?'italic':'normal',
       fill:'#'+pptxColorHex(st.color||{r:0,g:0,b:0}),'data-sg-run':index};
     if(st.color&&st.color.a<0.999)attrs['fill-opacity']=fm(st.color.a);
@@ -49358,15 +49469,19 @@ spPr>`;
   function pptxParagraph(para,layout,props,builder,env,base){
     const {bullet,align,style,property,left,right,indent}=pptxParagraphStyle(para,props,base,env,layout.counters);
     const lines=[[]];
-    let size=0,index=0,first=null;
+    let size=0,index=0,first=null,language='';
     for(const child of para.children){
       if(child.localName==='br')lines.push([]);
       if(child.localName!=='r'&&child.localName!=='fld')continue;
-      const st=pptxRunStyle(pptxFirst(child,'rPr'),style,env);
+      const runProps=pptxFirst(child,'rPr');
+      const st=pptxRunStyle(runProps,style,env);
       const value=pptxFirst(child,'t')?.textContent||'';
-      const span=pptxRunSpan(builder,st,value,index++);
+      const span=pptxRunSpan(builder,st,index++);
       if(!value)continue;
-      if(!first)first=span;
+      if(!first){
+        first=span;
+        language=runProps?.getAttribute('lang');
+      }
       size=max(size,st.size);
       lines.at(-1).push({c:value,ch:[span]});
     }
@@ -49391,6 +49506,8 @@ spPr>`;
     if(first)for(const key of ['font-family','font-weight','font-style','fill']){
       text.setAttribute(key,first.getAttribute(key));
     }
+    // Font fallback must not depend on the interface language.
+    text.setAttributeNS(NS.xml,'xml:lang',language||'und');
     text.setAttributeNS(NS.xml,'xml:space','preserve');
     const rows=pptxWrapRows(text,lines);
     return {text,rows,baseline:before+size*0.87,height:before+leading*rows.length+after};
@@ -49425,16 +49542,17 @@ spPr>`;
     return out;
   }
   // ── Resolve presentation attributes and nested editor spans without attaching the export tree to the DOM.
-  /** @typedef {{size:number,family:string,bold:boolean,italic:boolean,dec:string,shift:string,
+  /** @typedef {{size:number,family:string,fontList:string,bold:boolean,italic:boolean,dec:string,shift:string,
    * fill:string,alpha:number}} PptxTextStyle */
   function pptxSpanStyle(parent,span){
     const get=name=>stGet(span,name);
     const raw=get('font-size'),weight=get('font-weight'),italic=get('font-style');
     const size=parseFloat(raw);
     const scale=/%$/.test(raw)?parent.size/100:/em$/.test(raw)?parent.size:/pt$/.test(raw)?96/72:1;
-    const family=get('font-family')?.split(',')[0].trim().replace(/^['"]|['"]$/g,'');
+    const fontList=get('font-family')||parent.fontList;
+    const family=pptxFamilyName({fontFamily:fontList});
     return {
-      size:size>0?size*scale:parent.size,family:family||parent.family,
+      size:size>0?size*scale:parent.size,family,fontList,
       bold:weight?/bold|^[6-9]\d\d$/.test(weight):parent.bold,
       italic:italic?/italic|oblique/.test(italic):parent.italic,
       dec:get('text-decoration')||parent.dec,shift:get('baseline-shift')||parent.shift,
@@ -49442,7 +49560,8 @@ spPr>`;
     };
   }
   function pptxTextStyle(text){
-    return pptxSpanStyle({size:16,family:'Arial',bold:false,italic:false,dec:'',shift:'',fill:'#000000',alpha:1},text);
+    const base={size:16,fontList:'Arial',bold:false,italic:false,dec:'',shift:'',fill:'#000000',alpha:1};
+    return pptxSpanStyle(base,text);
   }
   function pptxChainStyle(text,chain){
     let style=pptxTextStyle(text);
@@ -49455,7 +49574,7 @@ spPr>`;
   }
   function pptxMeasureSpan(text,chain){
     const style=pptxChainStyle(text,chain);
-    const font={fontFamily:style.family,fontWeight:style.bold?'700':'400',fontStyle:style.italic?'italic':'normal'};
+    const font={fontFamily:style.fontList,fontWeight:style.bold?'700':'400',fontStyle:style.italic?'italic':'normal'};
     return value=>pptxMeasureText(value,font,style.size,0);
   }
   function pptxNominalSize(style){
@@ -119185,6 +119304,11 @@ const wnN=v=>{
 const WN=WNS.find(w=>wnN(w.v)<=wnN(WNV))||WNS[WNS.length-1]; // the card's entry
 // the card, built once at load from WN, before the language pass (64) translates it
 $('mWnC').textContent=WN.chip;
+if(WN.deckText){
+  const hero=$('mWnG');
+  hero.closest('.wnh').classList.add('figPreview');
+  hero.replaceChildren($('mDeckHero').content.cloneNode(true));
+}
 if(WN.figureRead){
   const hero=$('mWnG');
   hero.closest('.wnh').classList.add('figPreview','figureRead');

@@ -36609,6 +36609,8 @@ const ZH={
  "Export rebuilt copy":"导出重建的副本",
  "Slide {n}: {what}":"幻灯片 {n}：{what}",
  "animations":"动画",
+ "automatic fields":"自动字段",
+ "hyperlinks":"超链接",
  "video or audio":"视频或音频",
  "comments":"批注",
  "embedded or 3D objects":"嵌入或 3D 对象",
@@ -37524,14 +37526,16 @@ function setSize(t,pt){
   setSt(t,'font-size',f6(pt/(sc(ctm(t))*U*PT))+'px');
   kids(t,'font-size',1);
   noTL(t);
-  relines(t)
+  if(t.hasAttribute('data-sg-para'))PPTX.pptxFormatParagraph(t);
+  else relines(t)
 }
 function setFont(t,p,v){
   setSt(t,p,v);
   setSt(t,'-inkscape-font-specification',null);
   kids(t,p);
   kids(t,'-inkscape-font-specification');
-  noTL(t)
+  noTL(t);
+  if(t.hasAttribute('data-sg-para'))PPTX.pptxFormatParagraph(t);
 }
 // family(cs): the first family of a computed style; fam(f): quoted when it has spaces; hex(c): rgb() as #rrggbb
 const family=cs=>cs.fontFamily.split(',')[0].replace(/["']/g,''),fam=f=>/\s/.test(f)&&!/^['"]/.test(f)?`'${f}'`:f;
@@ -41684,6 +41688,61 @@ async function pfImageMask(al,explicit,w,h,rgba){
     }
   }
 }
+// JP2's enumerated sRGB plus an opacity channel is different from four colourants in a CMYK codestream.
+function pfJpxRgbHeader(bytes){
+  const view=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
+  const u32=i=>view.getUint32(i),u16=i=>view.getUint16(i);
+  for(let p=0;p+8<=bytes.length;){
+    const end=p+u32(p);
+    if(end<p+8||end>bytes.length)return false;
+    if(u32(p+4)===0x6a703268){ // jp2h
+      let rgb=false;
+      for(let q=p+8;q+8<=end;){
+        const next=q+u32(q),type=u32(q+4);
+        if(next<q+8||next>end)return false;
+        if(type===0x636f6c72&&next>=q+15&&bytes[q+8]===1)rgb=u32(q+11)===16;
+        if(type===0x63646566){ // cdef: don't silently reorder nonstandard channel layouts
+          if(next<q+10||q+10+6*u16(q+8)!==next)return false;
+          for(let k=q+10;k<next;k+=6){
+            const channel=u16(k),role=u16(k+2);
+            if(channel<3&&(role||u16(k+4)!==channel+1))return false;
+            if(channel===3&&role!==1&&role!==2)return false;
+          }
+        }
+        q=next;
+      }
+      return rgb;
+    }
+    p=end;
+  }
+  return false;
+}
+async function pfJpxSamples(st,dt,w,h,cs,declared){
+  const decoded=await PdfImageCodecs.jpx(dt.b,w,h);
+  if(!decoded)return null;
+  const {data,n}=decoded;
+  const mask=pfNum(pfV(st.d,'SMaskInData'),0);
+  if(!declared){
+    if(n===1)cs=PFG;
+    else if(n===3||n===4&&(mask||pfJpxRgbHeader(dt.b)))cs=PFRGB;
+    else return null;
+  }
+  if(!cs)return null;
+  if(n===cs.n)return {data,cs};
+  if(n!==4||cs.n!==3||![0,1,2].includes(mask))return null;
+  // PDF ignores an embedded opacity channel unless SMaskInData requests it. Compact RGB in place.
+  const alpha=mask?new Uint8Array(w*h):null;
+  for(let i=0;i<w*h;i++){
+    if(!(i%65536))await pdfTick();
+    const a=data[4*i+3];
+    if(alpha)alpha[i]=a;
+    for(let j=0;j<3;j++){
+      const value=data[4*i+j];
+      data[3*i+j]=mask===2&&a?value*255/a:value;
+    }
+  }
+  return {data,cs,alpha};
+}
 // pfImg(st,res): the picture of an image XObject or inline image as {u (data URL), w, h, t (a short reason when it
 // can't be shown)}
 async function pfImg(st,res){
@@ -41696,13 +41755,13 @@ async function pfImg(st,res){
   let cs=im?null:await pfCS(declared??{n:'DeviceGray'},res);
   const D=g('Decode')??g('D'),sm=g('SMask'),mk=g('Mask');
   const dt=await pfData(st);
-  let smp;
+  let smp,alpha;
   if(dt.f==='JPXDecode'){
-    const decoded=await PdfImageCodecs.jpx(dt.b,w,h);
-    if(!decoded||im)return {t:'unsupported JPEG 2000 pictures'};
-    if(!declared)cs=decoded.n===3?PFRGB:decoded.n===1?PFG:null;
-    if(!cs||cs.n!==decoded.n)return {t:'unsupported JPEG 2000 pictures'};
+    const decoded=im?null:await pfJpxSamples(st,dt,w,h,cs,declared);
+    if(!decoded)return {t:'unsupported JPEG 2000 pictures'};
+    cs=decoded.cs;
     smp=decoded.data;
+    alpha=decoded.alpha;
     bpc=8;
   }else if(dt.f==='CCITTFaxDecode'||dt.f==='CCF'){
     if(im||cs.n===1)smp=await PdfImageCodecs.fax(dt.b,dt.p,w,h);
@@ -41779,6 +41838,7 @@ async function pfImg(st,res){
       const count=Math.min(w*h-start,65536),offset=start*n;
       for(let i=0;i<count*n;i++)s8[i]=L[i%n][smp[offset+i]];
       cs.im(s8,count,rgba.subarray(start*4,(start+count)*4));
+      if(alpha)for(let i=start;i<start+count;i++)rgba[4*i+3]=alpha[i];
       if(Array.isArray(mk)){
         for(let i=start;i<start+count;i++){
           let all=true;
@@ -42047,7 +42107,8 @@ function pfPageClip(X){
   for(let i=0;i<8;i+=2){
     const x=points[i],y=points[i+1],j=(i+2)%8;
     if(x!==points[j]&&y!==points[j+1])return false;
-    if(min(abs(x),abs(x-X.W))>.001||min(abs(y),abs(y-X.H))>.001)return false;
+    // A MediaBox clip may extend beyond the visible CropBox on any side.
+    if(x>.001&&x<X.W-.001||y>.001&&y<X.H-.001)return false;
     corners|=1<<((x>X.W/2?1:0)+(y>X.H/2?2:0));
   }
   return corners===15;
@@ -42071,17 +42132,31 @@ function pfClose(n){
   }
   if(X.resume)X.resume.end=X.o.length;
 }
+// Keep separately positioned tick labels apart, while preserving kerning and explicit spaces within words.
+function pfSeparateLabels(left,right,gap,mixed){
+  if(gap<.1||/\s$/.test(left)||/^\s/.test(right))return false;
+  if(/^[+\-−]?\d+(?:[.,]\d+)?(?:[eE][+\-−]?\d+)?(?:[%‰°µμ\p{L}]+)?$/u.test(left)){
+    return /^[+\-−\d]/.test(right);
+  }
+  if(gap<.15)return false;
+  return /^[A-Z]{1,4}$/.test(left)&&/^[A-Z]/.test(right)||mixed&&/^[a-z]$/.test(left);
+}
 function pfResumeWord(X,k,u,ox,oy,ex,ey){
   if(!u.trim())return null;
   const old=X.resume;
   X.resume=null;
   if(!old||old.k!==k||old.end!==X.o.length||old.hidden||old.at!==undefined)return null;
   const {n,s}=old;
-  if(abs(n[0]-1)>.001||abs(n[1])>.001||abs(old.ey-oy)>.025*s)return null;
-  if(min(oy,ey,old.x,ox,X.H-oy,X.W-ex)<s)return null;
-  if(!/\p{L}$/u.test(old.t.trimEnd())||!/^\p{L}/u.test(u))return null;
-  const gap=(ox-old.ex)/s;
-  if(gap<-.12||gap>.32)return null;
+  const dx=ox-old.ex,dy=oy-old.ey;
+  const scale=n[0]**2+n[1]**2;
+  if(scale<.001||abs(dx*n[1]-dy*n[0])>.025*s*Math.sqrt(scale))return null;
+  for(const [x,y] of [[old.x,old.y],[ox,oy],[ex,ey]]){
+    if(min(x,y,X.W-x,X.H-y)<s)return null;
+  }
+  if(!/[\p{L}\p{N}-]$/u.test(old.t)||!/^[\p{L}\p{N}]/u.test(u))return null;
+  if(/\p{N}$/u.test(old.t)&&/^\p{N}/u.test(u))return null;
+  const gap=(dx*n[0]+dy*n[1])/(s*scale);
+  if(gap<-.12||gap>.32||pfSeparateLabels(old.t,u,gap,false))return null;
   X.o[old.endIndex]='';
   X.ne--;
   old.d=X.g.length;
@@ -42231,7 +42306,7 @@ function pfGlyph(u,ox,oy,ex,ey,L){
     const dx=ox-R.ex,dy=oy-R.ey,al=(dx*n[0]+dy*n[1])/s,pe=(dx*n[2]+dy*n[3])/s;
     const face=R.faces?.at(-1)?.font||R.f;
     const mixed=face.wt!==f.wt||face.it!==f.it;
-    const tick=X.mv&&al>=.1&&/^[+\-−]?\d+([.,]\d+)?$/.test(R.t)&&/^[+\-−\d]/.test(u);
+    const tick=X.mv&&pfSeparateLabels(R.t,u,al,mixed);
     const limit=mixed?.32:X.mv?.4:.8;
     if(!tick&&abs(pe)<.08&&al>-.3&&al<limit&&(!mixed||R.at===undefined)){
       if(R.at!==undefined)R.late=1;
@@ -43800,7 +43875,8 @@ function psUiSource(s){
   psUiCardMenuClose();
   PSUI.source=s;
   PDFS.active=s;
-  psUiNotice('');
+  const active=pdfLink?.sid===s.id?pdfLink.page:0;
+  psUiNotice((s.pageStates?.get(active)?.note||'').replace(/^ · /,''));
   psUiBuild();
   pdfBrowserUpdate();
   psUiRestoreScroll();
@@ -49229,27 +49305,58 @@ spPr>`;
     if(pct)return base*Number(pct.getAttribute('val'))/100000;
     return fallback;
   }
-  function pptxParagraphStyle(para,props,base,env){
-    const level=Number(pptxFirst(para,'pPr')?.getAttribute('lvl'))||0;
+  function pptxListMarker(auto,counters,level){
+    const type=auto.getAttribute('type')||'arabicPeriod';
+    const last=counters[level];
+    const start=parseInt(auto.getAttribute('startAt'),10);
+    const next=last?.type===type?last.value+1:1;
+    const value=start>0&&start<=32767?start:next;
+    counters.length=level+1;
+    counters[level]={type,value};
+    let label=String(value);
+    if(type.startsWith('alpha')){
+      label='';
+      for(let n=value;n>0;n=Math.floor((n-1)/26))label=String.fromCharCode(65+(n-1)%26)+label;
+    }else if(type.startsWith('roman')&&value<=3999){
+      label='';
+      let n=value;
+      const symbols=['M','CM','D','CD','C','XC','L','XL','X','IX','V','IV','I'];
+      for(const [i,step] of [1000,900,500,400,100,90,50,40,10,9,5,4,1].entries()){
+        label+=symbols[i].repeat(Math.floor(n/step));
+        n%=step;
+      }
+    }else if(type.startsWith('circleNum')&&value<=20)return String.fromCharCode(0x245f+value);
+    if(type.includes('Lc'))label=label.toLowerCase();
+    if(type.endsWith('ParenBoth'))return '('+label+')';
+    if(type.endsWith('ParenR'))return label+')';
+    if(type.endsWith('Period'))return label+'.';
+    return label;
+  }
+  function pptxParagraphStyle(para,props,base,env,counters){
+    const level=min(8,max(0,parseInt(pptxFirst(para,'pPr')?.getAttribute('lvl'),10)||0));
     const layers=props.map(p=>pptxFirst(p,'lvl'+(level+1)+'pPr')).filter(Boolean);
     const own=pptxFirst(para,'pPr');
     if(own)layers.push(own);
-    let bullet='',align='l',style=base;
+    let bullet='',align='l',style=base,numbering=null;
     for(const layer of layers){
       const mark=pptxFirst(layer,'buChar');
-      if(mark)bullet=mark.getAttribute('char')||'•';
-      if(pptxFirst(layer,'buAutoNum'))bullet='•';
-      if(pptxFirst(layer,'buNone'))bullet='';
+      const auto=pptxFirst(layer,'buAutoNum');
+      if(mark||auto||pptxFirst(layer,'buNone')){
+        numbering=auto;
+        bullet=mark?mark.getAttribute('char')||'•':'';
+      }
       align=layer.getAttribute('algn')||align;
       style=pptxRunStyle(pptxFirst(layer,'defRPr'),style,env);
     }
+    if(numbering)bullet=pptxListMarker(numbering,counters,level);
+    else counters.length=level;
     const cascade=layers.slice().reverse();
     const attr=name=>cascade.find(layer=>layer.hasAttribute(name))?.getAttribute(name);
     const property=name=>cascade.map(layer=>pptxFirst(layer,name)).find(Boolean);
     return {bullet,align,style,property,left:attr('marL'),right:attr('marR'),indent:attr('indent')};
   }
   function pptxParagraph(para,layout,props,builder,env,base){
-    const {bullet,align,style,property,left,right,indent}=pptxParagraphStyle(para,props,base,env);
+    const {bullet,align,style,property,left,right,indent}=pptxParagraphStyle(para,props,base,env,layout.counters);
     const lines=[[]];
     let size=0,index=0,first=null;
     for(const child of para.children){
@@ -49268,9 +49375,15 @@ spPr>`;
     const anchor=align==='ctr'?'middle':align==='r'?'end':'start';
     const margin=pptxMapLen(left,builder.ctx);
     const width=max(1,layout.width-margin-pptxMapLen(right,builder.ctx));
-    const offset=anchor==='start'?pptxMapLen(indent,builder.ctx):0;
+    const offset=pptxMapLen(indent,builder.ctx);
     const x=layout.left+margin+(anchor==='middle'?width/2:anchor==='end'?width:0);
+    const fixed=name=>pptxFirst(property(name),'spcPts');
+    const before=pptxSpacing(property('spcBef'),size,0);
+    const after=pptxSpacing(property('spcAft'),size,0);
+    const metrics=[fixed('lnSpc')?0:leading/size,fixed('spcBef')?0:before/size,fixed('spcAft')?0:after/size];
     const text=pptxMkEl(builder,'text',{'font-size':fm(size),x:fm(x),y:0,'text-anchor':anchor,
+      'data-sg-flow':layout.flow,'data-sg-pivot':layout.pivot,'data-sg-span':fm(width),
+      'data-sg-metrics':metrics.map(fm).join(' '),'data-sg-size':fm(size),
       'text-rendering':'geometricPrecision',
       'data-sg-para':env.paragraphs.get(para)??-1,'data-sg-width':layout.wrap?fm(width):0,
       'data-sg-indent':offset?fm(offset):undefined,
@@ -49280,8 +49393,6 @@ spPr>`;
     }
     text.setAttributeNS(NS.xml,'xml:space','preserve');
     const rows=pptxWrapRows(text,lines);
-    const before=pptxSpacing(property('spcBef'),size,0);
-    const after=pptxSpacing(property('spcAft'),size,0);
     return {text,rows,baseline:before+size*0.87,height:before+leading*rows.length+after};
   }
   function pptxTxBodySvg(txBody,box,builder,env,opts={}){
@@ -49292,7 +49403,10 @@ spPr>`;
     const top=inset('tIns',45720),bottom=inset('bIns',45720);
     const anchor=body?.getAttribute('anchor')||opts.anchor||'t';
     const width=max(1,box.w-left-right);
-    const layout={left:box.x+left,width,wrap:body?.getAttribute('wrap')!=='none'&&box.w>0};
+    const flow=env.paragraphs.get(pptxFirst(txBody,'p'))??-1;
+    const pivot=anchor==='b'?1:['ctr','just','dist'].includes(anchor)?.5:0;
+    const layout={left:box.x+left,width,wrap:body?.getAttribute('wrap')!=='none'&&box.w>0,
+      flow,pivot,counters:[]};
     const props=[...(opts.styles||[]),pptxFirst(txBody,'lstStyle')];
     const base=pptxTextBaseStyle(env,opts.fontRef);
     if(!pptxAll(txBody,'t').some(t=>t.textContent))return [];
@@ -49310,14 +49424,104 @@ spPr>`;
     }
     return out;
   }
+  // ── Resolve presentation attributes and nested editor spans without attaching the export tree to the DOM.
+  /** @typedef {{size:number,family:string,bold:boolean,italic:boolean,dec:string,shift:string,
+   * fill:string,alpha:number}} PptxTextStyle */
+  function pptxSpanStyle(parent,span){
+    const get=name=>stGet(span,name);
+    const raw=get('font-size'),weight=get('font-weight'),italic=get('font-style');
+    const size=parseFloat(raw);
+    const scale=/%$/.test(raw)?parent.size/100:/em$/.test(raw)?parent.size:/pt$/.test(raw)?96/72:1;
+    const family=get('font-family')?.split(',')[0].trim().replace(/^['"]|['"]$/g,'');
+    return {
+      size:size>0?size*scale:parent.size,family:family||parent.family,
+      bold:weight?/bold|^[6-9]\d\d$/.test(weight):parent.bold,
+      italic:italic?/italic|oblique/.test(italic):parent.italic,
+      dec:get('text-decoration')||parent.dec,shift:get('baseline-shift')||parent.shift,
+      fill:get('fill')||parent.fill,alpha:Number(get('fill-opacity')??parent.alpha)
+    };
+  }
+  function pptxTextStyle(text){
+    return pptxSpanStyle({size:16,family:'Arial',bold:false,italic:false,dec:'',shift:'',fill:'#000000',alpha:1},text);
+  }
+  function pptxChainStyle(text,chain){
+    let style=pptxTextStyle(text);
+    for(const node of chain){
+      if(typeof node!=='string')style=pptxSpanStyle(style,node);
+      else if(node.startsWith('s:'))style=pptxSpanStyle(style,mk('tspan',{style:node.slice(2)}));
+      else style={...style,shift:node,size:style.size*.65};
+    }
+    return style;
+  }
   function pptxMeasureSpan(text,chain){
-    const inner=chain.at(-1);
-    const span=inner?.nodeType===1?inner:text;
-    const cs=span.isConnected?gcs(span):null;
-    const size=parseFloat(cs?.fontSize||span.getAttribute('font-size')||text.getAttribute('font-size'))||16;
-    const style=cs||{fontFamily:span.getAttribute('font-family'),fontWeight:span.getAttribute('font-weight'),
-      fontStyle:span.getAttribute('font-style')};
-    return value=>pptxMeasureText(value,style,size,0);
+    const style=pptxChainStyle(text,chain);
+    const font={fontFamily:style.family,fontWeight:style.bold?'700':'400',fontStyle:style.italic?'italic':'normal'};
+    return value=>pptxMeasureText(value,font,style.size,0);
+  }
+  function pptxNominalSize(style){
+    const shifted=style.shift==='super'||style.shift==='sub';
+    return style.size/(shifted?.68:1);
+  }
+  function pptxAnchorOffset(anchor){
+    return anchor==='middle'?.5:anchor==='end'?1:0;
+  }
+  function pptxAlignX(text,anchor){
+    const delta=pptxAnchorOffset(anchor)-pptxAnchorOffset(stGet(text,'text-anchor'));
+    return Number(text.getAttribute('x'))+delta*Number(text.dataset.sgSpan||0);
+  }
+  function pptxLogicalLines(text){
+    const lines=[[]];
+    const visit=(node,ch)=>{
+      for(const child of node.childNodes){
+        if(child.nodeType===3)lines.at(-1).push({c:child.data,ch});
+        else if(child.localName==='tspan'&&!child.hasAttribute('data-sg-marker'))visit(child,[...ch,child]);
+      }
+    };
+    for(const row of text.children){
+      if(row.dataset.sgRow==='hard')lines.push([]);
+      visit(row,[]);
+    }
+    return lines;
+  }
+  function pptxFormatParagraph(text,anchor){
+    if(anchor){
+      text.setAttribute('x',fm(pptxAlignX(text,anchor)));
+      setSt(text,'text-anchor',anchor);
+    }
+    pptxParagraphEdit(text,pptxLogicalLines(text));
+  }
+  function pptxDimensions(text){
+    const size=Number(text.dataset.sgSize)||pptxTextStyle(text).size;
+    const [,before,after]=(text.dataset.sgMetrics||'0 0 0').split(' ').map(Number);
+    const height=Number(text.dataset.sgLeading)*text.childElementCount;
+    return {height:height+size*(before+after),baseline:size*(before+.87)};
+  }
+  function pptxSameFlow(a,b){
+    return a&&b&&a.nextElementSibling===b&&a.dataset.sgFlow!=null&&a.dataset.sgFlow===b.dataset.sgFlow;
+  }
+  function pptxShiftText(text,dy){
+    if(!dy)return;
+    const y=Number(text.getAttribute('y'))+dy;
+    text.setAttribute('y',fm(y));
+    let i=0;
+    for(const row of text.children)row.setAttribute('y',fm(y+i++*Number(text.dataset.sgLeading)));
+  }
+  function pptxReposition(text,prior,preview){
+    const now=pptxDimensions(text);
+    const growth=now.height-prior.height;
+    const shift=-growth*Number(text.dataset.sgPivot||0);
+    pptxShiftText(text,shift+now.baseline-prior.baseline);
+    if(preview||!growth)return;
+    let prev=text;
+    while(shift&&pptxSameFlow(prev.previousElementSibling,prev)){
+      prev=prev.previousElementSibling;
+      pptxShiftText(prev,shift);
+    }
+    let next=text;
+    while(shift+growth&&pptxSameFlow(next,next.nextElementSibling)){
+      next=next.nextElementSibling;
+      pptxShiftText(next,shift+growth);
+    }
   }
   function pptxWrapRows(text,lines){
     const available=Number(text.getAttribute('data-sg-width'));
@@ -49328,7 +49532,7 @@ spPr>`;
     for(const line of lines){
       let row={chars:[],hard:rows.length>0},width=0;
       if(!rows.length){
-        width=Number(text.dataset.sgIndent||0);
+        if(stGet(text,'text-anchor')==='start')width=Number(text.dataset.sgIndent||0);
         if(bullet)width+=pptxMeasureSpan(text,[])(bullet+' ');
       }
       const put=(c,ch,w)=>{
@@ -49357,7 +49561,7 @@ spPr>`;
     return rows;
   }
   function pptxRowX(text,index){
-    const offset=index?0:Number(text.dataset.sgIndent||0);
+    const offset=index||stGet(text,'text-anchor')!=='start'?0:Number(text.dataset.sgIndent||0);
     return fm(Number(text.getAttribute('x'))+offset);
   }
   function pptxPlaceRows(text,rows){
@@ -49384,15 +49588,18 @@ spPr>`;
       }
       return chunks;
     });
-    const rows=pptxWrapRows(text,logical);
-    const shift=(rows.length-text.children.length)*Number(text.getAttribute('data-sg-leading'));
-    pptxPlaceRows(text,rows);
-    if(preview||!shift||!text.parentElement?.hasAttribute('data-sg-textbox'))return;
-    for(let next=text.nextElementSibling;next;next=next.nextElementSibling){
-      if(!next.hasAttribute('data-sg-para'))break;
-      next.setAttribute('y',fm(Number(next.getAttribute('y'))+shift));
-      for(const row of next.children)row.setAttribute('y',fm(Number(row.getAttribute('y'))+shift));
+    const prior=pptxDimensions(text);
+    let size=0;
+    for(const line of logical){
+      for(const chunk of line)size=max(size,pptxNominalSize(pptxChainStyle(text,chunk.ch)));
     }
+    if(size&&text.dataset.sgMetrics){
+      const ratio=parseFloat(text.dataset.sgMetrics);
+      if(ratio)text.dataset.sgLeading=fm(max(1,size*ratio));
+      text.dataset.sgSize=fm(size);
+    }
+    pptxPlaceRows(text,pptxWrapRows(text,logical));
+    pptxReposition(text,prior,preview);
   }
 
 
@@ -49618,7 +49825,8 @@ spPr>`;
     if(!ph)return result;
     const shapes=part=>part?pptxAll(part.root,'sp').filter(pptxPlaceholder):[];
     const index=Number(ph.getAttribute('idx'));
-    const layout=shapes(env.layout).find(s=>Number(pptxPlaceholder(s).getAttribute('idx'))===index);
+    const matches=shapes(env.layout).filter(s=>Number(pptxPlaceholder(s).getAttribute('idx'))===index);
+    const layout=matches.find(s=>pptxPlaceholderRole(pptxPlaceholder(s))===pptxPlaceholderRole(ph))||matches[0];
     const role=pptxPlaceholderRole(pptxPlaceholder(layout)||ph);
     const master=shapes(env.master).find(s=>pptxPlaceholderRole(pptxPlaceholder(s))===role);
     if(!pptxFirst(result.xfrm,'ext'))result.xfrm=[layout,master].filter(Boolean).map(pptxShapeXfrm)
@@ -51971,6 +52179,8 @@ spPr>`;
       if(!info)continue;
       const xml=pptxEntryText(source.pkg.entries,slide.part)||'';
       const what=[];
+      if(info.root.getElementsByTagNameNS(PPTX_A,'fld').length)what.push('automatic fields');
+      if(info.root.getElementsByTagNameNS(PPTX_A,'hlinkClick').length)what.push('hyperlinks');
       if(/<p:timing[\s>]/.test(xml))what.push('animations');
       if(/<a:(videoFile|audioFile)|<p:media[\s>]|<p14:media/.test(xml))what.push('video or audio');
       for(const r of info.rels.values())if(/\/(comments|commentsExtended|commentsIds|threadedComment)/i.test(r.type||
@@ -52036,90 +52246,220 @@ spPr>`;
     return out;
   }
   // ── Text-only saves. Validate the complete SVG after undoing just our row layout in a detached copy.
-  /** @typedef {{run:number,value:string}|{break:true}} PptxEditPart */
-  function pptxEditParts(original,edited,offset){
-    const y=Number(original.getAttribute('y'))+offset;
-    const head=original.cloneNode(false);
-    head.setAttribute('y',fm(y));
-    if(!head.isEqualNode(edited.cloneNode(false)))return null;
-    const templates=new Map();
-    for(const run of original.querySelectorAll('[data-sg-run]')){
-      templates.set(Number(run.dataset.sgRun),run.cloneNode(false));
-    }
-    const leading=Number(original.dataset.sgLeading);
-    const marker=original.querySelector('[data-sg-marker]');
-    const first=templates.keys().next().value??0;
-    const parts=[];
-    let rowIndex=0;
-    for(const row of edited.childNodes){
-      if(row.nodeType!==1||!['hard','soft'].includes(row.dataset.sgRow))return null;
-      const model=original.firstElementChild.cloneNode(false);
-      model.setAttribute('y',fm(y+rowIndex*leading));
-      model.setAttribute('x',pptxRowX(original,rowIndex));
-      model.setAttribute('data-sg-row',row.dataset.sgRow);
-      if(!model.isEqualNode(row.cloneNode(false)))return null;
-      if(row.dataset.sgRow==='hard')parts.push({break:true});
-      if(!rowIndex&&marker&&!marker.isEqualNode(row.firstChild))return null;
-      for(const node of row.childNodes){
-        if(!rowIndex&&marker&&node===row.firstChild)continue;
-        let run=first;
-        if(node.nodeType===1){
-          run=Number(node.dataset.sgRun);
-          if(node.childElementCount||!templates.get(run)?.isEqualNode(node.cloneNode(false)))return null;
-        }else if(node.nodeType!==3)return null;
-        const last=parts.at(-1);
-        if(last?.run===run)last.value+=node.textContent;
-        else parts.push({run,value:node.textContent});
+  /** @typedef {{run:number,value:string,style:PptxTextStyle}|{break:true}} PptxEditPart */
+  const PPTX_TEXT_ATTRS=new Set(['font-family','font-size','font-weight','font-style','fill','fill-opacity',
+    'text-decoration','baseline-shift']);
+  function pptxPlainHead(node,paragraph){
+    const copy=node.cloneNode(false);
+    const allowed=k=>PPTX_TEXT_ATTRS.has(k)||paragraph&&k==='text-anchor';
+    if(copy.hasAttribute('style')){
+      for(const decl of copy.getAttribute('style').split(';')){
+        if(decl.trim()&&!allowed(decl.split(':')[0].trim()))return null;
       }
-      rowIndex++;
+      copy.removeAttribute('style');
     }
-    return rowIndex?parts:null;
+    for(const key of PPTX_TEXT_ATTRS)copy.removeAttribute(key);
+    if(paragraph){
+      for(const key of ['x','y','text-anchor','data-sg-leading','data-sg-size'])copy.removeAttribute(key);
+    }else copy.removeAttribute('data-sg-run');
+    return copy;
   }
-  function pptxEditedParagraph(source,parts){
+  function pptxParagraphMatches(a,b,shift){
+    const head=pptxPlainHead(a,true),other=pptxPlainHead(b,true);
+    if(!head||!other||!head.isEqualNode(other))return false;
+    const anchor=stGet(b,'text-anchor');
+    if(!['start','middle','end'].includes(anchor))return false;
+    const dx=Number(b.getAttribute('x'))-pptxAlignX(a,anchor);
+    const dy=Number(b.getAttribute('y'))-Number(a.getAttribute('y'))-shift;
+    return abs(dx)<.001&&abs(dy)<.001;
+  }
+  function pptxEditParts(text,first=0){
+    const base=pptxTextStyle(text),y=Number(text.getAttribute('y'));
+    const leading=Number(text.dataset.sgLeading);
+    const parts=[];
+    const walk=(node,run,style,depth)=>{
+      if(depth>64)return false;
+      for(const child of node.childNodes){
+        if(child.nodeType===3){
+          const prev=parts.at(-1);
+          if(prev?.run===run&&JSON.stringify(style)===JSON.stringify(prev.style))prev.value+=child.data;
+          else parts.push({run,value:child.data,style});
+          continue;
+        }
+        if(child.localName!=='tspan')return false;
+        if(!depth&&child.hasAttribute('data-sg-marker')){
+          if(child.textContent!==text.dataset.sgBullet+' '||child!==text.firstElementChild.firstChild)return false;
+          continue;
+        }
+        const clean=pptxPlainHead(child,false);
+        if(!clean||clean.hasAttributes())return false;
+        const index=Number(child.dataset.sgRun??run);
+        if(!Number.isSafeInteger(index)||index<0)return false;
+        if(!walk(child,index,pptxSpanStyle(style,child),depth+1))return false;
+      }
+      return true;
+    };
+    let i=0;
+    for(const row of text.childNodes){
+      if(row.localName!=='tspan'||!['soft','hard'].includes(row.dataset.sgRow))return null;
+      if(row.attributes.length!==3||!row.hasAttribute('x')||!row.hasAttribute('y'))return null;
+      if(abs(Number(row.getAttribute('x'))-Number(pptxRowX(text,i)))>=.001)return null;
+      if(abs(Number(row.getAttribute('y'))-y-i*leading)>=.001)return null;
+      if(row.dataset.sgRow==='hard')parts.push({break:true});
+      if(!walk(row,first,base,0))return null;
+      i++;
+    }
+    return i?parts:null;
+  }
+  function pptxNewChild(parent,name,before=null){
+    const tag=parent.prefix?parent.prefix+':'+name:name;
+    const child=parent.ownerDocument.createElementNS(PPTX_A,tag);
+    return parent.insertBefore(child,before);
+  }
+  function pptxRunTypeface(props,name){
+    for(const tag of ['latin','ea','cs']){
+      const after=tag==='latin'?['ea','cs']:tag==='ea'?['cs']:[];
+      after.push('sym','hlinkClick','hlinkMouseOver','rtl','extLst');
+      const before=pptxKids(props).find(child=>after.includes(child.localName));
+      const font=pptxFirst(props,tag)||pptxNewChild(props,tag,before);
+      font.setAttribute('typeface',name);
+    }
+  }
+  function pptxRunFill(props,style){
+    const fills=['noFill','solidFill','gradFill','blipFill','pattFill','grpFill'];
+    for(const child of pptxKids(props))if(fills.includes(child.localName))child.remove();
+    const next=pptxKids(props).find(child=>child.localName!=='ln');
+    if(style.fill==='none'){
+      pptxNewChild(props,'noFill',next);
+      return true;
+    }
+    const color=pptxColor(style.fill,style.alpha);
+    if(!color)return false;
+    const rgb=pptxNewChild(pptxNewChild(props,'solidFill',next),'srgbClr');
+    rgb.setAttribute('val',color.hex);
+    if(color.a<1)pptxNewChild(rgb,'alpha').setAttribute('val',String(round(color.a*100000)));
+    return true;
+  }
+  function pptxPatchRun(run,old,style){
+    if(!old||JSON.stringify(old)===JSON.stringify(style))return true;
+    const props=pptxFirst(run,'rPr')||pptxNewChild(run,'rPr',run.firstChild);
+    if(old.bold!==style.bold)props.setAttribute('b',style.bold?'1':'0');
+    if(old.italic!==style.italic)props.setAttribute('i',style.italic?'1':'0');
+    if(old.dec!==style.dec){
+      props.setAttribute('u',style.dec.includes('underline')?'sng':'none');
+      props.setAttribute('strike',style.dec.includes('line-through')?'sngStrike':'noStrike');
+    }
+    if(old.shift!==style.shift){
+      props.setAttribute('baseline',style.shift==='super'?'30000':style.shift==='sub'?'-25000':'0');
+    }
+    const resized=abs(style.size-old.size)>.001;
+    if(resized&&old.shift===style.shift){
+      props.setAttribute('sz',String(min(400000,max(100,round(pptxNominalSize(style)*75)))));
+    }
+    if(old.family!==style.family)pptxRunTypeface(props,style.family);
+    if(old.fill!==style.fill||old.alpha!==style.alpha)return pptxRunFill(props,style);
+    return true;
+  }
+  // Fields stay live when the cached text survives. New text beside a field belongs in a separate run.
+  function pptxFieldParts(parts,runs){
+    const out=[];
+    for(let i=0;i<parts.length;){
+      const part=parts[i],field=runs[part.run];
+      if(field?.localName!=='fld'){
+        out.push(part);
+        i++;
+        continue;
+      }
+      let value='';
+      while(parts[i]?.run===part.run)value+=parts[i++].value;
+      const cached=pptxFirst(field,'t')?.textContent;
+      const at=cached?value.indexOf(cached):-1;
+      if(at<0)out.push({...part,value,literal:true});
+      else{
+        if(at)out.push({...part,value:value.slice(0,at),literal:true});
+        out.push({...part,value:cached});
+        if(at+cached.length<value.length)out.push({...part,value:value.slice(at+cached.length),literal:true});
+      }
+    }
+    return out;
+  }
+  function pptxEditedParagraph(source,parts,styles,anchor,textSize){
     if(!source)return null;
     const para=source.cloneNode(true);
     const runs=pptxKids(para).filter(c=>c.localName==='r'||c.localName==='fld');
-    if(runs.some(r=>r.localName==='fld'))return null;
     const breaks=pptxKids(para,'br');
-    const tail=pptxFirst(para,'endParaRPr');
-    const create=name=>para.ownerDocument.createElementNS(PPTX_A,(para.prefix?para.prefix+':':'')+name);
+    let tail=pptxFirst(para,'endParaRPr');
+    if(anchor){
+      const props=pptxFirst(para,'pPr')||pptxNewChild(para,'pPr',para.firstChild);
+      props.setAttribute('algn',{start:'l',middle:'ctr',end:'r'}[anchor]);
+    }
     for(const el of [...runs,...breaks])el.remove();
+    if(!parts.some(part=>part.value)&&textSize>0){
+      if(!tail)tail=pptxNewChild(para,'endParaRPr');
+      tail.setAttribute('sz',String(max(100,round(textSize*75))));
+    }
     let line=0;
-    for(const part of parts){
+    for(const part of pptxFieldParts(parts,runs)){
       if(part.break){
-        para.insertBefore(breaks[line++]||create('br'),tail);
+        if(breaks[line])para.insertBefore(breaks[line],tail);
+        else pptxNewChild(para,'br',tail);
+        line++;
         continue;
       }
-      const run=runs[part.run]?.cloneNode(true)||create('r');
-      let text=pptxFirst(run,'t');
-      if(!text){
-        text=create('t');
-        run.append(text);
+      const src=runs[part.run];
+      if(!src&&part.run!==0)return null;
+      let run;
+      if(src&&!part.literal)run=para.insertBefore(src.cloneNode(true),tail);
+      else{
+        run=pptxNewChild(para,'r',tail);
+        const props=pptxFirst(src,'rPr');
+        if(props)run.appendChild(props.cloneNode(true));
       }
+      if(!pptxPatchRun(run,styles.get(part.run),part.style))return null;
+      const text=pptxFirst(run,'t')||pptxNewChild(run,'t');
       text.textContent=part.value;
-      para.insertBefore(run,tail);
     }
     return para;
+  }
+  // Validate the measured displacement of each paragraph, including siblings above a centred edit.
+  function pptxFlowOffsets(nodes,next){
+    const offsets=[];
+    for(let i=0;i<nodes.length;){
+      let end=i+1;
+      while(end<nodes.length&&pptxSameFlow(nodes[end-1],nodes[end]))end++;
+      let growth=0;
+      for(let j=i;j<end;j++){
+        const a=pptxDimensions(nodes[j]),b=pptxDimensions(next[j]);
+        offsets.push(growth+b.baseline-a.baseline);
+        growth+=b.height-a.height;
+      }
+      const shift=growth*Number(nodes[i].dataset.sgPivot||0);
+      for(let j=i;j<end;j++)offsets[j]-=shift;
+      i=end;
+    }
+    return offsets;
   }
   function pptxParagraphChanges(original,edited,paragraphs){
     const nodes=original.querySelectorAll('text[data-sg-para]');
     const next=edited.querySelectorAll('text[data-sg-para]');
     if(!nodes.length||nodes.length!==next.length)return null;
-    const changes=new Map();
-    let shift=0;
+    const changes=new Map(),offsets=pptxFlowOffsets(nodes,next);
     for(let i=0;i<nodes.length;i++){
       const a=nodes[i],b=next[i];
-      if(!a.parentElement.hasAttribute('data-sg-textbox')||a.previousElementSibling!==nodes[i-1])shift=0;
-      if(!shift&&a.isEqualNode(b))continue;
-      const parts=pptxEditParts(a,b,shift);
+      if(a.isEqualNode(b))continue;
+      if(!pptxParagraphMatches(a,b,offsets[i]))return null;
+      const old=pptxEditParts(a);
+      if(!old)return null;
+      const styles=new Map(old.filter(part=>!part.break).map(part=>[part.run,part.style]));
+      const parts=pptxEditParts(b,styles.keys().next().value??0);
       if(!parts)return null;
-      const index=Number(a.dataset.sgPara);
-      if(JSON.stringify(parts)!==JSON.stringify(pptxEditParts(a,a,0))){
-        const para=pptxEditedParagraph(paragraphs[index],parts);
+      const anchor=stGet(b,'text-anchor')!==stGet(a,'text-anchor')?stGet(b,'text-anchor'):null;
+      if(anchor||JSON.stringify(parts)!==JSON.stringify(old)){
+        const index=Number(a.dataset.sgPara);
+        const para=pptxEditedParagraph(paragraphs[index],parts,styles,anchor,Number(b.dataset.sgSize));
         if(!para||changes.has(index))return null;
         changes.set(index,para);
       }
-      shift+=(b.childElementCount-a.childElementCount)*Number(a.dataset.sgLeading);
       b.replaceWith(a.cloneNode(true));
     }
     return original.isEqualNode(edited)?changes:null;
@@ -52215,18 +52555,22 @@ spPr>`;
       const slideCtx={rels,relSeq:pptxNextRid(rels).next};
       const keep=pptxKeepFactory(source,pageRec,slideInfo);
       // Shape ids start above every native object that may be kept, so a kept chart keeps its own id.
-      const firstId=1+Math.max(0,...(pageRec?.objects||[]).map(o=>Number(o.spid)||0));
+      const rootGroup=pptxFirst(pptxFirst(slideInfo.root,'cSld'),'spTree');
+      const rootId=Number(pptxFirst(pptxFirst(rootGroup,'nvGrpSpPr'),'cNvPr')?.getAttribute('id'))||0;
+      const firstId=1+Math.max(rootId,...(pageRec?.objects||[]).map(o=>Number(o.spid)||0));
       const res=await pptxCompileSvgSlide(info.text,{layout,pkg:pkgMedia,signal,slideCtx,keep,firstId,area:'page',
         marginMm:0,box:info.box,paperCol:info.paper});
       pdfAbort(signal);
       let xml=pptxEntryText(entries,slide.part)||'';
       xml=xml.replace(/<p:timing>[\s\S]*?<\/p:timing>/,'');
-      const tree=/<p:spTree>([\s\S]*?)<\/p:spTree>/.exec(xml);
+      const tree=/(<p:spTree\b[^>]*>)([\s\S]*?)<\/p:spTree>/.exec(xml);
       if(!tree)throw Error(exT('Slide {n} has no shape tree',{n:i+1}));
-      const grpEnd=tree[1].indexOf('</p:grpSpPr>');
-      const head=grpEnd>=0?tree[1].slice(0,grpEnd+'</p:grpSpPr>'.length):tree[1];
-      // function replacements: shape text may contain $ sequences that a string replacement would interpret
-      xml=xml.replace(tree[0],()=>'<p:spTree>'+head+res.xmls.join('')+'</p:spTree>');
+      // Only the root properties precede slide objects. Never consume a nested group's closing tag.
+      const header=/^\s*<p:nvGrpSpPr\b[^>]*?(?:\/>|>[\s\S]*?<\/p:nvGrpSpPr>)\s*/.exec(tree[2]);
+      const group=/^<p:grpSpPr\b[^>]*?(?:\/>|>[\s\S]*?<\/p:grpSpPr>)/.exec(tree[2].slice(header?.[0].length));
+      if(!header||!group)throw Error(exT('Slide {n} has no shape tree',{n:i+1}));
+      const head=tree[1]+header[0]+group[0];
+      xml=xml.replace(tree[0],()=>head+res.xmls.join('')+'</p:spTree>');
       // Master shapes drawn into the page are hidden on the layout level only then; otherwise the original rule stands.
       if(pageRec?.masterDrawn&&!/showMasterSp="0"/.test(xml))xml=xml.replace(/<p:sld\b([^>]*)>/,(m,
         attrs)=>/showMasterSp="[^"]*"/.test(attrs)?m.replace(/showMasterSp="[^"]*"/,'showMasterSp="0"'):'<p:sld'+attrs+
@@ -52270,7 +52614,7 @@ spPr>`;
   return Object.freeze({
     pptxZipRead, pptxBuildSlidesFromPages, pptxBuildFromDocument, isPptx, pptxOpen, pptxAnalyzePackage, isLegacyPpt,
     pptxLegacyMsg, pptxIsOle, pptxVisibleSlides, pptxSource, pptxPageData, pptxSetMaster, pptxShowCombine,
-    pptxExportDeck, pptxParagraphEdit
+    pptxExportDeck, pptxParagraphEdit, pptxFormatParagraph
   });
 })();
 
@@ -63216,7 +63560,7 @@ function mirror(n,o,ks){
   }
 }
 // edLines(div): the editor's content as lines of runs
-function edLines(d){
+function edLines(d,t=ed?.t){
   const L=[[]],nl=()=>L.push([]);
   let after=0;
   const walk=(n,ch)=>{
@@ -63251,7 +63595,7 @@ function edLines(d){
     }
   };
   walk(d,[]);
-  while(L.length>1&&!L.at(-1).length)L.pop();
+  if(!t?.hasAttribute('data-sg-para'))while(L.length>1&&!L.at(-1).length)L.pop();
   return L
 }
 // setLines(t,run,ln,lines): writes edited lines into t (run: the edited tspan; ln: t is written as lines), only what
@@ -63530,7 +63874,7 @@ function edit(t,h,mrk,sd,P){
   }
   const ip=[];
   for(let n=r;n!==t;n=n.parentNode)ip.unshift([...n.parentNode.childNodes].indexOf(n));
-  ed={t,r,L:!!L,d,o,ks,r0:JSON.stringify(edLines(d)),ip,vis:t.getAttribute('visibility'),mrk,sd,
+  ed={t,r,L:!!L,d,o,ks,r0:JSON.stringify(edLines(d,t)),ip,vis:t.getAttribute('visibility'),mrk,sd,
     zk:sd?(parseFloat(d.style.fontSize)||13)*Z*k/fs:Z*k};
   quiet(()=>{
     t.setAttribute('visibility','hidden');
@@ -66313,6 +66657,10 @@ function anchor(v){
       return Array.from({length:l.numberOfItems},(_,i)=>l.getItem(i).value)
     };
   for(const t of ts){
+    if(t.hasAttribute('data-sg-para')&&t.hasAttribute('data-sg-span')){
+      PPTX.pptxFormatParagraph(t,v);
+      continue;
+    }
     const b=lbox(t);
     if(!b)continue;
     const ps=[t,...[...t.getElementsByTagName('tspan')].filter(e=>e.hasAttribute('x')||e.hasAttribute('y'))],

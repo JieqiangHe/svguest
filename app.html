@@ -4380,7 +4380,7 @@ body.ph #mKb kbd {
 #mPage>.ny27 .nyCaret,#mPage>.ny27 .nyBit {
   opacity:0;
 }
-#mPage>.ny27 .nyKey {
+#mPage>.ny27:not(.nyStill) .nyKey {
   animation:nyType 1ms steps(1,end) var(--at) backwards;
 }
 #mPage>.ny27 .nyCaret {
@@ -4390,7 +4390,7 @@ body.ph #mKb kbd {
   animation:nyFall var(--life) linear var(--at);
 }
 @media (prefers-reduced-motion:reduce) {
-  #mPage>.ny27 .nyKey,#mPage>.ny27 .nyCaret,#mPage>.ny27 .nyBit {
+  #mPage>.ny27:not(.nyReplay) :is(.nyKey,.nyCaret,.nyBit) {
     animation:none;
   }
 }
@@ -33578,6 +33578,7 @@ const FG_NAV=[
 // exact.
 const ZH={
   "May every effort find its echo":"愿你的每一份认真，都有回音",
+  "Click the svguest logo to play the animation.":"点击左上角的 svguest 标志播放动画。",
   "Open a blank canvas to replay the 2027 greeting.":"请在空白画布上重播 2027 新年祝福。",
   "New · PowerPoint text":"新功能 · PPT 文字编辑",
   "Edit whole paragraphs in PowerPoint slides":"整段编辑 PowerPoint 文字",
@@ -119915,6 +119916,7 @@ $('mWnA').href='https://github.com/JieqiangHe/svguest/releases/tag/v'+WN.v+'.0';
 const NewYear=(()=>{
   const current=WNV==='v'+WN_GREETING.minor+'.0';
   const {message,signature,digits,colors,clear}=WN_GREETING;
+  const PLAY_HINT='Click the svguest logo to play the animation.';
   const frameMs=40;
   let active=null;
 
@@ -120069,9 +120071,12 @@ const NewYear=(()=>{
     }
   }
 
-  function mount(){
+  function mount({reduced,replay}){
     const dark=H.classList.contains('dark-paper');
     const scene=el('div',dark?'ny27 onDark':'ny27');
+    // Respect reduced motion at startup. A requested replay opts in for this scene alone.
+    const motion=!reduced||replay;
+    if(reduced)scene.classList.add(replay?'nyReplay':'nyStill');
     const alt=`2027，${ZH[message]}... ${message}... ${signature}`;
     const svg=mk('svg',{viewBox:'0 0 400 281',role:'img','aria-label':alt},scene);
     const background=mk('g',{},svg);
@@ -120080,10 +120085,16 @@ const NewYear=(()=>{
     const en=line(svg,'en',cn.end+7);
     const author=line(svg,'by',en.end+10);
     const pop=author.end+5;
-    const motion=!safeMatchMedia('(prefers-reduced-motion:reduce)').matches;
     if(motion)confetti(background,pop);
     $('mPage').append(scene);
-    if(motion)cursor(svg,[digitsRow,cn,en,author],pop+1);
+    if(motion){
+      // The text and confetti can play even if the browser cannot measure a glyph for the caret.
+      try{
+        cursor(svg,[digitsRow,cn,en,author],pop+1);
+      }catch(error){
+        sgDebug('greeting caret',error);
+      }
+    }
     return scene;
   }
 
@@ -120091,18 +120102,21 @@ const NewYear=(()=>{
     if(!active)return;
     active.stop.abort();
     active.scene.remove();
+    if($('mMsg')._en===PLAY_HINT)msg(active.previousMessage);
     active=null;
   }
-  function show(){
+  function show({replay=false}={}){
     if(!current||!root||ed||SP.on||pdfLink||CodeInspector.xcDraftCount(root))return false;
     for(let item=root.firstElementChild;item;item=item.nextElementSibling){
       if(['namedview','defs','title','desc','metadata'].includes(item.localName))continue;
       if(item.localName!=='g'||item.childElementCount)return false;
     }
     dismiss();
-    const scene=mount();
+    const reduced=safeMatchMedia('(prefers-reduced-motion:reduce)').matches;
+    const scene=mount({reduced,replay});
     const stop=new AbortController();
-    active={scene,stop};
+    active={scene,stop,previousMessage:$('mMsg')._en};
+    if(reduced&&!replay)msg(PLAY_HINT);
     const options={capture:true,passive:true,signal:stop.signal};
     for(const event of ['pointerdown','wheel','dragenter','paste','beforeinput']){
       window.addEventListener(event,dismiss,options);
@@ -120126,7 +120140,7 @@ if(NewYear.current){
 }
 const wnOpen=()=>{
   if(NewYear.current){
-    if(!NewYear.show())msg('Open a blank canvas to replay the 2027 greeting.');
+    if(!NewYear.show({replay:true}))msg('Open a blank canvas to replay the 2027 greeting.');
     return;
   }
   if(!$('mWn').open)$('mWn').showModal();

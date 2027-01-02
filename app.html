@@ -9411,6 +9411,16 @@ body.ph #mFS .fr button {
 #mSizes button {
   margin-left:auto;
 }
+#mAtSc button {
+  padding:0 6px;
+  font-size:11px;
+  white-space:nowrap;
+}
+#mSizes .at-empty {
+  color:var(--h4);
+  font-size:11px;
+  padding:2px 0;
+}
 .row {
   display:flex;
   gap:3px;
@@ -9822,6 +9832,21 @@ body.ph #mFS .fr button {
   backdrop-filter:none!important;
 }
 #mDisp>canvas {
+  position:absolute;
+  left:0;
+  top:0;
+  transform-origin:0 0;
+}
+#mDisp>.dp-clip {
+  position:absolute;
+  left:0;
+  top:0;
+  width:100%;
+  height:100%;
+  overflow:visible;
+  pointer-events:none;
+}
+#mDisp>.dp-clip>canvas {
   position:absolute;
   left:0;
   top:0;
@@ -23751,6 +23776,10 @@ select.sel-open {
     <section data-b="alltext">
       <h4>All text</h4>
       <div>
+        <div class="seg" id="mAtSc" role="group" aria-label="Text scope">
+          <button type="button" data-sc="all" class="on" aria-pressed="true">Whole figure</button>
+          <button type="button" data-sc="sel" aria-pressed="false">Selection</button>
+        </div>
         <div class="kv">
           <span>Font</span>
           <label class="f">
@@ -34941,10 +34970,16 @@ const ZH={
 "All":"全选",
  "Deselect":"取消选择",
  "All text":"所有文字",
+ "Text scope":"文字范围",
+ "Whole figure":"全图",
  "Apply to all text":"应用到全部文字",
+ "Apply to selection":"应用到所选文字",
  "Mixed":"混合",
  "No editable text":"没有可编辑文字",
+ "Select objects first":"请先选择对象",
+ "No editable text in selection":"选区中没有可编辑文字",
  "Font of all text":"全部文字的字体",
+ "Font of selected text":"所选文字的字体",
  "Same fill":"相同填充",
  "Same stroke":"相同描边",
  "Lock":"锁定",
@@ -36176,6 +36211,11 @@ const ZH={
  "{n} shapes · {t} texts":"{n} 图形 · {t} 文本",
  "{n} vector · {c} CJK":"{n} 矢量 · {c} 中文",
  "{n} vector · {f} filter":"{n} 矢量 · {f} 滤镜",
+ "{n} vector":"{n} 矢量",
+ "{c} CJK":"{c} 中文",
+ "{r} raster text":"{r} 位图文字",
+ "{f} filter":"{f} 滤镜",
+ "Checking":"正在检查",
  "Export PDF":"导出 PDF",
  "Export TIFF":"导出 TIFF",
  "Export ZIP":"导出 ZIP",
@@ -53151,7 +53191,8 @@ const PDF = (() => {
     ['marker-start','markerStart'],['marker-mid','markerMid'],['marker-end','markerEnd'],
     ['font-family','fontFamily'],['font-size','fontSize'],['font-weight','fontWeight'],
     ['font-style','fontStyle'],['letter-spacing','letterSpacing'],
-    ['dominant-baseline','dominantBaseline'],['text-anchor','textAnchor'],['writing-mode','writingMode']
+    ['dominant-baseline','dominantBaseline'],['baseline-shift','baselineShift'],
+    ['text-anchor','textAnchor'],['writing-mode','writingMode']
   ];
   const EX_WINANSI=(()=>{
     const m=new Map();
@@ -53166,6 +53207,46 @@ const PDF = (() => {
     for(const[u,b]of sp)m.set(u,b);
     return m;
   })();
+  // Exact Adobe Symbol Encoding (ISO 32000-1 Annex D.4) for lossless scientific vector glyphs.
+  const EX_SYMBOL=new Map([
+    [0x2212,0x2D],[0x2264,0xA3],[0x2265,0xB3],[0x2260,0xB9],[0x2248,0xBB],[0x2261,0xBA],[0x221E,0xA5],
+    [0x221D,0xB5],[0x223C,0x7E],[0x2245,0x40],[0x2032,0xA2],[0x2033,0xB2],[0x2211,0xE5],[0x220F,0xD5],
+    [0x221A,0xD6],[0x2202,0xB6],[0x222B,0xF2],[0x2207,0xD1],[0x22C5,0xD7],[0x2217,0x2A],[0x2190,0xAC],
+    [0x2191,0xAD],[0x2192,0xAE],[0x2193,0xAF],[0x2194,0xAB],[0x21D2,0xDE],[0x21D4,0xDB],[0x2200,0x22],
+    [0x2203,0x24],[0x2208,0xCE],[0x2209,0xCF],[0x2205,0xC6],[0x2229,0xC7],[0x222A,0xC8],[0x2282,0xCC],
+    [0x2286,0xCD],[0x2283,0xC9],[0x2287,0xCA],[0x2284,0xCB],[0x2227,0xD9],[0x2228,0xDA],[0x22A5,0x5E],
+    [0x2220,0xD0],[0x2295,0xC5],[0x2297,0xC4],[0x2234,0x5C],[0x0391,0x41],[0x0392,0x42],[0x0393,0x47],
+    [0x0394,0x44],[0x0395,0x45],[0x0396,0x5A],[0x0397,0x48],[0x0398,0x51],[0x0399,0x49],[0x039A,0x4B],
+    [0x039B,0x4C],[0x039C,0x4D],[0x039D,0x4E],[0x039E,0x58],[0x039F,0x4F],[0x03A0,0x50],[0x03A1,0x52],
+    [0x03A3,0x53],[0x03A4,0x54],[0x03A5,0x55],[0x03D2,0xA1],[0x03A6,0x46],[0x03A7,0x43],[0x03A8,0x59],
+    [0x03A9,0x57],[0x03B1,0x61],[0x03B2,0x62],[0x03B3,0x67],[0x03B4,0x64],[0x03B5,0x65],[0x03B6,0x7A],
+    [0x03B7,0x68],[0x03B8,0x71],[0x03D1,0x4A],[0x03B9,0x69],[0x03BA,0x6B],[0x03BB,0x6C],[0x03BC,0x6D],
+    [0x03BD,0x6E],[0x03BE,0x78],[0x03BF,0x6F],[0x03C0,0x70],[0x03C1,0x72],[0x03C2,0x56],[0x03C3,0x73],
+    [0x03C4,0x74],[0x03C5,0x75],[0x03C6,0x66],[0x03D5,0x6A],[0x03C7,0x63],[0x03C8,0x79],[0x03C9,0x77],
+    [0x03D6,0x76]
+  ]);
+  const EX_SUBSUP=(()=>{
+    const m=new Map();
+    for(let i=0;i<=9;i++)m.set(0x2080+i,{kind:'sub',mode:'lat',byte:0x30+i,uni:0x2080+i});
+    m.set(0x208A,{kind:'sub',mode:'lat',byte:0x2B,uni:0x208A});
+    m.set(0x208B,{kind:'sub',mode:'sym',byte:0x2D,uni:0x208B});
+    m.set(0x208D,{kind:'sub',mode:'lat',byte:0x28,uni:0x208D});
+    m.set(0x208E,{kind:'sub',mode:'lat',byte:0x29,uni:0x208E});
+    m.set(0x2070,{kind:'sup',mode:'lat',byte:0x30,uni:0x2070});
+    for(let i=4;i<=9;i++)m.set(0x2070+i,{kind:'sup',mode:'lat',byte:0x30+i,uni:0x2070+i});
+    m.set(0x207A,{kind:'sup',mode:'lat',byte:0x2B,uni:0x207A});
+    m.set(0x207B,{kind:'sup',mode:'sym',byte:0x2D,uni:0x207B});
+    m.set(0x207D,{kind:'sup',mode:'lat',byte:0x28,uni:0x207D});
+    m.set(0x207E,{kind:'sup',mode:'lat',byte:0x29,uni:0x207E});
+    m.set(0x207F,{kind:'sup',mode:'lat',byte:0x6E,uni:0x207F});
+    return m;
+  })();
+  const EX_SYM_W=new Map([
+    [0x2212,549],[0x2264,549],[0x2265,549],[0x2260,549],[0x2248,549],[0x221E,713],[0x0394,612],[0x03A9,768],
+    [0x03A3,592],[0x03B1,631],[0x03B2,549],[0x03B3,411],[0x03B4,494],[0x03B5,439],[0x03B8,521],[0x03BB,549],
+    [0x03BC,576],[0x03C0,549],[0x03C3,603],[0x03C6,521],[0x03C9,686],[0x2032,247],[0x2033,411],[0x221A,549],
+    [0x2190,987],[0x2192,987],[0x2191,603],[0x2193,603],[0x2194,1042]
+  ]);
   const EX_ASC_CACHE=new Map(); // font key -> ascent/(ascent+descent) ratio for dominant-baseline adjustment
 
   function expStrokePad(e){
@@ -53729,6 +53810,48 @@ const PDF = (() => {
     }
     return null;
   }
+  function vpdfEscapeByte(b){
+    if(b===0x28||b===0x29||b===0x5C)return '\\'+String.fromCharCode(b);
+    if(b>=0x20&&b<=0x7E)return String.fromCharCode(b);
+    return '\\'+b.toString(8).padStart(3,'0');
+  }
+  function vpdfCharBucket(cp){
+    if(cp>0xffff)return null;
+    if(EX_WINANSI.has(cp))return 'win';
+    if(EX_SYMBOL.has(cp))return 'sym';
+    const sub=EX_SUBSUP.get(cp);
+    return sub?sub.kind+'-'+sub.mode:null;
+  }
+  function vpdfTextMode(str){
+    const s=String(str||'');
+    for(let i=0;i<s.length;){
+      const cp=s.codePointAt(i);
+      i+=cp>0xffff?2:1;
+      if(vpdfCharBucket(cp)===null){
+        if(/[\u3000-\u30FF\u3400-\u4DBF\u4E00-\u9FFF\uAC00-\uD7AF\uF900-\uFAFF]/.test(s))return 'cjk';
+        return 'raster';
+      }
+    }
+    return 'vector';
+  }
+  function vpdfEncodeBucket(str,bucket){
+    if(bucket==='win')return vpdfWinAnsi(str);
+    let out='(';
+    for(let i=0;i<str.length;i++){
+      const cp=str.codePointAt(i);
+      if(cp>0xffff)return null;
+      if(bucket==='sym'){
+        const b=EX_SYMBOL.get(cp);
+        if(b===undefined)return null;
+        out+=vpdfEscapeByte(b);
+      }else{
+        const sub=EX_SUBSUP.get(cp);
+        if(!sub||sub.kind+'-'+sub.mode!==bucket)return null;
+        out+=vpdfEscapeByte(sub.byte);
+      }
+    }
+    return out+')';
+  }
   function vpdfWinAnsi(str){
     let out='(';
     for(let i=0;i<str.length;i++){
@@ -53736,9 +53859,7 @@ const PDF = (() => {
       if(cp>0xffff)return null;
       const b=EX_WINANSI.get(cp);
       if(b===undefined)return null;
-      if(b===0x28||b===0x29||b===0x5C)out+='\\'+String.fromCharCode(b);
-      else if(b>=0x20&&b<=0x7E)out+=String.fromCharCode(b);
-      else out+='\\'+b.toString(8).padStart(3,'0');
+      out+=vpdfEscapeByte(b);
     }
     return out+')';
   }
@@ -54061,14 +54182,22 @@ const PDF = (() => {
     st.extGState.set(nm,{r:st.allocObj(d),g:0});
     return nm;
   }
-  function vpdfMeasureStd14(baseName,str,fs){
-    if(baseName.startsWith('Courier'))return str.length*0.6*fs;
+  function vpdfMeasureStd14(baseName,str,fs,bucket='win'){
+    const scale=bucket.startsWith('sub-')||bucket.startsWith('sup-')?0.62:1;
+    if(bucket==='sym'||bucket==='sub-sym'||bucket==='sup-sym'){
+      let sum=0;
+      for(let i=0;i<str.length;i++)sum+=EX_SYM_W.get(str.charCodeAt(i))||556;
+      return (sum/1000)*fs*scale;
+    }
+    if(baseName.startsWith('Courier'))return str.length*0.6*fs*scale;
     const tbl=EX_F14_W[baseName]||(baseName==='Helvetica-Oblique'?EX_F14_W.Helvetica:baseName==='Helvetica-BoldOblique'?
       EX_F14_W['Helvetica-Bold']:EX_F14_W.Helvetica);
     const isSerif=baseName.startsWith('Times');
     let sum=0;
     for(let i=0;i<str.length;i++){
-      const c=str.charCodeAt(i);
+      let c=str.charCodeAt(i);
+      const sub=EX_SUBSUP.get(c);
+      if(sub&&sub.mode==='lat')c=sub.byte;
       if(c>=32&&c<=126)sum+=tbl[c-32];
       else if(c===0xA0)sum+=tbl[0];
       else if(c===0x2014)sum+=1000;
@@ -54077,7 +54206,7 @@ const PDF = (() => {
       else if(c===0xD7||c===0xB1)sum+=isSerif?564:584;
       else sum+=isSerif?500:556;
     }
-    return (sum/1000)*fs;
+    return (sum/1000)*fs*scale;
   }
   function vpdfBuildCssRules(st){
     const rules=[];
@@ -54192,12 +54321,53 @@ const PDF = (() => {
     }
     return false;
   }
-  function vpdfGetFont(st,baseName){
-    if(st.fontMap.has(baseName))return st.fontMap.get(baseName);
+  function vpdfBuildToUnicode(pairs,cmapName){
+    const lines=[
+      '/CIDInit /ProcSet findresource begin',
+      '12 dict begin',
+      'begincmap',
+      '/CIDSystemInfo << /Registry (Adobe) /Ordering (UCS) /Supplement 0 >> def',
+      `/CMapName /${cmapName} def`,
+      '/CMapType 2 def',
+      '1 begincodespacerange',
+      '<00> <FF>',
+      'endcodespacerange'
+    ];
+    for(let i=0;i<pairs.length;i+=100){
+      const chunk=pairs.slice(i,i+100);
+      lines.push(`${chunk.length} beginbfchar`);
+      for(const[b,u]of chunk){
+        const bh=b.toString(16).toUpperCase().padStart(2,'0');
+        const uh=u.toString(16).toUpperCase().padStart(4,'0');
+        lines.push(`<${bh}> <${uh}>`);
+      }
+      lines.push('endbfchar');
+    }
+    lines.push('endcmap','CMapName currentdict /CMap defineresource pop','end','end');
+    return PDFEXPORT.encoder.encode(lines.join('\n')+'\n');
+  }
+  function vpdfGetFont(st,baseName,variant=''){
+    const key=variant?baseName+'|'+variant:baseName;
+    if(st.fontMap.has(key))return st.fontMap.get(key);
     const nm='F'+(st.fontMap.size+1);
-    const d=new Map([['Type',{n:'Font'}],['Subtype',{n:'Type1'}],['BaseFont',{n:baseName}],['Encoding',
-      {n:'WinAnsiEncoding'}]]);
-    st.fontMap.set(baseName,nm);
+    const d=new Map([['Type',{n:'Font'}],['Subtype',{n:'Type1'}],['BaseFont',{n:baseName}]]);
+    if(variant==='sym'||variant==='sub-sym'||variant==='sup-sym'){
+      const pairs=variant==='sym'?[...EX_SYMBOL].map(([u,b])=>[b,u]):
+        variant==='sub-sym'?[[0x2D,0x208B]]:[[0x2D,0x207B]];
+      pairs.sort((a,b)=>a[0]-b[0]);
+      const data=vpdfBuildToUnicode(pairs,'SGToUni'+nm);
+      d.set('ToUnicode',{r:st.allocObj(new Map([['Length',data.byteLength]]),data),g:0});
+    }else{
+      d.set('Encoding',{n:'WinAnsiEncoding'});
+      if(variant==='sub-lat'||variant==='sup-lat'){
+        const kind=variant==='sub-lat'?'sub':'sup';
+        const pairs=[...EX_SUBSUP.values()].filter(v=>v.kind===kind&&v.mode==='lat').map(v=>[v.byte,v.uni]);
+        pairs.sort((a,b)=>a[0]-b[0]);
+        const data=vpdfBuildToUnicode(pairs,'SGToUni'+nm);
+        d.set('ToUnicode',{r:st.allocObj(new Map([['Length',data.byteLength]]),data),g:0});
+      }
+    }
+    st.fontMap.set(key,nm);
     st.fonts.set(nm,{r:st.allocObj(d),g:0});
     return nm;
   }
@@ -54683,12 +54853,22 @@ const PDF = (() => {
       await drawMarker(mEnd,last,last.inA,false);
     }
   }
-  function vpdfEmitTextRun(st,ownerEl,startIdx,textStr,cs,groupOp,ops,bm='Normal',tlEl=null){
-    if(!textStr||!textStr.length)return true;
-    const win=vpdfWinAnsi(textStr);
-    if(!win)return false;
+  function vpdfFontMetricsFor(st,cs,baseFont,fs,bucket){
+    if(bucket==='sym')return{fn:vpdfGetFont(st,'Symbol','sym'),useFs:fs,dy:0,
+      skew:/italic|oblique/i.test(String(cs.fontStyle||''))?0.2125:0};
+    if(bucket==='sub-lat')return{fn:vpdfGetFont(st,baseFont,'sub-lat'),useFs:fs*0.62,dy:fs*0.22,skew:0};
+    if(bucket==='sup-lat')return{fn:vpdfGetFont(st,baseFont,'sup-lat'),useFs:fs*0.62,dy:-fs*0.36,skew:0};
+    if(bucket==='sub-sym')return{fn:vpdfGetFont(st,'Symbol','sub-sym'),useFs:fs*0.62,dy:fs*0.22,skew:0};
+    if(bucket==='sup-sym')return{fn:vpdfGetFont(st,'Symbol','sup-sym'),useFs:fs*0.62,dy:-fs*0.36,skew:0};
+    return{fn:vpdfGetFont(st,baseFont,''),useFs:fs,dy:0,skew:0};
+  }
+  function vpdfEmitTextRun(st,ownerEl,startIdx,textStr,cs,groupOp,ops,bm='Normal',tlEl=null,bucket='win',
+    overrideX=null){
+    if(!textStr||!textStr.length)return null;
+    const encoded=vpdfEncodeBucket(textStr,bucket);
+    if(!encoded)return null;
     const fs=parseFloat(cs.fontSize);
-    if(!(fs>0))return true;
+    if(!(fs>0))return {endX:overrideX||0};
     const fillCol=vpdfColor(cs.fill);
     const strokeCol=vpdfColor(cs.stroke);
     const sw=parseFloat(cs.strokeWidth)||0;
@@ -54696,29 +54876,29 @@ const PDF = (() => {
     const sOpRaw=parseFloat(cs.strokeOpacity);
     const fOp=fillCol&&fillCol.a>0?groupOp*(Number.isFinite(fOpRaw)?fOpRaw:1)*fillCol.a:0;
     const sOp=strokeCol&&strokeCol.a>0&&sw>0?groupOp*(Number.isFinite(sOpRaw)?sOpRaw:1)*strokeCol.a:0;
-    const doFill=fOp>0;
-    const doStroke=sOp>0;
-    if(!doFill&&!doStroke)return true;
+    const doFill=fOp>0,doStroke=sOp>0;
+    if(!doFill&&!doStroke)return {endX:overrideX||0};
     const nChars=ownerEl.getNumberOfChars();
-    if(startIdx<0||startIdx>=nChars)return false;
+    if(startIdx<0||startIdx>=nChars)return null;
     let pos,ext;
     try{
       pos=ownerEl.getStartPositionOfChar(startIdx);
       ext=ownerEl.getExtentOfChar(startIdx);
     }catch(_){
-      return false;
+      return null;
     }
+    const startX=overrideX!=null?overrideX:pos.x;
     let baseY=pos.y;
     const db=cs.dominantBaseline;
     if(db&&db!=='auto'&&db!=='alphabetic'&&ext&&ext.height>0){
       baseY=ext.y+ext.height*vpdfAscRatio(cs);
     }
     const baseFont=vpdfFontName(cs.fontFamily,cs.fontWeight,cs.fontStyle);
-    const fn=vpdfGetFont(st,baseFont);
+    const fmInfo=vpdfFontMetricsFor(st,cs,baseFont,fs,bucket);
     const gs=vpdfGetGs(st,doFill?fOp:1,doStroke?sOp:1,bm);
     const ls=parseFloat(cs.letterSpacing);
-    let extraTc=Number.isFinite(ls)?ls:0;
-    let sx=1;
+    let extraTc=Number.isFinite(ls)?ls:0,sx=1;
+    const natW=vpdfMeasureStd14(baseFont,textStr,fs,bucket);
     if(tlEl&&tlEl.hasAttribute('textLength')){
       let targetW=0;
       try{
@@ -54728,32 +54908,28 @@ const PDF = (() => {
         const tlVal=tlEl.textLength?.baseVal?.value||parseFloat(tlEl.getAttribute('textLength'));
         if(tlVal>0&&textStr.length===nChars)targetW=tlVal;
       }
-      const natW=vpdfMeasureStd14(baseFont,textStr,fs);
       if(targetW>0&&natW>0){
         const adj=(tlEl.getAttribute('lengthAdjust')||'spacing').trim();
-        if(adj==='spacingAndGlyphs'||textStr.length<=1){
+        if(adj==='spacingAndGlyphs'){
           const denom=natW+extraTc*max(0,textStr.length-1);
           if(denom>0)sx=max(0.35,min(3,targetW/denom));
-        }else{
+        }else if(textStr.length>1){
           extraTc=(targetW-natW)/(textStr.length-1);
         }
       }
     }
-    ops.push('q');
-    ops.push(`/${gs} gs`);
+    ops.push('q',`/${gs} gs`);
     if(doFill)ops.push(`${vpdfNum(fillCol.r)} ${vpdfNum(fillCol.g)} ${vpdfNum(fillCol.b)} rg`);
     if(doStroke){
       ops.push(`${vpdfNum(strokeCol.r)} ${vpdfNum(strokeCol.g)} ${vpdfNum(strokeCol.b)} RG`);
       ops.push(`${vpdfNum(sw)} w`);
     }
-    ops.push('BT');
-    ops.push(`/${fn} ${vpdfNum(fs)} Tf`);
+    ops.push('BT',`/${fmInfo.fn} ${vpdfNum(fmInfo.useFs)} Tf`);
     if(abs(extraTc)>1e-4)ops.push(`${vpdfNum(extraTc)} Tc`);
     const tr=doFill&&doStroke?2:doStroke?1:0;
     if(tr)ops.push(`${tr} Tr`);
-    ops.push(`${vpdfNum(sx)} 0 0 -1 ${vpdfNum(pos.x)} ${vpdfNum(baseY)} Tm`);
-    ops.push(`${win} Tj`);
-    ops.push('ET');
+    ops.push(`${vpdfNum(sx)} 0 ${vpdfNum(fmInfo.skew)} -1 ${vpdfNum(startX)} ${vpdfNum(baseY+fmInfo.dy)} Tm`);
+    ops.push(`${encoded} Tj`,'ET');
     const dec=cs.textDecorationLine||'';
     if(doFill&&(dec.includes('underline')||dec.includes('line-through'))){
       let runW=0;
@@ -54765,26 +54941,29 @@ const PDF = (() => {
         ops.push(`${vpdfNum(max(0.5,fs*0.07))} w`);
         if(dec.includes('underline')){
           const uy=baseY+fs*0.12;
-          ops.push(`${vpdfNum(pos.x)} ${vpdfNum(uy)} m ${vpdfNum(pos.x+runW)} ${vpdfNum(uy)} l S`);
+          ops.push(`${vpdfNum(startX)} ${vpdfNum(uy)} m ${vpdfNum(startX+runW)} ${vpdfNum(uy)} l S`);
         }
         if(dec.includes('line-through')){
           const ly=baseY-fs*0.3;
-          ops.push(`${vpdfNum(pos.x)} ${vpdfNum(ly)} m ${vpdfNum(pos.x+runW)} ${vpdfNum(ly)} l S`);
+          ops.push(`${vpdfNum(startX)} ${vpdfNum(ly)} m ${vpdfNum(startX+runW)} ${vpdfNum(ly)} l S`);
         }
       }
     }
     ops.push('Q');
-    return true;
+    return {endX:startX+(natW+extraTc*max(0,textStr.length-1))*sx};
   }
   function vpdfEmitSpanSegments(st,spanEl,startIdx,rawStr,cs,groupOp,ops,bm='Normal',tlEl=null){
     const n=spanEl.getNumberOfChars();
     const len=min(rawStr.length,n-startIdx);
     if(len<=0)return true;
-    let segStart=0;
-    let prevPos=null,prevExt=null;
+    let segStart=0,curBucket=vpdfCharBucket(rawStr.charCodeAt(0));
+    if(!curBucket)return false;
+    let prevPos=null,prevExt=null,nextX=null;
     const hasTl=!!(tlEl&&tlEl.hasAttribute('textLength'));
+    const scriptOf=bk=>bk.startsWith('sub-')?'sub':bk.startsWith('sup-')?'sup':'';
     for(let i=0;i<len;i++){
-      const idx=startIdx+i;
+      const idx=startIdx+i,bk=vpdfCharBucket(rawStr.charCodeAt(i));
+      if(!bk)return false;
       let p,e;
       try{
         p=spanEl.getStartPositionOfChar(idx);
@@ -54795,15 +54974,21 @@ const PDF = (() => {
       if(i>0&&prevPos&&prevExt){
         const yJump=abs(p.y-prevPos.y)>0.25;
         const xJump=!hasTl&&abs(p.x-(prevExt.x+prevExt.width))>max(2,(parseFloat(cs.fontSize)||12)*0.45);
-        if(yJump||xJump){
-          if(!vpdfEmitTextRun(st,spanEl,startIdx+segStart,rawStr.slice(segStart,i),cs,groupOp,ops,bm,tlEl))return false;
+        if(bk!==curBucket||yJump||xJump){
+          const res=vpdfEmitTextRun(st,spanEl,startIdx+segStart,rawStr.slice(segStart,i),cs,groupOp,ops,bm,tlEl,
+            curBucket,nextX);
+          if(!res)return false;
+          const sameScript=!yJump&&!xJump&&scriptOf(curBucket)&&scriptOf(curBucket)===scriptOf(bk);
+          nextX=sameScript?res.endX:null;
           segStart=i;
+          curBucket=bk;
         }
       }
       prevPos=p;
       prevExt=e;
     }
-    return vpdfEmitTextRun(st,spanEl,startIdx+segStart,rawStr.slice(segStart,len),cs,groupOp,ops,bm,tlEl);
+    return !!vpdfEmitTextRun(st,spanEl,startIdx+segStart,rawStr.slice(segStart,len),cs,groupOp,ops,bm,tlEl,
+      curBucket,nextX);
   }
   async function vpdfEmitText(st,el,cs,curM,groupOp,ops,signal,inh=null,bm='Normal'){
     const full=el.textContent||'';
@@ -54813,7 +54998,7 @@ const PDF = (() => {
       if(el.querySelector('textPath'))return true;
       if(/vertical/i.test(cs.writingMode||''))return true;
       if(refId(cs.fill)||refId(cs.stroke))return true;
-      if(vpdfWinAnsi(full.replace(/[\r\n\t]+/g,' '))===null)return true;
+      if(vpdfTextMode(full.replace(/[\r\n\t]+/g,' '))!=='vector')return true;
       try{
         const n=el.getNumberOfChars();
         for(let i=0;i<n;i++){
@@ -55548,8 +55733,8 @@ ter-events:none;font:initial';
 
   return Object.freeze({
     expBboxWithStroke, expAreaBox, expSubSvg, expCleanForeign, expRenderCanvas, expToPngBlob, expToJpgBlob,
-    expCopyPng, expToTiffBlob, vpdfColor, vpdfWinAnsi, vpdfArcToCubics, vpdfBuildPage, vpdfSingleBlob,
-    vpdfMultiBlob, EX_MAX_SIDE, EX_MAX_PX, EX_SKIP, EX_BM
+    expCopyPng, expToTiffBlob, vpdfColor, vpdfWinAnsi, vpdfCharBucket, vpdfTextMode, vpdfArcToCubics, vpdfBuildPage,
+    vpdfSingleBlob, vpdfMultiBlob, EX_MAX_SIDE, EX_MAX_PX, EX_SKIP, EX_BM
   });
 })();
 
@@ -55696,16 +55881,20 @@ function* exAuditDoc(svgEl,svgText){
       }else if(tag==='text'){
         const s=(c.textContent||'').replace(/[\r\n\t]+/g,' ').trim();
         if(s){
-          if(PDF.vpdfWinAnsi(s)===null)cjk++;
-          else if(c.querySelector('textPath')||/writing-mode\s*:\s*vertical/i.test(st)||c.getAttribute('writing-mode')
-            ?.startsWith('tb')||c.hasAttribute('rotate')||/(?:^|;)\s*(?:fill|stroke)\s*:\s*url\(/i.test(st)||
+          const mode=PDF.vpdfTextMode(s);
+          if(mode==='cjk')cjk++;
+          else if(mode==='raster'||c.querySelector('textPath')||/writing-mode\s*:\s*vertical/i.test(st)||
+            c.getAttribute('writing-mode')?.startsWith('tb')||c.hasAttribute('rotate')||
+            /(?:^|;)\s*(?:fill|stroke)\s*:\s*url\(/i.test(st)||
             refId(c.getAttribute('fill'))||refId(c.getAttribute('stroke')))rasterText++;
           else latin++;
         }
       }else if(tag==='foreignObject'){
         const s=(c.textContent||'').replace(/[\r\n\t]+/g,' ').trim();
         if(s){
-          if(PDF.vpdfWinAnsi(s)===null)cjk++;
+          const mode=PDF.vpdfTextMode(s);
+          if(mode==='cjk')cjk++;
+          else if(mode==='raster')rasterText++;
           else latin++;
         }
       }else{
@@ -56068,15 +56257,15 @@ function exUpdateTelemetry(){
         else pSub.textContent=$('mExCustomHint').textContent||(deck?exT('All slides'):exT('All pages'));
       }
     }else if(isPdf&&EX.pdfMode==='vector'){
-      const rastExtra=(a.filters||0)+(a.rasterText||0);
-      if(a.cjk>0){
+      const cjkN=a.cjk||0,rtN=a.rasterText||0,fltN=a.filters||0;
+      if(cjkN>0||rtN>0||fltN>0){
         dot.classList.add('amb');
         pMain.textContent=exT('Hybrid · 600 dpi');
-        pSub.textContent=exT('{n} vector · {c} CJK',{n:vecN+a.latin,c:a.cjk});
-      }else if(rastExtra>0){
-        dot.classList.add('amb');
-        pMain.textContent=exT('Hybrid · 600 dpi');
-        pSub.textContent=exT('{n} vector · {f} filter',{n:vecN+a.latin,f:rastExtra});
+        const parts=[exT('{n} vector',{n:vecN+a.latin})];
+        if(cjkN>0)parts.push(exT('{c} CJK',{c:cjkN}));
+        if(rtN>0)parts.push(exT('{r} raster text',{r:rtN}));
+        if(fltN>0)parts.push(exT('{f} filter',{f:fltN}));
+        pSub.textContent=parts.join(' · ');
       }else{
         dot.classList.add('ok');
         pMain.textContent=exT('Pure vector');
@@ -56852,9 +57041,9 @@ function paperPanel(){
 // it can't patch in place turns the proxy off, so the live drawing paints again until a rebuild in idle time.
 const DPMIN=1000,DPRUN=300,DPSEG=6,DPPATCH=3000,DPSUB=5000;
 // elements before a build; shapes in a canvas run; canvas runs at most; records and group size patched in place
-const DP={shiftDv:-1,unsafe:new WeakSet,root:null,on:false,skip:false,mo:null,job:0,timer:0,vt:0,raf:0,segs:[],live:[],
-  rec:new WeakMap,atom:new WeakMap,rng:new WeakMap,shell:new WeakMap,unbaked:new WeakMap,gbox:new WeakMap,cpc:new Map,
-  dirty:new Map,sg:null,drag:null,dv:-1,maxOrd:0,n:0,ms:0};
+const DP={shiftDv:-1,unsafe:new WeakSet,clipped:new WeakMap,root:null,on:false,skip:false,mo:null,job:0,timer:0,vt:0,
+  raf:0,segs:[],live:[],rec:new WeakMap,atom:new WeakMap,rng:new WeakMap,shell:new WeakMap,unbaked:new WeakMap,
+  gbox:new WeakMap,cpc:new Map,dirty:new Map,sg:null,drag:null,dv:-1,maxOrd:0,n:0,ms:0};
 // DP: root built for; on: showing; skip: the last build found nothing worth a canvas (kept until nodes are added or
 // removed); mo: the observer on root; job: build generation; segs: canvas runs; rec: leaf → canvas record; atom:
 // element → {c: its copy}; rng: element → [first, last stream index, parent]; shell: group → its copies; cpc: clip
@@ -56892,6 +57081,7 @@ function dpReset(r){
   DP.atom=new WeakMap();
   DP.shell=new WeakMap();
   DP.unsafe=new WeakSet();
+  DP.clipped=new WeakMap();
   if(DP.mo)DP.mo.disconnect();
   DP.mo=null;
   DP.root=r;
@@ -57012,8 +57202,8 @@ async function dpCut(S,ms){
     sgNativeBuild();
     return;
   }
-  const unsafe=new WeakSet,out=[],atom=new WeakMap,shell=new WeakMap,rec=new WeakMap,liveList=[],bakedParents=new Set,
-    unbaked=new WeakMap;
+  const unsafe=new WeakSet,clipped=new WeakMap,out=[],atom=new WeakMap,shell=new WeakMap,rec=new WeakMap,liveList=[],
+    bakedParents=new Set,unbaked=new WeakMap;
   let i=0;
   const live=j=>{
     const L=[];
@@ -57033,7 +57223,8 @@ async function dpCut(S,ms){
       s.items.push(r);
       rec.set(r.e,r);
       bakedParents.add(r.e.parentNode);
-      if(r.cl.length||r.hid||r.e.localName==='use')unsafe.add(r.e.parentNode);
+      if(r.hid||r.e.localName==='use')unsafe.add(r.e.parentNode);
+      else if(r.cl.length)dpTrackClip(r,clipped,unsafe);
       if(!r.hid){
         dpUn(s.bb,r.bb);
         if(r.gb[2]>=r.gb[0]&&r.gb[3]>=r.gb[1])dpUn(s.gb,r.gb);
@@ -57047,7 +57238,7 @@ async function dpCut(S,ms){
     for(let x=p.firstElementChild;x;x=x.nextElementSibling)if(isG(x)&&!rec.has(x))u.add(x);
     unbaked.set(p,u);
   }
-  Object.assign(DP,{unsafe,rec,atom,shell,live:liveList,unbaked,gbox:new WeakMap,rng:S.rng,cpc:S.cpc,
+  Object.assign(DP,{unsafe,clipped,rec,atom,shell,live:liveList,unbaked,gbox:new WeakMap,rng:S.rng,cpc:S.cpc,
     segs:out.filter(s=>s.items),sg:null,dv,maxOrd:I.length,n:S.w,ms:round(ms)});
   DP.dirty.clear();
   sgDrop();
@@ -57225,6 +57416,21 @@ function dpLm(e){
   }
   return dpM(lms(s));
 }
+function dpTrackClip(r,clippedMap,unsafeSet){
+  const p=r.e.parentNode;
+  if(!p||unsafeSet.has(p))return;
+  let st=clippedMap.get(p);
+  if(!r.clipped){
+    if(st)st.delete(r);
+    return;
+  }
+  if(!st){
+    st=new Set;
+    clippedMap.set(p,st);
+  }
+  st.add(r);
+  if(st.size>1000)unsafeSet.add(p);
+}
 // dpUpdRec(r,P,cl,ck): updates one baked record's world matrix, boxes and stroke-batch key from parent matrix P
 function dpUpdRec(r,P,cl,ck){
   const L=dpLm(r.e);
@@ -57242,7 +57448,10 @@ function dpUpdRec(r,P,cl,ck){
     r.ck=ck;
   }
   const gb=dpWB(r.lb,W,0),bb=r.pad?dpWB(r.lb,W,r.pad):gb.slice();
+  let clipped=false;
   for(const c of r.cl){
+    if(bb[0]<c.b[0]||bb[1]<c.b[1]||bb[2]>c.b[2]||bb[3]>c.b[3]||
+       gb[0]<c.b[0]||gb[1]<c.b[1]||gb[2]>c.b[2]||gb[3]>c.b[3])clipped=true;
     bb[0]=max(bb[0],c.b[0]);
     bb[1]=max(bb[1],c.b[1]);
     bb[2]=min(bb[2],c.b[2]);
@@ -57254,6 +57463,9 @@ function dpUpdRec(r,P,cl,ck){
   }
   r.gb=gb;
   r.bb=bb;
+  r.clipped=clipped;
+  if(r.cl.length)dpTrackClip(r,DP.clipped,DP.unsafe);
+  else if(DP.clipped.has(r.e.parentNode))DP.clipped.get(r.e.parentNode).delete(r);
   if(r.s&&!r.f){
     const sx=hypot(W[0],W[1]),sy=hypot(W[2],W[3]),sc=Math.sqrt(abs(W[0]*W[3]-W[1]*W[2])),sim=abs(sx-sy)<=1e-9*max(sx,
       sy)&&abs(W[0]*W[2]+W[1]*W[3])<=1e-9*sx*sy;
@@ -57302,7 +57514,7 @@ function dpShift(r,t){
 // dpBulkT(rs): updates a large batch of transform-only leaf mutations (e.g. Ctrl+A drag, nudge or undo) in place
 // without tearing down the display proxy or re-reading computed styles
 function dpBulkT(rs){
-  const seen=new Set,recs=[],atoms=new Set;
+  const seen=new Set,recs=[],atoms=new Set,liveGrps=new Set;
   for(let i=0;i<rs.length;i++){
     const m=rs[i];
     if(m.type!=='attributes'||m.attributeName!=='transform')return false;
@@ -57320,12 +57532,17 @@ function dpBulkT(rs){
       atoms.add(a);
       continue;
     }
+    const g=isGrp(t)&&DP.shell.has(t)&&DP.rng.get(t);
+    if(g&&!DP.segs.some(s=>s.hi>=g[0]&&s.lo<=g[1])&&!dpIso(t,gcs(t))){
+      liveGrps.add(t);
+      continue;
+    }
     return false;
   }
   const pm=new Map,segs=new Set;
   const local=DP.sg&&recs.length*5<DP.n;
   if(!local)sgDrop();
-  let last,translation,shiftOnly=!atoms.size;
+  let last,translation,shiftOnly=!atoms.size&&!liveGrps.size;
   for(let i=0;i<recs.length;i++){
     const r=recs[i],p=r.e.parentNode;
     let P=pm.get(p);
@@ -57353,6 +57570,16 @@ function dpBulkT(rs){
   }
   DP.shiftDv=shiftOnly?dv:-1;
   for(const a of atoms)dpRecopy(a);
+  if(liveGrps.size){
+    for(const t of liveGrps){
+      const q=t.getAttributeNode('transform');
+      for(const c of DP.shell.get(t)||[]){
+        if(q)c.setAttribute('transform',q.value);
+        else c.removeAttribute('transform');
+      }
+    }
+    for(const lv of DP.live)lv.bb=null;
+  }
   // A partial move only needs a canvas covering the old and new extents.
   // dpGrpBox computes exact geometry on demand. Refit whole runs as usual.
   for(const s of segs){
@@ -57371,32 +57598,86 @@ function dpBulkT(rs){
 // committed run is ready. Never move SVG nodes or clip off-screen moving points.
 function dpDropLayers(s){
   if(!s.layers)return;
-  for(const c of s.layers){
-    c.remove();
-    c.width=c.height=0;
+  for(const node of s.layers){
+    if(node.localName==='canvas')node.width=node.height=0;
+    else for(const c of node.getElementsByTagName('canvas'))c.width=c.height=0;
+    node.remove();
   }
   s.layers=null;
   s.c.style.visibility='';
 }
-function dpPartialDrag(ss){
-  if(DP.live.length||DP.segs.length!==1||DP.dirty.size||D?.lk||FG.dk||ss.size<200)return null;
-  const s=DP.segs[0],R=s.R;
-  if(!R||s.layers||dpStale(s,R)||s.c.width*s.c.height>DPPX/2)return null;
+function dpIntersectClips(cl){
+  const cb=[cl[0].b[0],cl[0].b[1],cl[0].b[2],cl[0].b[3]];
+  for(let i=1;i<cl.length;i++){
+    const q=cl[i].b;
+    cb[0]=max(cb[0],q[0]);
+    cb[1]=max(cb[1],q[1]);
+    cb[2]=min(cb[2],q[2]);
+    cb[3]=min(cb[3],q[3]);
+  }
+  return cb[2]>cb[0]&&cb[3]>cb[1]?cb:null;
+}
+function dpWrapClip(c,cb){
+  const wrap=el('div');
+  wrap.className='dp-clip';
+  const l=(cb[0]-vb.x)*Z,t=(cb[1]-vb.y)*Z,r=(cb[2]-vb.x)*Z,b=(cb[3]-vb.y)*Z;
+  wrap.style.clipPath=`polygon(${l}px ${t}px,${r}px ${t}px,${r}px ${b}px,${l}px ${b}px)`;
+  wrap.appendChild(c);
+  return wrap;
+}
+function dpPartialPlan(ss){
+  if(DP.dirty.size||D?.lk||FG.dk||ss.size<200)return null;
+  let s=null,movCount=0;
+  const lift=[];
+  for(const e of ss){
+    const r=DP.rec.get(e);
+    if(r){
+      if(r.gone||r.hid||r.ownCl||r.clipped)return null;
+      if(!s)s=r.seg;
+      else if(r.seg!==s)return null;
+      movCount++;
+    }else lift.push(e);
+  }
+  if(!s||movCount<200||lift.length>200)return null;
+  const R=s.R;
+  if(!R||s.T||s.layers||dpStale(s,R)||s.c.width*s.c.height>DPPX/2)return null;
+  for(const e of lift){
+    if(!root.contains(e))return null;
+    const at=DP.atom.get(e);
+    if(at?.l&&at.l.ord>s.hi)continue;
+    const g=isGrp(e)&&DP.rng.get(e);
+    if(g&&g[0]>s.hi&&!DP.segs.some(x=>x.hi>=g[0]&&x.lo<=g[1]))continue;
+    return null;
+  }
   const moving=[],fixed=[],b=[Infinity,Infinity,-Infinity,-Infinity];
+  let ck=null,clipBox=null;
   for(const r of s.items){
     if(r.gone)continue;
     if(!ss.has(r.e)){
       fixed.push(r);
       continue;
     }
-    if(r.e.parentNode!==root||r.cl.length||r.hid)return null;
+    if(r.hid||r.ownCl||r.clipped||r.cl.some(q=>!q.rect))return null;
+    if(ck===null){
+      ck=r.ck;
+      if(r.cl.length){
+        clipBox=dpIntersectClips(r.cl);
+        if(!clipBox)return null;
+      }
+    }else if(r.ck!==ck)return null;
     moving.push(r);
     dpUn(b,r.bb);
   }
-  if(moving.length!==ss.size)return null;
+  if(moving.length!==movCount)return null;
   const q=R.s,x=R.x+(Math.floor((b[0]-R.x)*q)-1)/q,y=R.y+(Math.floor((b[1]-R.y)*q)-1)/q;
   const front={...R,x,y,w:b[2]-x+1/q,h:b[3]-y+1/q};
   if(!(front.w>0&&front.h>0)||max(front.w,front.h)*q>DPSIDE||front.w*front.h*q*q>DPPX/2)return null;
+  return{s,R,q,x,y,front,moving,fixed,clipBox,lift};
+}
+function dpPartialDrag(ss){
+  const plan=dpPartialPlan(ss);
+  if(!plan)return null;
+  const{s,R,q,x,y,front,moving,fixed,clipBox,lift}=plan;
   function paint(items,box){
     const c=cv(Math.ceil(box.w*q),Math.ceil(box.h*q)),g=c.getContext('2d');
     let area=box;
@@ -57421,16 +57702,17 @@ function dpPartialDrag(ss){
     back=paint(fixed,R);
     c=paint(moving,front);
   }catch(_){return null;}
-  s.layers=[back,c];
-  s.c.after(back,c);
+  const layer=clipBox?dpWrapClip(c,clipBox):c;
+  s.layers=[back,layer];
+  s.c.after(back,layer);
   s.c.style.visibility='hidden';
   DP.drag={partial:s,segs:[{c}],base:[c.style.transform]};
-  return [];
+  return lift;
 }
 // dpGhostOn/Mv: when a drag covers every visible record of a canvas run (e.g. Ctrl+A or a big plot group),
 // transform that canvas in place instead of moving tens of thousands of SVG nodes into #mGhost
 function dpGhostOn(){
-  if(!DP.on||DP.dv!==dv||!DP.segs.length||DP.segs.some(s=>s.T))return null;
+  if(!DP.on||DP.dv!==dv||!DP.segs.length)return null;
   const grps=[];
   for(let i=0;i<sel.length;i++){
     const e=sel[i];
@@ -57458,6 +57740,7 @@ function dpGhostOn(){
     if(any&&all)segs.push(s);
   }
   if(!segs.length)return dpPartialDrag(ss);
+  if(segs.some(s=>s.T))return null;
   const sg=new Set(segs),covGrp=new Map;
   for(const[e,lo,hi]of grps){
     let ok=true,hitSeg=false;
@@ -57650,10 +57933,10 @@ function dpPlace(n){
 }
 // dpGroup(t,m): a plain group's attribute changed: its copies take it, its canvas leaves are re-read
 function dpGroup(t,m){
-  DP.unsafe.add(t);
   if(dpIso(t,gcs(t)))return false;
   const g=DP.rng.get(t);
   if(m.attributeName==='transform'&&g&&g[1]-g[0]>200)return dpGroupT(t,m,g);
+  DP.unsafe.add(t);
   if(t.getElementsByTagName('*').length>DPSUB)return false;
   const ns=m.attributeNamespace,nm=m.attributeName,q=t.getAttributeNodeNS(ns,nm);
   for(const c of DP.shell.get(t)||[]){
@@ -57759,7 +58042,8 @@ function dpRe(r,S){
   n.gone=!root.contains(e);
   dpMark(r);
   Object.assign(r,n);
-  if(r.cl.length||r.hid)DP.unsafe.add(e.parentNode);
+  if(r.hid||r.e.localName==='use')DP.unsafe.add(e.parentNode);
+  else dpTrackClip(r,DP.clipped,DP.unsafe);
   sgUpd(r);
   dpMark(r);
   return true;
@@ -58210,7 +58494,9 @@ function dpClip(v,W,C){
   if(g&&cs.display!=='none'&&(cs.transform==='none'||c.hasAttribute('transform'))){
     const p=new Path2D();
     p.addPath(g.p,{a:M[0],b:M[1],c:M[2],d:M[3],e:M[4],f:M[5]});
-    q={k:key,p,r:cs.clipRule==='evenodd'?'evenodd':'nonzero',b:dpWB(g.b,M,0)};
+    const isRect=c.localName==='rect'&&!(parseFloat(c.getAttribute('rx'))>0)&&!(parseFloat(c.getAttribute('ry'))>0)&&
+      !(parseFloat(cs.rx)>0)&&!(parseFloat(cs.ry)>0)&&abs(M[1])<1e-9&&abs(M[2])<1e-9&&M[0]!==0&&M[3]!==0;
+    q={k:key,p,r:cs.clipRule==='evenodd'?'evenodd':'nonzero',b:dpWB(g.b,M,0),rect:isRect};
   }
   C.set(key,q);
   return q;
@@ -58253,7 +58539,10 @@ function dpRec(e,cs,cl,P,S){
     sy)&&abs(W[0]*W[2]+W[1]*W[3])<=1e-9*sx*sy;
   const pad=y.s?y.w/2*(y.join==='miter'?max(1,y.ml):1)*(y.cap==='square'?1.5:1):0,gb=dpWB(g.b,W,0),bb=pad?dpWB(g.b,W,
     pad):gb.slice();
+  let clipped=false;
   for(const c of L){
+    if(bb[0]<c.b[0]||bb[1]<c.b[1]||bb[2]>c.b[2]||bb[3]>c.b[3]||
+       gb[0]<c.b[0]||gb[1]<c.b[1]||gb[2]>c.b[2]||gb[3]>c.b[3])clipped=true;
     bb[0]=max(bb[0],c.b[0]);
     bb[1]=max(bb[1],c.b[1]);
     bb[2]=min(bb[2],c.b[2]);
@@ -58265,7 +58554,7 @@ function dpRec(e,cs,cl,P,S){
   }
   const bk=y.hid?'':y.f&&!y.s&&y.fa===1&&/^rgb\(/.test(y.f)?'f'+y.f+y.fr:!y.f&&y.s&&y.sa===1&&sim&&/^rgb\(/.test(y.s)?
     ['s'+y.s,y.w*sc,y.cap,y.join,y.ml,y.da.map(x=>x*sc),y.off*sc].join('|'):'';
-  return{...y,e,p:g.p,lb:g.b,pad,lm0,ownCl,W,M:{a:W[0],b:W[1],c:W[2],d:W[3],e:W[4],f:W[5]},bb,gb,cl:L,
+  return{...y,e,p:g.p,lb:g.b,pad,lm0,ownCl,clipped,W,M:{a:W[0],b:W[1],c:W[2],d:W[3],e:W[4],f:W[5]},bb,gb,cl:L,
     ck:L.map(c=>c.k).join(';'),bk,sc,sk:y.s?[y.w,y.cap,y.join,y.ml,y.da,y.off].join('|'):'',pe:cs.pointerEvents,ord:0,
     gi:null,mark:0,gone:false,seg:null};
 }
@@ -58684,6 +58973,7 @@ function refresh(moves=false){
 SG.on('lang:changed', ({initial,lang}) => {
   if(root&&(!initial||lang==='zh')){
     refresh();
+    allTextUI(true);
     sizes();
   }
 }, 2);
@@ -59624,13 +59914,50 @@ const sizesQ=()=>{
   clearTimeout(szWait);
   szT=requestAnimationFrame(()=>{szWait=setTimeout(sizes);});
 };
+function atSyncSc(){
+  const sc=$('mAtSc');
+  if(!sc)return;
+  for(const b of sc.children){
+    const on=b.dataset.sc===atScope;
+    b.classList.toggle('on',on);
+    b.setAttribute('aria-pressed',on?'true':'false');
+  }
+}
+function atInSel(t,ss){
+  for(let n=t;n&&n!==root;n=n.parentNode)if(ss.has(n))return true;
+  return false;
+}
+function atSelSig(){
+  if(atScope!=='sel')return'';
+  return sel.length+':'+atSelVer;
+}
+function atSelSame(){
+  if(atScope!=='sel')return true;
+  if(atSv!==atSelSig())return false;
+  if(sel.length!==atSelSnap.length)return false;
+  if(sel.length<=64){
+    for(let i=0;i<sel.length;i++)if(sel[i]!==atSelSnap[i])return false;
+  }
+  return true;
+}
 function sizes(){
   cancelAnimationFrame(szT);
   clearTimeout(szWait);
   if(!root)return;
-  const g=new Map(),t0=performance.now();
+  const scope=atScope,g=new Map(),t0=performance.now();
+  const list=atEditable(scope);
+  if(!list.length){
+    if(scope==='sel'){
+      const d=el('div');
+      d.className='at-empty';
+      d.textContent=lgMsg(sel.length?'No editable text in selection':'Select objects first');
+      $('mSizes').replaceChildren(d);
+    }else $('mSizes').replaceChildren();
+    szMs=performance.now()-t0;
+    return;
+  }
   memoize(()=>{
-    for(const t of texts()){
+    for(const t of list){
       const s=+tsize(t).toFixed(1);
       if(!g.has(s)){g.set(s,[]);}
       g.get(s).push(t)
@@ -59646,18 +59973,80 @@ function sizes(){
         e.target.value='';
         return;
       }
-      ts.forEach(t=>setSize(t,v));
+      if(atScope==='sel'&&!sel.length){
+        sizes();
+        allTextUI(true);
+        return msg('Select objects first');
+      }
+      finish(true);
+      const ss=atScope==='sel'?new Set(sel):null;
+      const live=ts.filter(t=>root.contains(t)&&!lkd(t)&&(!ss||atInSel(t,ss)));
+      if(!live.length){
+        sizes();
+        allTextUI(true);
+        return msg('Selection changed or locked');
+      }
+      stp('Font size');
+      live.forEach(t=>setSize(t,v));
       commit();
     };
-    d.querySelector('button').onclick=()=>setSel(ts.filter(t=>!lkd(t)));
+    d.querySelector('button').onclick=()=>{
+      if(atScope==='sel'&&!sel.length){
+        sizes();
+        allTextUI(true);
+        return msg('Select objects first');
+      }
+      const ss=atScope==='sel'?new Set(sel):null;
+      const live=ts.filter(t=>root.contains(t)&&!lkd(t)&&(!ss||atInSel(t,ss)));
+      if(!live.length){
+        sizes();
+        allTextUI(true);
+        return msg('Selection changed or locked');
+      }
+      const ps=new Set(live.map(t=>t.parentNode));
+      ctx=ps.size===1?[...ps][0]:root;
+      setSel(live);
+    };
     return d
   }));
   szMs=performance.now()-t0
 }
-// ── All text font (All text panel): shows the editable texts' shared family, Mixed as placeholder only;
-//    Apply writes to every unlocked text in the document in one undo step.
-let atRoot=null,atDv=-1,atTs=[],atFam=new Map();
-function atEditable(){return texts().filter(t=>!lkd(t))}
+// ── All text font & scope (All text panel): shows editable texts' shared family in whole figure or selection;
+//    Apply writes to matching unlocked text in one undo step and never falls back to whole figure on empty selection.
+let atScope='all',atSelVer=0,atRoot=null,atDv=-1,atSc='all',atSv='',atSelSnap=[],atTs=[],atFam=new Map();
+function atEditable(scope=atScope){
+  if(!root)return[];
+  if(scope==='all')return texts().filter(t=>!lkd(t));
+  if(!sel.length)return[];
+  const seen=new Set,out=[];
+  for(const e of sel){
+    if(!root.contains(e))continue;
+    if(e.localName==='text'){
+      if(!seen.has(e)&&!e.closest('defs,clipPath,mask,marker,pattern,symbol')&&!lkd(e)){
+        seen.add(e);
+        out.push(e);
+      }
+    }else if(e.firstElementChild){
+      for(const t of e.getElementsByTagName('text')){
+        if(seen.has(t)||t.closest('defs,clipPath,mask,marker,pattern,symbol')||lkd(t))continue;
+        seen.add(t);
+        out.push(t);
+      }
+    }
+  }
+  return out.length>1?order(out):out;
+}
+function atSetScope(sc){
+  const next=sc==='sel'?'sel':'all';
+  if(atScope===next){
+    atSyncSc();
+    return;
+  }
+  atScope=next;
+  atSyncSc();
+  allTextUI(true);
+  sizes();
+}
 function atFonts(ts){
   const u=new Map;
   for(const t of ts){
@@ -59674,10 +60063,14 @@ function atSame(v,ts){
 }
 function atIsMixed(v){return v==='Mixed'||v==='混合'||v===lgMsg('Mixed')}
 function atInfo(){
-  if(root!==atRoot||dv!==atDv){
+  const sv=atSelSig();
+  if(root!==atRoot||dv!==atDv||atScope!==atSc||!atSelSame()){
     atRoot=root;
     atDv=dv;
-    atTs=atEditable();
+    atSc=atScope;
+    atSv=sv;
+    atSelSnap=atScope==='sel'&&sel.length<=64?sel.slice():[];
+    atTs=atEditable(atScope);
     atFam=atFonts(atTs);
   }
   return atTs;
@@ -59685,29 +60078,56 @@ function atInfo(){
 function allTextUI(force){
   const inp=$('mAtF'),btn=$('mAtA');
   if(!inp||!btn)return;
-  const changed=root!==atRoot||dv!==atDv;
+  atSyncSc();
+  const selMode=atScope==='sel';
+  btn.textContent=lgMsg(selMode?'Apply to selection':'Apply to all text');
+  inp.setAttribute('aria-label',lgMsg(selMode?'Font of selected text':'Font of all text'));
+  const changed=root!==atRoot||dv!==atDv||atScope!==atSc||!atSelSame();
   const ts=atInfo();
   const mixed=atFam.size>1;
   const single=mixed?'':[...atFam.values()][0]||'';
   if(force||changed){
     inp.value=single;
   }
-  inp.placeholder=mixed?lgMsg('Mixed'):ts.length?'':lgMsg('No editable text');
+  inp.placeholder=mixed?lgMsg('Mixed'):ts.length?'':selMode?
+    lgMsg(sel.length?'No editable text in selection':'Select objects first'):lgMsg('No editable text');
   inp.disabled=!ts.length;
   const val=inp.value.trim();
   btn.disabled=!ts.length||!val||atIsMixed(val)||atSame(val,ts);
 }
 function applyAllFont(){
   const inp=$('mAtF');
-  if(!inp)return;
+  if(!inp||!root)return;
+  if(atScope==='sel'&&!sel.length){
+    allTextUI(true);
+    sizes();
+    return msg('Select objects first');
+  }
   const v=inp.value.trim();
-  const ts=atInfo();
+  finish(true);
+  const ts=atEditable(atScope).filter(t=>root.contains(t)&&!lkd(t));
   if(!ts.length||!v||atIsMixed(v)||atSame(v,ts))return;
   stp('Font');
   const f=fam(v);
   for(const t of ts)setFont(t,'font-family',f);
   commit();
 }
+SG.on('selection:changed',({flat})=>{
+  atSelVer++;
+  if(atScope==='sel'&&!flat){
+    allTextUI(true);
+    sizesQ();
+  }
+});
+SG.on('tab:switched',()=>{
+  atSelVer++;
+  allTextUI(true);
+  sizes();
+});
+SG.on('doc:loaded',()=>{
+  atSelVer++;
+  allTextUI(true);
+});
 // ══ 14 Hit testing ════
 // pick(t): [t's top-level object, its parent], looking into layers; grab(t,whole): the part under the pointer
 // (a whole text), or pick
@@ -60209,6 +60629,11 @@ function sgBoxed(c,R){
   }
   const L=lkAny(),pad=1/(Z*k);
   const cand=sgQuery(grid,R.x-pad,R.y-pad,R.x+R.w+pad,R.y+R.h+pad);
+  const cl=DP.clipped.get(c);
+  if(cl&&cl.size){
+    const seen=new Set(cand);
+    for(const r of cl)if(!seen.has(r))cand.push(r);
+  }
   return cand.filter(r=>!r.gone&&r.e.parentNode===c&&(!L||!r.e.getAttributeNS(NS.sodipodi,'insensitive')))
     .sort((a,b)=>a.ord-b.ord).map(r=>r.e);
 }
@@ -60530,6 +60955,7 @@ function setTool(t){
 }
 
 function ghostOn(){
+  asRememberSafe(DI,true);
   if(GWL)gw.classList.add('dr');
   const lift=dpGhostOn()||sel;
   quiet(()=>{
@@ -60753,6 +61179,7 @@ function down(e){
   cap()
 }
 function movePathHandle(e, p, u){
+  if(/^(?:anc|elb|bend|pt|rad)$/.test(D.t)&&!pend.length)asRememberSafe(DI,true);
   if(D.t==='ziRoi'||D.t==='ziBox')return ziMove(e,p,u);
   if(D.t==='grd')return Gradient.cpkGrHudMove(e,p,u);
   if(D.t==='anc'){
@@ -64178,6 +64605,7 @@ const ED_HINT_CV='Esc finishes (then drag to move), Enter starts a new line, Ctr
 // edit(t,hit,mark,sd,P): opens the editor on t (sd: in the Text panel's box; P: the click, for the caret)
 function edit(t,h,mrk,sd,P){
   finish(true);
+  asRememberSafe(DI);
   const[r,L]=edSrc(t,h),a=L?L[0]:r,cs=gcs(a),m=ctm(t),fs=parseFloat(cs.fontSize)*sc(m)*Z*k,lh=lhOf(t);
   let d,o,ks;
   if(sd){
@@ -68548,6 +68976,7 @@ function cropGo(s){
   dpOff();
   clearTimeout(DP.timer);
   DP.job++;
+  asRememberSafe(DI);
   const K=cropK(stGet(s,'clip-path')),cur=K&&cropRead(K);
   let r=cur&&cur.r.w>0&&cur.r.h>0?{...cur.r}:{...ib};
   if(s.localName==='image'&&cur){
@@ -71048,6 +71477,7 @@ function adjRs(){
 // adjPv(P): show P on the selected pictures, each keeping its own tint
 function adjPv(P){
   if(!AD){
+    asRememberSafe(DI);
     const L=fgImgsAll(),K=new Map;
     AD={L,F:[],Q:[]};
     quiet(()=>{
@@ -83110,106 +83540,205 @@ function drFindTextClusters(budget, glyphPaths){
   return outClusters;
 }
 
-function drInspectElements({budget, roots, whole, overlays, peNone, uses, useLocked, impEls, compPaths, wraps, badMk,
-  fragTxt, fObjs, glyphPaths, badGl, rasters, seen, hasStyle, pa}){
-  let walked=0;
-  for(const rt of roots){
-    if(walked>=8e3)break;
-    const iter=document.createTreeWalker(rt,1);
-    for(let e=rt;e&&walked<8e3;e=iter.nextNode()){
-      if(seen.has(e))continue;
-      seen.add(e);
-      const ln=e.localName;
-      if((e===root||ln==='stop'||ln==='marker'||isG(e))&&
-        (/!\s*important|\bvar\(|currentColor/i.test(e.getAttribute('style')||'')||
-        /currentColor|\bvar\(/i.test((e.getAttribute('fill')||'')+' '+(e.getAttribute('stroke')||
-          '')+' '+(e.getAttribute('color')||'')+' '+(e.getAttribute('stop-color')||''))))impEls.push(e);
-      if(e===root||e.closest('defs,clipPath,mask,marker,pattern,symbol'))continue;
-      walked++;
-      if(ln==='foreignObject'){
-        fObjs.push(e);
-        continue;
-      }
-      if(!isG(e)||lkd(e))continue;
-      if(!whole&&hasStyle&&e.getAttribute('class')&&impEls.at(-1)!==e)impEls.push(e);
-      const pe=stGet(e,'pointer-events');
-      if(pe==='none')peNone.push(e);
-      if((ln==='rect'||ln==='path')&&e.getAttribute('data-sg-paper-background')!=='1'&&budget()){
-        const cs=gcs(e);
-        const noSt=cs.stroke==='none'||+cs.strokeOpacity===0||!(parseFloat(cs.strokeWidth)>0);
-        const trFill=cs.fill!=='none'&&(+cs.fillOpacity===0||/^rgba\(.*,\s*0\)$/.test(cs.fill));
-        if((noSt&&(+cs.opacity===0||trFill||cs.fill==='none'&&cs.pointerEvents==='all')||!noSt&&(+cs.opacity===0||
-          ln==='rect'&&trFill))&&cs.filter==='none'){
-          const b=lbox(e);
-          if(b){
-            const wb=tb(b,ctm(e));
-            if(pa>0&&wb.w*wb.h>=.18*pa&&(e.previousElementSibling||e.parentNode!==root&&
-              e.parentNode.previousElementSibling))overlays.push(e);
-          }
-        }
-      }
-      if(ln==='use'){
-        uses.push(e);
-        const hr=(e.getAttribute('href')||e.getAttributeNS(NS.xlink,'href')||'').replace(/^#/,''),ref=byId(hr);
-        if(ref&&(ref.localName==='symbol'||ref.querySelector('[fill],[stroke],[style*="fill"],[style*="stroke"]')||
-          ref.hasAttribute('fill')||ref.hasAttribute('stroke')))useLocked.push(e);
-      }else if(ln==='svg'&&e!==root){
-        wraps.push(e);
-      }else if(ln==='g'&&budget()&&drIsRedundantWrap(e)){
-        wraps.push(e);
-      }else if(ln==='path'&&budget()&&compPaths.length<80){
-        const d=e.getAttribute('d')||'';
-        if(!e.closest('[data-svgcase],[data-ket],[data-bio-id],[data-bio-pert-badge],[data-bio-mid]')&&
-          !e.classList.contains('sc-block-x')&&!e.hasAttribute('data-bio-tss-x')&&!e.hasAttribute('data-pore')&&
-          !e.hasAttribute('data-band')&&d.length<6e4&&/[Mm][^Mm]+[Mm]/.test(d)&&drPathParts(e))compPaths.push(e);
-        if(glyphPaths.length<400&&d.length>16&&d.length<2500&&/[CcQqAa]/.test(d)){
-          const cs=gcs(e);
-          if(cs.fill!=='none'&&cs.stroke==='none'){
-            const b=lbox(e);
-            if(b){
-              const s=sc(ctm(e))*U,wMm=b.w*s,hMm=b.h*s;
-              if(wMm>=.35&&wMm<=12&&hMm>=.8&&hMm<=14)glyphPaths.push(e);
-            }
-          }
-        }
-      }else if(ML.test(ln)&&budget()&&badMk.length<80){
-        const cs=gcs(e);
-        if(/^rgb/.test(cs.stroke)){
-          const lCol=hex(cs.stroke);
-          for(const mp of MP){
-            const mid=refId(cs.getPropertyValue(mp)),mkEl=byId(mid);
-            if(!mkEl||mkEl.localName!=='marker')continue;
-            const sh=mkEl.querySelector('path,polygon,circle,ellipse,rect');
-            if(!sh)continue;
-            const scs=gcs(sh),pv=(stGet(sh,'fill')||'')+(stGet(sh,'stroke')||'');
-            if(!/context-/.test(pv)&&(/^rgb/.test(scs.fill)&&hex(scs.fill)!==lCol||/^rgb/.test(scs.stroke)&&
-              hex(scs.stroke)!==lCol)){
-              badMk.push(e);
-              break;
-            }
-          }
-        }
-      }else if(ln==='text'){
-        const tx=e.textContent||'';
-        if(/[\uFFFD\uE000-\uF8FF]/.test(tx))badGl.push(e);
-        const xv=(e.getAttribute('x')||'').trim();
-        if(/\s|,/.test(xv)&&tx.trim().length>1)fragTxt.push(e);
-        else{
-          for(const ts of e.getElementsByTagName('tspan')){
-            if(/\s|,/.test((ts.getAttribute('x')||'').trim())&&(ts.textContent||'').trim().length>1){
-              fragTxt.push(e);
-              break;
-            }
-          }
-        }
-      }else if(ln==='image'){
-        rasters.push(e);
+let drScanSeq=0;
+function drNewCtx(budget,roots,whole,pa){
+  return{budget,roots,whole,pa,overlays:[],peNone:[],uses:[],useLocked:[],styles:[],impEls:[],compPaths:[],wraps:[],
+    badMk:[],fragTxt:[],fObjs:[],glyphPaths:[],badGl:[],rasters:[],seen:new Set(),
+    hasStyle:!!root.getElementsByTagName('style').length,walked:0};
+}
+function drInspectOne(e,ctx){
+  if(!e||ctx.seen.has(e))return false;
+  ctx.seen.add(e);
+  const ln=e.localName,locked=e!==root&&lkd(e);
+  if(!locked&&(e===root||ln==='stop'||ln==='marker'||isG(e))&&
+    (/!\s*important|\bvar\(|currentColor/i.test(e.getAttribute('style')||'')||
+    /currentColor|\bvar\(/i.test((e.getAttribute('fill')||'')+' '+(e.getAttribute('stroke')||'')+' '+
+      (e.getAttribute('color')||'')+' '+(e.getAttribute('stop-color')||''))))ctx.impEls.push(e);
+  if(e===root||e.closest('defs,clipPath,mask,marker,pattern,symbol'))return false;
+  ctx.walked++;
+  if(ln==='foreignObject'){
+    if(!locked)ctx.fObjs.push(e);
+    return true;
+  }
+  if(!isG(e)||locked)return true;
+  if(!ctx.whole&&ctx.hasStyle&&e.getAttribute('class')&&ctx.impEls.at(-1)!==e)ctx.impEls.push(e);
+  if(stGet(e,'pointer-events')==='none')ctx.peNone.push(e);
+  if((ln==='rect'||ln==='path')&&e.getAttribute('data-sg-paper-background')!=='1'&&ctx.budget()){
+    const cs=gcs(e);
+    const noSt=cs.stroke==='none'||+cs.strokeOpacity===0||!(parseFloat(cs.strokeWidth)>0);
+    const trFill=cs.fill!=='none'&&(+cs.fillOpacity===0||/^rgba\(.*,\s*0\)$/.test(cs.fill));
+    if((noSt&&(+cs.opacity===0||trFill||cs.fill==='none'&&cs.pointerEvents==='all')||!noSt&&(+cs.opacity===0||
+      ln==='rect'&&trFill))&&cs.filter==='none'){
+      const b=lbox(e);
+      if(b){
+        const wb=tb(b,ctm(e));
+        if(ctx.pa>0&&wb.w*wb.h>=.18*ctx.pa&&(e.previousElementSibling||e.parentNode!==root&&
+          e.parentNode.previousElementSibling))ctx.overlays.push(e);
       }
     }
   }
-  return walked;
+  if(ln==='use'){
+    ctx.uses.push(e);
+    const hr=(e.getAttribute('href')||e.getAttributeNS(NS.xlink,'href')||'').replace(/^#/,''),ref=byId(hr);
+    if(ref&&(ref.localName==='symbol'||ref.querySelector('[fill],[stroke],[style*="fill"],[style*="stroke"]')||
+      ref.hasAttribute('fill')||ref.hasAttribute('stroke')))ctx.useLocked.push(e);
+  }else if(ln==='svg'&&e!==root)ctx.wraps.push(e);
+  else if(ln==='g'&&ctx.budget()&&drIsRedundantWrap(e))ctx.wraps.push(e);
+  else if(ln==='path'&&ctx.budget()&&ctx.compPaths.length<80){
+    const d=e.getAttribute('d')||'';
+    if(!e.closest('[data-svgcase],[data-ket],[data-bio-id],[data-bio-pert-badge],[data-bio-mid]')&&
+      !e.classList.contains('sc-block-x')&&!e.hasAttribute('data-bio-tss-x')&&!e.hasAttribute('data-pore')&&
+      !e.hasAttribute('data-band')&&d.length<6e4&&/[Mm][^Mm]+[Mm]/.test(d)&&drPathParts(e))ctx.compPaths.push(e);
+    if(ctx.glyphPaths.length<400&&d.length>16&&d.length<2500&&/[CcQqAa]/.test(d)){
+      const cs=gcs(e);
+      if(cs.fill!=='none'&&cs.stroke==='none'){
+        const b=lbox(e);
+        if(b){
+          const s=sc(ctm(e))*U,wMm=b.w*s,hMm=b.h*s;
+          if(wMm>=.35&&wMm<=12&&hMm>=.8&&hMm<=14)ctx.glyphPaths.push(e);
+        }
+      }
+    }
+  }else if(ML.test(ln)&&ctx.budget()&&ctx.badMk.length<80){
+    const cs=gcs(e);
+    if(/^rgb/.test(cs.stroke)){
+      const lCol=hex(cs.stroke);
+      for(const mp of MP){
+        const mkEl=byId(refId(cs.getPropertyValue(mp)));
+        if(!mkEl||mkEl.localName!=='marker')continue;
+        const sh=mkEl.querySelector('path,polygon,circle,ellipse,rect');
+        if(!sh)continue;
+        const scs=gcs(sh),pv=(stGet(sh,'fill')||'')+(stGet(sh,'stroke')||'');
+        if(!/context-/.test(pv)&&(/^rgb/.test(scs.fill)&&hex(scs.fill)!==lCol||/^rgb/.test(scs.stroke)&&
+          hex(scs.stroke)!==lCol)){
+          ctx.badMk.push(e);
+          break;
+        }
+      }
+    }
+  }else if(ln==='text'){
+    const tx=e.textContent||'';
+    if(/[\uFFFD\uE000-\uF8FF]/.test(tx))ctx.badGl.push(e);
+    const xv=(e.getAttribute('x')||'').trim();
+    if(/\s|,/.test(xv)&&tx.trim().length>1)ctx.fragTxt.push(e);
+    else{
+      for(const ts of e.getElementsByTagName('tspan')){
+        if(/\s|,/.test((ts.getAttribute('x')||'').trim())&&(ts.textContent||'').trim().length>1){
+          ctx.fragTxt.push(e);
+          break;
+        }
+      }
+    }
+  }else if(ln==='image')ctx.rasters.push(e);
+  return true;
 }
-
+function drInspectElements(ctx){
+  for(const rt of ctx.roots){
+    if(ctx.walked>=8e3)break;
+    const iter=document.createTreeWalker(rt,1);
+    for(let e=rt;e&&ctx.walked<8e3;e=iter.nextNode())drInspectOne(e,ctx);
+  }
+  return ctx.walked;
+}
+function drSweepTail(ctx){
+  const tags=['text','foreignObject','use','svg'];
+  for(const rt of ctx.roots){
+    for(const tag of tags){
+      const list=rt.getElementsByTagName(tag);
+      for(let i=0;i<list.length;i++){
+        const e=list[i];
+        if(tag==='svg'&&e===root)continue;
+        drInspectOne(e,ctx);
+        if(tag==='text'){
+          for(const ts of e.getElementsByTagName('tspan'))ctx.seen.add(ts);
+        }
+      }
+    }
+    for(const tag of['rect','line','polyline']){
+      const list=rt.getElementsByTagName(tag);
+      const start=max(0,list.length-600);
+      for(let i=start;i<list.length;i++)drInspectOne(list[i],ctx);
+    }
+  }
+}
+function drBuildIssues(ctx,scp,outClusters,styleCache){
+  const issues=[],byKind={},zh=LNG==='zh',pushI=o=>{
+    issues.push(o);
+    byKind[o.kind]=o
+  };
+  const ovAll=[...new Set([...ctx.overlays,...ctx.peNone])];
+  if(ovAll.length)pushI({kind:'fixOverlay',label:'Invisible blocker / pointer-events',detail:zh?(ctx.overlays.length&&
+    ctx.peNone.length?`${ctx.overlays.length} 个透明遮罩，${ctx.peNone.length} 个禁点对象`:ctx.overlays.length?
+    `${ctx.overlays.length} 个全幅透明遮罩阻挡点击`:`${ctx.peNone.length} 个 pointer-events:none 无法点击`):(
+    ctx.overlays.length&&ctx.peNone.length?`${ctx.overlays.length} invisible cover, ${ctx.peNone.length} `+
+    'pointer-events:none':ctx.overlays.length?`${ctx.overlays.length} invisible full-area overlay blocking clicks`:
+    `${ctx.peNone.length} unclickable pointer-events:none object${ctx.peNone.length>1?'s':''}`),
+    els:ovAll,btn:'Fix',ai:0});
+  if(ctx.uses.length)pushI({kind:'unlinkUse',label:'Cloned <use> symbols',detail:zh?(ctx.useLocked.length?
+    `${ctx.uses.length} 个克隆（其中 ${ctx.useLocked.length} 个颜色锁在 <defs> 内）`:
+    `${ctx.uses.length} 个 <use> 克隆（解绑前无法拆组或局部修改）`):(ctx.useLocked.length?
+    `${ctx.uses.length} clone${ctx.uses.length>1?'s':''} (${ctx.useLocked.length} with colour locked in <defs>)`:
+    `${ctx.uses.length} <use> clone${ctx.uses.length>1?'s':''} (cannot ungroup or edit parts until unlinked)`),
+    els:ctx.uses,btn:'Fix',ai:0});
+  const cssHas=ctx.styles.length||ctx.impEls.length;
+  if(cssHas){
+    const cssTxt=ctx.styles.map(s=>s.textContent||'').join('\n'),hard=/!important|\bvar\(|#[a-zA-Z][\w-]*\s*[>+~.\s{]/i
+      .test(cssTxt)||ctx.impEls.length>0;
+    if(hard||!ctx.whole)pushI({kind:'inlineCss',label:'Stylesheet / !important colour lock',detail:zh?(
+      ctx.styles.length?`${ctx.styles.length} 个 <style> 样式块${ctx.impEls.length?` + ${ctx.impEls.length} 处强制覆盖`:
+      ''}锁死颜色`:`${ctx.impEls.length} 处 !important / CSS 变量颜色覆盖`):(ctx.styles.length?
+      `${ctx.styles.length} <style> block${ctx.styles.length>1?'s':''}${ctx.impEls.length?
+      ` + ${ctx.impEls.length} inline override`:''} overriding fill/stroke`:
+      `${ctx.impEls.length} !important / CSS variable paint override${ctx.impEls.length>1?'s':''}`),
+      els:ctx.whole?ctx.styles:ctx.impEls,btn:'Fix',ai:0});
+  }
+  if(ctx.compPaths.length)pushI({kind:'splitPath',label:'Merged compound <path>',
+    detail:zh?`${ctx.compPaths.length} 条 <path> 将多个独立图形合并为一个对象`:
+    `${ctx.compPaths.length} <path>${ctx.compPaths.length>1?'s':''} combining multiple shapes into one object`,
+    els:ctx.compPaths,btn:'Fix',ai:0});
+  if(ctx.wraps.length)pushI({kind:'unwrapGroup',label:'Nested <svg> / page-clip wrappers',
+    detail:zh?`${ctx.wraps.length} 层嵌套视口或裁剪套壳阻碍拆组`:
+    `${ctx.wraps.length} wrapper${ctx.wraps.length>1?'s':''} blocking direct ungroup`,els:ctx.wraps,btn:'Fix',ai:0});
+  if(ctx.badMk.length)pushI({kind:'syncPaint',label:'Mismatched arrowhead colour',
+    detail:zh?`${ctx.badMk.length} 条线的 <marker> 箭头未跟随描边颜色`:
+    `${ctx.badMk.length} line${ctx.badMk.length>1?'s':''} whose <marker> head ignores stroke colour`,
+    els:ctx.badMk,btn:'Fix',ai:0});
+  if(ctx.fragTxt.length)pushI({kind:'mergeText',label:'Fragmented / per-glyph text',
+    detail:zh?`${ctx.fragTxt.length} 个 <text> 被拆成单字或逐字坐标数组`:
+    `${ctx.fragTxt.length} <text> node${ctx.fragTxt.length>1?'s':''} split into individual letters or x-arrays`,
+    els:ctx.fragTxt,btn:'Fix',ai:0});
+  if(ctx.fObjs.length)pushI({kind:'convForeign',label:'HTML <foreignObject> labels',
+    detail:zh?`${ctx.fObjs.length} 个 HTML 文本框（转换前在 Inkscape/AI 中不可见）`:
+    `${ctx.fObjs.length} HTML box${ctx.fObjs.length>1?'es':''} (invisible in Inkscape/Illustrator until converted)`,
+    els:ctx.fObjs,btn:'Fix',ai:0});
+  if(outClusters.length)pushI({kind:'outlinedText',label:'Outlined text paths (no <text>)',
+    detail:zh?`${outClusters.length} 条转曲字形路径 — 用 AI 还原为可编辑 <text>`:
+    `${outClusters.length} glyph <path>s — convert to editable <text> with AI OCR`,els:outClusters,btn:'AI OCR',ai:1});
+  if(ctx.badGl.length)pushI({kind:'badGlyphs',label:'Garbled font encoding',
+    detail:zh?`${ctx.badGl.length} 处文本缺失 PDF 字体编码映射`:
+    `${ctx.badGl.length} text${ctx.badGl.length>1?'s':''} with missing PDF font mapping`,
+    els:ctx.badGl,btn:'Select',ai:-1});
+  if(ctx.rasters.length&&(scp.length===1&&scp[0].localName==='image'||ctx.whole&&ctx.walked===ctx.rasters.length)){
+    pushI({kind:'rasterImage',label:'Embedded bitmap <image>',
+      detail:zh?`${ctx.rasters.length} 张位图 — 像素内的图形并非矢量路径`:
+      `${ctx.rasters.length} pixel image${ctx.rasters.length>1?'s':''} — shapes inside pixels are not vector paths`,
+      els:ctx.rasters,btn:'Select',ai:-1});
+  }
+  const jobs=pubScan(ctx.seen,styleCache);
+  for(const kind of Object.keys(PUB_FIX)){
+    const els=[...new Set(jobs[kind].map(row=>row[0]))];
+    if(els.length&&(kind!=='uglyPalette'||jobs.count>=2)){
+      pushI({kind,label:PUB_FIX[kind],detail:String(els.length),els,btn:kind==='uglyPalette'?'Journal NPG':'Fix',ai:0});
+    }
+  }
+  return{issues,byKind};
+}
+function drCacheHit(scopeEls){
+  if(!root)return false;
+  const scp=scopeEls&&scopeEls.length?scopeEls.filter(e=>root.contains(e)):[];
+  const key=`${dv}:${svn}:${scp.length}:${LNG}`;
+  return DR_CACHE.r===root&&DR_CACHE.k===key&&same(DR_CACHE.s,scp);
+}
 // drScan(scopeEls): read-only diagnostic pass over scopeEls (or root when empty)
 function drScan(scopeEls){
   if(!root)return{issues:[],byKind:{}};
@@ -83218,80 +83747,56 @@ function drScan(scopeEls){
   if(DR_CACHE.r===root&&DR_CACHE.k===key&&same(DR_CACHE.s,scp))return DR_CACHE.v;
   const t0=performance.now(),budget=()=>performance.now()-t0<18;
   const roots=scp.length?scp:[root],whole=!scp.length;
-  const overlays=[],peNone=[],uses=[],useLocked=[],styles=[],impEls=[],compPaths=[],wraps=[],badMk=[],fragTxt=[],
-    fObjs=[],glyphPaths=[],badGl=[],rasters=[];
-  const seen=new Set(),hasStyle=!!root.getElementsByTagName('style').length;
+  const ctx=drNewCtx(budget,roots,whole,vb.w*vb.h);
   if(whole){
     for(const st of root.getElementsByTagName('style')){
-      const tx=st.textContent||'';
-      if(tx.trim())styles.push(st);
+      if((st.textContent||'').trim())ctx.styles.push(st);
     }
   }
-  const pa=vb.w*vb.h;
-  const walked=drInspectElements({budget, roots, whole, overlays, peNone, uses, useLocked, impEls, compPaths, wraps,
-    badMk, fragTxt, fObjs, glyphPaths, badGl, rasters, seen, hasStyle, pa});
-  drCollectTextRuns(budget, fragTxt, seen);
-  const outClusters=drFindTextClusters(budget, glyphPaths);
-  const issues=[],byKind={},zh=LNG==='zh',pushI=o=>{
-    issues.push(o);
-    byKind[o.kind]=o
-  };
-  const ovAll=[...new Set([...overlays,...peNone])];
-  if(ovAll.length)pushI({kind:'fixOverlay',label:'Invisible blocker / pointer-events',detail:zh?(overlays.length&&
-    peNone.length?`${overlays.length} 个透明遮罩，${peNone.length} 个禁点对象`:overlays.length?`${overlays.length} 个全幅透明遮罩阻挡点击`:
-    `${peNone.length} 个 pointer-events:none 无法点击`):(overlays.length&&peNone.length?
-    `${overlays.length} invisible cover, ${peNone.length} pointer-events:none`:overlays.length?
-    `${overlays.length} invisible full-area overlay blocking clicks`:
-    `${peNone.length} unclickable pointer-events:none object${peNone.length>1?'s':''}`),els:ovAll,btn:'Fix',ai:0});
-  if(uses.length)pushI({kind:'unlinkUse',label:'Cloned <use> symbols',detail:zh?(useLocked.length?
-    `${uses.length} 个克隆（其中 ${useLocked.length} 个颜色锁在 <defs> 内）`:`${uses.length} 个 <use> 克隆（解绑前无法拆组或局部修改）`):
-    (useLocked.length?`${uses.length} clone${uses.length>1?'s':''} (${useLocked.length} with colour locked in <defs>)`:
-    `${uses.length} <use> clone${uses.length>1?'s':''} (cannot ungroup or edit parts until unlinked)`),els:uses,
-    btn:'Fix',ai:0});
-  const cssHas=styles.length||impEls.length;
-  if(cssHas){
-    const cssTxt=styles.map(s=>s.textContent||'').join('\n'),hard=/!important|\bvar\(|#[a-zA-Z][\w-]*\s*[>+~.\s{]/i
-      .test(cssTxt)||impEls.length>0;
-    if(hard||!whole)pushI({kind:'inlineCss',label:'Stylesheet / !important colour lock',detail:zh?(styles.length?
-      `${styles.length} 个 <style> 样式块${impEls.length?` + ${impEls.length} 处强制覆盖`:''}锁死颜色`:
-      `${impEls.length} 处 !important / CSS 变量颜色覆盖`):(styles.length?`${styles.length} <style> block${styles.length>1?'s':
-      ''}${impEls.length?` + ${impEls.length} inline override`:''} overriding fill/stroke`:
-      `${impEls.length} !important / CSS variable paint override${impEls.length>1?'s':''}`),els:whole?styles:impEls,
-      btn:'Fix',ai:0});
-  }
-  if(compPaths.length)pushI({kind:'splitPath',label:'Merged compound <path>',
-    detail:zh?`${compPaths.length} 条 <path> 将多个独立图形合并为一个对象`:`${compPaths.length} <path>${compPaths.length>1?'s':
-    ''} combining multiple shapes into one object`,els:compPaths,btn:'Fix',ai:0});
-  if(wraps.length)pushI({kind:'unwrapGroup',label:'Nested <svg> / page-clip wrappers',
-    detail:zh?`${wraps.length} 层嵌套视口或裁剪套壳阻碍拆组`:`${wraps.length} wrapper${wraps.length>1?'s':
-    ''} blocking direct ungroup`,els:wraps,btn:'Fix',ai:0});
-  if(badMk.length)pushI({kind:'syncPaint',label:'Mismatched arrowhead colour',
-    detail:zh?`${badMk.length} 条线的 <marker> 箭头未跟随描边颜色`:`${badMk.length} line${badMk.length>1?'s':
-    ''} whose <marker> head ignores stroke colour`,els:badMk,btn:'Fix',ai:0});
-  if(fragTxt.length)pushI({kind:'mergeText',label:'Fragmented / per-glyph text',
-    detail:zh?`${fragTxt.length} 个 <text> 被拆成单字或逐字坐标数组`:`${fragTxt.length} <text> node${fragTxt.length>1?'s':
-    ''} split into individual letters or x-arrays`,els:fragTxt,btn:'Fix',ai:0});
-  if(fObjs.length)pushI({kind:'convForeign',label:'HTML <foreignObject> labels',
-    detail:zh?`${fObjs.length} 个 HTML 文本框（转换前在 Inkscape/AI 中不可见）`:`${fObjs.length} HTML box${fObjs.length>1?'es':
-    ''} (invisible in Inkscape/Illustrator until converted)`,els:fObjs,btn:'Fix',ai:0});
-  if(outClusters.length)pushI({kind:'outlinedText',label:'Outlined text paths (no <text>)',
-    detail:zh?`${outClusters.length} 条转曲字形路径 — 用 AI 还原为可编辑 <text>`:`${outClusters
-    .length} glyph <path>s — convert to editable <text> with AI OCR`,els:outClusters,btn:'AI OCR',ai:1});
-  if(badGl.length)pushI({kind:'badGlyphs',label:'Garbled font encoding',detail:zh?`${badGl.length} 处文本缺失 PDF 字体编码映射`:
-    `${badGl.length} text${badGl.length>1?'s':''} with missing PDF font mapping`,els:badGl,btn:'Select',ai:-1});
-  if(rasters.length&&(scp.length===1&&scp[0].localName==='image'||whole&&walked===rasters.length))pushI({kind:
-    'rasterImage',label:'Embedded bitmap <image>',detail:zh?`${rasters.length} 张位图 — 像素内的图形并非矢量路径`:
-    `${rasters.length} pixel image${rasters.length>1?'s':''} — shapes inside pixels are not vector paths`,els:rasters,
-    btn:'Select',ai:-1});
-  const jobs=pubScan(seen);
-  for(const kind of Object.keys(PUB_FIX)){
-    const els=[...new Set(jobs[kind].map(row=>row[0]))];
-    if(els.length&&(kind!=='uglyPalette'||jobs.count>=2)){
-      pushI({kind,label:PUB_FIX[kind],detail:String(els.length),els,btn:kind==='uglyPalette'?'Journal NPG':'Fix',ai:0});
-    }
-  }
-  const res={issues,byKind};
+  drInspectElements(ctx);
+  if(ctx.walked>=8e3)drSweepTail(ctx);
+  const tText=performance.now();
+  drCollectTextRuns(()=>performance.now()-tText<12,ctx.fragTxt,ctx.seen);
+  const outClusters=drFindTextClusters(budget,ctx.glyphPaths);
+  const res=drBuildIssues(ctx,scp,outClusters,dpIdCss()?null:{});
   DR_CACHE.r=root;
+  DR_CACHE.k=key;
+  DR_CACHE.s=scp.slice();
+  DR_CACHE.v=res;
+  return res;
+}
+async function drScanAsync(scopeEls){
+  if(!root)return{issues:[],byKind:{}};
+  const doc=root,ver=dv,sv=svn,lng=LNG;
+  const scp=scopeEls&&scopeEls.length?scopeEls.filter(e=>doc.contains(e)):[];
+  const key=`${ver}:${sv}:${scp.length}:${lng}`;
+  if(DR_CACHE.r===doc&&DR_CACHE.k===key&&same(DR_CACHE.s,scp))return DR_CACHE.v;
+  const seq=++drScanSeq,valid=()=>seq===drScanSeq&&root===doc&&dv===ver&&svn===sv&&LNG===lng;
+  const roots=scp.length?scp:[doc],whole=!scp.length;
+  const ctx=drNewCtx(()=>true,roots,whole,vb.w*vb.h);
+  if(whole){
+    for(const st of doc.getElementsByTagName('style')){
+      if((st.textContent||'').trim())ctx.styles.push(st);
+    }
+  }
+  let tSlice=performance.now(),n=0;
+  for(const rt of roots){
+    const iter=document.createTreeWalker(rt,1);
+    for(let e=rt;e;e=iter.nextNode()){
+      drInspectOne(e,ctx);
+      if((++n&511)===0&&performance.now()-tSlice>=8){
+        await psSleepYield();
+        if(!valid())return null;
+        tSlice=performance.now();
+      }
+    }
+  }
+  if(!valid())return null;
+  const tText=performance.now();
+  drCollectTextRuns(()=>performance.now()-tText<20,ctx.fragTxt,ctx.seen);
+  const outClusters=drFindTextClusters(()=>performance.now()-tText<30,ctx.glyphPaths);
+  const res=drBuildIssues(ctx,scp,outClusters,dpIdCss()?null:{});
+  DR_CACHE.r=doc;
   DR_CACHE.k=key;
   DR_CACHE.s=scp.slice();
   DR_CACHE.v=res;
@@ -83470,7 +83975,7 @@ function drMergeTextRun(els){
   return drMergeTextRunState.chg;
 }
 function drConvForeignOne(fo){
-  if(!fo||fo.localName!=='foreignObject'||!root.contains(fo))return null;
+  if(!fo||fo.localName!=='foreignObject'||!root.contains(fo)||lkd(fo))return null;
   const hostSw=fo.parentNode?.localName==='switch'?fo.parentNode:fo,par=hostSw.parentNode;
   if(!par)return null;
   const vr=view.getBoundingClientRect(),Pi=ctm(par).inverse(),foSc=sc(Pi.multiply(ctm(fo)))||1;
@@ -83554,6 +84059,7 @@ function drInlineStyles(scope,whole){
   const lf=[],stops=[],changes=[],paints=['fill','stroke','stop-color','color'];
   const dynamic=/\bvar\(|currentColor/i;
   for(const e of nodes){
+    if(!whole&&lkd(e))continue;
     if(e.localName==='stop')stops.push(e);
     else if(LF.test(e.localName)||e.localName==='tspan')lf.push(e);
     const sa=e.getAttribute('style')||'';
@@ -83576,6 +84082,7 @@ function drInlineStyles(scope,whole){
   const sheets=whole?[]:styles.map(s=>s.sheet).filter(h=>h&&!h.disabled);
   if(whole)for(const st of styles)st.remove();
   for(const e of nodes){
+    if(!whole&&lkd(e))continue;
     const drop=new Set();
     if(styles.length&&e!==root&&e.hasAttribute('class'))drop.add('class');
     for(const p of paints)if(dynamic.test(e.getAttribute(p)||''))drop.add(p);
@@ -83924,13 +84431,31 @@ function drMenuFill(box,issues,onDone){
 
 // ══ 33c Publication checks ════
 // Snapshot computed paints before writing. Shared marker definitions need per-stroke variants.
-function pubScan(nodes){
+function pubIsSubSup(e,cs){
+  if(!e||e.localName!=='tspan')return false;
+  const p=e.closest('text');
+  if(!p||p===e)return false;
+  const pFs=parseFloat(gcs(p).fontSize),eFs=parseFloat(cs.fontSize);
+  if(!(eFs>0&&pFs>0&&eFs<pFs*0.92))return false;
+  const bs=cs.baselineShift||stGet(e,'baseline-shift')||'';
+  if(bs&&!/^(baseline|0(?:px|%|em|pt)?)$/i.test(bs.trim()))return true;
+  const dy=parseFloat(e.getAttribute('dy'));
+  if(Number.isFinite(dy)&&abs(dy)>0.01)return true;
+  const rawFs=(stGet(e,'font-size')||'').trim();
+  if(/(?:%|em)$/i.test(rawFs))return true;
+  if(e.getAttributeNS(NS.sodipodi,'role')==='line')return false;
+  const y=parseFloat(e.getAttribute('y')),py=parseFloat(p.getAttribute('y'));
+  if(Number.isFinite(y)&&Number.isFinite(py)&&abs(y-py)>0.01&&abs(y-py)<=pFs*0.8){
+    const x=e.getAttribute('x'),px=p.getAttribute('x');
+    if(x==null||x!==px)return true;
+  }
+  return false;
+}
+function pubScan(nodes,styleCache=null){
   const jobs={uglyPalette:[],plotClean:[],pubMetrics:[]};
   const colors=new Map();
   const panels=[];
   const white=[];
-  // Wide compiler-scaled BioScene documents use their own layout units: their pill badges and compiler-sized type
-  // would otherwise trip physical journal point checks. Non-BioScene SVGs are untouched.
   const bioDoc=!!(root&&root.querySelector&&root.querySelector('metadata[data-bio-scene]'));
   const bioSkip=e=>{
     if(!root||!e||!e.closest)return false;
@@ -83940,6 +84465,14 @@ function pubScan(nodes){
     const s=Math.sqrt(abs(m.a*m.d-m.b*m.c));
     return s>0&&U>0&&1/(s*U)>10.05;
   };
+  const readPaint=e=>{
+    const cs=gcs(e);
+    return{
+      display:cs.display,visibility:cs.visibility,opacity:cs.opacity,
+      fill:cs.fill,stroke:cs.stroke,strokeOpacity:cs.strokeOpacity,strokeWidth:cs.strokeWidth,
+      stopColor:cs.stopColor
+    };
+  };
   for(const e of nodes){
     const tag=e.localName;
     const stop=tag==='stop';
@@ -83947,13 +84480,14 @@ function pubScan(nodes){
       e.closest('clipPath,mask,marker,pattern,symbol')||!stop&&e.closest('defs')||lkd(e)){
       continue;
     }
-    const cs=gcs(e);
+    const isText=tag==='text'||tag==='tspan';
+    const cs=(!isText&&styleCache&&!stop)?dpSibling(e,styleCache,readPaint):gcs(e);
     if(cs.display==='none'||cs.visibility==='hidden'||+cs.opacity===0){
       continue;
     }
     for(const key of stop?['stop-color']:['fill','stroke']){
-      const value=cs.getPropertyValue(key);
-      if(!value.startsWith('rgb(')||key==='fill'&&tag==='line'){
+      const value=key==='stop-color'?cs.stopColor:cs[key];
+      if(!value||!value.startsWith('rgb(')||key==='fill'&&tag==='line'){
         continue;
       }
       const h=hex(value);
@@ -83973,14 +84507,20 @@ function pubScan(nodes){
     if(stop){
       continue;
     }
-    if(tag==='text'||tag==='tspan'){
+    if(isText){
       if(e.hasAttribute('textLength')||e.hasAttribute('lengthAdjust')){
         jobs.plotClean.push([e,'stretch']);
       }
       if(!/symbol|dingbat|wingding|math|icon|awesome/i.test(cs.fontFamily)){
-        const size=parseFloat(cs.fontSize)*ptw(e);
-        if((size<4.999||size>9.501||family(cs)!=='Arial')&&!bioSkip(e)){
-          jobs.pubMetrics.push([e,'font',size<5?5.5:size>9.5?8:0]);
+        if(pubIsSubSup(e,cs)){
+          if(family(cs)!=='Arial'&&stGet(e,'font-family')!=null&&!bioSkip(e)){
+            jobs.pubMetrics.push([e,'font',0]);
+          }
+        }else{
+          const size=parseFloat(cs.fontSize)*ptw(e);
+          if((size<4.999||size>9.501||family(cs)!=='Arial')&&!bioSkip(e)){
+            jobs.pubMetrics.push([e,'font',size<5?5.5:size>9.5?8:0]);
+          }
         }
       }
     }
@@ -84014,6 +84554,24 @@ function pubScan(nodes){
   jobs.count=colors.size;
   return jobs;
 }
+function pubScaleSubSpans(t,ratio){
+  if(!(ratio>0)||abs(ratio-1)<=1e-4)return;
+  for(const sp of t.getElementsByTagName('tspan')){
+    if(lkd(sp))continue;
+    const scs=gcs(sp);
+    if(!pubIsSubSup(sp,scs))continue;
+    const rawFs=(stGet(sp,'font-size')||'').trim();
+    if(rawFs&&!/(?:%|em)$/i.test(rawFs)){
+      const curPx=parseFloat(scs.fontSize);
+      if(curPx>0)setSt(sp,'font-size',f6(curPx*ratio)+'px');
+    }
+    const dyRaw=sp.getAttribute('dy');
+    if(dyRaw!=null&&!/\s|,/.test(dyRaw.trim())){
+      const dy=parseFloat(dyRaw);
+      if(Number.isFinite(dy)&&abs(dy)>0.01)sp.setAttribute('dy',f6(dy*ratio));
+    }
+  }
+}
 function pubRun(kind,scope,palette,touched,keepDefs=false){
   const nodes=new Set();
   for(const g of scope.length?scope:[root]){
@@ -84023,10 +84581,10 @@ function pubRun(kind,scope,palette,touched,keepDefs=false){
     }
   }
   const map=CVD.pal[['npg','oi','tb','lan'].includes(palette)?palette:'npg'];
-  const jobs=pubScan(nodes)[kind];
+  const jobs=pubScan(nodes,dpIdCss()?null:{})[kind];
   const old=new Set();
   for(const [e,key,x] of jobs){
-    if(!root.contains(e)){
+    if(!root.contains(e)||lkd(e)){
       continue;
     }
     if(kind==='uglyPalette'){
@@ -84044,9 +84602,12 @@ function pubRun(kind,scope,palette,touched,keepDefs=false){
       e.remove();
       continue;
     }else if(key==='font'){
+      const oldFs=e.localName==='text'?parseFloat(gcs(e).fontSize):0;
       setSt(e,'font-family','Arial');
       if(x&&ptw(e)>0){
-        setSt(e,'font-size',f6(x/ptw(e))+'px');
+        const newPx=x/ptw(e);
+        if(e.localName==='text'&&oldFs>0)pubScaleSubSpans(e,newPx/oldFs);
+        setSt(e,'font-size',f6(newPx)+'px');
       }
     }else{
       setSt(e,'stroke-width',f6(.5/ptw(e)));
@@ -86483,13 +87044,32 @@ $('mChDrB').onclick=ev=>{
   ev.stopPropagation();
   const fxM=$('mChFxM'),drB=$('mChDrB'),show=fxM.hidden;
   if(show){
-    const scan=drScan(selOn()?sel:[]);
-    if(!scan.issues.length)return msg(drT('No issues found'));
-    drMenuFill(fxM,scan.issues,()=>{
-      fxM.hidden=true;
-      drB.classList.remove('on');
-      drHovOff();
-    });
+    const scope=selOn()?sel:[];
+    const fill=scan=>{
+      if(!scan.issues.length){
+        fxM.hidden=true;
+        drB.classList.remove('on');
+        return msg(drT('No issues found'));
+      }
+      drMenuFill(fxM,scan.issues,()=>{
+        fxM.hidden=true;
+        drB.classList.remove('on');
+        drHovOff();
+      });
+      fxM.hidden=false;
+      drB.classList.toggle('on',true);
+    };
+    if(drDefer(scope)&&!drCacheHit(scope)){
+      fxM.replaceChildren(el('div','fi',drT('Checking')));
+      fxM.hidden=false;
+      drB.classList.toggle('on',true);
+      drScanAsync(scope).then(scan=>{
+        if(scan&&!fxM.hidden)fill(scan);
+      });
+      return;
+    }
+    fill(drScan(scope));
+    return;
   }else drHovOff();
   fxM.hidden=!show;
   drB.classList.toggle('on',show);
@@ -108185,7 +108765,8 @@ function asGetState(id){
       vhBytes:saved?.vhBytes||0,
       cacheRev:-1,
       cacheHash:'',
-      cacheGz:null
+      cacheGz:null,
+      safeSnap:null
     };
     AS_DOCS.set(id,st);
   }
@@ -108298,6 +108879,85 @@ function asDeferredKick(){
   }
   asFlushDoc(DI,{reason:'deferred'});
 }
+function asRememberSafe(id,allowD=false){
+  const busy=allowD?!!(ed||G||cpS||CR||AD||hold):asIsBusy();
+  if(!id||!opts.auto||!asOk||!root||DI!==id||pdfLink?.workspace||!dirty||busy||pend.length)return null;
+  const st=asGetState(id);
+  if(!st||st.draftSavedRev===docRev||st.safeSnap?.rev===docRev)return st?.safeSnap||null;
+  const m=svgMemo;
+  let txt='';
+  if(m&&m.root===root&&m.dv===dv&&m.paper===true&&m.prolog===prolog&&!svgWatch.takeRecords().length){
+    txt=m.text;
+  }else if(docCost().elements<=8000||st.draftLastMs<=25){
+    const t0=performance.now();
+    txt=svgRaw(true);
+    st.draftLastMs=performance.now()-t0;
+  }else return st.safeSnap||null;
+  if(!txt||txt.length>2600000)return st.safeSnap||null;
+  st.safeSnap={
+    id,name,kind:'svg',ct:docCt||st.ct||Date.now(),rev:docRev,dirty:true,txt,e:nOb(),
+    vb:{x:vb.x,y:vb.y,w:vb.w,h:vb.h},g:gl.map(x=>({...x})),v:vwGet(),
+    h:typeof FileSystemHandle!=='undefined'&&fh?fh:null
+  };
+  return st.safeSnap;
+}
+function asCaptureEdDraft(id){
+  if(!root||DI!==id||pdfLink?.workspace||!ed||D||G||cpS||CR||AD||hold||PNS.pen||pend.length)return null;
+  const t=ed.t;
+  if(!t||!root.contains(t)||!t.parentNode)return null;
+  const st=asGetState(id);
+  const lns=edLines(ed.d,t),changed=JSON.stringify(lns)!==ed.r0;
+  if(!dirty&&!changed)return null;
+  if(docCost().elements>8000&&st.draftLastMs>25){
+    return st.safeSnap&&st.safeSnap.id===id&&st.safeSnap.dirty?{...st.safeSnap}:null;
+  }
+  dpFlush();
+  const par=t.parentNode,c=t.cloneNode(true);
+  if(ed.vis==null)c.removeAttribute('visibility');
+  else c.setAttribute('visibility',ed.vis);
+  const pv=ed.pv&&ed.pv.parentNode?ed.pv:null;
+  const pvPar=pv?.parentNode||null,pvNext=pv?.nextSibling||null;
+  const hx=root.hasAttribute('xmlns:sodipodi');
+  let txt='';
+  const t0=performance.now();
+  try{
+    if(pv)pv.remove();
+    par.replaceChild(c,t);
+    if(changed){
+      setLines(c,ed.ip.reduce((n,i)=>n.childNodes[i],c),ed.L,edMap(ed.ks,lns),true);
+      noTL(c);
+    }
+    txt='<?xml version="1.0" encoding="UTF-8" standalone="no"?>\n'+prolog+paperSvg(root)+'\n';
+  }catch(error){
+    sgDebug('ed draft capture',error);
+    return st.safeSnap&&st.safeSnap.id===id&&st.safeSnap.dirty?{...st.safeSnap}:null;
+  }finally{
+    if(c.parentNode===par)par.replaceChild(t,c);
+    if(pv&&pvPar)pvPar.insertBefore(pv,pvNext&&pvNext.parentNode===pvPar?pvNext:null);
+    if(!hx&&root.hasAttribute('xmlns:sodipodi'))root.removeAttribute('xmlns:sodipodi');
+    mo?.takeRecords();
+    DP.mo?.takeRecords();
+    svgWatch.takeRecords();
+  }
+  st.draftLastMs=performance.now()-t0;
+  return{
+    id,name,kind:'svg',ct:docCt||st.ct||Date.now(),rev:docRev,dirty:true,edDraft:changed,txt,e:nOb(),
+    vb:{x:vb.x,y:vb.y,w:vb.w,h:vb.h},g:gl.map(x=>({...x})),v:vwGet(),
+    h:typeof FileSystemHandle!=='undefined'&&fh?fh:null
+  };
+}
+function asCaptureSafeForExit(id,optsArg={}){
+  if(!root||DI!==id||pdfLink?.workspace)return null;
+  if(!asIsBusy()&&!pend.length)return asCaptureActiveSingle(id,optsArg);
+  const st=asGetState(id);
+  if(ed&&!D&&!G&&!cpS&&!CR&&!AD&&!hold&&!PNS.pen&&!pend.length){
+    return asCaptureEdDraft(id);
+  }
+  if(PNS.pen&&!ed&&!D&&!G&&!cpS&&!CR&&!AD&&!hold&&!pend.length){
+    return asCaptureActiveSingle(id,optsArg);
+  }
+  return st?.safeSnap&&st.safeSnap.id===id&&st.safeSnap.dirty?{...st.safeSnap}:null;
+}
 function asCaptureActiveSingle(id,optsArg={}){
   if(!root||DI!==id||pdfLink?.workspace)return null;
   if(!optsArg.force&&tabBlank()&&!undos.length&&!dirty)return null;
@@ -108305,7 +108965,7 @@ function asCaptureActiveSingle(id,optsArg={}){
   const t0=performance.now();
   const txt=svgRaw(true);
   st.draftLastMs=performance.now()-t0;
-  return{
+  const snap={
     id,
     name,
     kind:'svg',
@@ -108319,6 +108979,8 @@ function asCaptureActiveSingle(id,optsArg={}){
     v:vwGet(),
     h:typeof FileSystemHandle!=='undefined'&&fh?fh:null
   };
+  if(!asIsBusy()&&!pend.length&&snap.dirty&&txt.length<=2600000)st.safeSnap={...snap};
+  return snap;
 }
 function asCacheSet(st,rev,hash,z){
   if(!st)return;
@@ -108349,6 +109011,7 @@ function asReleaseCache(id){
   st.cacheRev=-1;
   st.cacheHash='';
   st.cacheGz=null;
+  st.safeSnap=null;
 }
 function asOnTabClosed(id){
   const st=id?AS_DOCS.get(id):null;
@@ -108396,8 +109059,8 @@ function asEnqueueSingleSnapshot(snap,optsArg={}){
     return Promise.resolve(false);
   }
   const existingMeta=AS_DRAFTS.find(x=>x.id===snap.id);
-  if(!optsArg.force&&!st.draftError&&st.draftSavedRev===snap.rev&&st.draftSavedAt>0&&existingMeta&&!!existingMeta.u===
-    snap.dirty&&existingMeta.n===snap.name){
+  if(!snap.edDraft&&!optsArg.force&&!st.draftError&&st.draftSavedRev===snap.rev&&st.draftSavedAt>0&&existingMeta&&
+    !!existingMeta.u===snap.dirty&&existingMeta.n===snap.name){
     return Promise.resolve(true);
   }
   const seq=++st.draftSeq;
@@ -108410,23 +109073,24 @@ function asEnqueueSingleSnapshot(snap,optsArg={}){
     try{
       if(!rawMode&&snap.txt.length>524288)await asIdleYield();
       if(seq<st.draftSeq)return false;
-      const hash=(st.cacheRev===snap.rev&&st.cacheHash)?st.cacheHash:asHash(snap.txt);
+      const isDraft=!!snap.edDraft;
+      const hash=(!isDraft&&st.cacheRev===snap.rev&&st.cacheHash)?st.cacheHash:asHash(snap.txt);
       const curMeta=AS_DRAFTS.find(x=>x.id===snap.id);
       if(!optsArg.force&&!st.draftError&&st.draftSavedHash===hash&&st.draftSavedAt>0&&curMeta&&!!curMeta.u===
         snap.dirty&&curMeta.n===snap.name){
-        st.draftSavedRev=snap.rev;
+        if(!isDraft)st.draftSavedRev=snap.rev;
         return true;
       }
       const txtLen=snap.txt.length;
       let z;
       if(rawMode){
         z=snap.txt;
-      }else if(st.cacheRev===snap.rev&&st.cacheHash===hash&&st.cacheGz){
+      }else if(!isDraft&&st.cacheRev===snap.rev&&st.cacheHash===hash&&st.cacheGz){
         z=st.cacheGz;
       }else{
         z=await gz(snap.txt);
         if(seq<st.draftSeq)return false;
-        asCacheSet(st,snap.rev,hash,z);
+        if(!isDraft)asCacheSet(st,snap.rev,hash,z);
       }
       if(!optsArg.alsoDir)snap.txt='';
       const now=Date.now();
@@ -108465,7 +109129,10 @@ function asEnqueueSingleSnapshot(snap,optsArg={}){
         return false;
       }
       st.draftError=null;
-      st.draftSavedRev=snap.rev;
+      if(!isDraft){
+        st.draftSavedRev=snap.rev;
+        if(st.safeSnap&&st.safeSnap.rev<=snap.rev)st.safeSnap=null;
+      }
       st.draftSavedHash=hash;
       st.draftSavedAt=now;
       const meta={
@@ -108629,6 +109296,7 @@ function asToggleBrowser(nextVal){
       clearTimeout(st.draftMaxTimer);
       st.draftMaxTimer=0;
       st.draftPending=false;
+      st.safeSnap=null;
     }
     msg('Browser drafts turned off; existing drafts stay in Recovery Center');
   }
@@ -110958,12 +111626,17 @@ window.addEventListener('storage',e=>{
 document.addEventListener('visibilitychange',()=>{
   if(!document.hidden)return;
   if(!opts.auto||!asOk)return;
-  if(root&&DI&&!asIsBusy()){
+  if(root&&DI){
     if(pdfLink?.workspace){
-      const src=pdfDocumentSource();
-      if(src&&pdfDocumentUnsaved(src))asRunMultiDraft(src,{reason:'hide'});
-    }else if(dirty||undos.length){
-      asFlushDoc(DI,{reason:'hide'});
+      if(!asIsBusy()){
+        const src=pdfDocumentSource();
+        if(src&&pdfDocumentUnsaved(src))asRunMultiDraft(src,{reason:'hide'});
+      }
+    }else if(dirty||ed||undos.length){
+      const snap=asCaptureSafeForExit(DI);
+      if(snap){
+        asEnqueueSingleSnapshot(snap,{reason:'hide'});
+      }
     }
   }
   for(let i=0;i<TABS.length;i++){
@@ -111009,15 +111682,14 @@ addEventListener('pagehide',()=>{
           }
         }
       }
-    }else if(!asIsBusy()){
+    }else{
+      const snap=asCaptureSafeForExit(DI,{force:true});
       const st=AS_DOCS.get(DI);
-      const needs=dirty&&(st?.draftSavedRev!==docRev||st?.draftInFlight||!st?.draftSavedAt);
+      const needs=!!snap&&(snap.edDraft||
+        (snap.dirty&&(st?.draftSavedRev!==snap.rev||st?.draftInFlight||!st?.draftSavedAt)));
       if(needs){
-        const snap=asCaptureActiveSingle(DI,{force:true});
-        if(snap){
-          pushCrash(snap.id,snap.name,snap.ct,snap.txt,snap.e,snap.dirty,snap.g,snap.v,snap.vb);
-          asEnqueueSingleSnapshot(snap,{force:true,raw:true});
-        }
+        pushCrash(snap.id,snap.name,snap.ct,snap.txt,snap.e,snap.dirty,snap.g,snap.v,snap.vb);
+        asEnqueueSingleSnapshot(snap,{force:true,raw:true});
       }
     }
   }
@@ -111034,9 +111706,10 @@ addEventListener('pagehide',()=>{
     }
   }
   if(crashDocs.length){
-    try{
-      ls('sgDocCrash',JSON.stringify({v:2,ts:Date.now(),docs:crashDocs}));
-    }catch(error){sgDebug('crash metadata',error)}
+    const ts=Date.now();
+    if(ls('sgDocCrash',JSON.stringify({v:2,ts,docs:crashDocs}))===undefined&&crashDocs.length>1){
+      ls('sgDocCrash',JSON.stringify({v:2,ts,docs:[crashDocs[0]]}));
+    }
   }
 });
 
@@ -111139,11 +111812,14 @@ async function asMergeCrashAndMigrate(){
       }
       let allOk=true;
       for(const it of items){
+        const recT=it.t||Date.now();
+        const prev=await rdb('readonly',s=>s.get(it.id));
+        if(prev&&(prev.t||0)>recT)continue;
         if(it.kind&&it.kind!=='svg'&&it.pages){
           const totalS=Object.values(it.pages).reduce((a,p)=>a+(p.s||0),0);
           const totalB=Object.values(it.pages).reduce((a,p)=>a+(p.b||0),0);
           const rec={
-            id:it.id,kind:it.kind,name:it.n,t:it.t||Date.now(),ct:it.ct||it.t||Date.now(),
+            id:it.id,kind:it.kind,name:it.n,t:recT,ct:it.ct||recT,
             s:totalS,b:totalB,e:Object.keys(it.pages).length,u:true,orig:it.orig||null,
             pageOrder:it.pageOrder||[],curPage:it.curPage||0,pages:it.pages
           };
@@ -111164,7 +111840,7 @@ async function asMergeCrashAndMigrate(){
           const b=asBufSize(z);
           const hash=asHash(it.txt);
           const rec={
-            id:it.id,kind:'svg',name:it.n||'untitled.svg',t:it.t||Date.now(),ct:it.ct||it.t||Date.now(),
+            id:it.id,kind:'svg',name:it.n||'untitled.svg',t:recT,ct:it.ct||recT,
             s:it.txt.length,b,e:it.e||0,u:true,hash,vb:it.vb||null,g:it.g||[],v:it.v||null,h:null,z
           };
           const res=await rdbTx('readwrite',s=>s.put(rec));
@@ -114996,12 +115672,28 @@ const CodeInspector = (() => {
   $('mCdIs').onclick=()=>{
     const mn=$('mCdMenu'),show=mn.hidden;
     if(show){
-      const scan=drScan(XC.mode==='sel'&&sel.length?sel:[]);
-      if(!scan.issues.length)return msg(drT('No issues found'));
-      drMenuFill(mn,scan.issues,()=>{
-        mn.hidden=true;
-        drHovOff()
-      });
+      const scope=XC.mode==='sel'&&sel.length?sel:[];
+      const fill=scan=>{
+        if(!scan.issues.length){
+          mn.hidden=true;
+          return msg(drT('No issues found'));
+        }
+        drMenuFill(mn,scan.issues,()=>{
+          mn.hidden=true;
+          drHovOff()
+        });
+        mn.hidden=false;
+      };
+      if(drDefer(scope)&&!drCacheHit(scope)){
+        mn.replaceChildren(el('div','fi',drT('Checking')));
+        mn.hidden=false;
+        drScanAsync(scope).then(scan=>{
+          if(scan&&!mn.hidden)fill(scan);
+        });
+        return;
+      }
+      fill(drScan(scope));
+      return;
     }else drHovOff();
     mn.hidden=!show;
   };
@@ -117577,7 +118269,13 @@ F.ff.addEventListener('blur',()=>{
   F.ff.placeholder=''
 });
 {
-  const atF=$('mAtF'),atB=$('mAtA');
+  const atF=$('mAtF'),atB=$('mAtA'),atScEl=$('mAtSc');
+  if(atScEl){
+    atScEl.addEventListener('click',e=>{
+      const b=e.target.closest('button[data-sc]');
+      if(b)atSetScope(b.dataset.sc);
+    });
+  }
   if(atF&&atB){
     atF.addEventListener('focus',()=>{
       fontList();
@@ -117622,6 +118320,7 @@ const cpEnd=()=>{
     if(t.value===t._v0||!sel.length||ed)return cpEnd();
     if(cpS&&cpS.t!==t)cpEnd();
     if(!cpS){
+      asRememberSafe(DI);
       const L=f==='tc'?selTexts():sLv(p,t.value);
       cpS={t,L};
       quiet(()=>L.forEach(e=>e.setAttribute('data-mcp','')));
